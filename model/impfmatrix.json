@@ -1,0 +1,3201 @@
+{
+  "quelle": "pharmaSuisse",
+  "titel": "Erlaubte Impfungen in der Apotheke nach Kantonen (Stand: 11.11.2026)",
+  "stand": "2026-11-11",
+  "datei": "pharmaSuisse_Erlaubte_Impfungen_Apotheke_Kantone_2026-11-11.pdf",
+  "legende": {
+    "*": "Nur Folgeimpfungen erlaubt",
+    "Tollwut": "Nur die präexpositionelle Impfung ist erlaubt",
+    "hinweis": "Es gelten übergeordnet immer die kantonalen Bestimmungen."
+  },
+  "impfungen": [
+    "Covid-19",
+    "Grippe",
+    "FSME",
+    "Hep. A",
+    "Hep. B",
+    "Hep. AB",
+    "MMR",
+    "dTpa",
+    "IPV",
+    "HPV",
+    "Meningokokken",
+    "Pneumokokken",
+    "Herpes Zoster",
+    "Varizellen",
+    "RSV",
+    "Tollwut"
+  ],
+  "kantone": {
+    "AG": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "dTpa",
+        "IPV",
+        "Herpes Zoster"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "MMR",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ]
+    },
+    "AI": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "MMR",
+        "Varizellen",
+        "RSV"
+      ]
+    },
+    "AR": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "MMR",
+        "Varizellen",
+        "RSV"
+      ]
+    },
+    "BE": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "BL": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "BS": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "FR": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "HPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "MMR",
+        "dTpa"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ]
+    },
+    "GE": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "Tollwut"
+      ]
+    },
+    "GL": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "MMR": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "IPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "HPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME"
+      ],
+      "nur_folgeimpfungen": [
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB"
+      ],
+      "nicht_erlaubt": [
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ]
+    },
+    "GR": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Herpes Zoster"
+      ],
+      "nur_folgeimpfungen": [
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Varizellen",
+        "Tollwut"
+      ],
+      "nicht_erlaubt": [
+        "RSV"
+      ]
+    },
+    "JU": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Pneumokokken",
+        "Herpes Zoster"
+      ],
+      "nur_folgeimpfungen": [
+        "MMR"
+      ],
+      "nicht_erlaubt": [
+        "Meningokokken",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ]
+    },
+    "LU": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "NE": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "RSV"
+      ]
+    },
+    "NW": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "OW": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "RSV"
+      ]
+    },
+    "SG": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "dTpa",
+        "IPV"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "MMR",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ]
+    },
+    "SH": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "RSV"
+      ]
+    },
+    "SO": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "SZ": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "TG": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "RSV"
+      ]
+    },
+    "TI": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "RSV"
+      ],
+      "nur_folgeimpfungen": [
+        "Varizellen"
+      ],
+      "nicht_erlaubt": [
+        "HPV",
+        "Tollwut"
+      ]
+    },
+    "UR": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB"
+      ],
+      "nicht_erlaubt": [
+        "RSV"
+      ]
+    },
+    "VD": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "IPV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": ">27 Jahre",
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": true,
+          "hinweis": null,
+          "status": "nur Folgeimpfungen"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "MMR",
+        "HPV"
+      ],
+      "nur_folgeimpfungen": [
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "dTpa",
+        "Herpes Zoster"
+      ],
+      "nicht_erlaubt": [
+        "IPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ]
+    },
+    "VS": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": []
+    },
+    "ZG": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "RSV": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "MMR",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "Varizellen"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "RSV",
+        "Tollwut"
+      ]
+    },
+    "ZH": {
+      "mindestalter": 16,
+      "impfungen": {
+        "Covid-19": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Grippe": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "FSME": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. A": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. B": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Hep. AB": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "MMR": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "dTpa": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "IPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "HPV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Meningokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Pneumokokken": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Herpes Zoster": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Varizellen": {
+          "erlaubt": false,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "nicht erlaubt"
+        },
+        "RSV": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        },
+        "Tollwut": {
+          "erlaubt": true,
+          "nur_folgeimpfungen": false,
+          "hinweis": null,
+          "status": "erlaubt"
+        }
+      },
+      "erlaubt": [
+        "Covid-19",
+        "Grippe",
+        "FSME",
+        "Hep. A",
+        "Hep. B",
+        "Hep. AB",
+        "dTpa",
+        "IPV",
+        "HPV",
+        "Meningokokken",
+        "Pneumokokken",
+        "Herpes Zoster",
+        "RSV",
+        "Tollwut"
+      ],
+      "nur_folgeimpfungen": [],
+      "nicht_erlaubt": [
+        "MMR",
+        "Varizellen"
+      ]
+    }
+  }
+}
