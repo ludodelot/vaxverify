@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konzept B · Fokus · Ergebnis</title>
+<link rel="stylesheet" href="b.css">
+</head>
+<body>
+<!-- Concept B «Fokus»: consultation sheet. Same demo scenario as Concept A; statuses are preset, not calculated. -->
+<div class="sheet-page">
+  <div class="topline">
+    <span class="brand"><img src="../../prototype/assets/brand-mark.svg" alt=""><span data-de="Impfausweis-Leser" data-fr="Lecteur de carnet"></span></span>
+    <span class="steps"><span data-de="Foto" data-fr="Photo"></span>·<span data-de="Prüfen" data-fr="Vérifier"></span>·<span data-de="Angaben" data-fr="Informations"></span>·<b data-de="Besprechen" data-fr="Discuter"></b></span>
+    <span class="lang"><a href="?lang=de" data-l="de">DE</a><a href="?lang=fr" data-l="fr">FR</a></span>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h1 data-de="Heute zu besprechen: 3 Impfungen" data-fr="À discuter aujourd'hui : 3 vaccins"></h1>
+      <p class="who"><span><img src="../../prototype/assets/cantons/ZH.svg" alt="">ZH · Zürich</span><span data-de="69 Jahre · Stichtag 04.12.2026" data-fr="69 ans · référence 04.12.2026"></span>
+        <span class="sim" data-de="Demo-Szenario – nicht berechnet" data-fr="Scénario démo – non calculé"></span></p>
+
+      <h2 class="group-h"><span style="color:var(--b-ink);font-size:20px;font-weight:650" data-de="Zu besprechen" data-fr="À discuter"></span><span>3</span></h2>
+      <div class="cards">
+        <article class="rcard act">
+          <span class="st"><svg class="ic"><use href="#i-arrow"/></svg><span data-de="Auffrischung fällig" data-fr="Rappel dû"></span></span>
+          <h3 data-de="Grippe (Influenza)" data-fr="Grippe (influenza)"></h3>
+          <p data-de="Letzte Dosis im Ausweis: 08.11.2023. Auffrischung mit der Person besprechen." data-fr="Dernière dose dans le carnet : 08.11.2023. Discuter du rappel avec la personne."></p>
+          <div class="meta"><button type="button" data-de="Zeilen 2, 3" data-fr="Lignes 2, 3"></button><button type="button" data-de="Warum?" data-fr="Pourquoi ?"></button></div>
+          <div class="axes"><span data-de="Kanton: offen" data-fr="Canton : ouvert"></span><span data-de="Kosten: offen" data-fr="Coûts : ouvert"></span><span data-de="(nicht im Backend)" data-fr="(absent du backend)"></span></div>
+        </article>
+        <article class="rcard act">
+          <span class="st"><svg class="ic"><use href="#i-arrow"/></svg><span data-de="Auffrischung fällig" data-fr="Rappel dû"></span></span>
+          <h3>Covid-19</h3>
+          <p data-de="Letzte Dosis: 21.10.2024. Vorher fragen: Covid-Infektion in den letzten 6 Monaten?" data-fr="Dernière dose : 21.10.2024. Demander d'abord : infection Covid au cours des 6 derniers mois ?"></p>
+          <div class="meta"><button type="button" data-de="Zeile 9" data-fr="Ligne 9"></button><button type="button" data-de="Warum?" data-fr="Pourquoi ?"></button></div>
+          <div class="axes"><span data-de="Kanton: offen" data-fr="Canton : ouvert"></span><span data-de="Kosten: offen" data-fr="Coûts : ouvert"></span></div>
+        </article>
+        <article class="rcard act">
+          <span class="st"><svg class="ic"><use href="#i-arrow"/></svg><span data-de="Nachholimpfung nötig" data-fr="Rattrapage nécessaire"></span></span>
+          <h3 data-de="Herpes Zoster (Gürtelrose)" data-fr="Zona (herpès zoster)"></h3>
+          <p data-de="Eine Dosis im Ausweis (02.07.2025, korrigiert). Nachholimpfung mit der Person besprechen." data-fr="Une dose dans le carnet (02.07.2025, corrigée). Discuter du rattrapage avec la personne."></p>
+          <div class="meta"><button type="button" data-de="Zeile 8" data-fr="Ligne 8"></button><button type="button" data-de="Warum?" data-fr="Pourquoi ?"></button></div>
+          <div class="axes"><span data-de="Kanton: offen" data-fr="Canton : ouvert"></span><span data-de="Kosten: offen" data-fr="Coûts : ouvert"></span></div>
+        </article>
+        <article class="rcard miss">
+          <span class="st"><svg class="ic"><use href="#i-help"/></svg><span data-de="Angabe fehlt" data-fr="Information manquante"></span></span>
+          <h3 data-de="Pneumokokken" data-fr="Pneumocoques"></h3>
+          <p data-de="Im Ausweis steht nur «Pneumokokken 2017». Welcher Impfstoff war es?" data-fr="Le carnet indique seulement « Pneumokokken 2017 ». Quel vaccin était-ce ?"></p>
+          <div class="answer"><button type="button">PCV13</button><button type="button">PCV15</button><button type="button">PCV20/21</button><button type="button">PPV23</button><button type="button" data-de="Unbekannt" data-fr="Inconnu"></button></div>
+        </article>
+      </div>
+
+      <h2 class="group-h"><span style="color:var(--b-ink);font-size:20px;font-weight:650" data-de="Keine Handlung" data-fr="Aucune action"></span><span>2</span></h2>
+      <div class="done-list">
+        <div><strong data-de="FSME (Zeckenenzephalitis)" data-fr="FSME (encéphalite à tiques)"></strong><span class="muted" style="color:var(--b-ink-3)" data-de="Zeilen 5, 6" data-fr="Lignes 5, 6"></span><span class="st"><svg class="ic"><use href="#i-check"/></svg><span data-de="Aktuell" data-fr="À jour"></span></span></div>
+        <div><strong data-de="Diphtherie-Tetanus (±Pertussis)" data-fr="Diphtérie-tétanos (±coqueluche)"></strong><span style="color:var(--b-ink-3)" data-de="Zeile 1" data-fr="Ligne 1"></span><span class="st"><svg class="ic"><use href="#i-check"/></svg><span data-de="Aktuell" data-fr="À jour"></span></span></div>
+      </div>
+    </div>
+
+    <aside class="patient" aria-labelledby="pt">
+      <h2 id="pt"><svg class="ic"><use href="#i-user"/></svg><span data-de="Für die Person" data-fr="Pour la personne"></span></h2>
+      <p class="sub" data-de="Neutraler Text aus denselben Ergebnissen. Vorlesen oder mitgeben." data-fr="Texte neutre issu des mêmes résultats. À lire ou à remettre."></p>
+      <blockquote data-de="Laut Ihrem Impfausweis sind bei Grippe und Covid-19 Auffrischungen fällig und bei Herpes zoster fehlt eine Dosis. Für Pneumokokken brauchen wir noch eine Angabe. Wir besprechen jetzt gemeinsam, was davon für Sie passt." data-fr="D'après votre carnet, des rappels sont dus pour la grippe et le Covid-19, et il manque une dose contre le zona. Pour les pneumocoques, il nous manque une information. Nous discutons maintenant ensemble de ce qui vous convient."></blockquote>
+      <div class="row"><button type="button">DE</button><button type="button">FR</button><button type="button">IT</button><button type="button">EN</button></div>
+      <p class="sub" style="margin-top:16px"><span class="sim" data-de="Text-Vorlage, Demo" data-fr="Modèle de texte, démo"></span></p>
+    </aside>
+  </div>
+</div>
+
+<form class="askbar glass-light" onsubmit="return false">
+  <svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg>
+  <span class="ph" data-de="Frage zum Ergebnis …" data-fr="Question sur le résultat …"></span>
+  <span class="chips"><button type="button" data-de="Welche Angaben fehlen?" data-fr="Quelles informations manquent ?"></button><button type="button" data-de="Warum Grippe?" data-fr="Pourquoi la grippe ?"></button></span>
+  <button class="send" type="submit"><svg class="ic"><use href="#i-send"/></svg><span class="sr-only">Senden</span></button>
+</form>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/></symbol>
+</svg>
+<script src="b.js"></script>
+</body>
+</html>

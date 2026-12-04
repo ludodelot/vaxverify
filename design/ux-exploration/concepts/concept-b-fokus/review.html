@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konzept B · Fokus · Prüfen</title>
+<link rel="stylesheet" href="b.css">
+</head>
+<body>
+<!-- Concept B «Fokus»: static hi-fi screen. Same fictional case as Concept A (row 8, Shingrix, uncertain date). -->
+<div class="room" aria-hidden="true">
+  <div class="room-canvas" id="canvas">
+    <img src="../../prototype/assets/booklet-demo.jpg" alt="">
+    <svg viewBox="0 0 1600 1100" id="ov"></svg>
+  </div>
+</div>
+
+<header class="hud-top">
+  <div class="capsule glass"><img src="../../prototype/assets/brand-mark.svg" alt=""><span data-de="Impfausweis prüfen" data-fr="Vérifier le carnet"></span></div>
+  <div class="capsule glass progress" role="status">
+    <span class="pdots" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i></i><i></i><i class="ok"></i><i></i><i class="now"></i><i class="ok"></i></span>
+    <span class="txt" data-de="Eintrag 8 von 9 · noch 4 offen" data-fr="Entrée 8 sur 9 · encore 4 à vérifier"></span>
+  </div>
+  <div class="capsule glass"><span class="lang"><a href="?lang=de" data-l="de">DE</a><a href="?lang=fr" data-l="fr">FR</a></span></div>
+</header>
+
+<main class="focus-card" aria-labelledby="q">
+  <div class="fc-kicker"><span data-de="Herpes zoster · Zeile 8" data-fr="Zona · ligne 8"></span><span class="pill" data-de="Unsicher gelesen" data-fr="Lecture incertaine"></span></div>
+  <h1 id="q" data-de="Stimmt das Datum?" data-fr="La date est-elle juste ?"></h1>
+  <div class="pair">
+    <div class="tile photo">
+      <svg id="crop" role="img" aria-label="Ausschnitt: 02.07.25"><image href="../../prototype/assets/booklet-demo.jpg" width="1600" height="1100"/></svg>
+      <span class="lbl" data-de="Im Ausweis" data-fr="Dans le carnet"></span>
+    </div>
+    <div class="tile read">
+      <div class="lbl" data-de="Gelesen" data-fr="Lu"></div>
+      <div class="val">02.02.2025</div>
+      <div class="note" data-de="Lesesicherheit niedrig – bitte vergleichen." data-fr="Fiabilité faible – merci de comparer."></div>
+    </div>
+  </div>
+  <div class="choices">
+    <button class="big yes" type="button"><svg class="ic"><use href="#i-check"/></svg><span data-de="Stimmt so" data-fr="C'est juste"></span></button>
+    <button class="big fix" type="button"><svg class="ic"><use href="#i-pencil"/></svg><span data-de="Datum korrigieren" data-fr="Corriger la date"></span></button>
+  </div>
+  <div class="fix-row" role="group" aria-label="Weitere Möglichkeiten">
+    <button type="button" data-de="Nur Monat/Jahr lesbar" data-fr="Seulement mois/année"></button>
+    <button type="button" data-de="Datum unbekannt" data-fr="Date inconnue"></button>
+    <button type="button" data-de="Nicht berücksichtigen" data-fr="Ne pas compter"></button>
+  </div>
+  <div class="fc-foot"><span data-de="Impfstoff:" data-fr="Vaccin :"></span> <strong>Shingrix</strong> → <span class="ok"><svg class="ic"><use href="#i-check"/></svg><span data-de="Herpes zoster, sicher gelesen" data-fr="Zona, lecture sûre"></span></span>
+    <span class="sim" style="margin-left:auto" data-de="Fundstelle simuliert" data-fr="Emplacement simulé"></span></div>
+</main>
+
+<nav class="strip glass" aria-label="Einträge">
+  <button type="button"><i class="ok"></i><span class="n">1</span> Boostrix</button>
+  <button type="button"><i class="ok"></i><span class="n">2</span> Vaxigrip</button>
+  <button type="button"><i class="ok"></i><span class="n">3</span> Grippe</button>
+  <button type="button"><i></i><span class="n">4</span> <span data-de="unleserlich" data-fr="illisible"></span></button>
+  <button type="button"><i></i><span class="n">5</span> Encepur</button>
+  <button type="button"><i class="ok"></i><span class="n">6</span> FSME-Immun</button>
+  <button type="button"><i></i><span class="n">7</span> Pneumokokken</button>
+  <button type="button" aria-current="true"><i></i><span class="n">8</span> Shingrix</button>
+  <button type="button"><i class="ok"></i><span class="n">9</span> Comirnaty</button>
+</nav>
+<p class="strip-legend" data-de="Prototyp · fiktive Daten" data-fr="Prototype · données fictives"></p>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+</svg>
+<script src="../../prototype/assets/booklet-regions.js"></script>
+<script src="b.js"></script>
+<script>BConcept.review(8);</script>
+</body>
+</html>

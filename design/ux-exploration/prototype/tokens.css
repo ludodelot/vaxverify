@@ -1,0 +1,98 @@
+/* GENERATED from tokens.json by _tools/build-tokens.mjs – do not edit by hand. */
+@font-face { font-family: "Inter Var"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter Var"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
+:root {
+  --br-color-canvas: #F3F1EC;
+  --br-color-surface: #FFFFFF;
+  --br-color-surface-sunken: #EBE8E1;
+  --br-color-surface-hover: #F7F5F1;
+  --br-color-ink: #16181D;
+  --br-color-ink-2: #454A54;
+  --br-color-ink-3: #5E636D;
+  --br-color-ink-inverse: #FFFFFF;
+  --br-color-line: #DCD8D0;
+  --br-color-line-strong: #85817A;
+  --br-color-stage: #1C1D20;
+  --br-color-stage-2: #2A2B30;
+  --br-color-focus: #2F5BD3;
+  --br-color-link: #2747A8;
+  --br-color-brand: #D52B1E;
+  --br-color-brand-deep: #A8170D;
+  --br-state-pending-fg: #7A4F00;
+  --br-state-pending-bg: #FFF1CC;
+  --br-state-pending-edge: #C08A17;
+  --br-state-corrected-fg: #5434B8;
+  --br-state-corrected-bg: #EEE9FF;
+  --br-state-corrected-edge: #7C5CE0;
+  --br-state-confirmed-fg: #1B6E37;
+  --br-state-confirmed-bg: #E3F3E8;
+  --br-state-confirmed-edge: #3C9A5C;
+  --br-state-unknown-fg: #4F5561;
+  --br-state-unknown-bg: #EDEFF2;
+  --br-state-unknown-edge: #7D838E;
+  --br-state-error-fg: #A4231B;
+  --br-state-error-bg: #FCE6E3;
+  --br-state-error-edge: #D2453A;
+  --br-state-action-fg: #8C3A0E;
+  --br-state-action-bg: #FBE8DC;
+  --br-state-action-edge: #C8642C;
+  --br-state-sim-fg: #0D5F5F;
+  --br-state-sim-bg: #DDF1EF;
+  --br-state-sim-edge: #2F8F8A;
+  --br-material-glass-dark: rgba(20, 21, 24, 0.64);
+  --br-material-glass-dark-elevated: rgba(20, 21, 24, 0.76);
+  --br-material-glass-light: rgba(250, 249, 246, 0.74);
+  --br-material-glass-edge-dark: rgba(255, 255, 255, 0.18);
+  --br-material-glass-edge-light: rgba(22, 24, 29, 0.10);
+  --br-material-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --br-material-glass-blur: 18px;
+  --br-material-glass-blur-elevated: 28px;
+  --br-material-glass-saturate: 1.6;
+  --br-material-opaque-dark: #26272B;
+  --br-material-opaque-light: #FAF9F6;
+  --br-material-glass-brand: rgba(213, 43, 30, 0.94);
+  --br-font-family-ui: 'Inter Var', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --br-font-family-data: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --br-font-size-caption: 12px;
+  --br-font-size-small: 13px;
+  --br-font-size-body: 15px;
+  --br-font-size-data: 15px;
+  --br-font-size-title-3: 17px;
+  --br-font-size-title-2: 20px;
+  --br-font-size-title-1: 26px;
+  --br-font-weight-regular: 400;
+  --br-font-weight-medium: 500;
+  --br-font-weight-semibold: 600;
+  --br-font-leading-tight: 1.25;
+  --br-font-leading-body: 1.5;
+  --br-space-1: 4px;
+  --br-space-2: 8px;
+  --br-space-3: 12px;
+  --br-space-4: 16px;
+  --br-space-5: 20px;
+  --br-space-6: 24px;
+  --br-space-8: 32px;
+  --br-space-10: 40px;
+  --br-space-12: 48px;
+  --br-radius-s: 6px;
+  --br-radius-m: 10px;
+  --br-radius-l: 14px;
+  --br-radius-xl: 20px;
+  --br-radius-pill: 999px;
+  --br-shadow-1: 0 1px 2px rgba(22, 24, 29, 0.06), 0 1px 1px rgba(22, 24, 29, 0.04);
+  --br-shadow-2: 0 4px 14px rgba(22, 24, 29, 0.08), 0 1px 3px rgba(22, 24, 29, 0.06);
+  --br-shadow-3: 0 18px 48px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.18);
+  --br-size-target: 44px;
+  --br-size-target-dense: 36px;
+  --br-size-topbar: 56px;
+  --br-size-focus-width: 3px;
+  --br-motion-fast: 120ms;
+  --br-motion-base: 200ms;
+  --br-motion-slow: 320ms;
+  --br-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

@@ -1,0 +1,267 @@
+[
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/A_review_DE_1440.png",
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=4&lang=fr",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/A_review_FR_1440.png",
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/A_results_DE_1440.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results&lang=fr&res=pneumococcal",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/A_results_FR_1440.png"
+ },
+ {
+  "page": "concepts/concept-b-fokus/review.html",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/B_review_DE_1440.png"
+ },
+ {
+  "page": "concepts/concept-b-fokus/review.html",
+  "q": "?lang=fr",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/B_review_FR_1440.png"
+ },
+ {
+  "page": "concepts/concept-b-fokus/results.html",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/B_results_DE_1440.png"
+ },
+ {
+  "page": "concepts/concept-b-fokus/results.html",
+  "q": "?lang=fr",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/B_results_FR_1440.png"
+ },
+ {
+  "page": "concepts/concept-b-fokus/review.html",
+  "w": 390,
+  "h": 844,
+  "out": "previews/B_review_DE_390.png",
+  "touch": true
+ },
+ {
+  "page": "concepts/concept-b-fokus/results.html",
+  "w": 390,
+  "h": 844,
+  "out": "previews/B_results_DE_390.png",
+  "touch": true
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=empty",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_01_capture_empty_1440.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=reading",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_02_reading_1440.png",
+  "after": 2300
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=error",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_03_error_invalid_answer_1440.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=offline&lang=fr",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_04_service_unavailable_FR_1440.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=4",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_05_partial_read_illegible_date_1440.png",
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8&coords=none",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_06_review_without_coordinates_1440.png",
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8&prep=partial&edit=zoster",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_07_corrected_not_confirmed_1440.png",
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&view=facts",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_08_facts_canton_map_1440.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results&ask=missing,why,patient&lang=it",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_09_results_assistant_IT_1440.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results&stale=1&res=influenza",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_10_results_stale_recalc_1440.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results&lang=en",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_11_results_EN_1440.png",
+  "eval": "document.querySelectorAll('.detail details').forEach(d=>d.open=true)"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8&tr=reduced",
+  "w": 1440,
+  "h": 900,
+  "out": "previews/proto_12_reduced_transparency_1440.png",
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8&lang=fr",
+  "w": 720,
+  "h": 450,
+  "out": "previews/proto_13_browser_zoom200_FR_1440.png",
+  "after": 900,
+  "dpr": 2
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8",
+  "w": 768,
+  "h": 1024,
+  "out": "previews/proto_tablet_review_768.png",
+  "touch": true,
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results",
+  "w": 768,
+  "h": 1024,
+  "out": "previews/proto_tablet_results_768.png",
+  "touch": true
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=empty",
+  "w": 390,
+  "h": 844,
+  "out": "previews/proto_mobile_capture_390.png",
+  "touch": true
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8",
+  "w": 390,
+  "h": 844,
+  "out": "previews/proto_mobile_review_focus_390.png",
+  "touch": true,
+  "after": 900
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8&list=1",
+  "w": 390,
+  "h": 844,
+  "out": "previews/proto_mobile_review_list_390.png",
+  "touch": true,
+  "after": 900,
+  "eval": "document.querySelector('#entries').scrollIntoView()"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8",
+  "w": 390,
+  "h": 844,
+  "out": "previews/proto_mobile_full_photo_390.png",
+  "touch": true,
+  "after": 900,
+  "clicks": [
+   "[data-act=photo-open]"
+  ]
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results&res=tbe",
+  "w": 390,
+  "h": 844,
+  "out": "previews/proto_mobile_results_390.png",
+  "touch": true,
+  "full": true
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results&ask=missing",
+  "w": 390,
+  "h": 844,
+  "out": "previews/proto_mobile_assistant_390.png",
+  "touch": true
+ },
+ {
+  "page": "assets/icons/catalog.html",
+  "w": 1280,
+  "h": 900,
+  "out": "previews/icons_catalog.png",
+  "full": true
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&prep=confirmed&facts=sample&results=1&view=results&lang=fr",
+  "w": 640,
+  "h": 400,
+  "dpr": 2,
+  "out": "previews/proto_14_browser_zoom200_results_FR_1280.png"
+ },
+ {
+  "page": "prototype/index.html",
+  "q": "?sc=partial&sel=8&lang=fr",
+  "w": 1100,
+  "h": 800,
+  "out": "previews/proto_15_review_FR_1100.png",
+  "after": 900
+ }
+]
