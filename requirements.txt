@@ -6,3 +6,5 @@ pillow>=10
 pytest>=8
 pandas
 chromadb
+ollama
+pymupdf

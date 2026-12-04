@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pymupdf
 
-DATA_DIR = Path("data")
-OUT_JSONL = Path("chunks.jsonl")
-OUT_PREVIEW = Path("chunks_preview.md")
+HERE = Path(__file__).resolve().parent  # paths work from any working directory
+DATA_DIR = HERE / "data"
+OUT_JSONL = HERE / "chunks.jsonl"
+OUT_PREVIEW = HERE / "chunks_preview.md"
 
 MAX_CHARS = 2200
 MIN_CHARS = 400

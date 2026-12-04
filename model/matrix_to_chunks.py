@@ -5,9 +5,10 @@ Usage: python matrix_to_chunks.py   -> writes matrix_chunks.jsonl
 import json
 from pathlib import Path
 
-from impfungen_apotheke import df
+from vacApproval import df
 
-OUT_FILE = Path("matrix_chunks.jsonl")
+HERE = Path(__file__).resolve().parent  # paths work from any working directory
+OUT_FILE = HERE / "matrix_chunks.jsonl"
 
 # Same metadata fields as in chunks.jsonl, so format_context() works unchanged
 META = {

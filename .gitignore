@@ -1,4 +1,22 @@
+# Python
 .venv/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Environment / secrets
+.env
+.env.*
+
+# IDE / OS
+.idea/workspace.xml
+.idea/shelf/
+.DS_Store
+
+# RAG: source PDFs and generated files (rebuild with model/prepare.py,
+# model/matrix_to_chunks.py and model/rag.py build)
+model/data/
+model/*.jsonl
+model/chunks_preview.md
+model/chroma_db/
