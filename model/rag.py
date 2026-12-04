@@ -1,16 +1,3 @@
-"""
-Step 2 of the RAG pipeline: embed the chunks into a local vector database (Chroma)
-and search it. Everything runs on this laptop: Ollama for embeddings, Chroma on disk.
-
-Usage:
-    python rag.py build                 # once: chunks.jsonl -> chroma_db/
-    python rag.py ask "Wer zahlt die Grippeimpfung ab 65?"   # test a search
-
-In app.py:
-    from rag import retrieve, format_context
-    chunks = retrieve(question)
-    context = format_context(chunks)
-"""
 
 import json
 import shutil
@@ -25,7 +12,7 @@ from chromadb.config import Settings
 CHUNKS_FILE = Path("chunks.jsonl")
 DB_PATH = Path("chroma_db")
 COLLECTION = "bag_docs"
-EMBED_MODEL = "bge-m3"   # multilingual: DE documents, DE/FR/IT/EN questions
+EMBED_MODEL = "bge-m3"
 TOP_K = 5
 
 
