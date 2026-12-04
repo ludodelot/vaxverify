@@ -1,0 +1,108 @@
+"""
+Step 2 of the RAG pipeline: embed the chunks into a local vector database (Chroma)
+and search it. Everything runs on this laptop: Ollama for embeddings, Chroma on disk.
+
+Usage:
+    python rag.py build                 # once: chunks.jsonl -> chroma_db/
+    python rag.py ask "Wer zahlt die Grippeimpfung ab 65?"   # test a search
+
+In app.py:
+    from rag import retrieve, format_context
+    chunks = retrieve(question)
+    context = format_context(chunks)
+"""
+
+import json
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import chromadb
+import ollama
+from chromadb.config import Settings
+
+CHUNKS_FILE = Path("chunks.jsonl")
+DB_PATH = Path("chroma_db")
+COLLECTION = "bag_docs"
+EMBED_MODEL = "bge-m3"   # multilingual: DE documents, DE/FR/IT/EN questions
+TOP_K = 5
+
+
+def embed(texts: list[str]) -> list[list[float]]:
+    """Turn texts into vectors with the local Ollama embedding model."""
+    return ollama.embed(model=EMBED_MODEL, input=texts)["embeddings"]
+
+
+def _collection(create: bool = False):
+    client = chromadb.PersistentClient(
+        path=str(DB_PATH), settings=Settings(anonymized_telemetry=False)
+    )
+    if create:
+        return client.create_collection(COLLECTION)
+    return client.get_collection(COLLECTION)
+
+
+def build(batch_size: int = 16) -> None:
+    chunks = [json.loads(line) for line in CHUNKS_FILE.open(encoding="utf-8")]
+    if DB_PATH.exists():
+        shutil.rmtree(DB_PATH)  # always rebuild from scratch so DB matches chunks.jsonl
+    col = _collection(create=True)
+
+    t0 = time.time()
+    for i in range(0, len(chunks), batch_size):
+        batch = chunks[i : i + batch_size]
+        # Document title + section heading in front of the text helps the search
+        inputs = [f"{c['title']}\n{c['section']}\n{c['text']}" for c in batch]
+        col.add(
+            ids=[c["id"] for c in batch],
+            embeddings=embed(inputs),
+            documents=[c["text"] for c in batch],
+            metadatas=[
+                {k: c[k] for k in ("doc", "title", "section", "page_start",
+                                   "page_end", "published", "valid_from", "file")}
+                for c in batch
+            ],
+        )
+        print(f"  embedded {min(i + batch_size, len(chunks))}/{len(chunks)}")
+    print(f"Done: {len(chunks)} chunks in {time.time() - t0:.1f}s -> {DB_PATH}/")
+
+
+def retrieve(question: str, k: int = TOP_K) -> list[dict]:
+    """Return the k chunks closest in meaning to the question."""
+    col = _collection()
+    res = col.query(query_embeddings=embed([question]), n_results=k)
+    return [
+        {"id": id_, "text": doc, "distance": round(dist, 3), **meta}
+        for id_, doc, meta, dist in zip(
+            res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0]
+        )
+    ]
+
+
+def format_context(chunks: list[dict]) -> str:
+    """Prompt-ready text with numbered sources the model can cite as [1], [2], ..."""
+    parts = []
+    for n, c in enumerate(chunks, start=1):
+        pages = (f"S. {c['page_start']}" if c["page_start"] == c["page_end"]
+                 else f"S. {c['page_start']}-{c['page_end']}")
+        parts.append(
+            f"[{n}] {c['title']}, {pages} (gültig ab {c['valid_from']})\n{c['text']}"
+        )
+    return "\n\n".join(parts)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "build":
+        build()
+    elif len(sys.argv) >= 3 and sys.argv[1] == "ask":
+        q = " ".join(sys.argv[2:])
+        t0 = time.time()
+        hits = retrieve(q)
+        print(f"Search took {(time.time() - t0) * 1000:.0f} ms\n")
+        for n, h in enumerate(hits, start=1):
+            print(f"[{n}] {h['doc']} S.{h['page_start']}-{h['page_end']} "
+                  f"(distance {h['distance']}) | {h['section'][:70]}")
+            print("    " + h["text"][:200].replace("\n", " ") + " ...\n")
+    else:
+        print(__doc__)
