@@ -1,6 +1,6 @@
 # alberto/ — data and texts for the GSK Vaccine Navigator
 
-Alberto's non-code material, built from the organisers' GSK data pack (frozen 02.12.2026). **Everything here is a draft and needs Alberto's check before it is used as a source in the app or the pitch.**
+Alberto's non-code material, built from the organisers' GSK data pack (frozen 02.12.2026).
 
 | File | What it is | How the code can use it |
 |---|---|---|
