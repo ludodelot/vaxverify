@@ -1,0 +1,328 @@
+{
+  "stroke_width": 2,
+  "grid": 24,
+  "icons": [
+    {
+      "name": "capture",
+      "file": "capture.svg",
+      "origin": "lucide",
+      "lucide_id": "camera",
+      "task_de": "Foto mit der Kamera aufnehmen (mobil)"
+    },
+    {
+      "name": "upload",
+      "file": "upload.svg",
+      "origin": "lucide",
+      "lucide_id": "upload",
+      "task_de": "Bild vom Gerät laden"
+    },
+    {
+      "name": "image",
+      "file": "image.svg",
+      "origin": "lucide",
+      "lucide_id": "file-image",
+      "task_de": "Geladene Seite / Bildquelle"
+    },
+    {
+      "name": "retake",
+      "file": "retake.svg",
+      "origin": "lucide",
+      "lucide_id": "rotate-ccw",
+      "task_de": "Foto erneut aufnehmen"
+    },
+    {
+      "name": "rotate",
+      "file": "rotate.svg",
+      "origin": "lucide",
+      "lucide_id": "rotate-cw",
+      "task_de": "Bild um 90° drehen"
+    },
+    {
+      "name": "reading",
+      "file": "reading.svg",
+      "origin": "lucide",
+      "lucide_id": "scan-line",
+      "task_de": "Lesen läuft"
+    },
+    {
+      "name": "fit",
+      "file": "fit.svg",
+      "origin": "lucide",
+      "lucide_id": "scan",
+      "task_de": "Ganze Seite einpassen"
+    },
+    {
+      "name": "zoom-in",
+      "file": "zoom-in.svg",
+      "origin": "lucide",
+      "lucide_id": "zoom-in",
+      "task_de": "Vergrössern"
+    },
+    {
+      "name": "zoom-out",
+      "file": "zoom-out.svg",
+      "origin": "lucide",
+      "lucide_id": "zoom-out",
+      "task_de": "Verkleinern"
+    },
+    {
+      "name": "edit",
+      "file": "edit.svg",
+      "origin": "lucide",
+      "lucide_id": "pencil",
+      "task_de": "Eintrag korrigieren"
+    },
+    {
+      "name": "confirm",
+      "file": "confirm.svg",
+      "origin": "lucide",
+      "lucide_id": "check",
+      "task_de": "Eintrag bestätigen"
+    },
+    {
+      "name": "add",
+      "file": "add.svg",
+      "origin": "lucide",
+      "lucide_id": "plus",
+      "task_de": "Eintrag manuell hinzufügen"
+    },
+    {
+      "name": "delete",
+      "file": "delete.svg",
+      "origin": "lucide",
+      "lucide_id": "trash-2",
+      "task_de": "Eintrag entfernen"
+    },
+    {
+      "name": "prev",
+      "file": "prev.svg",
+      "origin": "lucide",
+      "lucide_id": "chevron-left",
+      "task_de": "Vorheriger Eintrag"
+    },
+    {
+      "name": "next",
+      "file": "next.svg",
+      "origin": "lucide",
+      "lucide_id": "chevron-right",
+      "task_de": "Nächster Eintrag"
+    },
+    {
+      "name": "disclosure",
+      "file": "disclosure.svg",
+      "origin": "lucide",
+      "lucide_id": "chevron-down",
+      "task_de": "Details auf-/zuklappen"
+    },
+    {
+      "name": "next-action",
+      "file": "next-action.svg",
+      "origin": "lucide",
+      "lucide_id": "arrow-right",
+      "task_de": "Nächster Schritt"
+    },
+    {
+      "name": "language",
+      "file": "language.svg",
+      "origin": "lucide",
+      "lucide_id": "languages",
+      "task_de": "Sprache wechseln"
+    },
+    {
+      "name": "date",
+      "file": "date.svg",
+      "origin": "lucide",
+      "lucide_id": "calendar",
+      "task_de": "Datumsfeld"
+    },
+    {
+      "name": "person",
+      "file": "person.svg",
+      "origin": "lucide",
+      "lucide_id": "user",
+      "task_de": "Angaben zur Person"
+    },
+    {
+      "name": "sources",
+      "file": "sources.svg",
+      "origin": "lucide",
+      "lucide_id": "book-open-text",
+      "task_de": "Quellen anzeigen"
+    },
+    {
+      "name": "calculation",
+      "file": "calculation.svg",
+      "origin": "lucide",
+      "lucide_id": "calculator",
+      "task_de": "Berechnung anzeigen"
+    },
+    {
+      "name": "info",
+      "file": "info.svg",
+      "origin": "lucide",
+      "lucide_id": "info",
+      "task_de": "Hinweis"
+    },
+    {
+      "name": "warning",
+      "file": "warning.svg",
+      "origin": "lucide",
+      "lucide_id": "triangle-alert",
+      "task_de": "Warnung / Konflikt"
+    },
+    {
+      "name": "offline",
+      "file": "offline.svg",
+      "origin": "lucide",
+      "lucide_id": "server-off",
+      "task_de": "Lokaler Dienst nicht verfügbar"
+    },
+    {
+      "name": "local-only",
+      "file": "local-only.svg",
+      "origin": "lucide",
+      "lucide_id": "shield-check",
+      "task_de": "Nur lokal, nichts gespeichert"
+    },
+    {
+      "name": "clear-session",
+      "file": "clear-session.svg",
+      "origin": "lucide",
+      "lucide_id": "eraser",
+      "task_de": "Sitzung löschen"
+    },
+    {
+      "name": "recalculate",
+      "file": "recalculate.svg",
+      "origin": "lucide",
+      "lucide_id": "refresh-cw",
+      "task_de": "Neu berechnen"
+    },
+    {
+      "name": "close",
+      "file": "close.svg",
+      "origin": "lucide",
+      "lucide_id": "x",
+      "task_de": "Schliessen"
+    },
+    {
+      "name": "external",
+      "file": "external.svg",
+      "origin": "lucide",
+      "lucide_id": "external-link",
+      "task_de": "Quelle extern öffnen"
+    },
+    {
+      "name": "clinical",
+      "file": "clinical.svg",
+      "origin": "lucide",
+      "lucide_id": "syringe",
+      "task_de": "Achse: klinischer Status"
+    },
+    {
+      "name": "canton",
+      "file": "canton.svg",
+      "origin": "lucide",
+      "lucide_id": "map-pin",
+      "task_de": "Achse: kantonale Zulassung"
+    },
+    {
+      "name": "coverage",
+      "file": "coverage.svg",
+      "origin": "lucide",
+      "lucide_id": "receipt-text",
+      "task_de": "Achse: Kostenübernahme"
+    },
+    {
+      "name": "keyboard",
+      "file": "keyboard.svg",
+      "origin": "lucide",
+      "lucide_id": "keyboard",
+      "task_de": "Tastenkürzel"
+    },
+    {
+      "name": "ask",
+      "file": "ask.svg",
+      "origin": "lucide",
+      "lucide_id": "message-circle-question",
+      "task_de": "Assistent öffnen: Fragen zum Ergebnis"
+    },
+    {
+      "name": "send",
+      "file": "send.svg",
+      "origin": "lucide",
+      "lucide_id": "send-horizontal",
+      "task_de": "Frage senden"
+    },
+    {
+      "name": "patient",
+      "file": "patient.svg",
+      "origin": "lucide",
+      "lucide_id": "user-round",
+      "task_de": "Erklärung für die Person"
+    },
+    {
+      "name": "transparency",
+      "file": "transparency.svg",
+      "origin": "lucide",
+      "lucide_id": "contrast",
+      "task_de": "Transparenz reduzieren"
+    },
+    {
+      "name": "state-pending",
+      "file": "state-pending.svg",
+      "origin": "lucide",
+      "lucide_id": "circle-dashed",
+      "task_de": "Status: offen (zu prüfen)"
+    },
+    {
+      "name": "state-confirmed",
+      "file": "state-confirmed.svg",
+      "origin": "lucide",
+      "lucide_id": "circle-check",
+      "task_de": "Status: bestätigt"
+    },
+    {
+      "name": "state-unknown",
+      "file": "state-unknown.svg",
+      "origin": "lucide",
+      "lucide_id": "circle-help",
+      "task_de": "Status: unbekannt"
+    },
+    {
+      "name": "state-error",
+      "file": "state-error.svg",
+      "origin": "lucide",
+      "lucide_id": "circle-x",
+      "task_de": "Status: Fehler"
+    },
+    {
+      "name": "booklet",
+      "file": "booklet.svg",
+      "origin": "original",
+      "lucide_id": null,
+      "task_de": "Impfausweis (Identität, leerer Zustand)"
+    },
+    {
+      "name": "locate-entry",
+      "file": "locate-entry.svg",
+      "origin": "original",
+      "lucide_id": null,
+      "task_de": "Fundstelle des Eintrags auf dem Bild"
+    },
+    {
+      "name": "state-corrected",
+      "file": "state-corrected.svg",
+      "origin": "original",
+      "lucide_id": null,
+      "task_de": "Status: korrigiert, noch nicht bestätigt"
+    },
+    {
+      "name": "compare",
+      "file": "compare.svg",
+      "origin": "original",
+      "lucide_id": null,
+      "task_de": "Bild und Daten nebeneinander vergleichen"
+    }
+  ]
+}
