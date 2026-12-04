@@ -1,0 +1,179 @@
+{
+  "_note": "Every recommendation the app shows cites one of these entries. Quotes were collected on 2026-12-04 from the official BAG/OFSP documents. 'verified_by_human' must be switched to true only after someone on the team has opened the PDF at the given page and checked the quote word for word. Fields de_is_summary / fr_is_summary = true mean the text is a short summary pointing to the passage, not a word-for-word quote: replace it with the exact wording from the PDF before the demo.",
+  "plan": {
+    "publisher": "BAG / OFSP + EKIF / CFV",
+    "title_de": "Schweizerischer Impfplan 2026",
+    "title_fr": "Plan de vaccination suisse 2026",
+    "version_de": "Stand Februar 2026",
+    "version_fr": "État : février 2026",
+    "url_de": "https://www.bag.admin.ch/de/schweizerischer-impfplan",
+    "url_fr": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+    "accessed": "2026-12-04"
+  },
+  "flu_page": {
+    "publisher": "BAG / OFSP",
+    "title_de": "Saisonale Grippe (Influenza)",
+    "title_fr": "Grippe saisonnière (influenza)",
+    "version_de": "Empfehlungen 2026 (Webseite, ohne Stand-Datum)",
+    "version_fr": "Recommandations 2026 (page web, sans date de mise à jour)",
+    "url_de": "https://www.bag.admin.ch/de/saisonale-grippe-influenza",
+    "url_fr": "https://www.bag.admin.ch/fr/grippe-saisonniere-influenza",
+    "accessed": "2026-12-04"
+  },
+  "citations": {
+    "flu_groups": {
+      "doc": "flu_page",
+      "page": null,
+      "quote_de": "Die Grippeimpfung wird empfohlen für Personen mit erhöhtem Komplikationsrisiko: Menschen ab 65, schwangere Frauen, frühgeborene Kinder bis zwei Jahre sowie Personen mit chronischen Erkrankungen.",
+      "quote_fr": "La vaccination est recommandée chez les personnes à risque : personnes de plus de 65 ans, femmes enceintes, prématurés jusqu’à 2 ans et personnes atteintes de maladies chroniques.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": false
+    },
+    "flu_contacts": {
+      "doc": "flu_page",
+      "page": null,
+      "quote_de": "… sollten nicht nur sie selbst, sondern auch alle, die in regelmässigem, nahem Kontakt zu ihnen stehen …",
+      "quote_fr": "… il convient non seulement de les vacciner, mais aussi toutes celles qui sont régulièrement en contact avec elles …",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": false
+    },
+    "flu_timing": {
+      "doc": "flu_page",
+      "page": null,
+      "quote_de": "Die empfohlene Zeitperiode für die Impfung dauert von Mitte Oktober bis zum Beginn der Grippewelle.",
+      "quote_fr": "La période de vaccination commence à la mi-octobre et dure jusqu’au début de la vague de grippe.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": false
+    },
+    "flu_high_dose": {
+      "doc": "plan",
+      "page": "DE S. 6 Fn. 18 / FR p. 15",
+      "quote_de": "… Hochdosis-Grippeimpfstoff vorzuziehen …",
+      "quote_fr": "… il faut privilégier l'utilisation d'un vaccin antigrippal à dose élevée.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": false
+    },
+    "dt_booster": {
+      "doc": "plan",
+      "page": "DE S. 14–15 / FR p. 14–15",
+      "quote_de": "Auffrischimpfung gegen Diphtherie, Tetanus und Pertussis im Alter von 25 Jahren … (weitere dT-Auffrischimpfungen mit 45 und 65 Jahren, danach alle 10 Jahre)",
+      "quote_fr": "… à un intervalle de 10 ans entre deux vaccinations dT à l'âge de 16–24 ans et de 20 ans à l'âge de 25–64 ans. … un rappel est recommandé à 65 ans, puis une dose tous les 10 ans.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": false
+    },
+    "pneumo_65": {
+      "doc": "plan",
+      "page": "DE S. 8 / FR p. 15–16",
+      "quote_de": "PCV20 oder PCV21 werden als gleichwertige Impfstoffoptionen empfohlen.",
+      "quote_fr": "Le PCV20 et le PCV21 sont considérés comme options vaccinales équivalentes. … 1 dose de PCV20 ou de PCV21 (options équivalentes)",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": false
+    },
+    "zoster_65": {
+      "doc": "plan",
+      "page": "DE S. 15 / FR p. 15",
+      "quote_de": "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren … 2 Dosen des adjuvantierten Subunit-Impfstoffs (0 und 2 Monate).",
+      "quote_fr": "2 doses du vaccin sous-unitaire adjuvanté (Shingrix®) aux temps 0 et 2 mois.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": false
+    },
+    "scope_adults": {
+      "doc": "plan",
+      "page": "DE/FR Tabelle 1 / Tableau 1, S./p. 6",
+      "quote_de": "Basis- und ergänzende Impfungen nach Alter – siehe Tabelle 1 des Impfplans.",
+      "quote_fr": "Vaccinations de base et complémentaires selon l'âge – voir tableau 1 du plan de vaccination.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": true
+    },
+    "covid_65": {
+      "doc": "plan",
+      "page": "DE S. 6, 16 / FR p. 6, 16",
+      "quote_de": "Covid-19: jährliche ergänzende Impfung ab 65 Jahren, im Herbst/Winter (idealerweise Mitte Oktober bis Dezember), frühestens 6 Monate nach der letzten Dosis oder einer bestätigten Infektion.",
+      "quote_fr": "La vaccination contre le COVID-19 est recommandée en automne/hiver (idéalement entre mi-octobre et décembre) … au plus tôt six mois après la dernière dose contre le COVID 19 ou une infection confirmée au SARS-CoV-2",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": false
+    },
+    "covid_risk": {
+      "doc": "plan",
+      "page": "DE/FR Kap./chap. 3.1k, S./p. 29–30",
+      "quote_de": "Covid-19-Impfempfehlung für Risikogruppen unter 65: siehe Impfplan Kapitel 3.1k.",
+      "quote_fr": "Recommandation COVID-19 pour les groupes à risque de moins de 65 ans : voir chapitre 3.1k du plan.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": true
+    },
+    "tbe": {
+      "doc": "tbe_page",
+      "page": null,
+      "quote_de": "Diese ist für alle Personen empfohlen … (ganze Schweiz ausser dem Kanton Tessin) … wird alle 10 Jahre eine Auffrischimpfung empfohlen",
+      "quote_fr": "Celui-ci est recommandé pour toutes les personnes, généralement dès l'âge de 3 ans … (toute la Suisse excepté le canton du Tessin). La vaccination complète nécessite 3 injections. Un rappel est recommandé tous les 10 ans lorsque le risque d’exposition aux tiques persiste.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": false
+    },
+    "tbe_series": {
+      "doc": "tbe_page",
+      "page": null,
+      "quote_de": "Die Grundimmunisierung umfasst 3 Injektionen; die ersten zwei in der Regel im Abstand von einem Monat.",
+      "quote_fr": "La vaccination complète nécessite 3 injections.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": false
+    },
+    "zoster_risk": {
+      "doc": "plan",
+      "page": "DE/FR Kap./chap. 3.1d, S./p. 24",
+      "quote_de": "Herpes-Zoster-Impfung für Risikogruppen (z. B. Immunsuppression) unter 65: siehe Impfplan Kapitel 3.1d.",
+      "quote_fr": "Vaccination contre le zona pour groupes à risque (p. ex. immunosuppression) de moins de 65 ans : voir chapitre 3.1d du plan.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": true
+    },
+    "zoster_after_live": {
+      "doc": "plan",
+      "page": "FR p. 15",
+      "quote_de": "Gilt auch für Personen, die früher den Lebendimpfstoff (Zostavax) erhalten haben.",
+      "quote_fr": "Ce principe s'applique aussi aux personnes qui ont reçu précédemment le vaccin à virus vivant atténué (Zostavax®).",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": false
+    },
+    "pneumo_prior": {
+      "doc": "plan",
+      "page": "FR p. 16",
+      "quote_de": "Nach PCV13 oder nur PPV23 (vor ≥12 Monaten): 1 Dosis PCV20 oder PCV21; nach PCV15 (vor ≥1 Jahr): 1 Dosis PCV21.",
+      "quote_fr": "Depuis 2014, le vaccin polysaccharidique 23-valent (PPV23) n'est plus recommandé … (il y a ≥12 mois): 1 dose d'un PCV de valence supérieure",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": false
+    },
+    "pneumo_risk": {
+      "doc": "plan",
+      "page": "DE/FR Kap./chap. 3.1",
+      "quote_de": "Pneumokokken-Impfung für Risikogruppen unter 65: siehe Impfplan Kapitel 3.1.",
+      "quote_fr": "Vaccination contre les pneumocoques pour groupes à risque de moins de 65 ans : voir chapitre 3.1 du plan.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": true
+    }
+  },
+  "tbe_page": {
+    "publisher": "BAG / OFSP",
+    "title_de": "Frühsommer-Meningoenzephalitis (FSME)",
+    "title_fr": "Méningo-encéphalite à tiques (FSME)",
+    "version_de": "Webseite ohne Stand-Datum; verlinkte Empfehlungen Stand Juli 2024",
+    "version_fr": "Page web sans date; recommandations liées état juillet 2024",
+    "url_de": "https://www.bag.admin.ch/de/fruehsommer-meningoenzephalitis-fsme",
+    "url_fr": "https://www.bag.admin.ch/fr/meningo-encephalite-a-tiques-fsme",
+    "accessed": "2026-12-04"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "entries": [
+    {
+      "row": 1,
+      "section": "Grippe",
+      "vaccine_text": "Vaxigrip Tetra",
+      "date_text": "19.10.22",
+      "dose_text": null,
+      "batch_text": null,
+      "confidence_vaccine": 0.7,
+      "confidence_date": 0.8,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    },
+    {
+      "row": 2,
+      "section": "Grippe",
+      "vaccine_text": "Grippe",
+      "date_text": "8.11.23",
+      "dose_text": null,
+      "batch_text": null,
+      "confidence_vaccine": 0.7,
+      "confidence_date": 0.7,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    },
+    {
+      "row": 3,
+      "section": "Grippe",
+      "vaccine_text": null,
+      "date_text": null,
+      "dose_text": null,
+      "batch_text": null,
+      "confidence_vaccine": 0.1,
+      "confidence_date": 0.2,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    },
+    {
+      "row": 4,
+      "section": "Pneumokokken",
+      "vaccine_text": "Pneumokokken",
+      "date_text": "2017",
+      "dose_text": null,
+      "batch_text": null,
+      "confidence_vaccine": 0.75,
+      "confidence_date": 0.7,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    }
+  ],
+  "unreadable_notes": "Row 3 illegible (date and product)"
+}

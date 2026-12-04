@@ -1,0 +1,307 @@
+"""Explicit, deterministic rules for the 6 core vaccines of the GSK case.
+
+No language model is involved here. Every rule:
+  * returns one status: up_to_date | booster_due | catch_up | info_missing | not_indicated
+  * lists its calculation as steps (codes + numbers, rendered in DE/FR/IT/EN by the UI)
+  * cites one or more passages from sources.json
+  * asks for missing facts (follow_up) instead of guessing
+
+The output is language-neutral, so German and French users get identical results.
+Plug-in point for the shared rules engine: `evaluate(doses, person, ref)`.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+
+from . import vaccines as V
+
+UP_TO_DATE, BOOSTER_DUE, CATCH_UP, INFO_MISSING, NOT_INDICATED = (
+    "up_to_date", "booster_due", "catch_up", "info_missing", "not_indicated")
+
+CORE = ["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal"]
+
+
+@dataclass
+class Dose:
+    """One confirmed booklet entry (after the pharmacist's review)."""
+    date: date
+    antigens: list[str]
+    name: str = ""
+    date_precision: str = "day"  # day | month | year
+
+
+@dataclass
+class Person:
+    birth_date: date
+    # tri-state facts: True / False / None (= unknown -> rule asks)
+    pregnant: bool | None = None
+    chronic_condition: bool | None = None      # chronic disease or immunosuppression
+    close_contact_risk: bool | None = None     # lives/works with people at risk
+    tick_exposure: bool | None = None          # outdoors in a risk area (all CH except TI)
+    covid_infection_6m: bool | None = None     # confirmed infection in the last 6 months
+    canton: str | None = None
+
+
+@dataclass
+class Result:
+    vaccine: str
+    status: str
+    next_due: date | None = None
+    steps: list[dict] = field(default_factory=list)
+    citations: list[str] = field(default_factory=list)
+    follow_up: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    doses_found: list[dict] = field(default_factory=list)
+
+    def step(self, code: str, **params):
+        self.steps.append({"code": code, **{k: (v.isoformat() if isinstance(v, date) else v) for k, v in params.items()}})
+
+    def to_dict(self):
+        return {
+            "vaccine": self.vaccine, "status": self.status,
+            "next_due": self.next_due.isoformat() if self.next_due else None,
+            "steps": self.steps, "citations": self.citations, "follow_up": self.follow_up,
+            "notes": self.notes, "doses_found": self.doses_found,
+        }
+
+
+# ---------- date helpers (no external deps) ----------
+def add_years(d: date, years: int) -> date:
+    try:
+        return d.replace(year=d.year + years)
+    except ValueError:  # 29 Feb
+        return d.replace(year=d.year + years, day=28)
+
+
+def add_months(d: date, months: int) -> date:
+    m = d.month - 1 + months
+    y, m = d.year + m // 12, m % 12 + 1
+    for day in (d.day, 30, 29, 28):
+        try:
+            return date(y, m, day)
+        except ValueError:
+            continue
+    raise ValueError(d)
+
+
+def age_on(birth: date, ref: date) -> int:
+    return ref.year - birth.year - ((ref.month, ref.day) < (birth.month, birth.day))
+
+
+def season_start(ref: date) -> date:
+    """Flu/Covid season = 1 Aug .. 31 Jul (recommended window starts mid-October)."""
+    return date(ref.year if ref.month >= 8 else ref.year - 1, 8, 1)
+
+
+def _doses(doses: list[Dose], *antigens: str) -> list[Dose]:
+    return sorted([d for d in doses if any(a in d.antigens for a in antigens)], key=lambda d: d.date)
+
+
+def _found(r: Result, ds: list[Dose]):
+    r.doses_found = [{"date": d.date.isoformat(), "name": d.name, "precision": d.date_precision} for d in ds]
+    for d in ds:
+        if d.date_precision != "day":
+            r.step("date_imprecise", name=d.name, date=d.date, precision=d.date_precision)
+
+
+# ---------- rules ----------
+def rule_influenza(doses, p: Person, ref: date) -> Result:
+    r = Result("influenza", INFO_MISSING, citations=["flu_groups", "flu_timing"])
+    ds = _doses(doses, V.FLU); _found(r, ds)
+    age = age_on(p.birth_date, ref)
+    s0 = season_start(ref)
+    r.step("age", age=age)
+    groups, unknown = [], []
+    if age >= 65: groups.append("age_65")
+    for key, val in (("pregnant", p.pregnant), ("chronic_condition", p.chronic_condition),
+                     ("close_contact_risk", p.close_contact_risk)):
+        if val: groups.append(key)
+        elif val is None: unknown.append(key)
+    if "close_contact_risk" in groups: r.citations.append("flu_contacts")
+    r.step("flu_groups", groups=groups or ["none"])
+    this_season = [d for d in ds if d.date >= s0]
+    r.step("season", season_start=s0, last=ds[-1].date if ds else None)
+    window_open = date(s0.year, 10, 15)
+    if this_season:
+        r.status, r.next_due = UP_TO_DATE, date(s0.year + 1, 10, 15)
+        r.step("flu_done_this_season", date=this_season[-1].date, next=r.next_due)
+    elif groups:
+        r.status = BOOSTER_DUE
+        r.next_due = max(ref, window_open)
+        r.step("flu_due", window_start=window_open)
+    elif unknown and age < 65:
+        r.status = INFO_MISSING
+        r.follow_up = unknown
+        r.step("flu_need_facts")
+    else:
+        r.status = NOT_INDICATED
+        r.step("flu_no_group")
+    if age >= 75 or (age >= 65 and p.chronic_condition):
+        r.notes.append("flu_high_dose"); r.citations.append("flu_high_dose")
+    return r
+
+
+def rule_covid(doses, p: Person, ref: date) -> Result:
+    r = Result("covid19", INFO_MISSING, citations=["covid_65"])
+    ds = _doses(doses, V.COVID); _found(r, ds)
+    age = age_on(p.birth_date, ref)
+    r.step("age", age=age)
+    if age < 65:
+        if p.chronic_condition is False:
+            r.status = NOT_INDICATED; r.step("covid_under65_no_risk")
+        else:
+            r.status = INFO_MISSING; r.citations = ["covid_risk"]; r.step("covid_under65_risk_check")
+            if p.chronic_condition is None: r.follow_up.append("chronic_condition")
+        return r
+    s0 = season_start(ref)
+    window_open = date(s0.year, 10, 15)
+    earliest = window_open
+    if ds:
+        six = add_months(ds[-1].date, 6)
+        r.step("covid_six_months", last=ds[-1].date, earliest=six)
+        earliest = max(earliest, six)
+    else:
+        r.step("covid_no_dose_found")
+    if p.covid_infection_6m is None:
+        r.follow_up.append("covid_infection_6m")
+    elif p.covid_infection_6m:
+        r.notes.append("covid_recent_infection")
+    if ds and ds[-1].date >= s0:
+        r.status, r.next_due = UP_TO_DATE, max(date(s0.year + 1, 10, 15), add_months(ds[-1].date, 6))
+        r.step("covid_done_this_season", date=ds[-1].date, next=r.next_due)
+    else:
+        r.status, r.next_due = BOOSTER_DUE, max(earliest, ref) if ref >= earliest else earliest
+        r.step("covid_due", earliest=earliest)
+    return r
+
+
+def rule_tbe(doses, p: Person, ref: date) -> Result:
+    r = Result("tbe", INFO_MISSING, citations=["tbe"])
+    ds = _doses(doses, V.TBE); _found(r, ds)
+    r.step("tbe_doses", n=len(ds))
+    if p.canton and p.canton.upper() == "TI":
+        r.notes.append("tbe_ticino")
+    if p.tick_exposure is None:
+        r.follow_up.append("tick_exposure"); r.step("tbe_need_exposure")
+        r.status = INFO_MISSING
+        return r
+    if p.tick_exposure is False:
+        r.status = NOT_INDICATED; r.step("tbe_no_exposure"); return r
+    if len(ds) == 0:
+        r.status, r.next_due = CATCH_UP, ref
+        r.step("tbe_start_series"); r.citations.append("tbe_series")
+    elif len(ds) == 1:
+        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[0].date, 1))
+        r.step("tbe_dose2", prev=ds[0].date, due=r.next_due); r.citations.append("tbe_series")
+    elif len(ds) == 2:
+        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[1].date, 5))
+        r.step("tbe_dose3", prev=ds[1].date, due=r.next_due); r.notes.append("tbe_dose3_product"); r.citations.append("tbe_series")
+    else:
+        nd = add_years(ds[-1].date, 10)
+        r.next_due = nd
+        r.status = BOOSTER_DUE if ref >= nd else UP_TO_DATE
+        r.step("tbe_booster", last=ds[-1].date, due=nd)
+    return r
+
+
+def rule_zoster(doses, p: Person, ref: date) -> Result:
+    r = Result("zoster", INFO_MISSING, citations=["zoster_65"])
+    ds = _doses(doses, V.ZOSTER_RZV); _found(r, ds)
+    live = _doses(doses, V.ZOSTER_LIVE)
+    age = age_on(p.birth_date, ref)
+    r.step("age", age=age)
+    if age < 65:
+        if p.chronic_condition is False:
+            r.status = NOT_INDICATED; r.step("zoster_under65")
+        else:
+            r.status = INFO_MISSING; r.citations = ["zoster_risk"]; r.step("zoster_under65_risk_check")
+            if p.chronic_condition is None: r.follow_up.append("chronic_condition")
+        return r
+    if live:
+        r.step("zoster_live_not_counted", date=live[-1].date); r.citations.append("zoster_after_live")
+    if p.chronic_condition:
+        r.notes.append("zoster_immunosuppression_doctor")
+    if len(ds) >= 2:
+        r.status = UP_TO_DATE; r.step("zoster_complete", n=len(ds))
+    elif len(ds) == 1:
+        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[0].date, 2))
+        r.step("zoster_dose2", prev=ds[0].date, due=r.next_due)
+    else:
+        earliest = add_months(live[-1].date, 2) if live else ref
+        r.status, r.next_due = CATCH_UP, max(ref, earliest)
+        r.step("zoster_start")
+    return r
+
+
+def rule_dt(doses, p: Person, ref: date) -> Result:
+    """Booster ages 25 (dTpa), 45, 65, then every 10 years; interval 10y if the
+    last dose was given at 16-24, 20y at 25-64, 10y from 65.
+    Milestone ages are applied when they come >= 10 years after the last dose."""
+    r = Result("dt", INFO_MISSING, citations=["dt_booster"])
+    ds = _doses(doses, V.T, V.D); _found(r, ds)
+    age = age_on(p.birth_date, ref)
+    r.step("age", age=age)
+    if not ds:
+        r.status = INFO_MISSING; r.step("dt_none_found"); return r
+    last = ds[-1].date
+    age_last = age_on(p.birth_date, last)
+    interval = 10 if age_last < 25 else 20 if age_last < 65 else 10
+    nd = add_years(last, interval)
+    r.step("dt_interval", last=last, age_at_last=age_last, years=interval, due=nd)
+    for m in (25, 45, 65):
+        md = add_years(p.birth_date, m)
+        if age_last < m and md < nd and md >= add_years(last, 10):
+            nd = md
+            r.step("dt_milestone", milestone=m, due=md)
+            break
+    r.next_due = nd
+    r.status = BOOSTER_DUE if ref >= nd else UP_TO_DATE
+    r.step("dt_result", due=nd)
+    if r.status == BOOSTER_DUE and 25 <= age_on(p.birth_date, nd) <= 29:
+        r.notes.append("dt_pertussis_25")
+    return r
+
+
+def rule_pneumo(doses, p: Person, ref: date) -> Result:
+    r = Result("pneumococcal", INFO_MISSING, citations=["pneumo_65"])
+    ds = _doses(doses, V.PCV13, V.PCV15, V.PCV20, V.PCV21, V.PPSV23); _found(r, ds)
+    age = age_on(p.birth_date, ref)
+    r.step("age", age=age)
+    if age < 65:
+        if p.chronic_condition is False:
+            r.status = NOT_INDICATED; r.step("pneumo_under65")
+        else:
+            r.status = INFO_MISSING; r.citations = ["pneumo_risk"]; r.step("pneumo_under65_risk_check")
+            if p.chronic_condition is None: r.follow_up.append("chronic_condition")
+        return r
+    high = [d for d in ds if V.PCV20 in d.antigens or V.PCV21 in d.antigens]
+    if high:
+        r.status = UP_TO_DATE; r.step("pneumo_high_valency", date=high[-1].date); return r
+    generic = [d for d in ds if d.name in ("Pneumokokken", "Pneumocoques")]
+    if generic:
+        r.status = INFO_MISSING; r.step("pneumo_type_unknown"); r.citations.append("pneumo_prior"); return r
+    if not ds:
+        r.status, r.next_due = CATCH_UP, ref; r.step("pneumo_none"); return r
+    last = ds[-1]
+    wait = add_months(last.date, 12)
+    r.citations.append("pneumo_prior")
+    kind = "pcv15" if V.PCV15 in last.antigens else "pcv13" if V.PCV13 in last.antigens else "ppsv23"
+    r.status, r.next_due = CATCH_UP, max(ref, wait)
+    r.step("pneumo_after_older", kind=kind, last=last.date, earliest=wait,
+           options="PCV21" if kind == "pcv15" else "PCV20/PCV21")
+    return r
+
+
+RULES = {"influenza": rule_influenza, "covid19": rule_covid, "tbe": rule_tbe,
+         "zoster": rule_zoster, "dt": rule_dt, "pneumococcal": rule_pneumo}
+
+
+def evaluate(doses: list[Dose], person: Person, ref: date | None = None) -> dict:
+    ref = ref or date.today()
+    age = age_on(person.birth_date, ref)
+    if age < 16:
+        return {"ref_date": ref.isoformat(), "age": age, "out_of_scope": "under_16",
+                "results": [], "citations_used": ["scope_adults"]}
+    results = [RULES[k](doses, person, ref).to_dict() for k in CORE]
+    return {"ref_date": ref.isoformat(), "age": age, "out_of_scope": None, "results": results}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booklet reader</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-t="title"></h1>
+    <div class="sub" data-t="subtitle"></div>
+  </div>
+  <div class="right">
+    <span id="health" class="chip"></span>
+    <select id="lang"><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="en">EN</option></select>
+    <button id="clear" class="ghost" data-t="clear"></button>
+  </div>
+</header>
+
+<main>
+  <section id="s1">
+    <h2 data-t="step1"></h2>
+    <div class="row">
+      <input type="file" id="file" accept="image/*" capture="environment">
+      <button id="read" data-t="read" disabled></button>
+      <button id="manual" class="ghost" data-t="manual"></button>
+      <label class="small"><input type="checkbox" id="demo"> <span data-t="demo"></span></label>
+    </div>
+    <div id="progress" class="hidden"><span class="spinner"></span> <span data-t="reading"></span> <b id="elapsed">0</b><span data-t="seconds"></span></div>
+    <div id="error" class="error hidden"></div>
+  </section>
+
+  <section id="s2" class="hidden">
+    <h2 data-t="step2"></h2>
+    <p class="hint" data-t="review_hint"></p>
+    <div class="review">
+      <div class="photo"><img id="preview" alt=""></div>
+      <div class="tablewrap">
+        <table id="entries">
+          <thead><tr>
+            <th data-t="col_written"></th><th data-t="col_recognised"></th><th data-t="col_date_written"></th>
+            <th data-t="col_date"></th><th data-t="col_dose"></th><th data-t="col_batch"></th>
+            <th data-t="col_conf"></th><th data-t="col_ok"></th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <button id="addrow" class="ghost" data-t="add_row"></button>
+        <div class="meta" id="modelmeta"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s3" class="hidden">
+    <h2 data-t="step3"></h2>
+    <div class="grid">
+      <label><span data-t="birth"></span><input type="date" id="birth"></label>
+      <label><span data-t="canton"></span><select id="canton"></select></label>
+      <label><span data-t="ref_date"></span><input type="date" id="refdate"></label>
+    </div>
+    <div id="facts" class="facts"></div>
+    <button id="check" data-t="check"></button>
+    <div id="checkerr" class="error hidden"></div>
+  </section>
+
+  <section id="s4" class="hidden">
+    <h2 data-t="step4"></h2>
+    <div id="results"></div>
+    <div id="extra"></div>
+    <p class="disclaimer" data-t="disclaimer"></p>
+  </section>
+</main>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

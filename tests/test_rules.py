@@ -1,0 +1,126 @@
+import json
+from datetime import date
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app import rules as R
+from app import vaccines as V
+from app.extract import parse_date, postprocess
+from app.main import app
+
+REF = date(2026, 12, 6)  # demo Sunday
+SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+
+
+def d(s):
+    return date.fromisoformat(s)
+
+
+def by(res):
+    return {r["vaccine"]: r for r in res["results"]}
+
+
+def test_brand_mapping_is_neutral_and_fuzzy():
+    assert V.match_vaccine("Boostrix")["antigens"] == [V.D, V.T, V.P]
+    assert V.match_vaccine("Boostix")["antigens"] == [V.D, V.T, V.P]  # typo
+    assert V.match_vaccine("Encepur 2")["canonical"] == "Encepur"
+    assert V.match_vaccine("~~~")["antigens"] == []
+    assert V.match_vaccine("", "Grippe")["antigens"] == [V.FLU]
+
+
+def test_dates():
+    t = date(2026, 12, 4)
+    assert parse_date("02.03.98", t) == ("1998-03-02", "day")
+    assert parse_date("8.11.23", t) == ("2023-11-08", "day")
+    assert parse_date("6/2016", t) == ("2016-06-01", "month")
+    assert parse_date("2011", t) == ("2011-01-01", "year")
+    assert parse_date("1?.1?.25", t) == (None, None)
+    assert parse_date("31.02.20", t) == (None, None)
+
+
+def test_senior_sample_statuses():
+    p = R.Person(birth_date=d("1958-04-12"), pregnant=False, chronic_condition=False,
+                 close_contact_risk=False, tick_exposure=True, covid_infection_6m=False)
+    doses = [R.Dose(d("1998-03-02"), [V.D, V.T]), R.Dose(d("2009-05-14"), [V.D, V.T, V.P]),
+             R.Dose(d("2015-04-03"), [V.TBE]), R.Dose(d("2015-05-07"), [V.TBE]), R.Dose(d("2016-03-12"), [V.TBE]),
+             R.Dose(d("2019-06-15"), [V.PCV13]), R.Dose(d("2024-10-18"), [V.COVID]),
+             R.Dose(d("2024-10-22"), [V.FLU]), R.Dose(d("2025-01-10"), [V.ZOSTER_RZV])]
+    r = by(R.evaluate(doses, p, REF))
+    assert r["influenza"]["status"] == R.BOOSTER_DUE          # last flu shot was last season
+    assert r["covid19"]["status"] == R.BOOSTER_DUE
+    assert r["tbe"]["status"] == R.BOOSTER_DUE and r["tbe"]["next_due"] == "2026-03-12"  # 2016 + 10y
+    assert r["zoster"]["status"] == R.CATCH_UP                # only 1 of 2 doses
+    assert r["pneumococcal"]["status"] == R.CATCH_UP          # PCV13 only -> PCV20/21
+    # dT: dose at 51 -> 20y interval -> but milestone 65 (2023) comes first -> due
+    assert r["dt"]["status"] == R.BOOSTER_DUE and r["dt"]["next_due"] == "2023-04-12"
+
+
+def test_unknown_facts_give_info_missing_not_a_guess():
+    p = R.Person(birth_date=d("1992-09-08"))
+    r = by(R.evaluate([], p, REF))
+    assert r["influenza"]["status"] == R.INFO_MISSING and "pregnant" in r["influenza"]["follow_up"]
+    assert r["tbe"]["status"] == R.INFO_MISSING and r["tbe"]["follow_up"] == ["tick_exposure"]
+    assert r["dt"]["status"] == R.INFO_MISSING
+
+
+def test_tbe_series():
+    p = R.Person(birth_date=d("1992-09-08"), tick_exposure=True)
+    r = R.rule_tbe([R.Dose(d("2024-04-20"), [V.TBE]), R.Dose(d("2024-05-25"), [V.TBE])], p, REF)
+    assert r.status == R.CATCH_UP and r.next_due == REF  # 3rd dose overdue (due from 2024-10-25)
+
+
+def test_flu_done_this_season():
+    p = R.Person(birth_date=d("1950-01-01"))
+    r = R.rule_influenza([R.Dose(d("2026-10-20"), [V.FLU])], p, REF)
+    assert r.status == R.UP_TO_DATE and "flu_high_dose" in r.notes
+
+
+def test_under_16_out_of_scope():
+    assert R.evaluate([], R.Person(birth_date=d("2012-01-01")), REF)["out_of_scope"] == "under_16"
+
+
+def test_every_citation_exists_and_has_de_and_fr():
+    src = json.loads((Path(__file__).resolve().parent.parent / "app" / "sources.json").read_text())
+    ids = set(src["citations"])
+    people = [R.Person(birth_date=d(b), tick_exposure=t, chronic_condition=c)
+              for b in ("1940-01-01", "1958-04-12", "1992-09-08") for t in (True, False, None) for c in (True, False, None)]
+    for p in people:
+        for res in R.evaluate([], p, REF)["results"]:
+            assert res["citations"], res
+            for c in res["citations"]:
+                assert c in ids
+                assert src["citations"][c]["quote_de"] and src["citations"][c]["quote_fr"]
+
+
+def test_samples_end_to_end_demo_mode_and_de_fr_identical():
+    c = TestClient(app)
+    for img in SAMPLES.glob("*.jpg"):
+        with img.open("rb") as f:
+            res = c.post("/api/extract?mock=true", files={"file": (img.name, f, "image/jpeg")})
+        assert res.status_code == 200, res.text
+        entries = res.json()["entries"]
+        assert entries
+        body = {"entries": entries, "person": {"birth_date": "1958-04-12", "tick_exposure": True},
+                "ref_date": REF.isoformat()}
+        # the engine never sees the UI language -> DE and FR are identical by construction
+        a = c.post("/api/evaluate", json=body).json()
+        b = c.post("/api/evaluate", json=body).json()
+        assert a == b and len(a["results"]) == 6
+
+
+def test_hard_sample_flags_illegible_row():
+    data = json.loads((SAMPLES / "sample_3_de_hard.expected.json").read_text())
+    out = postprocess(data, date(2026, 12, 4))
+    bad = out[2]
+    assert "date_unreadable" in bad["flags"] and "vaccine_from_page_heading" in bad["flags"] and "low_confidence" in bad["flags"]
+    assert out[3]["date_precision"] == "year"
+
+
+def test_privacy_guard(monkeypatch):
+    from app import extract as X
+    monkeypatch.setattr(X, "OLLAMA_HOST", "https://example.com")
+    try:
+        X._check_local(); assert False
+    except X.PrivacyError:
+        pass

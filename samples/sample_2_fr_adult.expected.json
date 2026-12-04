@@ -1,0 +1,65 @@
+{
+  "entries": [
+    {
+      "row": 1,
+      "section": null,
+      "vaccine_text": "Revaxis",
+      "date_text": "11.10.2007",
+      "dose_text": null,
+      "batch_text": null,
+      "confidence_vaccine": 0.8,
+      "confidence_date": 0.85,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    },
+    {
+      "row": 2,
+      "section": null,
+      "vaccine_text": "dT rappel",
+      "date_text": "6/2016",
+      "dose_text": null,
+      "batch_text": null,
+      "confidence_vaccine": 0.95,
+      "confidence_date": 0.7,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    },
+    {
+      "row": 3,
+      "section": null,
+      "vaccine_text": "Encepur",
+      "date_text": "20.04.24",
+      "dose_text": "1",
+      "batch_text": "EN55021",
+      "confidence_vaccine": 0.95,
+      "confidence_date": 0.95,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.8
+    },
+    {
+      "row": 4,
+      "section": null,
+      "vaccine_text": "Encepur",
+      "date_text": "25.05.24",
+      "dose_text": "2",
+      "batch_text": null,
+      "confidence_vaccine": 0.75,
+      "confidence_date": 0.8,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    },
+    {
+      "row": 5,
+      "section": null,
+      "vaccine_text": "Gardasil",
+      "date_text": "2011",
+      "dose_text": null,
+      "batch_text": null,
+      "confidence_vaccine": 0.95,
+      "confidence_date": 0.8,
+      "confidence_dose": 0.8,
+      "confidence_batch": 0.3
+    }
+  ],
+  "unreadable_notes": null
+}
