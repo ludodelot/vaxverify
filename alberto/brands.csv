@@ -1,0 +1,51 @@
+brand,diseases_covered,vaccine_type_active_substance,in_scope_vaccine,status_in_CH,source_url,date_accessed,note
+Vaxigrip Tetra,Influenza,quadrivalent inactivated split virus (2 A + 2 B strains),influenza,authorised (check season),https://www.bag.admin.ch/dam/de/sd-web/ROjGfpexE5Pp/de_BAG_Bulletin_36-25_RSV_bf.pdf,04.12.2026,Named in BAG Bulletin 36/25 flu vaccine list
+Vaxigrip,Influenza,inactivated split virus (trivalent from 2025/26),influenza,authorised (check),https://www.swissmedicinfo.ch,—,Seen in booklet B2 (Grippe 2025/26)
+Fluarix Tetra,Influenza,quadrivalent inactivated split virus,influenza,authorised (check season),https://www.bag.admin.ch/dam/de/sd-web/ROjGfpexE5Pp/de_BAG_Bulletin_36-25_RSV_bf.pdf,04.12.2026,Named in BAG Bulletin 36/25
+Fluarix,Influenza,inactivated split virus,influenza,older / check,https://www.swissmedicinfo.ch,—,Older name likely in booklets
+Influvac Tetra,Influenza,quadrivalent inactivated surface antigen (subunit),influenza,authorised (check season),https://www.bag.admin.ch/dam/de/sd-web/ROjGfpexE5Pp/de_BAG_Bulletin_36-25_RSV_bf.pdf,04.12.2026,Named in BAG Bulletin 36/25
+Influvac,Influenza,"inactivated surface antigen (subunit), season 2026/27",influenza,authorised,https://compendium.ch/de/product/1647268-influvac-inj-susp-2026-27,04.12.2026,Compendium: Influvac Inj Susp 2026/27
+Flucelvax Tetra,Influenza,"quadrivalent inactivated, cell-culture derived",influenza,authorised,https://www.bag.admin.ch/dam/de/sd-web/LXfrxUcFInPi/FLUCELVAX%20TETRA%20(Grippe-Impfung)%20Limitations%C3%A4nderung%2001.04.2026.pdf,04.12.2026,BAG SL limitation change 01.04.2026
+Efluelda / Efluelda TIV,Influenza,"high-dose inactivated split virus (60 µg HA per strain), adults 65+",influenza,authorised,https://compendium.ch/product/1656901-efluelda-tiv-inj-susp-2026-2027,04.12.2026,High-dose; seen in booklet B3
+Fluad,Influenza,"adjuvanted (MF59) inactivated subunit, older adults",influenza,older / check,https://www.swissmedicinfo.ch,—,Possible in older booklets
+Inflexal V,Influenza,virosomal inactivated,influenza,discontinued (check),https://www.swissmedicinfo.ch,—,Historical Swiss brand
+Mutagrip,Influenza,inactivated split virus,influenza,discontinued (check),https://www.swissmedicinfo.ch,—,Historical
+Agrippal,Influenza,inactivated subunit,influenza,discontinued (check),https://www.swissmedicinfo.ch,—,Historical
+Comirnaty (incl. variant-adapted e.g. LP.8.1),COVID-19,mRNA (tozinameran / variant-adapted),covid19,authorised,https://www.swissmedicinfo.ch,—,Named in Impfplan 2026 p.30 (pack D01); seen in B1 B3
+Spikevax (incl. variant-adapted),COVID-19,mRNA (elasomeran / variant-adapted),covid19,authorised (check),https://www.swissmedicinfo.ch,—,Seen in B2 B4; named in RSV bulletin p.11 (pack D05)
+Nuvaxovid,COVID-19,"recombinant spike protein, adjuvanted",covid19,check,https://www.swissmedicinfo.ch,—,
+COVID-19 Vaccine Janssen / Jcovden,COVID-19,adenovirus vector (Ad26),covid19,historical (check),https://www.swissmedicinfo.ch,—,May appear in 2021-22 entries
+Encepur N,TBE (FSME),inactivated TBE virus,tbe,authorised (check),https://www.swissmedicinfo.ch,—,Seen in B3 B4; also Encepur N Kinder
+FSME-Immun 0.5 ml (Erwachsene) / FSME-Immun Junior,TBE (FSME),inactivated TBE virus,tbe,authorised (check),https://www.swissmedicinfo.ch,—,Seen in B1 B3
+Shingrix,Herpes zoster,"recombinant gE subunit, adjuvanted (AS01B), non-live",zoster,authorised,https://www.swissmedicinfo.ch,—,Named in Impfplan p.15 (pack D01); only vaccine reimbursed (KLV 4.17)
+Zostavax,Herpes zoster,live attenuated VZV,zoster,discontinued (check),https://www.swissmedicinfo.ch,—,Named in Impfplan p.15 as earlier live vaccine
+Boostrix,"Diphtheria, tetanus, pertussis",dTpa,dt,authorised,https://compendium.ch/mpro/mnr/9423/html/fr,04.12.2026,Seen in B1 B5
+Boostrix Polio,"Diphtheria, tetanus, pertussis, polio",dTpa-IPV,dt,authorised (check),https://www.swissmedicinfo.ch,—,Seen in B4
+Adacel,"Diphtheria, tetanus, pertussis",dTpa,dt,check,https://www.swissmedicinfo.ch,—,
+Adacel-Polio,"Diphtheria, tetanus, pertussis, polio",dTpa-IPV,dt,authorised,https://compendium.ch/de/product/1512801-adacel-polio-inj-susp-m-nadel,04.12.2026,
+Revaxis,"Diphtheria, tetanus, polio",dT-IPV,dt,authorised,https://compendium.ch/de/product/index/1617415-revaxis-susp-inj-av-1-aiguille,04.12.2026,Seen in B3
+Td-pur,"Tetanus, diphtheria",dT,dt,discontinued / unavailable (check),https://www.swissmedicinfo.ch,—,Seen in B2; Impfplan p.7: no dT vaccine available
+Ditanrix,"Diphtheria, tetanus",dT,dt,historical (check),https://www.swissmedicinfo.ch,—,
+Anatoxal Di Te / Te Anatoxal,"Diphtheria, tetanus / tetanus",dT / T,dt,historical (check),https://www.swissmedicinfo.ch,—,Older Swiss brands
+Infanrix hexa,"Diphtheria, tetanus, pertussis, polio, Hib, hepatitis B",DTPa-IPV-Hib-HBV (infants),dt,authorised (check),https://www.swissmedicinfo.ch,—,Seen in B5; counts as D/T/P/polio dose
+Infanrix DTPa-IPV / Infanrix-IPV,"Diphtheria, tetanus, pertussis, polio",DTPa-IPV (children),dt,check,https://www.swissmedicinfo.ch,—,Seen in B5
+Hexyon / Vaxelis,"Diphtheria, tetanus, pertussis, polio, Hib, hepatitis B",DTPa-IPV-Hib-HBV (infants),dt,check,https://www.swissmedicinfo.ch,—,
+Tetravac / Pentavac,"D, T, P, polio (± Hib)",DTPa-IPV (± Hib),dt,historical (check),https://www.swissmedicinfo.ch,—,
+DiTePer / DiTe / DTP (handwritten),"Diphtheria, tetanus, pertussis (whole-cell)",abbreviation not brand,dt,historical,—,—,Abbreviation in old booklets (B1 B4); 'Td' = tetanus-diphtheria adult
+Prevenar 20,Pneumococcal,20-valent conjugate (PCV20),pneumococcal,authorised,https://compendium.ch/product/1612983-prevenar-20-susp-inj/mpro,04.12.2026,
+Capvaxive,Pneumococcal,"21-valent conjugate (PCV21), adults 18+",pneumococcal,authorised,https://compendium.ch/news/28803,04.12.2026,
+Vaxneuvance,Pneumococcal,15-valent conjugate (PCV15),pneumococcal,authorised,https://compendium.ch/product/1534259-vaxneuvance-susp-inj/mpro,04.12.2026,Impfplan: no longer recommended for adults
+Prevenar 13,Pneumococcal,13-valent conjugate (PCV13),pneumococcal,older (check),https://www.infovac.ch/de/impfunge/nach-krankheiten-geordnet/pneumokokken,04.12.2026,
+Prevenar (7-valent),Pneumococcal,7-valent conjugate (PCV7),pneumococcal,historical,https://www.infovac.ch/de/impfunge/nach-krankheiten-geordnet/pneumokokken,—,Replaced 2011 per Infovac
+Pneumovax 23,Pneumococcal,"23-valent POLYSACCHARIDE (PPV23), not a conjugate",pneumococcal,not recommended since 2014,https://www.swissmedicinfo.ch,—,Seen in B3; counts as PPV23 (rule PN-03)
+Menveo,"Meningococcal A, C, W, Y",MenACWY conjugate (CRM197),meningococcal,authorised,https://compendium.ch/product/1209928-menveo-subst-seche-c-solv/mpro,04.12.2026,Seen in B5
+MenQuadfi,"Meningococcal A, C, W, Y",MenACWY conjugate (tetanus toxoid),meningococcal,authorised (check),https://www.infovac.ch/de/impfunge/nach-krankheiten-geordnet/meningokokken,04.12.2026,Named in Impfplan p.26
+Nimenrix,"Meningococcal A, C, W, Y",MenACWY conjugate (tetanus toxoid),meningococcal,check,https://www.swissmedicinfo.ch,—,
+Bexsero,Meningococcal B,4CMenB multicomponent recombinant,meningococcal,authorised,https://compendium.ch/product/1647799-bexsero-inj-susp-o-nadeln/mpro,04.12.2026,Seen in B5; licensed 2 months–24 years
+Mencevax ACWY,"Meningococcal A, C, W, Y",MenACWY POLYSACCHARIDE,meningococcal,historical,https://www.swissmedicinfo.ch,—,Seen in B4 (travel 2005)
+Menjugate / NeisVac-C / Meningitec,Meningococcal C,MenC conjugate,meningococcal,historical (check),https://www.swissmedicinfo.ch,—,Older childhood MenC
+Arexvy,RSV,"RSVPreF3 protein, adjuvanted (AS01E), adults",rsv,authorised,https://www.bag.admin.ch/de/bag-bulletin-2026-1-36,04.12.2026,Pack D05 p.10 (Table 5)
+Abrysvo,RSV,"bivalent RSVpreF protein, adults and pregnancy",rsv,authorised,https://www.bag.admin.ch/de/bag-bulletin-2026-1-36,04.12.2026,Pack D05 p.10 (Table 5)
+mResvia,RSV,"mRNA-1345, adults",rsv,authorised,https://www.bag.admin.ch/de/bag-bulletin-2026-1-36,04.12.2026,Pack D05 p.11 (Table 5)
+Beyfortus,RSV (infants),monoclonal antibody nirsevimab — NOT a vaccine,rsv,authorised,https://www.bag.admin.ch/de/bag-bulletin-2026-1-36,04.12.2026,Pack D05 p.10; infants only
+Enflonsia,RSV (infants),monoclonal antibody clesrovimab — NOT a vaccine,rsv,authorised,https://www.bag.admin.ch/de/bag-bulletin-2026-1-36,04.12.2026,Pack D05 p.10; infants only
