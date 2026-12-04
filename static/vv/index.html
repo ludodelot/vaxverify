@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VaxVerify · Prototyp</title>
+<link rel="icon" href="assets/brand/vaxverify-icon-navy.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main" data-t="rev_title">Zum Inhalt</a>
+
+<header class="topbar glass-brand" role="banner" id="topbar">
+  <div class="brand">
+    <img class="mark" src="assets/brand/vaxverify-mark-on-navy.svg" alt="" width="34" height="34">
+    <div class="brand-text">
+      <div class="brand-row">
+      <span class="brand-name"><span class="wm-vax">Vax</span><span class="wm-verify">Verify</span><span class="sr-only" data-t="app_title"></span></span>
+      <button type="button" class="demo-chip" id="btn-proto" aria-haspopup="dialog" aria-controls="dlg-proto"><span data-t="demo_chip"></span></button>
+      </div>
+      <span class="brand-sub"><svg class="ic ic-s" aria-hidden="true"><use href="#i-local-only"/></svg><span data-t="app_sub"></span></span>
+    </div>
+  </div>
+
+  <nav class="stepper" aria-labelledby="steps-label">
+    <span id="steps-label" class="sr-only" data-t="steps_label"></span>
+    <ol id="steps"></ol>
+  </nav>
+
+  <div class="top-actions">
+    <span id="svc" class="svc" role="status"></span>
+    <div class="seg lang" role="group" aria-labelledby="lang-label">
+      <span id="lang-label" class="sr-only" data-t="lang_label"></span>
+      <button type="button" data-lang="de" aria-pressed="true">DE</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="it" aria-pressed="false">IT</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button type="button" class="next-btn" id="btn-next" data-act="next-person" hidden><svg class="ic" aria-hidden="true"><use href="#i-clear-session"/></svg><span data-t="next_person"></span></button>
+    <button type="button" class="ask-btn" id="btn-ask" aria-expanded="false" aria-controls="assistant"><svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg><span data-t="as_open"></span></button>
+    <button type="button" class="icon-btn" id="btn-menu" aria-haspopup="dialog" aria-controls="dlg-menu">
+      <svg class="ic" aria-hidden="true"><use href="#i-transparency"/></svg><span class="sr-only" data-t="menu"></span>
+    </button>
+  </div>
+</header>
+
+
+
+<main id="main" tabindex="-1">
+  <!-- 1 · Capture -->
+  <section id="view-photo" class="view" aria-labelledby="h-photo"></section>
+  <!-- 2 · Review -->
+  <section id="view-review" class="view review" aria-labelledby="h-review" hidden>
+    <div class="stage" id="stage">
+      <div class="stage-viewport" id="viewport">
+        <div class="stage-canvas" id="canvas">
+          <img id="photo" src="assets/booklet-demo.jpg" width="1600" height="1100" alt="" draggable="false">
+          <svg id="overlay" viewBox="0 0 1600 1100" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="stage-chip glass-dark" id="stage-chip"></div>
+      <button type="button" class="stage-close glass-dark" id="stage-close" data-act="photo-close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only" data-t="close"></span></button>
+      <div class="stage-locate glass-dark" id="stage-locate" hidden></div>
+      <div class="stage-tools glass-dark" role="toolbar" aria-label="Foto" id="stage-tools">
+        <button type="button" class="tool" data-act="zoom-out"><svg class="ic" aria-hidden="true"><use href="#i-zoom-out"/></svg><span class="sr-only" data-t="zoom_out"></span></button>
+        <output class="zoom-val" id="zoom-val" aria-live="off">100 %</output>
+        <button type="button" class="tool" data-act="zoom-in"><svg class="ic" aria-hidden="true"><use href="#i-zoom-in"/></svg><span class="sr-only" data-t="zoom_in"></span></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button type="button" class="tool" data-act="fit"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg><span class="sr-only" data-t="fit"></span></button>
+        <button type="button" class="tool" data-act="rotate"><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg><span class="sr-only" data-t="rotate"></span></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button type="button" class="tool tool-text" data-act="regions" aria-pressed="true" id="btn-regions"><svg class="ic" aria-hidden="true"><use href="#i-locate-entry"/></svg><span data-t="regions_toggle"></span><span class="sim-tag" data-t="sim"></span></button>
+      </div>
+    </div>
+    <div class="ledger" id="ledger"></div>
+  </section>
+  <!-- 3 · Facts -->
+  <section id="view-facts" class="view facts" aria-labelledby="h-facts" hidden></section>
+  <!-- 4 · Results -->
+  <section id="view-results" class="view results" aria-labelledby="h-results" hidden></section>
+  <section id="view-ask" class="view" aria-labelledby="h-ask" hidden></section>
+  <section id="view-ops" class="view" aria-labelledby="h-ops" hidden></section>
+  <section id="view-quality" class="view" aria-labelledby="h-quality" hidden></section>
+</main>
+
+<footer class="foot">
+  <span data-t="disclaimer"></span>
+  <span class="foot-credit">VaxVerify · Prototyp für die GSK-Challenge · START Hack Zürich 2026 · fiktive Daten</span>
+</footer>
+
+<aside id="assistant" class="assistant" aria-labelledby="as-h" hidden>
+  <div class="as-head">
+    <div class="as-title"><svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg><h2 id="as-h" data-t="as_title"></h2><span class="sim-tag" data-t="as_sim"></span>
+      <button type="button" class="icon-btn" id="as-close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only" data-t="as_close"></span></button></div>
+    <p class="as-sub" data-t="as_sub"></p>
+  </div>
+  <ol class="as-log" id="as-log" aria-live="polite" aria-relevant="additions"></ol>
+  <div class="as-sugg" id="as-sugg" role="group"></div>
+  <form class="as-form" id="as-form" autocomplete="off">
+    <label for="as-input" class="sr-only" data-t="as_ph"></label>
+    <input id="as-input" class="input" type="text" enterkeyhint="send">
+    <button class="btn btn-primary as-send" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span class="sr-only" data-t="as_send"></span></button>
+  </form>
+  <p class="as-foot"><span class="sim-tag" data-t="as_backend"></span></p>
+</aside>
+
+<dialog id="dlg-demo" class="sheet" aria-labelledby="dlg-demo-h"><form method="dialog" class="sheet-in"><h2 id="dlg-demo-h" class="sheet-h" data-t="demo_title"></h2><div id="demo-list" class="demo-list"></div><div class="sheet-actions"><button class="btn" value="close" data-t="close"></button></div></form></dialog>
+<dialog id="dlg-handoff" class="sheet sheet-wide" aria-labelledby="dlg-handoff-h"><form method="dialog" class="sheet-in"><h2 id="dlg-handoff-h" class="sheet-h"></h2><pre id="handoff-text" class="handoff-text" tabindex="0"></pre><p class="muted" data-t="not_stored"></p><div class="sheet-actions"><button type="button" class="btn" id="btn-copy" data-t="copy"></button><button type="button" class="btn" id="btn-print" data-t="print"></button><button class="btn btn-primary" value="close" data-t="close"></button></div></form></dialog>
+<dialog id="dlg-patient" class="patient-view" aria-labelledby="pv-h"><div id="pv-body"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Menu -->
+<dialog id="dlg-menu" class="sheet" aria-labelledby="dlg-menu-h">
+  <form method="dialog" class="sheet-in">
+    <h2 id="dlg-menu-h" class="sheet-h" data-t="menu"></h2>
+    <label class="switch-row"><input type="checkbox" id="opt-transparency"><span data-t="reduce_transparency"></span></label>
+    <a class="row-btn" href="#ops" data-close-menu><svg class="ic" aria-hidden="true"><use href="#i-sources"/></svg><span data-t="menu_ops"></span></a>
+    <a class="row-btn" href="#quality" data-close-menu><svg class="ic" aria-hidden="true"><use href="#i-calculation"/></svg><span data-t="menu_quality"></span></a>
+    <button type="button" class="row-btn" id="btn-demo"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span data-t="menu_demo"></span></button>
+    <label class="switch-row"><input type="checkbox" id="opt-presenter"><span data-t="presenter"></span></label>
+    <button type="button" class="row-btn" id="btn-proto-menu"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span data-t="proto"></span></button>
+    <button type="button" class="row-btn" id="btn-kbd"><svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg><span data-t="kbd"></span><kbd>?</kbd></button>
+    <button type="button" class="row-btn danger" id="btn-clear"><svg class="ic" aria-hidden="true"><use href="#i-clear-session"/></svg><span data-t="clear_session"></span></button>
+    <div class="sheet-actions"><button class="btn" value="close" data-t="close"></button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-clear" class="sheet" aria-labelledby="dlg-clear-h" aria-describedby="dlg-clear-b">
+  <form method="dialog" class="sheet-in">
+    <h2 id="dlg-clear-h" class="sheet-h" data-t="clear_title"></h2>
+    <p id="dlg-clear-b" data-t="clear_body"></p>
+    <div class="sheet-actions">
+      <button class="btn" value="cancel" data-t="cancel" autofocus></button>
+      <button class="btn btn-danger" value="clear" data-t="delete_all"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-kbd" class="sheet" aria-labelledby="dlg-kbd-h">
+  <form method="dialog" class="sheet-in">
+    <h2 id="dlg-kbd-h" class="sheet-h" data-t="kbd"></h2>
+    <dl class="kbd-list">
+      <dt><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>K</kbd> <kbd>J</kbd></dt><dd data-t="kbd_nav"></dd>
+      <dt><kbd>Enter</kbd></dt><dd data-t="kbd_confirm"></dd>
+      <dt><kbd>E</kbd></dt><dd data-t="kbd_edit"></dd>
+      <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd data-t="kbd_zoom"></dd>
+      <dt><kbd>0</kbd></dt><dd data-t="kbd_fit"></dd>
+      <dt><kbd>?</kbd></dt><dd data-t="kbd_help"></dd>
+    </dl>
+    <div class="sheet-actions"><button class="btn" value="close" data-t="close"></button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-proto" class="sheet sheet-sim" aria-labelledby="dlg-proto-h">
+  <form method="dialog" class="sheet-in">
+    <h2 id="dlg-proto-h" class="sheet-h"><span class="sim-tag" data-t="sim"></span> <span data-t="proto"></span></h2>
+    <p class="muted" data-t="proto_hint"></p>
+    <fieldset class="radio-list">
+      <legend data-t="proto_state"></legend>
+      <label><input type="radio" name="sc" value="empty"><span data-t="sc_empty"></span></label>
+      <label><input type="radio" name="sc" value="reading"><span data-t="sc_reading"></span></label>
+      <label><input type="radio" name="sc" value="partial"><span data-t="sc_partial"></span></label>
+      <label><input type="radio" name="sc" value="error"><span data-t="sc_error"></span></label>
+      <label><input type="radio" name="sc" value="offline"><span data-t="sc_offline"></span></label>
+    </fieldset>
+    <fieldset class="radio-list">
+      <legend data-t="coords"></legend>
+      <label><input type="radio" name="coords" value="sim" checked><span data-t="coords_sim"></span></label>
+      <label><input type="radio" name="coords" value="none"><span data-t="coords_none"></span></label>
+    </fieldset>
+    <div class="sheet-actions"><button class="btn" value="close" data-t="close"></button></div>
+  </form>
+</dialog>
+
+<script src="assets/icons-sprite.js"></script>
+<script src="assets/booklet-regions.js"></script>
+<script src="assets/swiss-map.js"></script>
+<script src="i18n.js"></script>
+<script src="scenario.js"></script>
+<script src="data/team-data.js"></script>
+<script src="features/i18n-x.js"></script>
+<script src="features/antigens.js"></script>
+<script src="features/core-x.js"></script>
+<script src="features/review-x.js"></script>
+<script src="features/results-x.js"></script>
+<script src="features/ask-x.js"></script>
+<script src="features/patient-x.js"></script>
+<script src="features/ops-x.js"></script>
+<link rel="stylesheet" href="features/x.css">
+<script src="app.js"></script>
+</body>
+</html>
