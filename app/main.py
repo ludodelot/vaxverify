@@ -69,7 +69,7 @@ class UploadBodyLimitMiddleware:
             return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
         if path == "/api/analytics":
             return MAX_ANALYTICS_BODY_BYTES
-        if path == "/api/kiosk/register":
+        if path in {"/api/kiosk/register", "/api/kiosk/check", "/api/kiosk/ticket"}:
             return MAX_REGISTRATION_BODY
         return None
 

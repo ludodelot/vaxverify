@@ -251,7 +251,8 @@ class CheckRequest(BaseModel):
 @router.post("/check")
 def check(body: CheckRequest, request: Request) -> dict:
     """Green / amber / red per vaccine before the ticket (rules in app/kiosk_check.py)."""
-    if body.birth is not None or body.birth_year is not None or any(answer is not None for answer in body.answers.values()):
+    if (body.birth is not None or body.birth_year is not None or body.has_booklet is not None
+            or any(answer is not None for answer in body.answers.values())):
         secure_intake(request)  # health answers: same HTTPS rule as /prepare
     return kiosk_check.check(body.vaccines, canton=body.canton, birth_year=body.birth_year, birth_date=body.birth,
                              answers=body.answers, has_booklet=body.has_booklet)

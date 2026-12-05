@@ -102,7 +102,20 @@ def test_endpoint_stores_nothing_and_needs_https_for_health_answers(local):
     remote = TestClient(app, client=("203.0.113.9", 50000))
     assert remote.post("/api/kiosk/check", json=body).status_code == 403
     assert remote.post("/api/kiosk/check", json={"vaccines": ["rsv"], "canton": "AG"}).status_code == 200
+    remote_http = TestClient(app, client=("203.0.113.9", 50000), base_url="http://testserver")
+    booklet_only = {"vaccines": ["influenza"], "has_booklet": False}
+    assert remote_http.post("/api/kiosk/check", json=booklet_only).status_code == 403
+    remote_https = TestClient(app, client=("203.0.113.9", 50000), base_url="https://testserver")
+    assert remote_https.post("/api/kiosk/check", json=booklet_only).status_code == 200
     assert local.post("/api/kiosk/check", json={**body, "name": "x"}).status_code == 422
+
+
+def test_public_kiosk_json_routes_reject_oversized_request_bodies(local):
+    remote = TestClient(app, client=("203.0.113.9", 50000), base_url="https://testserver")
+    oversized = " " * (kiosk.MAX_REGISTRATION_BODY + 1)
+    headers = {"Content-Type": "application/json"}
+    assert remote.post("/api/kiosk/check", content=oversized, headers=headers).status_code == 413
+    assert remote.post("/api/kiosk/ticket", content=oversized, headers=headers).status_code == 413
 
 
 def test_shingles_question_flags_only_when_it_was_asked():
