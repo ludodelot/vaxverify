@@ -122,6 +122,7 @@
       return;
     }
     S.photoMessage = rejected ? "invalidPhoto" : "";
+    S.photoDetail = "";
     if (pages.length) {
       const first = S.pages[0]?.demo ? 0 : replace ? S.page : S.pages.length;
       invalidatePages();
@@ -142,6 +143,7 @@
     invalidatePages();
     dispose(S.pages.splice(S.page, 1)[0]);
     S.photoMessage = "";
+    S.photoDetail = "";
     if (S.pages.length) {
       X.selectBookletPage(Math.min(S.page, S.pages.length - 1));
       S.phase = "loaded";
@@ -163,9 +165,12 @@
     const controller = new AbortController();
     pendingScan = controller;
     const { signal } = controller;
-    const timeout = setTimeout(() => controller.abort("timeout"), 200000);
+    // the server reads each page (a spread = 2 halves) in its own model call, up to 180 s each:
+    // a fixed 200 s for the whole booklet aborted multi-page scans the server was still finishing
+    const timeout = setTimeout(() => controller.abort("timeout"), 30000 + S.pages.length * 2 * 180000);
     S.phase = "reading";
     S.photoMessage = "";
+    S.photoDetail = "";
     S.scanSummary = null;
     render();
     try {
@@ -190,11 +195,15 @@
         signal,
       });
       if (!response.ok) {
-        throw new Error(
+        // keep the server's own reason (Java / model / proxy) instead of a bare "could not read"
+        const problem = await response.json().catch(() => ({}));
+        const error = new Error(
           { 413: "scanTooLarge", 504: "scanTimeout", 503: "scannerUnavailable" }[
             response.status
           ] || "scanFailed",
         );
+        error.detail = `HTTP ${response.status}${problem.detail ? `: ${problem.detail}` : ""}`;
+        throw error;
       }
       const result = await response.json();
       if (
@@ -202,7 +211,9 @@
         typeof result.model !== "string" ||
         result.model.startsWith("demo")
       )
-        throw new Error("scanFailed");
+        throw Object.assign(new Error("scanFailed"), {
+          detail: result.model?.startsWith?.("demo") ? "server runs in demo mode (BOOKLET_MOCK=1)" : "unexpected answer from /api/booklet",
+        });
       for (const entry of result.entries) {
         const known = Number.isInteger(entry.page) && entry.page >= 1;
         const flags = Array.isArray(entry.flags) ? entry.flags : [];
@@ -244,6 +255,8 @@
       )
         ? error.message
         : "scanFailed";
+      S.photoDetail = error.detail || (S.photoMessage === "scanFailed" ? String(error.message || error) : "");
+      console.error("booklet scan failed:", S.photoMessage, S.photoDetail, error);
       S.phase = "loaded";
     } finally {
       clearTimeout(timeout);

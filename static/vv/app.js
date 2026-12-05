@@ -234,7 +234,11 @@ function fitScale() {
   return Math.max(0.05, Math.min((r.width - 24) / bw, (r.height - 80) / bh));
 }
 function fit(animate = true) {
-  const r = vp().getBoundingClientRect(); const s = fitScale();
+  const r = vp().getBoundingClientRect();
+  // stage hidden or not laid out yet (narrow layout, view switch): a 0 px box would shrink the photo to
+  // 5 % at negative offsets, i.e. the preview "disappears"; keep the last transform and refit later
+  if (r.width < 48 || r.height < 96) return;
+  const s = fitScale();
   S.vt.s = s; S.vt.x = (r.width - 1600 * s) / 2; S.vt.y = (r.height - 64 - 1100 * s) / 2 + 8; applyVT(animate);
 }
 function zoomAt(f, cx, cy, animate = true) {
@@ -274,7 +278,7 @@ function renderOverlay() {
 function renderStageChrome() {
   const chip = $("#stage-chip");
   chip.innerHTML = S.photo ? `${ic("image", "ic ic-s")}<span>${esc(S.ownPhoto ? S.photoName : T("photo_label"))}</span>` : `${ic("info", "ic ic-s")}<span>${esc(T("no_photo"))}</span>`;
-  $("#photo").hidden = !S.photo; if (S.photo) { $("#photo").src = S.photo; $("#photo").alt = S.ownPhoto ? S.photoName : T("photo_alt"); }
+  $("#photo").hidden = !S.photo; if (S.photo && $("#photo").getAttribute("src") !== S.photo) { $("#photo").onload = () => { if (S.view === "review") fit(false); }; } if (S.photo) { $("#photo").src = S.photo; $("#photo").alt = S.ownPhoto ? S.photoName : T("photo_alt"); }
   $("#stage-tools").hidden = !S.photo;
   const loc = $("#stage-locate"); const e = S.entries[S.sel];
   if (S.ownPhoto && S.pages.length > 1) {
@@ -726,7 +730,7 @@ function resetAll() {
   $("#as-log").replaceChildren();
   clearInterval(S.readTimer);
   X().cancelBookletWork?.();
-  S.photoMessage = "";
+  S.photoMessage = ""; S.photoDetail = "";
   S.scannerConnection = "";
   S.pages.forEach(p => { if (p.url?.startsWith("blob:")) URL.revokeObjectURL(p.url); });
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
