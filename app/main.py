@@ -503,32 +503,51 @@ def _dedupe(entries: list[dict]) -> list[dict]:
     return out
 
 
+# How many page images are read by the Java service at the same time. Ollama on a Mac is limited by
+# memory speed while it writes the answer, so 2 reads at once cost little more than one. 1 = the old
+# strictly one-after-another behaviour. Ollama must allow it too (OLLAMA_NUM_PARALLEL >= this value),
+# otherwise the extra request just waits in Ollama's queue: no gain, but no harm either.
+BOOKLET_PARALLEL = max(1, int(os.environ.get("BOOKLET_PARALLEL", "2") or 1))
+
+
 async def _read_with_java(blobs: list[tuple[str, bytes, str]], promptText: str | None = None):
     """Send each page to the Java reader (one photo per call: gemma4 reads only the first of several).
 
-    Returns the merged result, or a JSONResponse with the Java error. Java down -> 503: there is no
-    second reader, the pharmacist can still enter the rows by hand."""
+    Up to BOOKLET_PARALLEL calls run at once; results are merged in page order, so the output is the
+    same as reading them one by one. Returns the merged result, or a JSONResponse with the Java error
+    of the first failing page. Java down -> 503: there is no second reader, the pharmacist can still
+    enter the rows by hand."""
     if not _is_local_url(JAVA_URL):
         raise HTTPException(400, "BOOKLET_JAVA_URL must point to localhost or a loopback IP; nothing may leave the device.")
     data = {"promptText": promptText} if promptText else None
+    parts = [(page, n, part, pct)
+             for page, (n, b, ct) in enumerate(blobs, 1)
+             for part, pct in _split_spread(b, ct)]
+    limit = asyncio.Semaphore(BOOKLET_PARALLEL)
     entries, notes, models = [], [], []
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=3)) as client:
-            for page, (n, b, ct) in enumerate(blobs, 1):
-                for part, pct in _split_spread(b, ct):
-                    r = await client.post(JAVA_URL, files=[("image", (n or "page.jpg", part, pct))], data=data)
-                    if r.status_code >= 400:
-                        try:
-                            prob = r.json()
-                        except ValueError:
-                            prob = {}
-                        return JSONResponse({"detail": prob.get("detail") or r.text[:300],
-                                             "title": prob.get("title")}, status_code=r.status_code)
-                    one = r.json()
-                    models.append(one.get("model"))
-                    entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
-                    if one.get("unreadable_notes"):
-                        notes.append(one["unreadable_notes"])
+            async def read(n, part, pct):
+                async with limit:
+                    return await client.post(JAVA_URL, files=[("image", (n or "page.jpg", part, pct))], data=data)
+
+            replies = await asyncio.gather(*(read(n, part, pct) for _, n, part, pct in parts),
+                                           return_exceptions=True)
+        for (page, _, _, _), r in zip(parts, replies):
+            if isinstance(r, BaseException):
+                raise r
+            if r.status_code >= 400:
+                try:
+                    prob = r.json()
+                except ValueError:
+                    prob = {}
+                return JSONResponse({"detail": prob.get("detail") or r.text[:300],
+                                     "title": prob.get("title")}, status_code=r.status_code)
+            one = r.json()
+            models.append(one.get("model"))
+            entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
+            if one.get("unreadable_notes"):
+                notes.append(one["unreadable_notes"])
     except (httpx.ConnectError, httpx.ConnectTimeout):
         raise HTTPException(503, f"Booklet reader (Java service) not reachable at {JAVA_URL}. "
                                  "Start it (./run-demo.sh) or enter the rows by hand.")

@@ -266,3 +266,40 @@ def test_heic_upload_is_converted_to_jpeg_for_the_browser():
     assert _Image.open(_io.BytesIO(r.content)).size == (900, 1400)
     bad = TestClient(main.app).post("/api/image/jpeg", files={"image": ("x.heic", b"nope", "image/heic")})
     assert bad.status_code == 415
+
+
+def test_pages_are_read_in_parallel_but_merged_in_page_order(monkeypatch):
+    import asyncio
+    monkeypatch.setattr(main, "BOOKLET_PARALLEL", 2)
+    state = {"now": 0, "max": 0}
+    colors = {"red": "Boostrix", "blue": "Fluarix", "green": "Encepur"}
+
+    async def handler(req):
+        state["now"] += 1
+        state["max"] = max(state["max"], state["now"])
+        name = next(c for c in colors if f'filename="{c}.jpg"'.encode() in req.content)
+        await asyncio.sleep(0.05 if name == "red" else 0.01)  # page 1 finishes last
+        state["now"] -= 1
+        return httpx.Response(200, json={"model": "m", "entries": [{**JAVA_ENTRY, "raw_text": colors[name],
+                                                                     "date_text": name}]})
+    fake_java(monkeypatch, handler)
+    files = [("image", (f"{c}.jpg", jpeg(c), "image/jpeg")) for c in colors]
+    body = TestClient(main.app).post("/api/booklet", files=files).json()
+    assert state["max"] == 2  # two reads overlapped, never more than the limit
+    assert [(e["page"], e["raw_text"]) for e in body["entries"]] == [(1, "Boostrix"), (2, "Fluarix"), (3, "Encepur")]
+
+
+def test_parallel_one_reads_strictly_one_after_another(monkeypatch):
+    import asyncio
+    monkeypatch.setattr(main, "BOOKLET_PARALLEL", 1)
+    state = {"now": 0, "max": 0}
+
+    async def handler(req):
+        state["now"] += 1
+        state["max"] = max(state["max"], state["now"])
+        await asyncio.sleep(0.01)
+        state["now"] -= 1
+        return httpx.Response(200, json={"model": "m", "entries": [JAVA_ENTRY]})
+    fake_java(monkeypatch, handler)
+    assert TestClient(main.app).post("/api/booklet", files=FILES).status_code == 200
+    assert state["max"] == 1
