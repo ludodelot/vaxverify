@@ -1,0 +1,189 @@
+{
+  "_about": "Machine-readable VaxVerify decision tree (draft 05.12.2026). Human version: docs/decision-tree.md. Rule IDs = rows in alberto/GSK_rule_sheet_draft.xlsx (exact German quote + page). Canton layer: cantons.csv + canton_conditions.csv. Items with \"open_question\" use the safer default until the mentors answer.",
+  "reference_date": "2026-12-05",
+  "pharmacy_min_age": 16,
+  "outcomes": {
+    "GO": "Medically due now, canton allows, no gate fired. Also used (tick, no action) for up_to_date.",
+    "CONFIRM": "Sources disagree, pharmaSuisse-only row, product-specific interval, or a risk table the pharmacist must judge.",
+    "DOCTOR": "A gate fired, canton does not allow it, or outside our rules. Never guess.",
+    "ASK": "One fact is unknown and would change the answer. Ask exactly that one (tri-state).",
+    "NOT_NOW": "Not indicated, or next dose in the future (show reason + date)."
+  },
+  "combine_order": [
+    "gate DOCTOR that applies to this vaccine",
+    "canton DOCTOR (not_listed, follow_up_only and this is dose 1, age < row min_age, single-dose vaccine in follow_up_only canton)",
+    "ASK (medical layer needs a fact)",
+    "NOT_NOW",
+    "CONFIRM (canton status conflict, pharmaSuisse-only basis, pharmacist judgement)",
+    "GO; insurance layer only adds the cost line, it never blocks"
+  ],
+  "medical_statuses": ["due_now", "catch_up", "due_soon", "up_to_date", "not_indicated", "info_missing", "refer"],
+  "due_soon_days": {"value": 60, "open_question": "Q15"},
+
+  "facts": {
+    "birth_date": "date",
+    "canton": "preset from pharmacy profile",
+    "pregnant": "tri", "pregnancy_week": "int|null", "postpartum_4w": "tri",
+    "immunodeficiency": "tri (separate from chronic illness!)",
+    "autoimmune": "tri",
+    "chronic_conditions": "list from per-vaccine pick lists (heart, lung, asthma, copd_gold, diabetes_organ, bmi, kidney_stage, liver, neuro, asplenia, nursing_home, trisomy21, cochlear_implant, ...)",
+    "tick_exposure": "tri", "healthcare_or_care_work": "tri", "infant_contact_under_6m": "tri",
+    "travel_or_occupational_only": "tri", "wound_today": "tri", "case_contact": "tri",
+    "fever_today": "tri", "severe_vaccine_allergy": "tri", "active_shingles": "tri",
+    "covid_confirmed_infection_date": "date|null|unknown",
+    "record_available": "booklet | will_bring | none",
+    "prescription_for": "vaccine key | null"
+  },
+
+  "gates": [
+    {"id": "G1", "if": "age < 16", "then": "DOCTOR", "applies": "all", "src": "T01 min age; D03 p.3; GEN-01"},
+    {"id": "G2", "if": "pregnant == true", "then": "DOCTOR", "applies": "all", "say": "still name what is recommended: flu, COVID (2nd/3rd trimester), dTpa (from wk 13), RSV (wk 32-36, birth Oct-Mar)", "unknown": "ASK", "src": "D03 p.4; GEN-05; SC-09"},
+    {"id": "G3", "if": "immunodeficiency == true", "then": "DOCTOR", "applies": "all", "unknown": "ASK", "src": "D03 p.3; GEN-03"},
+    {"id": "G4", "if": "autoimmune == true", "then": {"AR|SG|ZH": "DOCTOR", "other": "CONFIRM"}, "applies": "all", "src": "T01 Cantons; CAN-06"},
+    {"id": "G5a", "if": "fever_today == true", "then": "NOT_NOW", "applies": "all", "open_question": "Q14"},
+    {"id": "G5b", "if": "severe_vaccine_allergy == true", "then": "DOCTOR", "applies": "all", "src": "T01 Cantons (contraindication)", "open_question": "Q14"},
+    {"id": "G6a", "if": "case_contact == true", "then": "DOCTOR", "applies": "all", "src": "D03 p.4; GEN-07"},
+    {"id": "G6b", "if": "wound_today == true", "then": "CONFIRM", "applies": ["dt"], "src": "SC-03; GEN-07; DT-12", "open_question": "Q5"},
+    {"id": "G7", "if": "record_available == none", "then": "DOCTOR", "applies": ["tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"], "flu_covid": "patient's word medically, see Q8", "src": "D03 p.3; GEN-04", "open_question": "Q8"},
+    {"id": "G7b", "if": "record_available == will_bring", "then": "ASK", "applies": "history-based vaccines"},
+    {"id": "G8", "if": "prescription_for != null", "then": "prescription_branch"}
+  ],
+
+  "prescription_branch": [
+    {"if": "age < 16", "then": "DOCTOR"},
+    {"if": "canton status not_listed, or follow_up_only and dose 1", "then": "DOCTOR"},
+    {"if": "gate was pregnancy and canton in AR|ZH", "then": "continue (\"pregnancy unless prescribed\")"},
+    {"if": "gate was pregnancy/immunodeficiency/autoimmune in other canton", "then": "CONFIRM", "open_question": "Q13"},
+    {"if": "minimum interval since last dose not reached", "then": "NOT_NOW", "show": "earliest date"},
+    {"else": "GO", "cost": "until 2026-12-31: OKP pays vaccine only; from 2027-01-01: OKP vaccine + injection, 10% co-pay, no franchise"}
+  ],
+
+  "insurance": {
+    "switch_date": "2027-01-01",
+    "before_switch_banner": "Until 31.12.2026 basic insurance does not pay for vaccinations given in a pharmacy without a prescription. With a prescription: vaccine only.",
+    "default": "answer with 2027 rules + banner while date < switch_date",
+    "open_question": "Q2",
+    "never_okp": ["travel", "occupational"],
+    "doctor_order_for_okp": ["immunodeficiency", "pregnancy", "unknown_status", "live_vaccine", "post_exposure_except_tetanus_wound", "basic_dt_polio_catch_up"],
+    "copay": "10%", "franchise": "none since 2026-01-01",
+    "src": "D02 p.2; D03 p.3-4; BAG OKP page"
+  },
+
+  "vaccines": {
+    "influenza": {
+      "steps": [
+        {"if": "dose since season_start", "then": "up_to_date", "next": "15 Oct next year", "season_start": "09-01", "open_question": "Q6 (code uses 08-01)"},
+        {"if": "age >= 65", "then": "due_now", "note": "age>=75 or 65-74+risk -> high-dose preferred (product type only)", "src": "D01 p.15 FLU-01, FLU-03"},
+        {"if": "chronic condition from list, nursing home, postpartum <= 4 w", "then": "due_now", "unknown": "ASK", "src": "D01 p.25 FLU-04; D02 p.7"},
+        {"if": "contact with risk persons / babies < 6 m, health/care/childcare staff, poultry", "then": "due_now", "insurance": "self-pay", "src": "D01 p.25 FLU-06; SC-08"},
+        {"else": "not_indicated", "on_request": "GO, self-pay, wording 'can be considered'", "src": "D01 p.25 FLU-07"}
+      ],
+      "okp_2027": {"pharmacy": ["age >= 65", "16-64 listed condition / nursing home / postpartum"], "self_pay": ["contacts", "staff", "wish"], "order": ["pregnant"], "src": "D02 4.6 p.6-7"}
+    },
+    "covid19": {
+      "steps": [
+        {"if": "age 16-64 and no listed condition and no trisomy 21", "then": "not_indicated", "unknown": "ASK", "src": "D01 p.29 COV-03/04"},
+        {"if": "max(last_dose, confirmed_infection) + 6 months > today", "then": "not_now", "show": "earliest date", "unknown_infection": "ASK", "src": "D01 p.16 COV-02"},
+        {"if": "dose since season_start", "then": "up_to_date"},
+        {"else": "due_now", "note": "1 dose whatever the number of earlier doses", "src": "D01 p.16, p.30 COV-05"}
+      ],
+      "condition_list": "D01 p.29 (>=2 CV risk factors one being diabetes/hypertension, stroke, CHD, pulmonary hypertension, COPD GOLD II-IV, uncontrolled asthma, ILD, CF, cirrhosis, GFR<60, diabetes with complications or HbA1c>=8%, BMI>=35, trisomy 21; immune items -> G3)",
+      "okp_2027": {"pharmacy": ["age >= 65 (1 dose autumn/winter)", "16-64 listed non-immune condition"], "self_pay": ["healthy < 65"], "order": ["pregnant", "immunosuppressed"], "src": "D02 4.16 p.17-18"}
+    },
+    "tbe": {
+      "steps": [
+        {"if": "no TBE doses and tick_exposure != true", "then": {"false": "not_indicated", "unknown": "ASK"}, "note": "risk area = all CH except TI; TI residents count if they visit a risk area", "src": "D01 p.22 TBE-01/02"},
+        {"if": "doses exist", "then": "do not re-ask exposure; confirm with one tap"},
+        {"doses": 0, "then": "due_now", "plan": "dose2 = dose1 + 1 month (accelerated 14 d); dose3 per product"},
+        {"doses": 1, "then": "catch_up", "due": "dose1 + 1 month"},
+        {"doses": 2, "then": "catch_up + CONFIRM", "due": "6-12 months after dose 1 (product-specific)", "open_question": "Q10"},
+        {"doses": ">=3", "then": "booster", "due": "last + 10 years", "overdue": "1 dose, no restart (Q10)", "src": "D01 p.22 TBE-04"}
+      ],
+      "okp_2027": {"pharmacy": ["16+ living in / visiting risk area"], "self_pay": ["occupational only"], "src": "D02 4.11 p.14"}
+    },
+    "zoster": {
+      "steps": [
+        {"if": "active_shingles", "then": "not_now", "src": "D01 p.15 HZ-03"},
+        {"if": "immunodeficiency (>=50: HIV, dialysis, biologics, azathioprine, low-dose MTX/steroids, RA, severe asthma/COPD, poorly controlled T1D; >=18 severe)", "then": "DOCTOR", "src": "D01 p.24 HZ-05; SC-10"},
+        {"if": "age < 65", "then": "not_indicated"},
+        {"doses": 0, "then": "due_now", "plan": "dose2 = dose1 + 2 months; after old live vaccine: dose1 >= live + 2 months", "src": "D01 p.15 HZ-01/02"},
+        {"doses": 1, "then": "catch_up if dose1 + 2 months <= today else due_soon"},
+        {"doses": ">=2", "then": "up_to_date", "note": "no booster"}
+      ],
+      "canton_special": {"NE": "min age 65 ('over 65': >=65 or >65? Q4)", "VD": "follow_up_only: dose 1 by doctor, dose 2 pharmacy"},
+      "okp_2027": {"pharmacy": ["age >= 65, adjuvanted subunit only"], "order": ["50-64 / 18+ immunodeficient"], "src": "D02 4.17 p.19"}
+    },
+    "dt": {
+      "steps": [
+        {"if": "wound_today", "then": "CONFIRM", "open_question": "Q5", "src": "SC-03"},
+        {"if": "pregnant", "then": "DOCTOR", "say": "dTpa every pregnancy from week 13, ideally by week 26", "src": "D01 p.26"},
+        {"if": "immunodeficiency", "then": "DOCTOR", "say": "interval 10 y", "src": "D01 p.7 Fn.13 DT-04"},
+        {"if": "documented doses < 3 (stamped)", "then": "DOCTOR", "src": "D03 p.4 GEN-08"},
+        {"if": ">= 3 entries but some 'lt. Pat.' / 'recopié' / faded", "then": "CONFIRM", "src": "D01 p.21 DT-09", "open_question": "Q16"},
+        {"compute": "next booster from LAST dose", "by_age_at_last_dose": {"<16": "25th birthday (dTpa)", "16-24": "last + 10 y", "25-64": "last + 20 y", ">=65": "last + 10 y"}, "src": "D01 p.14-15 DT-01..03", "open_question": "Q1: code also pulls to 45/65 milestone if >= 10 y after last; rule sheet DT-03 says +20 y before 65"},
+        {"if": "next <= today", "then": "due_now", "note": "1 dose, missed boosters not repeated (DT-08); at 25 without pertussis -> dTpa (>= 2 y after last T)"},
+        {"if": "infant_contact_under_6m and no pertussis in 10 y", "then": "due_now", "product": "dTpa", "min_interval": "4 weeks after last tetanus", "insurance": "self-pay", "src": "D01 p.26 DT-07; DT-11"}
+      ],
+      "products": {"default": ["dTpa", "dTpa-IPV", "dT-IPV"], "FR|VD": ["dTpa"], "note": "plain dT not available (DT-05)"},
+      "okp_2027": {"pharmacy": ["boosters 16+ per schedule", "dTpa at 25 / pertussis catch-up to 25"], "self_pay": ["pertussis to protect others"], "order": ["basic catch-up", "unknown status"], "conflict": ["tetanus after injury (SC-03)"], "src": "D02 4.1-4.3 p.4-5"}
+    },
+    "pneumococcal": {
+      "steps": [
+        {"if": "immune risk (immunosuppression, HIV, cancer, transplant, asplenia, complement defect)", "then": "DOCTOR"},
+        {"if": "age >= 65 and PCV20/PCV21 given at >= 65", "then": "up_to_date (for life)", "src": "D01 p.16 PN-02"},
+        {"if": "age >= 65 and last PCV13", "then": "due: PCV20 or PCV21 at last + 12 months"},
+        {"if": "age >= 65 and last PCV15", "then": "due: PCV21 at last + 12 months"},
+        {"if": "age >= 65 and only PPV23", "then": "due: 1 PCV at ppv23 + 12 months", "src": "D01 p.16 PN-03"},
+        {"if": "pneumo entry with unknown type", "then": "ASK"},
+        {"if": "age >= 65 and none", "then": "due_now: PCV20 or PCV21", "src": "D01 p.15 PN-01"},
+        {"if": "18-64 with non-immune risk (HF NYHA III/IV, COPD GOLD>=3, severe asthma oral steroids, cirrhosis, kidney failure, nephrotic syndrome, diabetes with organ effect, coeliac, cochlear implant, CSF leak)", "then": "due_now", "unknown": "ASK", "src": "D01 p.27-28; D02 p.10-11"},
+        {"if": "16-17 with risk", "then": "DOCTOR"},
+        {"else": "not_indicated"}
+      ],
+      "okp_2027": {"pharmacy": ["65+ once", "18-64 non-immune risk"], "extra_dose_65": "only if prior PCV13/15 given 2023-01-01..2025-12-31 (SC-06)", "never": ["PPV23"], "src": "D02 4.8 p.10-11"},
+      "open_question": ["Q3 NE conflict", "Q9 GR follow-up only", "Q11 kidney stage 3 vs 4"]
+    },
+    "meningococcal": {
+      "steps": [
+        {"if": "case_contact", "then": "DOCTOR"},
+        {"if": "medical risk (complement defects/inhibitors, asplenia)", "then": "DOCTOR"},
+        {"if": "age >= 20 and travel/lab/recruit", "then": "CONFIRM", "insurance": "self-pay"},
+        {"if": "age >= 20", "then": "not_indicated"},
+        {"count": "doses given from 11th birthday only"},
+        {"if": "serogroup unknown", "then": "ASK"},
+        {"need": {"ACWY": 1, "B": 2}, "B_interval": "min 1 month, ideal 2", "deadline": "day before 20th birthday", "then": "catch_up or up_to_date", "src": "D01 p.14, p.26 MEN-01/04; D02 p.12"}
+      ],
+      "okp_2027": {"pharmacy": ["16-19"], "order": ["20+ medical risk"], "self_pay": ["travel", "occupational"], "src": "D02 4.9-4.10 p.12-13"}
+    },
+    "rsv": {
+      "steps": [
+        {"if": "pregnant", "then": "DOCTOR", "say": "wk 32 0/7-36 0/7, birth Oct-Mar; only OKP-covered RSV case"},
+        {"if": "any RSV dose", "then": "up_to_date", "note": "no booster defined yet", "src": "D05 p.6"},
+        {"if": "age >= 75", "then": "due_now", "timing": "ideally mid-Oct to mid-Nov; can be with flu/COVID", "src": "D05 p.6-7"},
+        {"if": "65-74 with HIGH-risk condition (D05 Tab.3 right column)", "then": "CONFIRM", "immune": "DOCTOR", "unknown": "ASK"},
+        {"if": "18-64 with VERY HIGH-risk condition (D05 Tab.3 left column)", "then": "CONFIRM"},
+        {"else": "not_indicated"}
+      ],
+      "okp_2027": {"pharmacy": [], "self_pay": ["every non-pregnant adult"], "order": ["pregnant wk 32-36"], "src": "D02 4.20 p.21; D05 p.11"}
+    }
+  },
+
+  "open_questions": {
+    "Q1": "dT: +20 y (rule sheet DT-03) vs 45/65 milestone (code)",
+    "Q2": "Insurance answers: 2026 law or 2027 rules (default 2027 + banner)",
+    "Q3": "NE pneumo/meningo: arrêté 2023 no vs pharmaSuisse 11.11.2026 yes",
+    "Q4": "NE shingles 'over 65': >=65 or >65",
+    "Q5": "Tetanus after wound without doctor's order (Kommentar) vs 'nach ärztlicher Anordnung' (KLV)",
+    "Q6": "Season start 1 Sep (rule sheet) vs 1 Aug (code)",
+    "Q7": "Cantonal 'healthy persons' vs chronic-illness target groups",
+    "Q8": "No booklet + flu/COVID: patient's word enough?",
+    "Q9": "GR follow-up only for single-dose vaccines",
+    "Q10": "TBE dose 3 interval per product; overdue booster 1 dose",
+    "Q11": "Pneumo kidney stage 3 (KLV) vs 4 (Impfplan)",
+    "Q12": "RSV Table 3 risk judged at the counter?",
+    "Q13": "Does a prescription lift cantonal exclusions outside AR/ZH?",
+    "Q14": "Allergy/fever rules not in rule sheet",
+    "Q15": "Due-soon window",
+    "Q16": "Do copied / patient-reported dT entries count as basic doses?"
+  }
+}
