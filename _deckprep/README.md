@@ -4,7 +4,7 @@ This folder is the working source of truth for the START Hack Zurich GSK pitch. 
 
 ## Working status
 
-- **Deck:** seven-slide English HTML pitch with a five-minute runtime, presenter notes, embedded concept clips, local product screenshots, keyboard navigation and a timer.
+- **Deck:** seven-slide English HTML pitch with a five-minute runtime, presenter notes, the new Swiss booklet match-cut, mascot and kiosk clips, local product screenshots, keyboard navigation and a timer.
 - **Story:** lead with the Swiss vaccine-information trust gap; introduce Dosi as the guide across the patient and pharmacist journeys; demonstrate review, evidence and separate decision layers; close with a Zurich pilot ask.
 - **Not a validated product claim:** the deck labels prototype screens and demo values. The kiosk/mascot films are conceptual, and the live product demo must be reconciled with the actual build before presenting.
 - **Jury:** known evaluation mechanics are recorded in `audience-and-scoring.md`. No named GSK jury panel has been confirmed in the materials reviewed.
@@ -18,7 +18,7 @@ This folder is the working source of truth for the START Hack Zurich GSK pitch. 
 - [`dosi-role.md`](dosi-role.md) — the client and pharmacist value story for Dosi, with current-vs-proposed boundaries.
 - [`demo-plan.md`](demo-plan.md) — live demo path, unseen-case preparation and fallback.
 - [`qa-bank.md`](qa-bank.md) — evidence-bounded answers for the four-minute Q&A.
-- [`kiosk-hyperlapse-video-brief.md`](kiosk-hyperlapse-video-brief.md) — ready-to-use Gemini prompt for the optional FPV pharmacy-flow concept clip.
+- [`swiss-booklet-match-cut-video-brief.md`](swiss-booklet-match-cut-video-brief.md) — Gemini prompt and review notes for the hand/booklet match-cut across Swiss landscapes.
 - [`claims-and-evidence.md`](claims-and-evidence.md) — approved opening statistic, claim boundaries and measurable pilot metrics.
 - [`audience-and-scoring.md`](audience-and-scoring.md) — case partners, crowd vote, jury uncertainty and audience adaptation.
 - [`asset-register.md`](asset-register.md) — video, screenshot, brand and font provenance.
@@ -26,7 +26,7 @@ This folder is the working source of truth for the START Hack Zurich GSK pitch. 
 
 ## Visual direction
 
-The deck uses the Vax Verify forest-green and sage palette on warm off-white, with IBM Plex Sans and a restrained orange evidence thread. The HTML keeps text, sources and claims editable over the concept videos. The kiosk hyperlapse brief is optional and should remain labelled as a concept film.
+The deck uses the Vax Verify forest-green and sage palette on warm off-white, with IBM Plex Sans and a restrained orange evidence thread. The HTML keeps text, sources and claims editable over the concept videos. The match-cut film is conceptual and should remain labelled as such.
 
 ## Presenting the HTML deck
 

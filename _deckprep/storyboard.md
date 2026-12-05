@@ -6,7 +6,7 @@
 
 | Slide | Time | Story beat | Main line | Visual / proof | Rubric emphasis |
 |---|---:|---|---|---|---|
-| 1 | 0:35 | Why this matters | “63% find it difficult to verify vaccine information.” | Booklet footage + editable stat and precise source note | Creativity opens; claim is sourced |
+| 1 | 0:35 | Why this matters | “As the booklet opens, Switzerland unfolds behind it. 63% find vaccine information difficult to verify.” | Ten-second match-cut booklet film + precise source note | Creativity opens; claim is sourced |
 | 2 | 0:40 | The real pharmacy question | “A record is the start of the conversation.” | One orange evidence thread crosses safety, clinical, canton and insurance | Accuracy / sourcing |
 | 3 | 0:45 | Introduce the guide | “That’s why Dosi is here.” | Kiosk film, Dosi clip, paired client and pharmacist jobs | Pharmacist usability + creativity |
 | 4 | 1:15 | Show the work | “Follow one entry from paper to source.” | Review screenshot + evidence-chain film + live demo cue | Accuracy, sourcing and usability |
@@ -48,7 +48,7 @@
 
 ## Timing notes
 
-- Include all clip starts and transitions inside the seven slide timings.
+- Include all clip starts and transitions inside the seven slide timings. Open on the same hand/booklet match cut, then return to that open booklet in the evidence demo.
 - Keep the opening statistic and bridge under 35 seconds; do not add a second statistic.
 - The 75-second evidence segment is the demonstration anchor. If the live demo runs long, cut secondary UI narration before cutting source and uncertainty cues.
 - Keep the four-minute Q&A outside the five-minute deck timer.

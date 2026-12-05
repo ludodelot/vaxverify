@@ -5,12 +5,14 @@
   const current = document.querySelector("#slide-current");
   const total = document.querySelector("#slide-total");
   const fill = document.querySelector("#progress-fill");
+  const stageLabel = document.querySelector("#story-stage");
   const announcer = document.querySelector("#slide-announcer");
   const timerButton = document.querySelector("#timer");
   const timerReadout = document.querySelector("#timer-readout");
   const timerState = document.querySelector(".timer-state");
   const notesButton = document.querySelector("#notes-toggle");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stages = ["The trust gap", "Four checks", "Dosi guides", "Follow evidence", "Show outcomes", "Beyond the case", "A clear next step"];
   let index = 0;
   let secondsLeft = 300;
   let timer = null;
@@ -18,6 +20,7 @@
 
   function showSlide(target) {
     index = (target + slides.length) % slides.length;
+    document.querySelector("#deck").dataset.scene = ["impact", "checks", "dosi", "evidence", "outcomes", "scope", "close"][index];
     slides.forEach((slide, i) => {
       slide.classList.toggle("is-active", i === index);
       slide.setAttribute("aria-hidden", i === index ? "false" : "true");
@@ -28,18 +31,24 @@
     });
     current.textContent = String(index + 1).padStart(2, "0");
     fill.style.width = `${((index + 1) / slides.length) * 100}%`;
+    stageLabel.textContent = stages[index];
     const heading = slides[index].querySelector("h1, h2");
     announcer.textContent = `Slide ${index + 1} of ${slides.length}: ${heading?.innerText || ""}`;
     slides[index].querySelectorAll("video").forEach(video => {
       const start = Number(video.dataset.start || 0);
       const end = Number(video.dataset.end || 8);
+      const stopAtEnd = () => {
+        if (video.currentTime >= end) {
+          video.pause();
+          video.removeEventListener("timeupdate", stopAtEnd);
+        }
+      };
       const playSegment = () => {
         if (video.currentTime < start) video.currentTime = start;
+        video.removeEventListener("timeupdate", stopAtEnd);
+        video.addEventListener("timeupdate", stopAtEnd);
         video.play().catch(() => {});
       };
-      video.addEventListener("timeupdate", () => {
-        if (video.currentTime >= end) video.pause();
-      }, { once: true });
       video.addEventListener("loadedmetadata", playSegment, { once: true });
       if (video.readyState >= 1) playSegment();
     });
