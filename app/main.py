@@ -11,15 +11,17 @@ import time
 from contextlib import asynccontextmanager, suppress
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from . import extract as X
 from . import rules as R
+from . import tree as T
 from .kiosk import purge_expired
 from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
@@ -127,12 +129,16 @@ async def extract(file: UploadFile = File(...), mock: bool = False):
     return res
 
 
+Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"]
+
+
 class EntryIn(BaseModel):
     date: str | None = None
     antigens: list[str] = []
     product_name: str | None = None
     raw_text: str | None = None
     date_precision: str | None = "day"
+    documented: bool = True
 
 
 class PersonIn(BaseModel):
@@ -151,17 +157,65 @@ class EvalIn(BaseModel):
     ref_date: str | None = None
 
 
-@app.post("/api/evaluate")
-def evaluate(body: EvalIn):
+def _doses_from(entries: list[EntryIn]):
     doses, skipped = [], []
-    for e in body.entries:
+    for e in entries:
         if not e.date or not e.antigens:
             skipped.append(e.raw_text or e.product_name or "?")
             continue
         doses.append(R.Dose(date=date.fromisoformat(e.date), antigens=e.antigens,
-                            name=e.product_name or e.raw_text or "", date_precision=e.date_precision or "day"))
+                            name=e.product_name or e.raw_text or "", date_precision=e.date_precision or "day", documented=e.documented))
+    return doses, skipped
+
+
+@app.post("/api/evaluate")
+def evaluate(body: EvalIn):
+    doses, skipped = _doses_from(body.entries)
     person = R.Person(**{**body.person.model_dump(), "birth_date": date.fromisoformat(body.person.birth_date)})
     ref = date.fromisoformat(body.ref_date) if body.ref_date else date.today()
     out = R.evaluate(doses, person, ref)
+    out["skipped_entries"] = skipped
+    return out
+
+
+class FactsIn(BaseModel):
+    """Same fields as tree.Facts. Omitted = unknown. Unknown field names are rejected."""
+    model_config = ConfigDict(extra="forbid")
+    birth_date: date
+    canton: str
+    pregnant: bool | None = None
+    immunodeficiency: bool | None = None
+    autoimmune: bool | None = None
+    fever_today: bool | None = None
+    severe_vaccine_allergy: bool | None = None
+    case_contact: bool | None = None
+    wound_today: bool | None = None
+    tick_exposure: bool | None = None
+    care_contact: bool | None = None
+    infant_contact_under_6m: bool | None = None
+    travel_or_occupational: bool | None = None
+    active_shingles: bool | None = None
+    covid_infection: bool | None = None
+    covid_infection_date: date | None = None
+    record: Literal["booklet", "will_bring", "none"] = "booklet"
+    prescription_for: Vaccine | None = None
+    risk: dict[Vaccine, bool | Literal["immune"] | None] = {}
+
+
+class DecisionIn(BaseModel):
+    entries: list[EntryIn]
+    person: FactsIn
+    ref_date: date | None = None
+
+
+@app.post("/api/decision")
+def decision(body: DecisionIn):
+    """Decision tree (docs/decision-api.md). /api/evaluate stays as it was for /legacy."""
+    facts = body.person.model_dump()
+    facts["canton"] = facts["canton"].upper()
+    if facts["canton"] not in T.CONDITIONS:
+        raise HTTPException(422, "Unknown canton.")
+    doses, skipped = _doses_from(body.entries)
+    out = T.evaluate(doses, T.Facts(**facts), body.ref_date)
     out["skipped_entries"] = skipped
     return out

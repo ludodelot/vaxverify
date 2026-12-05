@@ -30,6 +30,7 @@ class Dose:
     antigens: list[str]
     name: str = ""
     date_precision: str = "day"  # day | month | year
+    documented: bool = True      # False: copied or patient-reported
 
 
 @dataclass
