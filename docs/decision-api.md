@@ -11,10 +11,12 @@ Engine: `app/tree.py`. Rules: [decision-tree.md](decision-tree.md). `/api/evalua
 - `documented: false` marks copied or patient-reported rows.
 - Facts are `true`, `false` or omitted (= unknown): `pregnant`, `immunodeficiency`, `autoimmune`, `fever_today`,
   `severe_vaccine_allergy`, `case_contact`, `wound_today`, `tick_exposure`, `care_contact`,
-  `infant_contact_under_6m`, `travel_or_occupational`, `active_shingles`, `covid_infection` (+ `covid_infection_date`).
+  `infant_contact_under_6m`, `travel_or_occupational`, `active_shingles`, `basic_dt_needed`, `covid_infection` (+ `covid_infection_date`).
 - `record`: `booklet` (default), `will_bring`, `none`. `prescription_for`: vaccine key.
 - `risk.<vaccine>`: has a condition from that vaccine's list: `true`, `false`, `"immune"`, omitted = unknown.
 - Unknown field names return 422.
+
+Without `ref_date` the API uses `reference_date` from `rules.json` (2027-01-04), not today's date.
 
 ## Response
 `ref_date, age, canton, out_of_scope, insurance_banner, skipped_entries, results[8]`. Each result:
@@ -27,6 +29,7 @@ Engine: `app/tree.py`. Rules: [decision-tree.md](decision-tree.md). `/api/evalua
 | `ask` | fact keys still missing, in order. `record`, `pneumococcal_type`, `meningococcal_serogroup` are fixed by updating the record or rows |
 | `layers` | `gates[]`, `medical{status,reason,next_due,confirm}`, `canton{status,outcome,reason,note,products,source}`, `insurance{cover}` |
 | `doses_found` | rows used |
+| `rules` | rule IDs of the team's rule sheet that apply; quote and page are in the sheet |
 
 `insurance.cover` (2027 rules): `okp`, `self_pay`, `doctor_order` or `null`.
 
@@ -39,6 +42,6 @@ Engine: `app/tree.py`. Rules: [decision-tree.md](decision-tree.md). `/api/evalua
 - Meningococcal doses without a serogroup are asked about.
 
 ## Not covered yet
-- Source citations per rule (rule IDs and quotes); only the canton source is returned.
+- The rule IDs are mapped by hand in `app/tree.py` and need a human check.
 - Pertussis at 25 as a product hint, flu high-dose hint, pneumococcal extra-dose payment window (SC-06),
   recommendations to name during pregnancy.

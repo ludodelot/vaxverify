@@ -413,7 +413,7 @@
             : "missing";
     return {
       v,
-      kind: X.tree && !S.whatIf ? treeKind : kind,
+      kind: X.tree ? treeKind : kind,
       L,
       checks: [
         { label: t("confirmAge"), ok: !!S.person.birth && !!S.person.canton },
@@ -427,9 +427,9 @@
         { label: V.T("l_medical"), ok: medicalKnown },
       ],
       next: t(
-        kind === "refer"
+        (X.tree ? treeKind : kind) === "refer"
           ? "referNext"
-          : kind === "missing"
+          : (X.tree ? treeKind : kind) === "missing"
             ? "missingNext"
             : "candidateNext",
       ),
@@ -444,11 +444,11 @@
     return `<section class="home-result" aria-labelledby="home-result-title"><h2 id="home-result-title" tabindex="-1">${esc(t("homeResult"))}</h2><div class="home-result-vaccines">${S.requestedVaccines
       .map((v) => {
         const r = X.requestCheck(v);
-        return `<article class="home-vaccine is-${r.kind}"><div><h3>${esc(window.VV.TT("v", v))}</h3><p>${icon(r.kind === "candidate" || r.kind === "notNeeded" ? "state-confirmed" : r.kind === "refer" ? "warning" : "state-unknown")}<strong>${esc(t(r.kind === "candidate" ? "homeEligible" : r.kind))}</strong></p></div><span>${esc(r.kind === "candidate" ? t("homeConfirm") : r.next)}</span></article>`;
+        return `<article class="home-vaccine is-${r.kind}"><div><h3>${esc(window.VV.TT("v", v))}</h3><p>${icon(r.kind === "candidate" || r.kind === "notNeeded" ? "state-confirmed" : r.kind === "refer" ? "warning" : "state-unknown")}<strong>${esc(t(r.kind === "candidate" ? "homeEligible" : r.kind))}</strong></p></div><span>${esc(r.kind === "candidate" ? t("homeConfirm") : r.kind === "notNeeded" && r.L.tree ? X.tree.next(r.L) : r.next)}</span></article>`;
       })
       .join(
         "",
-      )}</div><div class="home-result-actions"><button class="btn" type="button" data-open-receipt>${icon("coverage")}${esc(t("viewReceipt"))}</button><a href="#results">${esc(t("fullAssessment"))}${icon("next-action")}</a></div></section>`;
+      )}</div>${X.tree?.questions(S.requestedVaccines) || ""}<div class="home-result-actions"><button class="btn" type="button" data-open-receipt>${icon("coverage")}${esc(t("viewReceipt"))}</button><a href="#results">${esc(t("fullAssessment"))}${icon("next-action")}</a></div></section>`;
   }
   const originalResults = X.renderResults;
   X.renderResults = (v) => {

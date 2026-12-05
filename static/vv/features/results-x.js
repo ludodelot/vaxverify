@@ -68,7 +68,7 @@ function cell(layer, L) {
 }
 function nextStep(L) {
   const { T, TT } = window.VV;
-  if (!window.VV.S.whatIf && VVX.tree) return VVX.tree.next(L);
+  if (VVX.tree) return VVX.tree.next(L);
   if (L.verdict === "refer") return T("g_refer");
   if (L.verdict === "missing") { const it = window.VV.S.results?.items.find((i) => i.vaccine === L.v); if (L.safety.k === "ask") return T("safety_title"); if (it?.follow_up_text) return T(it.follow_up_text); if (it?.follow?.length) return it.follow.map((k) => T("q_" + k)).join(" "); return T("act_info_missing"); }
   return T("act_" + L.med);
@@ -123,16 +123,16 @@ function ruleCard(r, extra = "") {
 function evidence(L) {
   const { S, T, esc, cropHtml, fmtDate } = window.VV;
   const entries = S.entries.filter((e) => e.review === "confirmed" && VVX.vaccineOf(e.antigens) === L.v);
-  const r1 = ruleL(L.v, 1)[0], r2 = TEAM().rules.find((r) => r.id === "GEN-02"), r3 = L.okp.rule;
-  const safetyRules = L.safety.rules.map((id) => TEAM().rules.find((r) => r.id === id)).filter(Boolean);
+  const used = VVX.tree.rules(L.v), r3s = used.filter((r) => r.layer === 3);
+  const medical = used.filter((r) => r.layer === 1), gate = used.filter((r) => r.layer === 0), cantonal = used.filter((r) => r.layer === 2);
   return `<details class="disc ev" open><summary>${window.VV.ic("sources")}${esc(T("evidence"))}${window.VV.ic("disclosure", "ic chev")}</summary>
     <ol class="ev-chain">
       <li><span class="ev-step">${esc(T("ev_entries"))}</span>${entries.length ? entries.map((e) => `<div class="ev-entry"><button type="button" class="row-chip" data-goto="${e.row}">${esc(T("to_row", { row: e.row }))}</button><span class="data">${esc(fmtDate(e.date, e.date_precision) || "–")}</span> ${esc(e.product_name || "")}${cropHtml(e)}</div>`).join("") : `<p class="muted">${esc(T("none_found"))}</p>`}</li>
-      ${L.safety.k !== "ok" ? `<li><span class="ev-step">${esc(T("l_safety"))}</span>${safetyRules.map((r) => ruleCard(r)).join("")}</li>` : ""}
-      <li><span class="ev-step">${esc(T("l_medical"))}</span>${ruleCard(r1)}</li>
-      <li><span class="ev-step">${esc(T("l_canton"))} ${window.VV_TERMS?.button("canton", S.lang) || ""}</span>${ruleCard(r2)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}${VVX.srcLink?.("D04") || ""}</p>
+      ${gate.length ? `<li><span class="ev-step">${esc(T("l_safety"))}</span>${gate.map((r) => ruleCard(r)).join("")}</li>` : ""}
+      <li><span class="ev-step">${esc(T("l_medical"))}</span>${medical.map((r) => ruleCard(r)).join("")}</li>
+      <li><span class="ev-step">${esc(T("l_canton"))} ${window.VV_TERMS?.button("canton", S.lang) || ""}</span>${cantonal.map((r) => ruleCard(r)).join("")}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}${VVX.srcLink?.("D04") || ""}</p>
         ${L.canton.conflicts.map((c) => `<div class="conflict"><span class="cf-h">${window.VV.ic("warning", "ic ic-s")}${esc(T("conflict"))} ${esc(c.id)}</span><p>${esc(c.what)}</p><p><strong>${esc(T("conflict_rule"))}:</strong> ${esc(c.engine)}</p></div>`).join("")}</li>
-      <li><span class="ev-step">${esc(T("l_okp"))} ${window.VV_TERMS?.button("insurance", S.lang) || ""}</span>${ruleCard(r3)}</li>
+      <li><span class="ev-step">${esc(T("l_okp"))} ${window.VV_TERMS?.button("insurance", S.lang) || ""}</span>${r3s.map((r) => ruleCard(r)).join("")}</li>
     </ol></details>`;
 }
 
@@ -146,6 +146,7 @@ const CALC_L = {
 };
 const monthsBetween = (a, b) => { const x = new Date(a), y = new Date(b); return (y.getFullYear() - x.getFullYear()) * 12 + (y.getMonth() - x.getMonth()) - (y.getDate() < x.getDate() ? 1 : 0); };
 function calcPanel(L, it, ctx) {
+  if (VVX.tree) return VVX.tree.calc(L);
   const { S, T, esc, fmtDate } = window.VV; const c = CALC_L[S.lang] || CALC_L.en;
   const doses = S.entries.filter((e) => e.review === "confirmed" && e.date && VVX.vaccineOf(e.antigens) === L.v).sort((a, b) => a.date.localeCompare(b.date));
   const last = doses[doses.length - 1];
@@ -168,11 +169,12 @@ function calcPanel(L, it, ctx) {
 // ---------- what-if ----------
 function whatIfPanel(base) {
   const { S, T, esc, CANTONS, CANTON_NAMES, TT } = window.VV;
-  const w = S.whatIf || {}, alt = window.VVX.VACCINES.map((v) => VVX.layers(v, ctxWhatIf()));
-  const changes = alt.filter((L, n) => L.verdict !== base[n].verdict);
+  const w = S.whatIf || {}, alt = window.VVX.VACCINES.map((v) => VVX.demoLayers(v, ctxWhatIf()));
+  const now = window.VVX.VACCINES.map((v) => VVX.demoLayers(v, ctxNow()));
+  const changes = alt.filter((L, n) => L.verdict !== now[n].verdict);
   const c = ctxNow();
   return `<section class="whatif card" aria-labelledby="wi-h">
-    <div class="wi-head"><h2 id="wi-h">${window.VV.ic("recalculate", "ic ic-s")} ${esc(T("whatif"))}</h2><p class="muted">${esc(T("whatif_hint"))}</p></div>
+    <div class="wi-head"><h2 id="wi-h">${window.VV.ic("recalculate", "ic ic-s")} ${esc(T("whatif"))} <span class="sim-tag">${esc(T("demo"))}</span></h2><p class="muted">${esc(T("whatif_hint"))}</p></div>
     <div class="wi-controls">
       <label>${esc(T("wi_canton"))}<select class="input" data-wi="canton">${CANTONS.map((k) => `<option value="${k}" ${(w.canton || c.canton) === k ? "selected" : ""}>${k} · ${esc(CANTON_NAMES[k])}</option>`).join("")}</select></label>
       <label>${esc(T("wi_age"))}<span class="wi-age"><button type="button" class="btn" data-wiage="-5">−5</button><span class="data">${c.age != null ? c.age + (w.ageDelta || 0) : "–"}</span><button type="button" class="btn" data-wiage="5">+5</button></span></label>
@@ -234,7 +236,7 @@ VVX.renderResults = (v) => {
         <button type="button" class="btn" data-handoff="doc">${ic("calculation", "ic ic-s")}${esc(T("doc_btn"))}</button>
         <button type="button" class="btn btn-ghost" data-act="ask-open">${ic("ask", "ic ic-s")}${esc(T("as_open"))}</button>
       </div></div>
-    ${S.whatIf ? `<p class="rx-note"><span class="sim-tag">${esc(T("demo"))}</span> ${esc(T("layers_note"))}</p>` : VVX.tree?.questions() || ""}
+    ${VVX.tree?.questions() || ""}
     <div class="rx-summary">${order.map((g) => `<span class="rs rs-${g}"><strong>${counts[g]}</strong> ${esc(T("g_" + g))}</span>`).join("")}</div>
     <div class="rx-grid">
       <div class="rx-main">

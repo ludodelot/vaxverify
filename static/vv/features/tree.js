@@ -3,22 +3,97 @@
 (() => {
 const VVX = (window.VVX = window.VVX || {});
 const demoLayers = VVX.layers;
+// Team decision: NE pneumococcal/meningococcal follow pharmaSuisse. Applied once so map, what-if and quick question agree.
+for (const c of window.TEAM?.cantonal_conflicts || []) {
+  if (!["CC-01", "CC-02"].includes(c.id)) continue;
+  c.engine = "Team decision: follow pharmaSuisse (allowed). The cantonal order of 05.09.2023 does not list it.";
+  if (window.TEAM.canton?.NE) window.TEAM.canton.NE[c.id === "CC-01" ? "pneumococcal" : "meningococcal"] = 1;
+}
 let answer = null, wanted = null; // answer = { key, data } | { key, error }
 
 const L10N = {
-  en: { loading: "Calculating…", error: "Decision service not available. No result.", stale: "Review all booklet rows and enter the birth date to get a result.", under16: "Under 16: outside pharmacy scope.", ask_title: "Facts still needed", yes: "Yes", no: "No", unknown: "Unknown", immune: "Immune-related",
+  en: { will_bring: "Will bring it later", seen_empty: "Record seen: no dose in it", no_record: "No record exists", loading: "Calculating…", error: "Decision service not available. No result.", stale: "Review all booklet rows and enter the birth date to get a result.", under16: "Under 16: outside pharmacy scope.", ask_title: "Facts still needed", yes: "Yes", no: "No", unknown: "Unknown", immune: "Immune-related",
     GO: "Due: can be given here", OK: "Nothing to give now", CONFIRM: "Pharmacist to confirm", DOCTOR: "Refer to a doctor", ASK: "Answer the open questions", NOT_NOW: "Not now",
     pregnant: "Pregnant?", immunodeficiency: "Immunodeficiency or immunosuppressive treatment?", autoimmune: "Autoimmune disease?", fever_today: "Fever today?", severe_vaccine_allergy: "Severe allergy to a vaccine?", case_contact: "Contact with a case of the disease?", wound_today: "Wound today?", tick_exposure: "Lives in or visits a tick risk area?", care_contact: "Contact with at-risk people or babies, or health/care work?", infant_contact_under_6m: "Contact with a baby under 6 months?", travel_or_occupational: "Travel or occupational reason?", active_shingles: "Shingles right now?", covid_infection: "COVID-19 infection in the last 6 months?", risk: "Listed risk condition for", record: "Bring the vaccination record", pneumococcal_type: "Correct the pneumococcal product in the booklet rows", meningococcal_serogroup: "Correct the meningococcal serogroup in the booklet rows" },
-  de: { loading: "Wird berechnet…", error: "Entscheidungsdienst nicht erreichbar. Kein Ergebnis.", stale: "Alle Zeilen prüfen und Geburtsdatum erfassen.", under16: "Unter 16: nicht in der Apotheke.", ask_title: "Noch benötigte Angaben", yes: "Ja", no: "Nein", unknown: "Unbekannt", immune: "Immunbedingt",
+  de: { will_bring: "Wird nachgereicht", seen_empty: "Ausweis geprüft: keine Dosis", no_record: "Kein Nachweis vorhanden", loading: "Wird berechnet…", error: "Entscheidungsdienst nicht erreichbar. Kein Ergebnis.", stale: "Alle Zeilen prüfen und Geburtsdatum erfassen.", under16: "Unter 16: nicht in der Apotheke.", ask_title: "Noch benötigte Angaben", yes: "Ja", no: "Nein", unknown: "Unbekannt", immune: "Immunbedingt",
     GO: "Fällig: hier möglich", OK: "Jetzt nichts zu impfen", CONFIRM: "Durch Apotheker:in bestätigen", DOCTOR: "An Ärztin/Arzt verweisen", ASK: "Offene Fragen beantworten", NOT_NOW: "Jetzt nicht",
     pregnant: "Schwanger?", immunodeficiency: "Immunschwäche oder immunsuppressive Therapie?", autoimmune: "Autoimmunerkrankung?", fever_today: "Heute Fieber?", severe_vaccine_allergy: "Schwere Impfallergie?", case_contact: "Kontakt mit einem Krankheitsfall?", wound_today: "Heute eine Wunde?", tick_exposure: "Wohnt in oder besucht ein Zeckenrisikogebiet?", care_contact: "Kontakt mit Risikopersonen oder Säuglingen, oder Gesundheitsberuf?", infant_contact_under_6m: "Kontakt mit einem Säugling unter 6 Monaten?", travel_or_occupational: "Reise oder beruflicher Grund?", active_shingles: "Aktuell Gürtelrose?", covid_infection: "COVID-19-Infektion in den letzten 6 Monaten?", risk: "Aufgeführte Risikoerkrankung für", record: "Impfausweis mitbringen", pneumococcal_type: "Pneumokokken-Produkt in den Zeilen korrigieren", meningococcal_serogroup: "Meningokokken-Serogruppe in den Zeilen korrigieren" },
-  fr: { loading: "Calcul en cours…", error: "Service de décision indisponible. Aucun résultat.", stale: "Vérifiez toutes les lignes et saisissez la date de naissance.", under16: "Moins de 16 ans : hors pharmacie.", ask_title: "Informations manquantes", yes: "Oui", no: "Non", unknown: "Inconnu", immune: "Lié à l'immunité",
+  fr: { will_bring: "Sera apporté plus tard", seen_empty: "Carnet vu : aucune dose", no_record: "Aucun carnet", loading: "Calcul en cours…", error: "Service de décision indisponible. Aucun résultat.", stale: "Vérifiez toutes les lignes et saisissez la date de naissance.", under16: "Moins de 16 ans : hors pharmacie.", ask_title: "Informations manquantes", yes: "Oui", no: "Non", unknown: "Inconnu", immune: "Lié à l'immunité",
     GO: "Dû : possible ici", OK: "Rien à administrer", CONFIRM: "À confirmer par le pharmacien", DOCTOR: "Orienter vers un médecin", ASK: "Répondre aux questions ouvertes", NOT_NOW: "Pas maintenant",
     pregnant: "Enceinte ?", immunodeficiency: "Déficit immunitaire ou traitement immunosuppresseur ?", autoimmune: "Maladie auto-immune ?", fever_today: "Fièvre aujourd'hui ?", severe_vaccine_allergy: "Allergie vaccinale sévère ?", case_contact: "Contact avec un cas de la maladie ?", wound_today: "Plaie aujourd'hui ?", tick_exposure: "Vit ou séjourne en zone à risque de tiques ?", care_contact: "Contact avec des personnes à risque ou des bébés, ou métier de santé ?", infant_contact_under_6m: "Contact avec un bébé de moins de 6 mois ?", travel_or_occupational: "Motif de voyage ou professionnel ?", active_shingles: "Zona en cours ?", covid_infection: "Infection COVID-19 dans les 6 derniers mois ?", risk: "Maladie à risque listée pour", record: "Apporter le carnet", pneumococcal_type: "Corriger le produit pneumocoque dans les lignes", meningococcal_serogroup: "Corriger le sérogroupe méningocoque dans les lignes" },
-  it: { loading: "Calcolo in corso…", error: "Servizio decisionale non disponibile. Nessun risultato.", stale: "Verificare tutte le righe e inserire la data di nascita.", under16: "Sotto i 16 anni: fuori farmacia.", ask_title: "Informazioni mancanti", yes: "Sì", no: "No", unknown: "Non noto", immune: "Legata all'immunità",
+  it: { will_bring: "Sarà portato più tardi", seen_empty: "Libretto visto: nessuna dose", no_record: "Nessun libretto", loading: "Calcolo in corso…", error: "Servizio decisionale non disponibile. Nessun risultato.", stale: "Verificare tutte le righe e inserire la data di nascita.", under16: "Sotto i 16 anni: fuori farmacia.", ask_title: "Informazioni mancanti", yes: "Sì", no: "No", unknown: "Non noto", immune: "Legata all'immunità",
     GO: "Dovuto: possibile qui", OK: "Niente da somministrare", CONFIRM: "Da confermare dal farmacista", DOCTOR: "Inviare dal medico", ASK: "Rispondere alle domande aperte", NOT_NOW: "Non ora",
     pregnant: "Gravidanza?", immunodeficiency: "Immunodeficienza o terapia immunosoppressiva?", autoimmune: "Malattia autoimmune?", fever_today: "Febbre oggi?", severe_vaccine_allergy: "Grave allergia a un vaccino?", case_contact: "Contatto con un caso della malattia?", wound_today: "Ferita oggi?", tick_exposure: "Vive o si reca in zone a rischio zecche?", care_contact: "Contatto con persone a rischio o neonati, o lavoro sanitario?", infant_contact_under_6m: "Contatto con un neonato sotto i 6 mesi?", travel_or_occupational: "Motivo di viaggio o professionale?", active_shingles: "Herpes zoster in corso?", covid_infection: "Infezione COVID-19 negli ultimi 6 mesi?", risk: "Patologia a rischio elencata per", record: "Portare il libretto", pneumococcal_type: "Correggere il prodotto pneumococcico nelle righe", meningococcal_serogroup: "Correggere il sierogruppo meningococcico nelle righe" },
 };
+// reason codes of app/tree.py: [en, de, fr, it]
+const REASONS = {
+  dose_this_season: ["Dose already given this season", "Dosis in dieser Saison bereits erhalten", "Dose déjà reçue cette saison", "Dose già ricevuta in questa stagione"],
+  age_65: ["Recommended from 65", "Ab 65 empfohlen", "Recommandé dès 65 ans", "Raccomandato dai 65 anni"],
+  listed_condition: ["Listed risk condition", "Aufgeführte Risikoerkrankung", "Maladie à risque listée", "Patologia a rischio elencata"],
+  contact_or_staff: ["Contact with at-risk people or care work", "Kontakt mit Risikopersonen oder Pflegeberuf", "Contact avec des personnes à risque ou métier de soins", "Contatto con persone a rischio o lavoro di cura"],
+  no_group_on_request_self_pay: ["No target group; possible on request, self-paid", "Keine Zielgruppe; auf Wunsch möglich, selbst bezahlt", "Hors groupe cible ; possible sur demande, à sa charge", "Nessun gruppo target; possibile su richiesta, a proprie spese"],
+  need_facts: ["A fact is missing", "Eine Angabe fehlt", "Une information manque", "Manca un'informazione"],
+  under_65_no_risk: ["Under 65 without a listed risk", "Unter 65 ohne aufgeführtes Risiko", "Moins de 65 ans sans risque listé", "Sotto i 65 anni senza rischio elencato"],
+  six_months: ["Less than 6 months since last dose or infection", "Weniger als 6 Monate seit Dosis oder Infektion", "Moins de 6 mois depuis la dose ou l'infection", "Meno di 6 mesi dalla dose o dall'infezione"],
+  one_dose: ["One dose this season", "Eine Dosis in dieser Saison", "Une dose cette saison", "Una dose in questa stagione"],
+  no_exposure: ["No tick exposure", "Keine Zeckenexposition", "Pas d'exposition aux tiques", "Nessuna esposizione alle zecche"],
+  start_series: ["Start the primary series", "Grundimmunisierung beginnen", "Commencer la primovaccination", "Iniziare il ciclo di base"],
+  dose_1: ["First dose", "Erste Dosis", "Première dose", "Prima dose"],
+  dose_2: ["Second dose", "Zweite Dosis", "Deuxième dose", "Seconda dose"],
+  dose_3: ["Third dose", "Dritte Dosis", "Troisième dose", "Terza dose"],
+  booster_10y: ["Booster every 10 years", "Auffrischung alle 10 Jahre", "Rappel tous les 10 ans", "Richiamo ogni 10 anni"],
+  active_shingles: ["Active shingles: wait until healed", "Aktive Gürtelrose: Abheilung abwarten", "Zona actif : attendre la guérison", "Herpes zoster attivo: attendere la guarigione"],
+  immunodeficiency: ["Immunodeficiency", "Immunschwäche", "Déficit immunitaire", "Immunodeficienza"],
+  under_65: ["Not indicated under 65", "Unter 65 nicht angezeigt", "Non indiqué avant 65 ans", "Non indicato sotto i 65 anni"],
+  complete: ["Series complete", "Serie vollständig", "Schéma complet", "Ciclo completo"],
+  after_live_vaccine: ["Interval after the older live vaccine", "Abstand nach früherem Lebendimpfstoff", "Délai après l'ancien vaccin vivant", "Intervallo dopo il precedente vaccino vivo"],
+  basic_series_not_documented: ["Basic immunisation not documented", "Grundimmunisierung nicht dokumentiert", "Primovaccination non documentée", "Immunizzazione di base non documentata"],
+  booster_from_last_dose: ["Booster interval from the last dose", "Auffrischintervall ab letzter Dosis", "Intervalle de rappel depuis la dernière dose", "Intervallo di richiamo dall'ultima dose"],
+  pertussis_infant_contact: ["Pertussis dose because of contact with a baby", "Pertussis-Dosis wegen Säuglingskontakt", "Dose coqueluche : contact avec un nourrisson", "Dose pertosse per contatto con un neonato"],
+  immune_risk: ["Immune-related risk", "Immunbedingtes Risiko", "Risque lié à l'immunité", "Rischio legato all'immunità"],
+  age_16_17_with_risk: ["Age 16–17 with a risk", "16–17 Jahre mit Risiko", "16–17 ans avec un risque", "16–17 anni con un rischio"],
+  pcv20_21_before_65: ["PCV20/21 given before 65", "PCV20/21 vor 65 erhalten", "PCV20/21 reçu avant 65 ans", "PCV20/21 ricevuto prima dei 65 anni"],
+  pcv20_21_done: ["PCV20/21 already given", "PCV20/21 bereits erhalten", "PCV20/21 déjà reçu", "PCV20/21 già ricevuto"],
+  no_previous_dose: ["No previous dose", "Keine frühere Dosis", "Aucune dose antérieure", "Nessuna dose precedente"],
+  after_pcv15: ["After an earlier PCV15", "Nach früherem PCV15", "Après un PCV15", "Dopo un PCV15"],
+  after_pcv13: ["After an earlier PCV13", "Nach früherem PCV13", "Après un PCV13", "Dopo un PCV13"],
+  after_ppv23: ["After PPV23 only", "Nach alleinigem PPV23", "Après PPV23 seul", "Dopo solo PPV23"],
+  medical_risk: ["Medical risk", "Medizinisches Risiko", "Risque médical", "Rischio medico"],
+  travel_or_occupational: ["Travel or occupational reason", "Reise oder Beruf", "Voyage ou profession", "Viaggio o lavoro"],
+  age_20_plus: ["Not routine from 20", "Ab 20 keine Routine", "Pas de routine dès 20 ans", "Non di routine dai 20 anni"],
+  adolescent_catch_up: ["Adolescent catch-up", "Nachholimpfung Jugendliche", "Rattrapage adolescent", "Recupero adolescenti"],
+  menb_dose_2: ["Second MenB dose", "Zweite MenB-Dosis", "Deuxième dose MenB", "Seconda dose MenB"],
+  single_dose_done: ["Single dose already given", "Einmaldosis bereits erhalten", "Dose unique déjà reçue", "Dose unica già ricevuta"],
+  age_75: ["Recommended from 75", "Ab 75 empfohlen", "Recommandé dès 75 ans", "Raccomandato dai 75 anni"],
+  under_18: ["Not indicated under 18", "Unter 18 nicht angezeigt", "Non indiqué avant 18 ans", "Non indicato sotto i 18 anni"],
+  table_3_risk: ["Risk condition from Table 3", "Risiko gemäss Tabelle 3", "Risque selon le tableau 3", "Rischio secondo la tabella 3"],
+  no_risk: ["No listed risk", "Kein aufgeführtes Risiko", "Aucun risque listé", "Nessun rischio elencato"],
+  not_listed: ["Not on the cantonal list", "Nicht auf der Kantonsliste", "Absent de la liste cantonale", "Non nella lista cantonale"],
+  below_cantonal_age: ["Below the cantonal minimum age", "Unter dem kantonalen Mindestalter", "Sous l'âge minimal cantonal", "Sotto l'età minima cantonale"],
+  follow_up_only: ["Canton allows follow-up doses only", "Kanton erlaubt nur Folgedosen", "Le canton n'autorise que les doses de suite", "Il cantone consente solo dosi successive"],
+  sources_disagree: ["Sources disagree for this canton", "Quellen widersprechen sich", "Les sources divergent", "Le fonti discordano"],
+  pharmasuisse_only: ["Only pharmaSuisse confirms this canton", "Nur pharmaSuisse als Quelle", "Confirmé par pharmaSuisse seulement", "Confermato solo da pharmaSuisse"],
+  G2: ["Pregnancy", "Schwangerschaft", "Grossesse", "Gravidanza"],
+  G3: ["Immunodeficiency", "Immunschwäche", "Déficit immunitaire", "Immunodeficienza"],
+  G4: ["Autoimmune disease", "Autoimmunerkrankung", "Maladie auto-immune", "Malattia autoimmune"],
+  G5a: ["Fever today", "Heute Fieber", "Fièvre aujourd'hui", "Febbre oggi"],
+  G5b: ["Severe vaccine allergy", "Schwere Impfallergie", "Allergie vaccinale sévère", "Grave allergia vaccinale"],
+  G6a: ["Contact with a case", "Kontakt mit einem Fall", "Contact avec un cas", "Contatto con un caso"],
+  G6b: ["Wound today: check tetanus", "Wunde heute: Tetanus prüfen", "Plaie : vérifier le tétanos", "Ferita: verificare il tetano"],
+  G7: ["No vaccination record", "Kein Impfnachweis", "Aucun carnet", "Nessun libretto"],
+  Q10_tbe_product_interval: ["Dose 3 timing depends on the product", "Zeitpunkt Dosis 3 produktabhängig", "La date de la 3e dose dépend du produit", "La data della 3a dose dipende dal prodotto"],
+  Q16_copied_or_patient_reported: ["Some doses are copied or patient-reported", "Teils übertragene oder gemeldete Dosen", "Doses recopiées ou déclarées", "Dosi ricopiate o riferite"],
+  Q12_rsv_table_3: ["Pharmacist judges the risk table", "Risikotabelle durch Apotheke beurteilen", "Tableau de risque à évaluer", "Tabella di rischio da valutare"],
+  pcv20_21_given_before_65: ["PCV20/21 given before 65: check", "PCV20/21 vor 65: prüfen", "PCV20/21 avant 65 ans : vérifier", "PCV20/21 prima dei 65: verificare"],
+  Q13_G2: ["Prescription with pregnancy: check the canton", "Rezept bei Schwangerschaft: Kanton prüfen", "Ordonnance et grossesse : vérifier", "Ricetta in gravidanza: verificare"],
+  Q13_G3: ["Prescription with immunodeficiency: check", "Rezept bei Immunschwäche: prüfen", "Ordonnance et déficit immunitaire : vérifier", "Ricetta e immunodeficienza: verificare"],
+  Q13_G4: ["Prescription with autoimmune disease: check", "Rezept bei Autoimmunerkrankung: prüfen", "Ordonnance et auto-immunité : vérifier", "Ricetta e autoimmunità: verificare"],
+  minimum_interval: ["Minimum interval not reached", "Mindestabstand nicht erreicht", "Intervalle minimal non atteint", "Intervallo minimo non raggiunto"],
+  prescription: ["Doctor's prescription", "Ärztliches Rezept", "Ordonnance médicale", "Ricetta medica"],
+};
+const LANG = { en: 0, de: 1, fr: 2, it: 3 };
+// a reason can also be the fact key still being asked
+const why = (code) => REASONS[code]?.[LANG[window.VV.S.lang] ?? 0] ?? t(code);
 const t = (k) => (L10N[window.VV.S.lang] || L10N.en)[k] ?? L10N.en[k] ?? k;
 
 function request() {
@@ -28,6 +103,7 @@ function request() {
   const put = (key, value) => { if (typeof value === "boolean") person[key] = value; };
   put("immunodeficiency", S.safety.immuno);
   put("pregnant", S.safety.pregnant);
+  put("basic_dt_needed", S.safety.basic_dt);
   put("case_contact", S.safety.postexp);
   put("severe_vaccine_allergy", S.extraSafety?.allergy);
   put("fever_today", S.extraSafety?.acute);
@@ -41,6 +117,10 @@ function request() {
     if (key.startsWith("risk.")) risk[key.slice(5)] = value; else person[key] = value;
   }
   person.risk = risk;
+  // no rows is not an empty history: until someone says so, the record is still to come
+  if (!S.treeFacts?.record && !S.entries.some((e) => e.review !== "excluded")) person.record = "will_bring";
+  // intake has one prescription answer: only unambiguous with a single requested vaccine
+  if (S.prescription === true && S.requestedVaccines?.length === 1) person.prescription_for = S.requestedVaccines[0];
   const entries = S.entries.filter((e) => e.review !== "excluded").map((e) => ({
     date: e.date || null, antigens: e.antigens || [], product_name: e.product_name || null, raw_text: e.raw_text || null,
     date_precision: e.date_precision || "day", documented: !(e.flags || []).includes("undocumented"),
@@ -82,14 +162,14 @@ function apply() {
   }
 }
 
+VVX.demoLayers = demoLayers; // what-if and quick question: hypothetical, labelled
 VVX.layers = (v, ctx) => {
   const base = demoLayers(v, ctx);
-  if (window.VV.S.whatIf) return base; // what-if stays a labelled simulation
   const r = result(v);
   if (!r) return { ...base, safety: { k: "ask", rules: [] }, med: "info_missing", canton: { ...base.canton, k: "unknown" }, okp: { ...base.okp, k: "unknown" }, verdict: current()?.data?.out_of_scope ? "refer" : "missing", tree: null };
   const { gates, medical, canton, insurance } = r.layers;
   const safety = gates.some((g) => g.outcome === "DOCTOR") ? "refer" : gates.some((g) => g.outcome !== "CONFIRM") ? "ask" : "ok";
-  const cantonK = ["not_listed", "below_cantonal_age"].includes(canton.reason) ? "not_allowed" : canton.status === "follow_up_only" ? "follow_up" : canton.status === "conflict" ? "conflict_refer" : "allowed";
+  const cantonK = ["not_listed", "below_cantonal_age"].includes(canton.reason) ? "not_allowed" : canton.status === "follow_up_only" ? "follow_up" : canton.reason === "sources_disagree" ? "conflict_refer" : "allowed";
   const verdict = r.outcome === "DOCTOR" ? "refer" : r.outcome === "GO" ? (r.action_due ? (medical.status === "catch_up" ? "catch" : "due") : "ok") : r.outcome === "NOT_NOW" ? "none" : "missing";
   return { ...base, safety: { k: safety, rules: [] }, med: STATUS[medical.status],
     canton: { ...base.canton, k: cantonK, note: canton.note },
@@ -97,30 +177,77 @@ VVX.layers = (v, ctx) => {
     verdict, tree: r };
 };
 
+// all eight, for patient view, handoff texts and assistant: same source as the results table
+const all = () => {
+  const { S, ageOn } = window.VV;
+  const ctx = { canton: S.person.canton || S.pharmacyCanton, age: ageOn(S.person.birth, S.person.ref), safety: { ...S.safety } };
+  return VVX.VACCINES.map((v) => VVX.layers(v, ctx));
+};
+const ruleOf = (id) => window.TEAM.rules.find((r) => r.id === id);
+const WORDS = { en: ["Show calculation", "Dose in booklet", "No dose in booklet", "Reference date", "Age", "Rule", "Next dose", "Reason", "Result"],
+  de: ["Berechnung zeigen", "Dosis im Ausweis", "Keine Dosis im Ausweis", "Stichtag", "Alter", "Regel", "Nächste Dosis", "Grund", "Ergebnis"],
+  fr: ["Afficher le calcul", "Dose dans le carnet", "Aucune dose dans le carnet", "Date de référence", "Âge", "Règle", "Prochaine dose", "Motif", "Résultat"],
+  it: ["Mostra il calcolo", "Dose nel libretto", "Nessuna dose nel libretto", "Data di riferimento", "Età", "Regola", "Prossima dose", "Motivo", "Risultato"] };
+const PATIENT = {
+  CONFIRM: { de: "Die Apotheke prüft das", fr: "La pharmacie va vérifier", it: "La farmacia verificherà", en: "The pharmacist will check" },
+  ASK: { de: "Noch einige Fragen", fr: "Encore quelques questions", it: "Ancora alcune domande", en: "A few questions first" },
+};
+
 VVX.tree = {
-  assess, result,
+  assess, result, all, why,
+  rules: (v) => (result(v)?.rules || []).map(ruleOf).filter(Boolean),
+  patientStatus: (L, lang) => PATIENT[L.tree?.outcome]?.[lang] || null,
+  // outcome and reason in words
+  calc(L) {
+    const r = L.tree; if (!r) return "";
+    const { S, esc, fmtDate, ageOn, ic } = window.VV;
+    const w = WORDS[S.lang] || WORDS.en;
+    const row = (k, v) => `<li><span class="cx-k">${esc(k)}</span><span class="cx-v">${esc(v)}</span></li>`;
+    const next = r.layers.medical.next_due;
+    return `<details class="cx"><summary class="btn">${ic("calculation", "ic ic-s")}${esc(w[0])}</summary><ol class="cx-steps">
+      ${r.doses_found.length ? r.doses_found.map((d) => row(w[1], `${fmtDate(d.date, d.precision)} · ${d.name || ""}`)).join("") : row(w[1], w[2])}
+      ${row(w[3], fmtDate(S.person.ref, "day"))}
+      ${row(w[4], String(ageOn(S.person.birth, S.person.ref)))}
+      ${VVX.tree.rules(L.v).map((x) => row(w[5], `${x.id} · ${x.rule}`)).join("")}
+      ${next ? row(w[6], fmtDate(next, "day")) : ""}
+      ${row(w[7], why(r.reason))}
+      ${row(w[8], t(r.outcome === "GO" && !r.action_due ? "OK" : r.outcome))}
+    </ol></details>`;
+  },
+  // assistant: "why" and "patient" answers
+  chat(kind, vaccine) {
+    if (!["why", "patient"].includes(kind)) return null;
+    const { esc, TT } = window.VV;
+    const list = all();
+    if (kind === "patient") return `<ul>${list.map((L) => `<li>${esc(TT("v", L.v))} – ${esc(VVX.tree.next(L))}</li>`).join("")}</ul>`;
+    const L = list.find((x) => x.v === vaccine);
+    if (!L) return null;
+    return `<p><strong>${esc(TT("v", L.v))}</strong></p><p>${esc(VVX.tree.next(L))}</p><p class="muted">${esc(VVX.tree.rules(L.v).map((x) => x.id).join(", "))}</p>`;
+  },
   reset() { answer = null; wanted = null; },
   // next-step line for a vaccine
   next(L) {
     if (!L.tree) return t(current()?.error ? "error" : current()?.data?.out_of_scope ? "under16" : wanted ? "loading" : "stale");
     const r = L.tree;
     const text = t(r.outcome === "GO" && !r.action_due ? "OK" : r.outcome);
-    return r.outcome === "ASK" ? `${text} (${r.ask.length})` : `${text} · ${r.reason}`;
+    return r.outcome === "ASK" ? `${text} (${r.ask.length})` : `${text} · ${why(r.reason)}`;
   },
   // questions the API still needs, shown above the results
-  questions() {
+  questions(vaccines) {
     const { S, esc, TT } = window.VV;
     const data = current()?.data;
-    const asked = [...new Set([...(data?.results || []).flatMap((r) => r.ask), ...Object.keys(S.treeFacts || {})])];
+    const results = (data?.results || []).filter((r) => !vaccines || vaccines.includes(r.vaccine));
+    const asked = [...new Set([...results.flatMap((r) => r.ask), ...Object.keys(S.treeFacts || {})])];
     if (!asked.length) return "";
     const label = (k) => (k.startsWith("risk.") ? `${t("risk")} ${TT("v", k.slice(5))}?` : t(k));
     const row = (k) => {
-      if (["record", "pneumococcal_type", "meningococcal_serogroup"].includes(k)) return `<li>${esc(label(k))}</li>`;
+      if (k === "record") return `<li><label>${esc(t("record"))} <select class="input" data-tree-fact="record">${[["", "will_bring"], ["booklet", "seen_empty"], ["none", "no_record"]].map(([val, l]) => `<option value="${val}" ${(S.treeFacts?.record ?? "") === val ? "selected" : ""}>${esc(t(l))}</option>`).join("")}</select></label></li>`;
+      if (["pneumococcal_type", "meningococcal_serogroup"].includes(k)) return `<li>${esc(label(k))}</li>`;
       const value = S.treeFacts?.[k];
       const options = [["", "unknown"], ["true", "yes"], ["false", "no"], ...(/^risk\.(zoster|pneumococcal|rsv)$/.test(k) ? [["immune", "immune"]] : [])];
       return `<li><label>${esc(label(k))} <select class="input" data-tree-fact="${k}">${options.map(([val, l]) => `<option value="${val}" ${String(value ?? "") === val ? "selected" : ""}>${esc(t(l))}</option>`).join("")}</select></label></li>`;
     };
-    return `<section class="card" aria-labelledby="tree-q"><h2 id="tree-q">${esc(t("ask_title"))}</h2><ul class="q-list">${asked.map(row).join("")}</ul></section>`;
+    return `<section class="card tree-questions" aria-labelledby="tree-q"><h2 id="tree-q">${esc(t("ask_title"))}</h2><ul class="q-list">${asked.map(row).join("")}</ul></section>`;
   },
 };
 
@@ -129,7 +256,7 @@ document.addEventListener("change", (ev) => {
   const { S } = window.VV;
   S.treeFacts ||= {};
   if (ev.target.value === "") delete S.treeFacts[key];
-  else S.treeFacts[key] = ev.target.value === "immune" ? "immune" : ev.target.value === "true";
+  else S.treeFacts[key] = ["immune", "booklet", "none"].includes(ev.target.value) ? ev.target.value : ev.target.value === "true";
   assess().then(() => window.VV.render());
 });
 })();

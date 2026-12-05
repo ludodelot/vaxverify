@@ -54,6 +54,7 @@ class Facts:
     infant_contact_under_6m: bool | None = None
     travel_or_occupational: bool | None = None
     active_shingles: bool | None = None
+    basic_dt_needed: bool | None = None         # said at intake: basic dT series missing
     covid_infection: bool | None = None         # any confirmed infection that matters (last 6 months)
     covid_infection_date: date | None = None
     record: str = "booklet"                     # booklet | will_bring | none
@@ -282,28 +283,89 @@ def _canton(v: str, p: Facts, age: int, ds: list[Dose]) -> dict:
         if not follow_up:
             outcome, reason = DOCTOR, "follow_up_only"
     elif status == "conflict":
-        outcome, reason = CONFIRM, "sources_disagree"
+        # team decision on NE pneumococcal/meningococcal: follow pharmaSuisse, keep the disagreement visible
+        if row["pharmasuisse"] == "Allowed":
+            reason = "pharmasuisse_followed"
+        else:
+            outcome, reason = CONFIRM, "sources_disagree"
     if outcome is None and row["source_basis"] == "pharmaSuisse only":
         outcome, reason = CONFIRM, "pharmasuisse_only"
-    return {"status": status, "outcome": outcome, "reason": reason, "note": row["note"] or None,
+    note = row["note"] or None
+    if reason == "pharmasuisse_followed":
+        note = "pharmaSuisse (11.11.2026): allowed. Team decision to follow it; the cantonal order of 05.09.2023 does not list this vaccine."
+    return {"status": status, "outcome": outcome, "reason": reason, "note": note,
             "products": ["dTpa"] if row["no_ipv"] == "yes" else None,
             "source": {"title": row["source"], "url": row["source_url"], "date": row["source_date"]}}
 
 
-# ---------- layer 3: insurance (2027 rules; never blocks) ----------
-def _insurance(v: str, p: Facts, age: int, medical: Medical) -> str | None:
-    if p.pregnant or p.immunodeficiency:
+# ---------- layer 3: insurance (rules from 01.01.2027; never blocks) ----------
+EXTRA_DOSE_WINDOW = (date(2023, 1, 1), date(2025, 12, 31))  # SC-06
+
+
+def _insurance(v: str, p: Facts, age: int, medical: Medical, ds: list[Dose]) -> str | None:
+    """okp | self_pay | doctor_order (OKP pays only with a doctor's order) | None (nothing to bill)."""
+    if v == "meningococcal" and p.travel_or_occupational and age >= 20:
+        return "self_pay"
+    if p.pregnant or p.immunodeficiency or p.risk.get(v) == "immune":
         return "doctor_order"
     if v == "rsv" or medical.self_pay:
         return "self_pay"
+    # doctor needed: unknown status, post-exposure (not the tetanus wound), basic dT catch-up, medical risk from 20
+    if (p.record == "none" and v in HISTORY_BASED) or (p.case_contact and not (v == "dt" and p.wound_today)):
+        return "doctor_order"
+    if (v == "dt" and medical.reason == "basic_series_not_documented") or (v == "meningococcal" and medical.reason == "medical_risk" and age >= 20):
+        return "doctor_order"
     if medical.status in ("not_indicated", "refer", "info_missing"):
         return None
+    if v == "pneumococcal" and age >= 65:
+        older = [d for d in ds if V.PCV13 in d.antigens or V.PCV15 in d.antigens]
+        if older and not EXTRA_DOSE_WINDOW[0] <= older[-1].date <= EXTRA_DOSE_WINDOW[1]:
+            return "self_pay"
     risk = p.risk.get(v)
     covered = {
         "influenza": age >= 65 or bool(risk), "covid19": age >= 65 or bool(risk), "tbe": True,
         "zoster": age >= 65, "dt": True, "pneumococcal": age >= 65 or bool(risk), "meningococcal": 16 <= age <= 19,
     }[v]
     return "okp" if covered else "self_pay"
+
+
+# ---------- rule ids (rows of alberto/GSK_rule_sheet_draft.xlsx; quote and page live there) ----------
+RULES_BY_REASON = {
+    "influenza": {"age_65": ["FLU-01"], "listed_condition": ["FLU-04"], "contact_or_staff": ["FLU-06"],
+                  "no_group_on_request_self_pay": ["FLU-07"], "dose_this_season": ["FLU-08"]},
+    "covid19": {"under_65_no_risk": ["COV-03", "COV-04"], "six_months": ["COV-02"], "one_dose": ["COV-02"],
+                "dose_this_season": ["COV-01"]},
+    "tbe": {"no_exposure": ["TBE-01", "TBE-02"], "start_series": ["TBE-02", "TBE-03"], "dose_2": ["TBE-03"],
+            "dose_3": ["TBE-03"], "booster_10y": ["TBE-04"]},
+    "zoster": {"active_shingles": ["HZ-03"], "immunodeficiency": ["HZ-05"], "under_65": ["HZ-01"], "complete": ["HZ-01"],
+               "dose_1": ["HZ-01"], "dose_2": ["HZ-01"], "after_live_vaccine": ["HZ-02"]},
+    "dt": {"basic_series_not_documented": ["GEN-08"], "booster_from_last_dose": ["DT-02", "DT-03", "DT-08"],
+           "pertussis_infant_contact": ["DT-07"]},
+    "pneumococcal": {"immune_risk": ["GEN-03", "PN-04"], "under_65_no_risk": ["PN-04"], "age_16_17_with_risk": ["PN-05"],
+                     "pcv20_21_before_65": ["PN-01"], "pcv20_21_done": ["PN-01"], "no_previous_dose": ["PN-01"],
+                     "after_pcv15": ["PN-02"], "after_pcv13": ["PN-02"], "after_ppv23": ["PN-03"]},
+    "meningococcal": {"medical_risk": ["MEN-03"], "travel_or_occupational": ["MEN-03"], "age_20_plus": ["MEN-02"],
+                      "complete": ["MEN-01"], "menb_dose_2": ["MEN-04"], "adolescent_catch_up": ["MEN-01", "MEN-02"]},
+    "rsv": {"single_dose_done": ["RSV-02"], "age_75": ["RSV-01"], "under_18": ["RSV-01"], "table_3_risk": ["RSV-01"],
+            "no_risk": ["RSV-01"]},
+}
+GATE_RULES = {"G2": ["GEN-05"], "G3": ["GEN-03"], "G4": ["CAN-06"], "G6a": ["GEN-07"], "G6b": ["DT-12", "GEN-07"],
+              "G7": ["GEN-04"]}
+OKP_RULES = {"influenza": ["FLU-09", "FLU-10"], "covid19": ["COV-07"], "tbe": ["TBE-05"], "zoster": ["HZ-06"],
+             "dt": ["DT-10", "DT-11"], "pneumococcal": ["PN-05", "PN-06"], "meningococcal": ["MEN-05"], "rsv": ["RSV-04"]}
+
+
+def _rules(v: str, canton: str, gates, medical: Medical, row: dict) -> list[str]:
+    ids = [i for g, _, ask in gates if not ask for i in GATE_RULES.get(g, [])]
+    ids += RULES_BY_REASON[v].get(medical.reason, [])
+    ids.append("GEN-02")
+    if canton == "NE" and v == "zoster":
+        ids.append("CAN-03")
+    if row["status"] == "conflict":
+        ids.append("GEN-14")  # says cantonal rules prevail: shown so the override is visible
+    if row["products"]:
+        ids.append("CAN-05")
+    return list(dict.fromkeys(ids + OKP_RULES[v]))
 
 
 # ---------- combine ----------
@@ -335,6 +397,8 @@ def _vaccine(v: str, doses: list[Dose], p: Facts, age: int, ref: date) -> dict:
         medical = _zoster(ds, p, age, ref, live)
     else:
         medical = MEDICAL[v](ds, p, age, ref)
+    if v == "dt" and p.basic_dt_needed:
+        medical = _refer("basic_series_not_documented")
     canton = _canton(v, p, age, ds)
     gates = _gates(v, p)
     wound = any(g == "G6b" and not ask for g, _, ask in gates)
@@ -374,6 +438,7 @@ def _vaccine(v: str, doses: list[Dose], p: Facts, age: int, ref: date) -> dict:
 
     return {
         "vaccine": v, "outcome": outcome, "reason": reason, "ask": asks,
+        "rules": _rules(v, p.canton, gates, medical, canton),
         # a GO for an up-to-date patient is a tick, not a vaccination to give
         "action_due": outcome in (GO, CONFIRM) and (medical.status in ("due_now", "catch_up") or wound or p.prescription_for == v),
         "layers": {
@@ -382,7 +447,7 @@ def _vaccine(v: str, doses: list[Dose], p: Facts, age: int, ref: date) -> dict:
                         "next_due": medical.next_due.isoformat() if medical.next_due else None,
                         "confirm": medical.confirm},
             "canton": canton,
-            "insurance": {"cover": _insurance(v, p, age, medical)},
+            "insurance": {"cover": _insurance(v, p, age, medical, ds)},
         },
         "doses_found": [{"date": d.date.isoformat(), "name": d.name, "precision": d.date_precision,
                          "documented": d.documented} for d in ds],
@@ -390,7 +455,8 @@ def _vaccine(v: str, doses: list[Dose], p: Facts, age: int, ref: date) -> dict:
 
 
 def evaluate(doses: list[Dose], p: Facts, ref: date | None = None) -> dict:
-    ref = ref or date.today()
+    # the team plans for the 2027 rules: without a date, answer as of the configured reference date
+    ref = ref or date.fromisoformat(CONFIG["reference_date"])
     age = age_on(p.birth_date, ref)
     switch = date.fromisoformat(CONFIG["insurance"]["switch_date"])
     out = {"ref_date": ref.isoformat(), "age": age, "canton": p.canton, "out_of_scope": None,
