@@ -133,8 +133,11 @@ def test_booklet_upload_rejects_more_than_four_pages():
 def test_upload_endpoints_reject_invalid_image_data_before_model_or_java(monkeypatch):
     monkeypatch.setattr(X, "extract", lambda *a, **k: pytest.fail("model must not receive invalid image"))
     c = TestClient(main.app)
-    assert c.post("/api/extract", files={"file": ("bad.jpg", b"not an image", "image/jpeg")}).status_code == 415
-    assert c.post("/api/booklet", files=[("image", ("bad.jpg", b"not an image", "image/jpeg"))]).status_code == 415
+    single = c.post("/api/extract", files={"file": ("bad.jpg", b"not an image", "image/jpeg")})
+    booklet = c.post("/api/booklet", files=[("image", ("bad.jpg", b"not an image", "image/jpeg"))])
+    assert single.status_code == booklet.status_code == 415
+    assert "JPEG or PNG" in single.json()["detail"]
+    assert "JPEG or PNG" in booklet.json()["detail"]
 
 
 def test_upload_endpoints_reject_oversized_files_before_processing(monkeypatch):

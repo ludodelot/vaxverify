@@ -226,7 +226,7 @@ async def _read_image_upload(file: UploadFile, max_bytes: int | None = None) -> 
     except HTTPException:
         raise
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise HTTPException(415, "The uploaded file is not a valid image.") from None
+        raise HTTPException(415, "The uploaded file is not a valid supported image (such as JPEG or PNG).") from None
     return data
 
 
