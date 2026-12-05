@@ -5,6 +5,7 @@ Patient data and images stay in memory; only non-identifying aggregate analytics
 from __future__ import annotations
 
 import asyncio
+import base64
 import io
 import json
 import logging
@@ -31,6 +32,7 @@ from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
 
 from . import extract as X
 from . import rules as R
+from . import scan as SC
 from . import tree as T
 from .analytics import MAX_ANALYTICS_BODY_BYTES, router as analytics_router
 from .kiosk import MAX_REGISTRATION_BODY, purge_expired
@@ -63,6 +65,8 @@ class UploadBodyLimitMiddleware:
             return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
         if path == "/api/booklet":
             return MAX_BOOKLET_BYTES + MAX_MULTIPART_OVERHEAD
+        if path == "/api/booklet/scan":
+            return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
         if path == "/api/analytics":
             return MAX_ANALYTICS_BODY_BYTES
         if path == "/api/kiosk/register":
@@ -517,6 +521,24 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
     finally:
         del blobs
     res["seconds"] = round(time.time() - t0, 1)
+    return res
+
+
+@app.post("/api/booklet/scan")
+async def booklet_scan(image: UploadFile = File(...)):
+    """One auto-captured camera frame -> straightened, cropped page plus a quality verdict.
+
+    In memory only: nothing is stored. `ok: false` comes with `reason` (blurry, glare, dark) so
+    the camera keeps scanning instead of sending a bad photo to the reader."""
+    raw = await _read_image_upload(image)
+    try:
+        res = await asyncio.to_thread(SC.clean_frame, raw)
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
+        raise HTTPException(415, "Cannot read this image. Please send a JPEG or PNG photo.") from e
+    finally:
+        del raw
+    jpeg = res.pop("image")
+    res["image"] = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
     return res
 
 

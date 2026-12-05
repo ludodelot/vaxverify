@@ -9,3 +9,5 @@ chromadb
 ollama
 pymupdf
 openpyxl
+numpy
+opencv-python-headless

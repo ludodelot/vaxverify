@@ -288,17 +288,69 @@ body.kiosk-body {
 #kiosk-audio-message:empty { margin: 0; }
 
 .camera-sheet { display: grid; gap: 10px; }
-.camera-message { margin: 0; }
+.camera-message { margin: 0; min-height: 1.4em; font-weight: 500; }
 .camera-message:empty { display: none; }
-.camera-view:not([hidden]) {
-  display: block;
-  margin-inline: auto;
-  width: 100%;
-  height: min(50vh, 460px);
-  min-height: 120px;
-  object-fit: contain;
+.camera-stage {
+  position: relative;
+  overflow: hidden;
   border-radius: 12px;
   background: var(--color-deep);
+  height: min(52vh, 460px);
+  min-height: 180px;
+}
+.camera-stage[hidden] { display: none; }
+.camera-view:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.camera-guide {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgba(10, 22, 18, 0.45);
+  transition: color 150ms ease;
+  color: rgba(255, 255, 255, 0.92);
+}
+.camera-guide[data-state="hold"] { color: #f6c453; }
+.camera-guide[data-state="capture"] { color: #4ade80; }
+.camera-guide[data-state="wait"] { color: #86efac; }
+.camera-guide i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 3px solid currentColor;
+  font-style: normal;
+}
+.camera-guide i:nth-child(1) { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.camera-guide i:nth-child(2) { top: -1px; right: -1px; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
+.camera-guide i:nth-child(3) { bottom: -1px; left: -1px; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
+.camera-guide i:nth-child(4) { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+.camera-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.camera-flash.is-on { opacity: 0.7; transition: none; }
+.camera-strip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.camera-strip[hidden] { display: none; }
+.camera-thumb {
+  width: 68px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2px solid var(--color-mint);
+  flex: none;
 }
 .camera-file:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
