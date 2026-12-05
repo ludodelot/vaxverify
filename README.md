@@ -19,9 +19,8 @@ Everything runs on one laptop. Tested on an Apple M1 Max with 64 GB.
 ### 1. One-time setup (about 30 minutes, mostly downloads)
 
 ```bash
-# Ollama: https://ollama.com/download, then the three local models (~27 GB in total)
-ollama pull gemma4:26b-a4b   # reads the booklet photos
-ollama pull gemma4:12b       # counter assistant and Dosi's free questions
+# Ollama: https://ollama.com/download, then the two local models (~19 GB in total)
+ollama pull gemma4:26b-a4b   # reads the booklet photos and answers free questions
 ollama pull bge-m3           # search in the official documents
 
 # Python 3.12 (chromadb does not install on Python 3.14+)
@@ -65,7 +64,7 @@ The workspace also has a **Run demo** button that plays two fictional kiosk chec
 |---|---|---|
 | `APP_PORT` | `8791` | Port of the app, e.g. `APP_PORT=8792 ./run-demo.sh` if 8791 is busy |
 | `BOOKLET_JAVA_MODEL` | `gemma4:26b-a4b` | Model that reads the photos |
-| `STEP1_MODEL` | `gemma4:12b` | Model of the counter assistant |
+| `STEP1_MODEL` | `gemma4:26b-a4b` | Model for free questions (typical questions are answered by the rules in <1 s) |
 | `STEP1_CRITIC` | `0` | `1` adds a second check of every answer (+10–15 s) |
 | `ASK_TIMEOUT` | `45` | Seconds before the assistant gives up and the UI keeps the rule-based answer |
 | `BOOKLET_MOCK` | off | `1` = pre-recorded answers for the sample images, no model needed |
@@ -91,7 +90,13 @@ Measured on the five data-pack booklets (68 rows, transcription checked by hand)
 - 2 rows missed, one of them a blurred entry that should not be guessed;
 - about 25 s per photo.
 
-The assistant's DE/FR test is in `tools/ask_eval.py`; results show on the Quality page.
+Counter assistant, 14 questions asked in German and in French (28 answers, `tools/ask_eval.py`):
+
+- typical questions (may the pharmacy, who pays, is it recommended, together?) are answered by the rules in code: 22 of 22 in under 0.1 s, every point with a word-for-word quote, identical in DE and FR;
+- free questions go to `gemma4:26b-a4b` with the quote filter: median 11.7 s, at most 15.5 s;
+- in total 93 % of the answers have a verified quote. The rest are answers that honestly say "not in the sources" (side effects are in the product information, which is not in the data pack).
+
+"Explain more" asks the model for any question. Results also show on the Quality page.
 
 ## How it works
 

@@ -36,11 +36,34 @@ VVX.ops = (v) => {
 };
 document.addEventListener("change", (ev) => { if (ev.target.id === "impact-toggle") { impactOn = ev.target.checked; window.VV.render(); document.getElementById("impact-toggle")?.focus(); } });
 
+// Measured numbers (tools/ask_eval.py, tools/eval_booklets.py --json). Optional: the view works without the file.
+let Q; // undefined = not asked yet, null = missing
+function loadQuality() {
+  if (Q !== undefined) return; Q = null;
+  fetch("/static/vv/data/quality.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((d) => { if (!d) return; Q = d; if (document.getElementById("h-quality")) window.VV.render(); });
+}
+function qualityCards() {
+  const { T, esc } = window.VV; if (!Q) return "";
+  const num = (x, u = "") => (x == null ? "–" : `${esc(x)}${u}`);
+  const rd = Q.reader?.readers?.[0], as = Q.assistant?.summary;
+  const row = (l, val) => `<tr><th scope="row">${esc(l)}</th><td class="data">${val}</td></tr>`;
+  const reader = rd ? `<section class="card"><h2>${esc(T("q_r"))}</h2><table class="tbl"><tbody>
+      ${row(T("q_v"), num(rd.antigen_pct, " %"))}${row(T("q_d"), num(rd.date_pct, " %"))}${row(T("q_b"), num(rd.batch_pct, " %"))}
+      ${row(T("q_m"), num(rd.missed_rows))}${row(T("q_sp"), num(rd.seconds_per_photo))}</tbody></table>
+      <p class="muted">${esc(T("q_note"))} ${esc(Q.reader.date || "")} · ${esc(rd.model || "")}</p></section>` : "";
+  const assistant = as ? `<section class="card"><h2>${esc(T("q_a"))}</h2><table class="tbl"><tbody>
+      ${row(T("q_med"), `${num(as.median_seconds)} s`)}${row(T("q_cit"), num(as.pct_with_verified_citation, " %"))}
+      ${row(T("q_same"), num(as.pct_pairs_same_sources, " %"))}${row(T("q_drop"), num(as.dropped_points_total))}</tbody></table>
+      <p class="muted">${esc(T("q_dropn"))} ${esc(Q.assistant.date || "")} · ${esc(Q.assistant.model || "")}</p></section>` : "";
+  return reader || assistant ? `<div class="q-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px">${reader}${assistant}</div>` : "";
+}
 VVX.quality = (v) => {
-  const { T, esc } = window.VV; const B = window.TEAM.booklets;
+  const { T, esc } = window.VV; const B = window.TEAM.booklets; loadQuality();
   const col = (r, re) => r[Object.keys(r).find((k) => re.test(k))] || "";
   v.innerHTML = `<div class="page quality">
     <div class="page-h"><div><p class="booklet-kicker">${esc(T("booklet_head"))}</p><h1 id="h-quality">${esc(T("quality_title"))}</h1><p>${esc(T("quality_sub"))}</p></div></div>
+    ${qualityCards()}
     <table class="tbl q-tbl"><thead><tr><th>ID</th><th>${esc(T("canton"))}</th><th>${esc(T("q_expected"))}</th><th>${esc(T("q_actual"))}</th></tr></thead><tbody>
       ${B.map((b) => `<tr><td class="data">${esc(col(b, /^Booklet/))}</td><td>${esc(col(b, /^Canton/))}<br><span class="muted">${esc(col(b, /^Born/))}</span></td>
         <td><details><summary>${esc(col(b, /^Expected/).slice(0, 90))}…</summary><p>${esc(col(b, /^Expected/))}</p><p class="muted">${esc(col(b, /^Traps/))}</p></details></td>
