@@ -29,20 +29,47 @@ public class ImageFile {
         this.uploadedAt = Instant.now();
     }
 
-    public Long getId() { return id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getOriginalName() { return originalName; }
-    public void setOriginalName(String originalName) { this.originalName = originalName; }
+    public String getOriginalName() {
+        return originalName;
+    }
 
-    public String getStoredName() { return storedName; }
-    public void setStoredName(String storedName) { this.storedName = storedName; }
+    public void setOriginalName(String originalName) {
+        this.originalName = originalName;
+    }
 
-    public String getContentType() { return contentType; }
-    public void setContentType(String contentType) { this.contentType = contentType; }
+    public String getStoredName() {
+        return storedName;
+    }
 
-    public long getSize() { return size; }
-    public void setSize(long size) { this.size = size; }
+    public void setStoredName(String storedName) {
+        this.storedName = storedName;
+    }
 
-    public Instant getUploadedAt() { return uploadedAt; }
-    public void setUploadedAt(Instant uploadedAt) { this.uploadedAt = uploadedAt; }
+    public String getContentType() {
+        return contentType;
+    }
+
+    public void setContentType(String contentType) {
+        this.contentType = contentType;
+    }
+
+    public long getSize() {
+        return size;
+    }
+
+    public void setSize(long size) {
+        this.size = size;
+    }
+
+    public Instant getUploadedAt() {
+        return uploadedAt;
+    }
+
+    public void setUploadedAt(Instant uploadedAt) {
+        this.uploadedAt = uploadedAt;
+    }
 }
