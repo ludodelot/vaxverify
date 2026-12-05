@@ -144,6 +144,52 @@ def test_upload_endpoints_reject_oversized_files_before_processing(monkeypatch):
     assert c.post("/api/booklet", files=FILES[:1]).status_code == 413
 
 
+@pytest.mark.parametrize("path", ["/api/extract", "/api/booklet"])
+def test_upload_request_body_is_rejected_before_multipart_parsing(monkeypatch, path):
+    monkeypatch.setattr(main, "MAX_IMAGE_BYTES", 4)
+    monkeypatch.setattr(main, "MAX_BOOKLET_BYTES", 4)
+    monkeypatch.setattr(main, "MAX_MULTIPART_OVERHEAD", 0)
+    response = TestClient(main.app).post(
+        path,
+        content=b"x" * 5,
+        headers={"content-type": "multipart/form-data; boundary=unused"},
+    )
+    assert response.status_code == 413
+    assert "request exceeds" in response.json()["detail"].lower()
+
+
+def test_upload_stream_without_content_length_is_stopped_at_the_body_limit(monkeypatch):
+    import asyncio
+
+    monkeypatch.setattr(main, "MAX_IMAGE_BYTES", 4)
+    monkeypatch.setattr(main, "MAX_MULTIPART_OVERHEAD", 0)
+    events = iter([
+        {"type": "http.request", "body": b"abc", "more_body": True},
+        {"type": "http.request", "body": b"de", "more_body": True},
+        {"type": "http.request", "body": b"ignored", "more_body": False},
+    ])
+    consumed = []
+    response = []
+
+    async def receive():
+        event = next(events)
+        consumed.append(event["body"])
+        return event
+
+    async def downstream(scope, receive, send):
+        while (await receive()).get("more_body"):
+            pass
+
+    async def send(message):
+        response.append(message)
+
+    asyncio.run(main.UploadBodyLimitMiddleware(downstream)(
+        {"type": "http", "path": "/api/extract", "headers": []}, receive, send
+    ))
+    assert [message.get("status") for message in response if message["type"] == "http.response.start"] == [413]
+    assert consumed == [b"abc", b"de"]
+
+
 def test_booklet_rejects_total_file_size_over_limit(monkeypatch):
     monkeypatch.setattr(main, "MAX_IMAGE_BYTES", 100_000)
     monkeypatch.setattr(main, "MAX_BOOKLET_BYTES", len(FILES[0][1][1]) * 2 - 1)

@@ -47,6 +47,70 @@ MAX_IMAGE_BYTES = 16 * 1024 * 1024
 MAX_BOOKLET_BYTES = 48 * 1024 * 1024
 MAX_IMAGE_PIXELS = 32_000_000
 UPLOAD_CHUNK_BYTES = 1024 * 1024
+MAX_MULTIPART_OVERHEAD = 1024 * 1024
+
+
+class UploadBodyLimitMiddleware:
+    """Reject oversized upload bodies before Starlette's multipart parser spools them."""
+
+    def __init__(self, app):
+        self.app = app
+
+    @staticmethod
+    def limit_for(path: str) -> int | None:
+        if path == "/api/extract":
+            return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
+        if path == "/api/booklet":
+            return MAX_BOOKLET_BYTES + MAX_MULTIPART_OVERHEAD
+        return None
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        limit = self.limit_for(scope.get("path", ""))
+        if limit is None:
+            await self.app(scope, receive, send)
+            return
+
+        headers = dict(scope.get("headers", []))
+        raw_length = headers.get(b"content-length")
+        if raw_length:
+            try:
+                if int(raw_length) > limit:
+                    await self._reject(send)
+                    return
+            except ValueError:
+                pass
+
+        received = 0
+
+        async def limited_receive():
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > limit:
+                    raise UploadBodyTooLarge
+            return message
+
+        try:
+            await self.app(scope, limited_receive, send)
+        except UploadBodyTooLarge:
+            await self._reject(send)
+
+    @staticmethod
+    async def _reject(send):
+        body = b'{"detail":"Upload request exceeds the allowed size limit."}'
+        await send({"type": "http.response.start", "status": 413,
+                    "headers": [(b"content-type", b"application/json"),
+                                (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+
+class UploadBodyTooLarge(Exception):
+    pass
 
 class WorkspaceStaticFiles(StaticFiles):
     async def get_response(self, path, scope):
@@ -73,6 +137,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Booklet reader (offline)", lifespan=lifespan)
+app.add_middleware(UploadBodyLimitMiddleware)
 app.include_router(kiosk_router)
 app.include_router(kiosk_audio_router)
 app.include_router(update_router)
