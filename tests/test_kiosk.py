@@ -116,15 +116,26 @@ def test_optional_audio_is_unavailable_without_configuration(local, monkeypatch)
     assert local.get("/api/kiosk/audio/xx/ticket").status_code == 422
 
 
-def test_external_kiosk_audio_is_disabled_in_demo(local, monkeypatch):
+def test_fixed_kiosk_audio_works_in_demo(local, monkeypatch):
+    import httpx
     from app import kiosk_audio
 
     monkeypatch.setenv("BOOKLET_MOCK", "1")
     monkeypatch.setenv("ELEVENLABS_API_KEY", "fixture-key")
     monkeypatch.setenv("BOOKLET_KIOSK_VOICE_ID", "fixture-voice")
-    monkeypatch.setattr(kiosk_audio.httpx, "post", lambda *a, **k: pytest.fail("unexpected external call"))
+    requests = []
+
+    def synthesize(url, **kwargs):
+        requests.append((url, kwargs))
+        return httpx.Response(200, headers={"content-type": "audio/mpeg"}, content=b"fixture-mp3",
+                              request=httpx.Request("POST", url))
+
+    kiosk_audio.synthesize.cache_clear()
+    monkeypatch.setattr(kiosk_audio.httpx, "post", synthesize)
     response = local.get("/api/kiosk/audio/en/start")
-    assert response.status_code == 503 and "demo mode" in response.json()["detail"]
+    assert response.status_code == 200 and response.content == b"fixture-mp3"
+    assert len(requests) == 1 and "Choose" in requests[0][1]["json"]["text"]
+    kiosk_audio.synthesize.cache_clear()
 
 
 def test_kiosk_audio_only_sends_localized_instructions_and_reuses_clip(local, monkeypatch):

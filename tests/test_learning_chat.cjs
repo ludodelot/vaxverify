@@ -107,3 +107,29 @@ test("offline voice pack lists every fixed line, rule texts once in English", ()
   for (const r of rules.filter((r) => String(r.rule || "").trim())) assert.ok(phrases.some((p) => p.lang === "en" && p.text === r.rule.replace(/\s+/g, " ").trim()), r.id);
   assert.equal(new Set(phrases.map((p) => p.lang + "|" + p.text)).size, phrases.length, "no duplicates");
 });
+
+test("an unapproved kiosk phrase does not disable ElevenLabs for the next learning line", async () => {
+  let voiceRequests = 0, browserSpeeches = 0, audioPlayers = 0;
+  const w = { VVX: {}, speechSynthesis: {
+    getVoices: () => [], cancel: () => {}, speak: () => { browserSpeeches++; },
+  } };
+  const ctx = vm.createContext({
+    window: w, document: {}, localStorage: {}, setTimeout, clearTimeout, console,
+    SpeechSynthesisUtterance: function (text) { this.text = text; },
+    fetch: async (url) => {
+      if (url.endsWith("manifest.json")) return { ok: false };
+      voiceRequests++;
+      return voiceRequests === 1
+        ? { ok: false, status: 422 }
+        : { ok: true, status: 200, blob: async () => ({}) };
+    },
+    URL: { createObjectURL: () => "blob:fixture", revokeObjectURL: () => {} },
+    Audio: function () { audioPlayers++; this.play = () => Promise.resolve(); this.pause = () => {}; },
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/learning-chat.js"), "utf8"), ctx);
+  await w.VVX.speak([{ text: "Correct!", lang: "en" }], "en");
+  await w.VVX.speak([{ text: "Correct!", lang: "en" }], "en");
+  assert.equal(voiceRequests, 2, "the second approved line should still reach ElevenLabs");
+  assert.equal(browserSpeeches, 1, "only the rejected kiosk phrase should use browser speech");
+  assert.equal(audioPlayers, 1, "the following approved phrase should play the ElevenLabs audio");
+});

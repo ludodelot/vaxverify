@@ -62,7 +62,7 @@
   // ---- Voice -----------------------------------------------------------------------
   // 1. Offline voice pack: Dosi's fixed lines (greeting, quiz, feedback, rule texts), recorded ONCE
   //    with ElevenLabs by tools/build_voice.py and shipped as mp3 files. Playing them sends nothing anywhere.
-  // 2. A line without a recording: /api/voice (screen text only, when the server has a key), else the browser voice.
+  // 2. A line without a recording: /api/voice accepts only exact phrases in phrases.json, else browser voice.
   // Free-question answers are always read by the browser voice (localOnly), never sent out.
   // A spoken text is a string or a list of segments [{ text, lang }] (rule texts are English in every UI language).
   const PACK_URL = "/static/vv/assets/voice/";
@@ -74,10 +74,15 @@
   const plain = (segs) => segs.map((s) => s.text).join(" ").slice(0, 700);
   const clipUrl = (s) => { const f = pack?.clips?.[`${s.lang}|${s.text}`]; return f ? PACK_URL + f : null; };
   const LOCALES = { de: "de-DE", fr: "fr-FR", it: "it-IT", en: "en-GB" };
-  let audio = null, utter = null, voiceDownUntil = 0, speakToken = 0;
+  let audio = null, utter = null, voiceDownUntil = 0, speakToken = 0, activeUrls = [];
+  function releaseUrls() {
+    activeUrls.forEach((url) => { if (url.startsWith("blob:")) URL.revokeObjectURL(url); });
+    activeUrls = [];
+  }
   function stopSpeaking() {
     speakToken++;
-    if (audio) { try { audio.pause(); } catch { /* already stopped */ } if (audio._url) URL.revokeObjectURL(audio._url); audio = null; }
+    if (audio) { try { audio.pause(); } catch { /* already stopped */ } audio = null; }
+    releaseUrls();
     try { window.speechSynthesis?.cancel(); } catch { /* no speech support */ }
     utter = null;
   }
@@ -94,13 +99,15 @@
   }
   function playClips(urls, fallback, l, my, cb) {
     let i = 0, started = false;
+    activeUrls = urls.filter((url) => typeof url === "string" && url.startsWith("blob:"));
+    const finish = () => { audio = null; releaseUrls(); cb.onEnd?.(); };
     const next = () => {
       if (my !== speakToken) return;
-      if (i >= urls.length) { audio = null; cb.onEnd?.(); return; }
+      if (i >= urls.length) { finish(); return; }
       const a = (audio = new Audio(urls[i++]));
       a.onplaying = () => { if (!started && my === speakToken) { started = true; cb.onStart?.(); } };
       a.onended = next;
-      a.onerror = () => { if (my !== speakToken || audio !== a) return; audio = null; browserVoice(fallback, l, my, started ? { onEnd: cb.onEnd } : cb); };
+      a.onerror = () => { if (my !== speakToken || audio !== a) return; audio = null; releaseUrls(); browserVoice(fallback, l, my, started ? { onEnd: cb.onEnd } : cb); };
       a.play().catch(() => a.onerror());
     };
     next();
@@ -114,26 +121,22 @@
     await packReady();
     if (my !== speakToken) return;
     const urls = segs.map(clipUrl);
-    if (urls.every(Boolean)) { playClips(urls, clean, l, my, cb); return; }
-    if (Date.now() >= voiceDownUntil) {
+    if (urls.some((url) => !url) && Date.now() >= voiceDownUntil) {
       try {
-        const r = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang: l }) });
-        if (my !== speakToken) return;
-        if (r.ok) {
-          const url = URL.createObjectURL(await r.blob());
-          if (my !== speakToken) { URL.revokeObjectURL(url); return; }
-          const a = (audio = new Audio(url)); a._url = url;
-          a.onplaying = () => { if (my === speakToken) cb.onStart?.(); };
-          a.onended = a.onerror = () => { URL.revokeObjectURL(url); if (audio === a) audio = null; if (my === speakToken) cb.onEnd?.(); };
-          await a.play();
-          return;
-        }
-        voiceDownUntil = Date.now() + 30000;
+        const r = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ segments: segs, lang: l }) });
+        if (r.status === 422) { browserVoice(clean, l, my, cb); return; }
+        if (!r.ok) throw new Error("Voice phrase unavailable");
+        const url = URL.createObjectURL(await r.blob());
+        if (my !== speakToken) { URL.revokeObjectURL(url); return; }
+        urls.splice(0, urls.length, url);
       } catch {
         if (my !== speakToken) return;
         voiceDownUntil = Date.now() + 30000;
+        browserVoice(clean, l, my, cb);
+        return;
       }
     }
+    if (urls.every(Boolean)) { playClips(urls, clean, l, my, cb); return; }
     if (my === speakToken) browserVoice(clean, l, my, cb);
   }
   speak.stop = stopSpeaking;
