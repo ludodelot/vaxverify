@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import vaccines as V
-from .rules import CORE, Dose, add_months, add_years, age_on, tbe_dose3_min_interval
+from .rules import CORE, Dose, add_months, add_years, age_on, doses_at_minimum_interval, tbe_dose3_min_interval
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "decision_tree"
 CONFIG = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
@@ -151,10 +151,14 @@ def _zoster(ds, p: Facts, age: int, ref: date, live=()) -> Medical:
         return _refer("immunodeficiency")
     if age < 65:
         return Medical("not_indicated", "under_65")
-    if len(ds) >= 2:
+    spaced = doses_at_minimum_interval(ds, 2)
+    if len(spaced) >= 2:
         return Medical("up_to_date", "complete")
-    if ds:
-        return _due(add_months(ds[0].date, 2), ref, "dose_2", "catch_up")
+    if spaced:
+        next_due = add_months(spaced[-1].date, 2)
+        if len(ds) > len(spaced):
+            return _due(next_due, ref, "minimum_interval", "catch_up", confirm=["minimum_interval"])
+        return _due(next_due, ref, "dose_2", "catch_up")
     if live:
         return _due(add_months(live[-1].date, 2), ref, "after_live_vaccine")
     return Medical("due_now", "dose_1", ref)
@@ -232,12 +236,16 @@ def _meningococcal(ds, p: Facts, age: int, ref: date) -> Medical:
     since11 = [d for d in ds if d.date >= add_years(p.birth_date, 11)]
     acwy = [d for d in since11 if V.MEN_ACWY in d.antigens]
     menb = [d for d in since11 if V.MEN_B in d.antigens]
-    if acwy and len(menb) >= 2:
+    spaced_menb = doses_at_minimum_interval(menb, 1)
+    if acwy and len(spaced_menb) >= 2:
         return Medical("up_to_date", "complete")
     if any(V.MEN_ACWY not in d.antigens and V.MEN_B not in d.antigens for d in since11):
         return _ask("meningococcal_serogroup")
-    if acwy and menb:
-        return _due(add_months(menb[0].date, 1), ref, "menb_dose_2", "catch_up")
+    if acwy and spaced_menb:
+        next_due = add_months(spaced_menb[-1].date, 1)
+        if len(menb) > len(spaced_menb):
+            return _due(next_due, ref, "minimum_interval", "catch_up", confirm=["minimum_interval"])
+        return _due(next_due, ref, "menb_dose_2", "catch_up")
     return Medical("catch_up", "adolescent_catch_up", ref)
 
 

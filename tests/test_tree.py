@@ -53,6 +53,32 @@ def test_b2_shingles_due_soon_and_covid_due():
     assert r["covid19"]["outcome"] == "CONFIRM" and r["covid19"]["reason"] == "Q7_NE_health_scope"
 
 
+def test_zoster_doses_below_minimum_spacing_do_not_clear_series():
+    too_close = run([dose("2026-01-01", V.ZOSTER_RZV), dose("2026-01-02", V.ZOSTER_RZV)])
+    assert too_close["zoster"]["outcome"] == "CONFIRM"
+    assert too_close["zoster"]["reason"] == "minimum_interval"
+    assert too_close["zoster"]["layers"]["medical"]["confirm"] == ["minimum_interval"]
+
+    spaced = run([dose("2026-01-01", V.ZOSTER_RZV), dose("2026-03-01", V.ZOSTER_RZV)])
+    assert spaced["zoster"]["outcome"] == "GO"
+    assert spaced["zoster"]["layers"]["medical"]["status"] == "up_to_date"
+
+    immune = run([dose("2026-01-01", V.ZOSTER_RZV), dose("2026-02-01", V.ZOSTER_RZV)],
+                 facts(immunodeficiency=True))
+    assert immune["zoster"]["outcome"] == "DOCTOR"
+
+
+def test_menb_doses_below_one_month_do_not_clear_adolescent_series():
+    acwy = dose("2024-05-01", V.MEN, V.MEN_ACWY)
+    early = run([acwy, dose("2026-01-01", V.MEN, V.MEN_B), dose("2026-01-02", V.MEN, V.MEN_B)], facts("2008-02-01"))
+    assert early["meningococcal"]["outcome"] == "CONFIRM"
+    assert early["meningococcal"]["reason"] == "minimum_interval"
+
+    spaced = run([acwy, dose("2026-11-01", V.MEN, V.MEN_B), dose("2026-12-01", V.MEN, V.MEN_B)], facts("2008-02-01"))
+    assert spaced["meningococcal"]["outcome"] == "GO"
+    assert spaced["meningococcal"]["layers"]["medical"]["status"] == "up_to_date"
+
+
 def test_b3_pneumo_after_ppv23():
     r = run([dose("2013-10-09", V.PPSV23)], facts("1948-01-01", "BE"))["pneumococcal"]
     assert r["outcome"] == "GO" and r["layers"]["medical"]["reason"] == "after_ppv23"

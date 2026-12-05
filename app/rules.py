@@ -107,6 +107,15 @@ def add_months(d: date, months: int) -> date:
     raise ValueError(d)
 
 
+def doses_at_minimum_interval(doses: list[Dose], months: int) -> list[Dose]:
+    """Return the chronological dose sequence that meets its minimum spacing."""
+    valid: list[Dose] = []
+    for dose in sorted(doses, key=lambda item: item.date):
+        if not valid or dose.date >= add_months(valid[-1].date, months):
+            valid.append(dose)
+    return valid
+
+
 def age_on(birth: date, ref: date) -> int:
     return ref.year - birth.year - ((ref.month, ref.day) < (birth.month, birth.day))
 
@@ -247,11 +256,14 @@ def rule_zoster(doses, p: Person, ref: date) -> Result:
         r.step("zoster_live_not_counted", date=live[-1].date); r.citations.append("zoster_after_live")
     if p.chronic_condition:
         r.notes.append("zoster_immunosuppression_doctor")
-    if len(ds) >= 2:
-        r.status = UP_TO_DATE; r.step("zoster_complete", n=len(ds))
-    elif len(ds) == 1:
-        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[0].date, 2))
-        r.step("zoster_dose2", prev=ds[0].date, due=r.next_due)
+    spaced = doses_at_minimum_interval(ds, 2)
+    if len(spaced) >= 2:
+        r.status = UP_TO_DATE; r.step("zoster_complete", n=len(spaced))
+    elif spaced:
+        r.status, r.next_due = CATCH_UP, max(ref, add_months(spaced[-1].date, 2))
+        if len(ds) > len(spaced):
+            r.step("zoster_early_dose_not_counted", n=len(ds) - len(spaced), due=r.next_due)
+        r.step("zoster_dose2", prev=spaced[-1].date, due=r.next_due)
     else:
         earliest = add_months(live[-1].date, 2) if live else ref
         r.status, r.next_due = CATCH_UP, max(ref, earliest)
@@ -330,6 +342,7 @@ def rule_meningococcal(doses, p: Person, ref: date) -> Result:
     since11 = [d for d in ds if d.date >= add_years(p.birth_date, 11)]
     acwy = [d for d in since11 if V.MEN_ACWY in d.antigens]
     menb = [d for d in since11 if V.MEN_B in d.antigens]
+    spaced_menb = doses_at_minimum_interval(menb, 1)
     unknown = [d for d in since11 if V.MEN_ACWY not in d.antigens and V.MEN_B not in d.antigens]
     r.step("men_catchup_until", deadline=deadline, counted=len(since11), ignored_before_11=len(ds) - len(since11))
     if unknown:
@@ -338,13 +351,15 @@ def rule_meningococcal(doses, p: Person, ref: date) -> Result:
     r.step("men_acwy", n=len(acwy), needed=1)
     if not acwy:
         todo.append("acwy")
-    r.step("men_b", n=len(menb), needed=2)
-    if len(menb) == 0:
+    r.step("men_b", n=len(spaced_menb), needed=2)
+    if len(spaced_menb) == 0:
         todo.append("b_dose1")
-    elif len(menb) == 1:
+    elif len(spaced_menb) == 1:
         todo.append("b_dose2")
-        due = max(ref, add_months(menb[0].date, 1))
-        r.step("men_b_dose2", prev=menb[0].date, due=due)
+        due = max(ref, add_months(spaced_menb[0].date, 1))
+        if len(menb) > len(spaced_menb):
+            r.step("men_b_early_dose_not_counted", n=len(menb) - len(spaced_menb), due=due)
+        r.step("men_b_dose2", prev=spaced_menb[0].date, due=due)
     if todo:
         r.status, r.next_due = CATCH_UP, due
         r.step("men_todo", todo=todo, deadline=deadline)

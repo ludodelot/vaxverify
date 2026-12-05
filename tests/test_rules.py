@@ -209,6 +209,32 @@ def test_meningococcal_rules():
     r = R.rule_meningococcal([], R.Person(birth_date=d("1992-09-08")), REF)
     assert r.status == R.INFO_MISSING and r.follow_up == ["chronic_condition"]
 
+
+def test_legacy_series_do_not_count_doses_before_the_minimum_interval():
+    rzv = [R.Dose(d("2026-01-01"), [V.ZOSTER_RZV]), R.Dose(d("2026-01-02"), [V.ZOSTER_RZV])]
+    zoster = R.rule_zoster(rzv, R.Person(birth_date=d("1960-01-01"), chronic_condition=False), REF)
+    assert zoster.status == R.CATCH_UP
+    assert zoster.next_due == REF
+    assert "zoster_early_dose_not_counted" in [step["code"] for step in zoster.steps]
+    assert R.rule_zoster(
+        [R.Dose(d("2026-01-01"), [V.ZOSTER_RZV]), R.Dose(d("2026-03-01"), [V.ZOSTER_RZV])],
+        R.Person(birth_date=d("1960-01-01"), chronic_condition=False), REF,
+    ).status == R.UP_TO_DATE
+
+    m = V.match_vaccine
+    teen = R.Person(birth_date=d("2008-02-01"))
+    early_menb = [
+        R.Dose(d("2024-05-01"), m("Nimenrix")["antigens"]),
+        R.Dose(d("2026-01-01"), m("Bexsero")["antigens"]),
+        R.Dose(d("2026-01-02"), m("Bexsero")["antigens"]),
+    ]
+    result = R.rule_meningococcal(early_menb, teen, REF)
+    assert result.status == R.CATCH_UP and "b_dose2" in result.steps[-1]["todo"]
+    assert "men_b_early_dose_not_counted" in [step["code"] for step in result.steps]
+    valid_menb = [early_menb[0], R.Dose(d("2026-11-01"), m("Bexsero")["antigens"]),
+                  R.Dose(d("2026-12-01"), m("Bexsero")["antigens"])]
+    assert R.rule_meningococcal(valid_menb, teen, REF).status == R.UP_TO_DATE
+
 def test_hard_sample_flags_illegible_row():
     data = json.loads((SAMPLES / "sample_3_de_hard.expected.json").read_text())
     out = postprocess(data, date(2026, 12, 4))
