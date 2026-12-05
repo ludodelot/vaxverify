@@ -105,6 +105,10 @@ def test_endpoint_stores_nothing_and_needs_https_for_health_answers(local):
     remote_http = TestClient(app, client=("203.0.113.9", 50000), base_url="http://testserver")
     booklet_only = {"vaccines": ["influenza"], "has_booklet": False}
     assert remote_http.post("/api/kiosk/check", json=booklet_only).status_code == 403
+    degraded = remote_http.post("/api/kiosk/check", json={"vaccines": ["tbe"], "answers": {}})
+    assert degraded.status_code == 200
+    assert degraded.json()["results"][0]["color"] == "amber"
+    assert "booklet_unknown" in degraded.json()["results"][0]["reasons"]
     remote_https = TestClient(app, client=("203.0.113.9", 50000), base_url="https://testserver")
     assert remote_https.post("/api/kiosk/check", json=booklet_only).status_code == 200
     assert local.post("/api/kiosk/check", json={**body, "name": "x"}).status_code == 422

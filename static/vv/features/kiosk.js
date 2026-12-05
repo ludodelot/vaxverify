@@ -455,7 +455,9 @@
       if (!relevant.has(key)) continue;
       sent[key] = value === "yes" ? true : value === "no" ? false : null;
     }
-    return { ...body, birth: birthDate ?? undefined, answers: sent, has_booklet: hasBooklet ? hasBooklet === "yes" : undefined };
+    return { ...body, birth: birthDate ?? undefined, answers: sent,
+      // Booklet history is health data too; never send it from an insecure remote kiosk.
+      has_booklet: secure() && hasBooklet ? hasBooklet === "yes" : undefined };
   }
 
   async function runCheck(withAnswers) {

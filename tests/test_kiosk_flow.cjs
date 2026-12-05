@@ -83,3 +83,8 @@ test("the kiosk collects a full date and hands it to the counter only in the pri
   assert.match(queue, /S\.kioskBirthYear = details\?\.birth_year \?\? null/);
   for (const lang of langs) assert.ok(copy[lang].flow.ageTitle && copy[lang].flow.ageHint, lang);
 });
+
+test("an insecure remote kiosk never sends the booklet answer to the check endpoint", () => {
+  const kiosk = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
+  assert.match(kiosk, /has_booklet:\s*secure\(\)\s*&&\s*hasBooklet\s*\?\s*hasBooklet\s*===\s*"yes"\s*:\s*undefined/);
+});
