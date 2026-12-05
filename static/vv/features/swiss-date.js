@@ -12,7 +12,7 @@
   const fold = (w) => w.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[. ]/g, "");
   // index = month - 1. Built from the browser's locale data (Intl / CLDR), not typed in: long and short
   // names, accents folded, dots removed ("févr." -> "fevr"); German umlauts also as "ae/oe/ue"
-  // ("März" -> "marz" and "maerz"); a Romansh article ("da schaner") is dropped.
+  // ("März" -> "marz" and "maerz"); Romansh articles are accepted before the month.
   const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => {
     const names = new Set();
     const day = new Date(Date.UTC(2000, i, 15));
@@ -40,7 +40,7 @@
   };
 
   VVX.normalizeMonthNames = (txt) => {
-    const m = (txt || "").trim().match(/^(?:(\d{1,2})\s*[./-]?\s*)?(\p{L}+)\.?\s*[./-]?\s*(\d{4}|\d{2})$/u);
+    const m = (txt || "").trim().match(/^(?:(\d{1,2})\s*[./-]?\s*)?(?:(?:da\s+|d[’'])?)(\p{L}+)\.?\s*[./-]?\s*(\d{4}|\d{2})$/iu);
     const mo = m ? VVX.monthNumber(m[2]) : 0;
     if (!mo) return txt;
     return m[1] ? `${p2(+m[1])}.${p2(mo)}.${m[3]}` : `${p2(mo)}.${m[3]}`;

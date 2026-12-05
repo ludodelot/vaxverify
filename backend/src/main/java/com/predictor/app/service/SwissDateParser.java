@@ -40,8 +40,8 @@ public final class SwissDateParser {
     /**
      * Index = month - 1. Built from the JDK's locale data (CLDR), not typed in: full and short names,
      * written and stand-alone forms, accents folded, lowercase, dots removed ("févr." -> "fevr").
-     * German umlauts are also kept as "ae/oe/ue" ("März" -> "marz" and "maerz"); a Romansh article
-     * ("da schaner", "d’avrigl") is dropped.
+     * German umlauts are also kept as "ae/oe/ue" ("März" -> "marz" and "maerz"); Romansh articles
+     * ("da schaner", "d’avrigl") are accepted before the month.
      */
     private static final List<Set<String>> MONTH_NAMES = buildMonthNames();
 
@@ -69,7 +69,7 @@ public final class SwissDateParser {
     }
 
     private static final Pattern NAMED = Pattern.compile(
-            "(?:(\\d{1,2})\\s*[./-]?\\s*)?(\\p{L}+)\\.?\\s*[./-]?\\s*(\\d{4}|\\d{2})");
+            "(?:(\\d{1,2})\\s*[./-]?\\s*)?(?:(?i:da\\s+|d[’']))?(\\p{L}+)\\.?\\s*[./-]?\\s*(\\d{4}|\\d{2})");
 
     private SwissDateParser() {
     }

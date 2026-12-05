@@ -69,6 +69,18 @@ class BookletReaderTest {
     }
 
     @Test
+    void romanshDatesAcceptLocaleArticlesBeforeMonthNames() {
+        String[][] cases = {
+                {"7 da schaner 2001", "2001-01-07"},
+                {"7 d’avrigl 2001", "2001-04-07"},
+                {"7 d'avrigl 2001", "2001-04-07"},
+                {"10 d’october 2026", "2026-10-10"},
+        };
+        for (String[] c : cases)
+            assertEquals(new SwissDateParser.Parsed(LocalDate.parse(c[1]), "day"), SwissDateParser.parse(c[0], TODAY), c[0]);
+    }
+
+    @Test
     void ourChecksOnlyLowerTheModelsConfidence() {
         var out = new ModelOutput(List.of(
                 new RawEntry(1, 1, "Tetanus", "Td-pur", "02.03.98", "1", "A12", 0.95, 0.95, 0.9, 0.8),

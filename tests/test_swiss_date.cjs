@@ -57,3 +57,15 @@ test("month names come from locale data: all Swiss languages and English", () =>
   former.forEach((names, i) => names.forEach((n) => assert.equal(X.monthNumber(n), i + 1, n)));
   assert.equal(X.monthNumber("jui"), 0);
 });
+
+test("Romansh dates accept locale articles before month names", () => {
+  const cases = [
+    ["7 da schaner 2001", "2001-01-07"],
+    ["7 d’avrigl 2001", "2001-04-07"],
+    ["7 d'avrigl 2001", "2001-04-07"],
+    ["10 d’october 2026", "2026-10-10"],
+  ];
+  for (const [text, iso] of cases) {
+    assert.deepEqual({ ...X.parseDateInput(text, TODAY) }, { ok: true, iso, prec: "day" }, text);
+  }
+});
