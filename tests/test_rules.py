@@ -121,6 +121,15 @@ def test_samples_end_to_end_demo_mode_and_de_fr_identical():
         assert a == b and len(a["results"]) == len(R.CORE) == 8
 
 
+def test_evaluate_rejects_invalid_dates_as_validation_errors():
+    client = TestClient(app)
+    base = {"entries": [], "person": {"birth_date": "1958-04-12"}, "ref_date": "2026-12-06"}
+    assert client.post("/api/evaluate", json={**base, "person": {"birth_date": "not-a-date"}}).status_code == 422
+    assert client.post("/api/evaluate", json={**base, "ref_date": "2026-99-99"}).status_code == 422
+    entry = {"date": "not-a-date", "antigens": ["influenza"]}
+    assert client.post("/api/evaluate", json={**base, "entries": [entry]}).status_code == 422
+
+
 
 def test_all_8_mandatory_vaccines_are_evaluated():
     res = R.evaluate([], R.Person(birth_date=d("1958-04-12")), REF)

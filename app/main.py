@@ -14,7 +14,7 @@ import sys
 import time
 from collections import OrderedDict
 from contextlib import asynccontextmanager, suppress
-from datetime import date
+from datetime import date, date as Date
 from pathlib import Path
 from typing import Literal
 
@@ -419,7 +419,7 @@ Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal",
 
 
 class EntryIn(BaseModel):
-    date: str | None = None
+    date: Date | None = None
     antigens: list[str] = []
     product_name: str | None = None
     raw_text: str | None = None
@@ -428,7 +428,7 @@ class EntryIn(BaseModel):
 
 
 class PersonIn(BaseModel):
-    birth_date: str
+    birth_date: date
     pregnant: bool | None = None
     chronic_condition: bool | None = None
     close_contact_risk: bool | None = None
@@ -440,7 +440,7 @@ class PersonIn(BaseModel):
 class EvalIn(BaseModel):
     entries: list[EntryIn]
     person: PersonIn
-    ref_date: str | None = None
+    ref_date: date | None = None
 
 
 def _doses_from(entries: list[EntryIn]):
@@ -449,7 +449,7 @@ def _doses_from(entries: list[EntryIn]):
         if not e.date or not e.antigens:
             skipped.append(e.raw_text or e.product_name or "?")
             continue
-        doses.append(R.Dose(date=date.fromisoformat(e.date), antigens=e.antigens,
+        doses.append(R.Dose(date=e.date, antigens=e.antigens,
                             name=e.product_name or e.raw_text or "", date_precision=e.date_precision or "day", documented=e.documented))
     return doses, skipped
 
@@ -457,8 +457,8 @@ def _doses_from(entries: list[EntryIn]):
 @app.post("/api/evaluate")
 def evaluate(body: EvalIn):
     doses, skipped = _doses_from(body.entries)
-    person = R.Person(**{**body.person.model_dump(), "birth_date": date.fromisoformat(body.person.birth_date)})
-    ref = date.fromisoformat(body.ref_date) if body.ref_date else date.today()
+    person = R.Person(**body.person.model_dump())
+    ref = body.ref_date or date.today()
     out = R.evaluate(doses, person, ref)
     out["skipped_entries"] = skipped
     return out
