@@ -192,7 +192,7 @@
     let fb = "";
     if (picked) {
       const ok = picked === e.q.correctId, correct = ruleById(e.q.correctId), pr = ruleById(picked);
-      fb = `<div class="lc-feedback ${ok ? "ok" : "bad"}"><strong>${esc(ok ? t("right") : t("wrong"))}</strong>${!ok && pr ? ` ${esc(t("wrongFrom", vacName(pr.vaccine)))}` : ""}${ruleBox(correct)}${last ? `<button type="button" class="btn lc-next" data-lc="quiz">${esc(t("next"))}</button>` : ""}</div>`;
+      fb = `<div class="lc-feedback ${ok ? "ok" : "bad"}"><strong>${ok ? "🎉" : "❌"} ${esc(ok ? t("right") : t("wrong"))}</strong>${!ok && pr ? ` ${esc(t("wrongFrom", vacName(pr.vaccine)))}` : ""}${ruleBox(correct)}${last ? `<button type="button" class="btn lc-next" data-lc="quiz">${esc(t("next"))}</button>` : ""}</div>`;
     }
     return `<div class="lc-msg lc-bot"><p>${esc(t("quizQ", vacName(e.q.vaccine), layerName(e.q.layer)))}</p><div class="lc-opts" role="group">${opts}</div>${fb}</div>`;
   }
