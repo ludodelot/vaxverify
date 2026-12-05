@@ -48,7 +48,7 @@ $("#read").addEventListener("click", async () => {
     const j = await r.json();
     if (!r.ok) throw new Error(j.detail || r.statusText);
     entries = j.entries.map((e) => ({ ...e, confirmed: !needsReview(e) }));
-    $("#modelmeta").textContent = `${j.model} · ${j.seconds}s${j.unreadable_notes ? " · " + j.unreadable_notes : ""}`;
+    $("#modelmeta").textContent = `${j.model}, ${j.seconds}s${j.unreadable_notes ? ", " + j.unreadable_notes : ""}`;
     showReview();
   } catch (e) {
     $("#error").textContent = e.message; $("#error").classList.remove("hidden");
@@ -78,7 +78,7 @@ function renderEntries() {
     <tr class="${needsReview(e) && !e.confirmed ? "review-row" : ""}">
       <td><input data-i="${i}" data-k="raw_text" value="${esc(e.raw_text)}"></td>
       <td>${e.antigens.length ? `<b>${esc(e.product_name)}</b><div class="small">${esc(e.antigens.join(", "))}</div>` : `<span class="bad-text">${T("not_recognised")}</span>`}
-          <div class="small">${e.flags.map((f) => esc(T("f")[f] || f)).join(" · ")}</div></td>
+          <div class="small">${e.flags.map((f) => esc(T("f")[f] || f)).join(", ")}</div></td>
       <td class="small">${esc(e.date_text)}</td>
       <td><input type="date" data-i="${i}" data-k="date" value="${esc(e.date || "")}"></td>
       <td><input class="short" data-i="${i}" data-k="dose" value="${esc(e.dose)}"></td>
@@ -139,8 +139,8 @@ function citationHtml(id) {
     <div class="cite">
       <div class="q">«${esc(c["quote_" + L])}»</div>
       ${c[L + "_is_summary"] ? `<div class="flag">${T("summary_flag")}</div>` : ""}
-      <div class="small">${esc(d["title_" + L])} · ${esc(d.publisher)} · ${esc(d["version_" + L])}${c.page ? ` · ${T("page")} ${esc(c.page)}` : ""} ·
-        <a href="${esc(d["url_" + L])}" target="_blank" rel="noopener">${L.toUpperCase()} link</a> · ${T("accessed")} ${fmtVal(d.accessed)}</div>
+      <div class="small">${esc(d["title_" + L])}, ${esc(d.publisher)}, ${esc(d["version_" + L])}${c.page ? `, ${T("page")} ${esc(c.page)}` : ""},
+        <a href="${esc(d["url_" + L])}" target="_blank" rel="noopener">${L.toUpperCase()} link</a>, ${T("accessed")} ${fmtVal(d.accessed)}</div>
     </div>`;
   // DE and FR originals are always shown together, in the UI language's order.
   const order = lang === "fr" ? ["fr", "de"] : ["de", "fr"];
@@ -153,7 +153,7 @@ function renderResults(j) {
     <div class="card ${r.status}">
       <div class="head"><b>${T("v")[r.vaccine]}</b><span class="status ${r.status}">${T("s")[r.status]}</span></div>
       ${r.next_due ? `<div>${T(r.next_due < j.ref_date ? "due_since" : "next_due")}: <b>${fmtVal(r.next_due)}</b></div>` : ""}
-      ${r.doses_found.length ? `<div class="small">${r.doses_found.map((d) => `${esc(d.name)} ${fmtVal(d.date)}`).join(" · ")}</div>` : ""}
+      ${r.doses_found.length ? `<div class="small">${r.doses_found.map((d) => `${esc(d.name)} ${fmtVal(d.date)}`).join(", ")}</div>` : ""}
       ${r.follow_up.length ? `<div class="followup">${T("follow_up")} ${r.follow_up.map((f) => T("q_" + f)).join(" ")}</div>` : ""}
       ${r.notes.map((n) => `<div class="note">${esc((T("notes") || {})[n] || n)}</div>`).join("")}
       <details><summary>${T("show_calc")}</summary><ol>${r.steps.map((s) => `<li>${esc(fmt((T("steps") || {})[s.code] || s.code, s.groups ? { ...s, groups: s.groups.map((g) => T("g")[g] || g) } : s))}</li>`).join("")}</ol></details>

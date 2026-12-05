@@ -5,7 +5,7 @@
     demo: "Run demo",
     replaceWithDemo:
       "This will replace the current patient consultation with the demo sample. Continue?",
-    tour55: "Full product walkthrough · 55 sec",
+    tour55: "Full product walkthrough, 55 sec",
     patient: "Patient details",
     birth: "Date of birth",
     canton: "Pharmacy canton",
@@ -58,7 +58,7 @@
     receiptTitle: "Your vaccination consultation",
     receiptHint:
       "Consultation record — not proof of administration or payment.",
-    receiptDemo: "Illustrative assessment · not a validated clinical decision",
+    receiptDemo: "Illustrative assessment, not a validated clinical decision",
     requestedLabel: "Requested vaccines",
     next: "Suggested next steps",
     close: "Close",
@@ -71,7 +71,7 @@
     topic: "Explore a vaccine",
     noRules: "No source material for this topic.",
     source: "Source",
-    draft: "Draft team rule · verify before clinical use",
+    draft: "Draft team rule, verify before clinical use",
     lesson: "Why the checks are separate",
     lessonText:
       "A vaccine being recommended does not establish that this pharmacy may administer it or that insurance will cover it. Confirm each layer independently.",
@@ -93,7 +93,7 @@
       demo: "Demo starten",
       replaceWithDemo:
         "Die aktuelle Patientenberatung wird durch das Demobeispiel ersetzt. Fortfahren?",
-      tour55: "Kompletter Produktrundgang · 55 Sek.",
+      tour55: "Kompletter Produktrundgang, 55 Sek.",
       patient: "Patientendaten",
       birth: "Geburtsdatum",
       canton: "Apothekenkanton",
@@ -122,7 +122,7 @@
       demo: "Lancer la démo",
       replaceWithDemo:
         "La consultation en cours sera remplacée par l’exemple de démonstration. Continuer ?",
-      tour55: "Visite complète du produit · 55 s",
+      tour55: "Visite complète du produit, 55 s",
       patient: "Données patient",
       birth: "Date de naissance",
       canton: "Canton de la pharmacie",
@@ -151,7 +151,7 @@
       demo: "Avvia demo",
       replaceWithDemo:
         "La consulenza in corso sarà sostituita con l’esempio dimostrativo. Continuare?",
-      tour55: "Percorso completo del prodotto · 55 s",
+      tour55: "Percorso completo del prodotto, 55 s",
       patient: "Dati del paziente",
       birth: "Data di nascita",
       canton: "Cantone della farmacia",
@@ -213,7 +213,7 @@
     receiptHint:
       "Beratungszusammenfassung — kein Nachweis einer Verabreichung oder Zahlung.",
     receiptDemo:
-      "Beispielbeurteilung · keine validierte klinische Entscheidung",
+      "Beispielbeurteilung, keine validierte klinische Entscheidung",
     requestedLabel: "Gewünschte Impfungen",
     next: "Empfohlene nächste Schritte",
     download: "Als .txt herunterladen",
@@ -223,7 +223,7 @@
     topic: "Impfung erkunden",
     noRules: "Keine Quelle zu diesem Thema vorhanden.",
     source: "Quelle",
-    draft: "Teamregel im Entwurf · vor klinischer Anwendung prüfen",
+    draft: "Teamregel im Entwurf, vor klinischer Anwendung prüfen",
     lesson: "Warum die Ebenen getrennt sind",
     lessonText:
       "Eine Impfempfehlung bestätigt weder die Befugnis dieser Apotheke noch die Kostenübernahme. Jede Ebene einzeln prüfen.",
@@ -275,7 +275,7 @@
     receiptTitle: "Votre consultation vaccinale",
     receiptHint:
       "Résumé de consultation — ne prouve ni une administration ni un paiement.",
-    receiptDemo: "Évaluation illustrative · aucune décision clinique validée",
+    receiptDemo: "Évaluation illustrative, aucune décision clinique validée",
     requestedLabel: "Vaccins souhaités",
     next: "Prochaines étapes suggérées",
     download: "Télécharger le .txt",
@@ -285,7 +285,7 @@
     topic: "Explorer un vaccin",
     noRules: "Aucune source disponible sur ce thème.",
     source: "Source",
-    draft: "Règle provisoire de l’équipe · vérifier avant usage clinique",
+    draft: "Règle provisoire de l’équipe, vérifier avant usage clinique",
     lesson: "Pourquoi séparer les vérifications",
     lessonText:
       "Une recommandation vaccinale ne confirme ni l’autorisation de cette pharmacie ni la couverture d’assurance. Vérifier chaque niveau séparément.",
@@ -338,7 +338,7 @@
     receiptHint:
       "Riepilogo della consulenza — non attesta somministrazione o pagamento.",
     receiptDemo:
-      "Valutazione illustrativa · nessuna decisione clinica validata",
+      "Valutazione illustrativa, nessuna decisione clinica validata",
     requestedLabel: "Vaccini richiesti",
     next: "Prossimi passi suggeriti",
     download: "Scarica .txt",
@@ -348,7 +348,7 @@
     topic: "Esplora un vaccino",
     noRules: "Nessuna fonte disponibile per questo tema.",
     source: "Fonte",
-    draft: "Regola provvisoria del team · verificare prima dell’uso clinico",
+    draft: "Regola provvisoria del team, verificare prima dell’uso clinico",
     lesson: "Perché separare le verifiche",
     lessonText:
       "Una raccomandazione vaccinale non conferma né l’autorizzazione della farmacia né la copertura assicurativa. Verificare ogni livello separatamente.",

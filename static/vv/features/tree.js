@@ -211,7 +211,7 @@ VVX.layers = (v, ctx) => {
   const cantonK = ["not_listed", "below_cantonal_age"].includes(canton.reason) ? "not_allowed" : canton.status === "follow_up_only" ? "follow_up" : canton.reason === "sources_disagree" ? "conflict_refer" : "allowed";
   const verdict = verdictOf(r);
   return { ...base, safety: { k: safety, rules: [] }, med: STATUS[medical.status],
-    canton: { ...base.canton, k: cantonK, note: [canton.products ? `${canton.products.join(", ")} ${t("only")}` : null, canton.note].filter(Boolean).join(" · ") || null },
+    canton: { ...base.canton, k: cantonK, note: [canton.products ? `${canton.products.join(", ")} ${t("only")}` : null, canton.note].filter(Boolean).join(", ") || null },
     okp: { ...base.okp, k: { okp: "covered", self_pay: "self", doctor_order: "cond" }[insurance.cover] || "unknown" },
     verdict, tree: r };
 };
@@ -263,13 +263,13 @@ VVX.tree = {
     const cantonCode = S.person.canton || S.pharmacyCanton || "–";
     const cantonText = w.canton[L.canton?.k] || w.canton.unknown;
     return `<details class="cx"><summary class="btn">${ic("calculation", "ic ic-s")}${esc(labels[0])}</summary><ol class="cx-steps">
-      ${doses.length ? doses.map((d) => row(labels[1], `${fmtDate(d.date, d.precision)} · ${d.name || ""}`)).join("") : row(labels[1], labels[2])}
+      ${doses.length ? doses.map((d) => row(labels[1], `${fmtDate(d.date, d.precision)}, ${d.name || ""}`)).join("") : row(labels[1], labels[2])}
       ${row(labels[3], fmtDate(S.person.ref, "day"))}
       ${row(labels[4], String(ageOn(S.person.birth, S.person.ref)))}
       ${ruleRows || row(labels[5], labels[12])}
       ${row(labels[9], elapsed == null ? labels[11] : `${elapsed} ${S.lang === "en" ? "months" : S.lang === "de" ? "Monate" : S.lang === "fr" ? "mois" : "mesi"}`)}
       ${next ? row(labels[6], fmtDate(next, "day")) : ""}
-      ${row(labels[13], `${cantonCode} · ${cantonText}`)}
+      ${row(labels[13], `${cantonCode}, ${cantonText}`)}
       ${row(labels[10], coverText)}
       ${row(labels[7], why(r.reason))}
       ${row(labels[8], t(r.outcome === "GO" && !r.action_due ? "OK" : r.outcome))}
@@ -291,7 +291,7 @@ VVX.tree = {
     if (!L.tree) return t(current()?.error ? "error" : current()?.data?.out_of_scope ? "under16" : wanted ? "loading" : "stale");
     const r = L.tree;
     const text = t(r.outcome === "GO" && !r.action_due ? "OK" : r.outcome);
-    return r.outcome === "ASK" ? `${text} (${r.ask.length})` : `${text} · ${why(r.reason)}`;
+    return r.outcome === "ASK" ? `${text} (${r.ask.length})` : `${text}, ${why(r.reason)}`;
   },
   // questions the API still needs, shown above the results
   questions(vaccines) {

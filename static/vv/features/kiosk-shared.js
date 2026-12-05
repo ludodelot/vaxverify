@@ -50,7 +50,7 @@
       <header class="ticket-head"><div class="ticket-brand">${esc(pharmacy)}<span class="ticket-date">${esc(ticket.number)}</span></div>
       <h2 id="collection-receipt-heading">${text("title", "Collection receipt")}</h2></header>
       <div class="ticket-body"><p class="collection-status" data-status="${esc(ticket.status)}">${esc((copy?.status || status)[ticket.status])}</p>
-      <p class="receipt-kiosk">${esc(copy?.kiosk || "Kiosk")} ${esc(ticket.kiosk)}${ticket.demo ? " · Sample request" : ""}</p><h3>${text("requested", "Requested items")}</h3><ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labelsForReceipt[vaccine])}</li>`).join("")}</ul>
+      <p class="receipt-kiosk">${esc(copy?.kiosk || "Kiosk")} ${esc(ticket.kiosk)}${ticket.demo ? ", Sample request" : ""}</p><h3>${text("requested", "Requested items")}</h3><ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labelsForReceipt[vaccine])}</li>`).join("")}</ul>
       <dl class="receipt-times">${lines.map(([label, value]) => `<div><dt>${label}</dt><dd><time datetime="${esc(value)}">${esc(stamp(value))}</time></dd></div>`).join("")}</dl>
       <div class="collection-qr"><div aria-hidden="true">${qr.createSvgTag(3, 9)}</div><span>${text("number", "Queue number")} ${esc(ticket.number)}</span></div>
       <p class="collection-note">${text("note", "Collection record only. Payment and administration are handled at the counter.")}</p></div>

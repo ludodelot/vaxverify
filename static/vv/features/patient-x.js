@@ -59,15 +59,15 @@ function handoffText(kind) {
   const lines = [];
   if (kind === "referral") {
     lines.push(T("ref_title"), "".padEnd(T("ref_title").length, "="), "");
-    lines.push(`${T("wi_age")}: ${age ?? "–"} · ${T("canton")}: ${canton} (${CANTON_NAMES[canton]}) · ${T("ref_date")}: ${fmtDate(S.person.ref, "day")}`, "");
+    lines.push(`${T("wi_age")}: ${age ?? "–"}, ${T("canton")}: ${canton} (${CANTON_NAMES[canton]}), ${T("ref_date")}: ${fmtDate(S.person.ref, "day")}`, "");
     L.filter((x) => x.verdict === "refer").forEach((x) => {
       const why = x.tree ? x.tree.rules : ["GEN-02"];
       lines.push(`• ${TT("v", x.v)}: ${x.tree ? window.VVX.tree.why(x.tree.reason) + " — " : ""}${why.map((id) => { const r = TEAM.rules.find((y) => y.id === id); return r ? `${id} – ${r.rule}` : id; }).join(" | ")}`);
     });
   } else {
     lines.push(T("doc_title"), "".padEnd(T("doc_title").length, "="), "");
-    lines.push(`${T("ref_date")}: ${fmtDate(S.person.ref, "day")} · ${T("pharmacy_canton")}: ${S.pharmacyCanton} · ${T("wi_age")}: ${age ?? "–"}`);
-    lines.push(`${T("ops_version")}: ${T("rule_sheet")} · ${TEAM.source.cantonal_table}`, "");
+    lines.push(`${T("ref_date")}: ${fmtDate(S.person.ref, "day")}, ${T("pharmacy_canton")}: ${S.pharmacyCanton}, ${T("wi_age")}: ${age ?? "–"}`);
+    lines.push(`${T("ops_version")}: ${T("rule_sheet")}, ${TEAM.source.cantonal_table}`, "");
     lines.push(T("confirmed_entries") + ":");
     S.entries.forEach((e) => lines.push(`  ${String(e.row).padStart(2)}  ${(fmtDate(e.date, e.date_precision) || "–").padEnd(10)}  ${(e.product_name || e.raw_text || "–").padEnd(16)}  ${window.VV.stLabel(window.VV.entryState(e))}`));
     lines.push("", T("res_title") + ":");

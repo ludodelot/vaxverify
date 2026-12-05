@@ -3,7 +3,7 @@
 The counter UI reads uploaded booklets through the loopback server when a local Ollama vision model is installed. The demo booklet and assessment dates are illustrative. The real consultation does not use the demo as a medical authorization. It is now the default at `/`; the previous extraction interface is at `/legacy`. [Emerald workspace walkthrough](../../docs/emerald-ui.md).
 
 - **Open it:** `uvicorn app.main:app --port 8000`, then go to <http://localhost:8000/static/vv/index.html>. Double-clicking `static/vv/index.html` also works.
-- **Languages:** DE · FR · IT · EN. All state lives in memory; there is no storage, telemetry or network.
+- **Languages:** DE, FR, IT, EN. All state lives in memory; there is no storage, telemetry or network.
 - **Brand:** Vax Verify Switzerland / START Pharmacy, forest green and sage glass, IBM Plex Sans. The additive theme lives in `emerald-tokens.css` and `emerald.css`; original `tokens.css` remains intact.
 
 ## What is real and what is demo
@@ -40,7 +40,7 @@ python3 -I tools/build_ui_teamdata.py . main
    Also: undo, correction diff, a final «AUSWEIS GEPRÜFT» stamp, and "no entry ≠ not vaccinated".
 3. **Details**: safety check first (GEN-03/05/07/08 → refer), then only the questions that change a result, plus the canton map picker.
 4. **Result**:
-   - 8 vaccines × 4 layers (Safety · Medical · Canton · OKP) with status labels;
+   - 8 vaccines × 4 layers (Safety, Medical, Canton, OKP) with status labels;
    - grouped as to discuss / refer / missing / no action;
    - vaccination biography by age;
    - **evidence chain** (booklet crop → rule → verbatim quote → document and page);

@@ -25,7 +25,7 @@ function entryBadge(state) {
   const key = { confirmed: "st_confirmed", excluded: "st_excluded", corrected: "st_corrected", pending: "st_pending", plain: "st_plain" }[state];
   return `<span class="review-badge is-${state}">${esc(T(key))}</span>`;
 }
-const cantonBadge = (c, big = false) => c ? `<span class="canton${big ? " big" : ""}"><img src="assets/cantons/${c}.svg" alt="" width="${big ? 26 : 18}" height="${big ? 32 : 22}"><span>${c} · ${CANTON_NAMES[c]}</span></span>` : "";
+const cantonBadge = (c, big = false) => c ? `<span class="canton${big ? " big" : ""}"><img src="assets/cantons/${c}.svg" alt="" width="${big ? 26 : 18}" height="${big ? 32 : 22}"><span>${c}, ${CANTON_NAMES[c]}</span></span>` : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ic = (n, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -129,7 +129,7 @@ const isStale = (item) => demoResult(SC.results.find((r) => r.vaccine === item.v
 function renderChrome() {
   document.documentElement.lang = S.lang;
   const viewTitle = { analytics: "Analytics", pharmacy: T("pharmacy_settings"), learning: X().learningLabel() };
-  document.title = `Vax Verify Switzerland · ${viewTitle[S.view] || T("step_" + S.view)}`;
+  document.title = `Vax Verify Switzerland, ${viewTitle[S.view] || T("step_" + S.view)}`;
   $$("[data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
   $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
   document.documentElement.style.setProperty("--topbar-h", $("#topbar").offsetHeight + "px");
@@ -156,7 +156,7 @@ function renderChrome() {
   X().renderProfile?.();
 }
 
-// ---------------- 1 · capture ----------------
+// ---------------- 1, capture ----------------
 const tipArt = [
   `<svg class="mini" viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="5" fill="var(--br-color-surface-sunken)"/><rect x="8" y="7" width="48" height="30" rx="2" fill="#fff" stroke="var(--br-color-ink-2)" stroke-width="1.5"/><path d="M32 7v30" stroke="var(--br-color-ink-3)"/><path d="M4 4h6M4 4v6M60 4h-6M60 4v6M4 40h6M4 40v-6M60 40h-6M60 40v-6" stroke="var(--br-state-confirmed-fg)" stroke-width="2" fill="none"/></svg>`,
   `<svg class="mini" viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="5" fill="var(--br-color-surface-sunken)"/><rect x="14" y="9" width="36" height="26" rx="2" fill="#fff" stroke="var(--br-color-ink-2)" stroke-width="1.5"/><path d="M20 17h14M20 22h20M20 27h10" stroke="var(--br-color-ink-2)" stroke-width="1.5"/></svg>`,
@@ -178,7 +178,7 @@ function renderPhoto() {
       ${reading ? `<div class="reading-veil"><span class="scanline" aria-hidden="true"></span>
         <div class="reading-card glass-dark elevated" role="status"><div class="row">${ic("reading")}<span>${esc(T("reading_title"))}</span><span class="elapsed" id="elapsed">${esc(T("reading_elapsed", { s: Math.floor((Date.now() - S.readT0) / 1000) }))}</span></div>
         <p>${esc(T("reading_note"))}</p><div style="margin-top:12px"><button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)" data-act="cancel-read">${esc(T("cancel"))}</button></div></div></div>`
-      : `<div class="photo-bar glass-dark">${ic("image")}<span class="grow">${esc(T("photo_loaded"))}${S.ownPhoto ? "" : ` · <span class="sim-tag">${esc(T("sim"))}</span>`}${S.pages.length > 1 ? ` · ${esc(T("pages"))}: ${S.pages.length}` : ""}</span>
+      : `<div class="photo-bar glass-dark">${ic("image")}<span class="grow">${esc(T("photo_loaded"))}${S.ownPhoto ? "" : `, <span class="sim-tag">${esc(T("sim"))}</span>`}${S.pages.length > 1 ? `, ${esc(T("pages"))}: ${S.pages.length}` : ""}</span>
         <label class="btn">${ic("add", "ic ic-s")}<span>${esc(T("add_page"))}</span><input type="file" accept="image/*" class="sr-only" data-file-add></label>
         <button class="btn" data-act="retake">${ic("retake", "ic ic-s")}${esc(T("retake"))}</button>
         <button class="btn btn-primary" data-act="read" ${S.ownPhoto ? "disabled" : ""}>${ic("reading", "ic ic-s")}${esc(T("read"))}</button></div>`}
@@ -221,7 +221,7 @@ function renderPhoto() {
   </div>`;
 }
 
-// ---------------- 2 · review: stage ----------------
+// ---------------- 2, review: stage ----------------
 const vp = () => $("#viewport");
 function applyVT(animate) {
   const c = $("#canvas"); c.classList.toggle("animate", !!animate);
@@ -279,16 +279,16 @@ function renderStageChrome() {
   $("#stage-tools").hidden = !S.photo;
   const loc = $("#stage-locate"); const e = S.entries[S.sel];
   if (S.ownPhoto && S.pages.length > 1) {
-    chip.innerHTML = `<label><span class="sr-only">${esc(T("pages"))}</span><select id="review-page">${S.pages.map((page, i) => `<option value="${i}" ${i === S.page ? "selected" : ""}>${esc(T("page_n", { n: i + 1 }))} · ${esc(page.name)}</option>`).join("")}</select></label>`;
+    chip.innerHTML = `<label><span class="sr-only">${esc(T("pages"))}</span><select id="review-page">${S.pages.map((page, i) => `<option value="${i}" ${i === S.page ? "selected" : ""}>${esc(T("page_n", { n: i + 1 }))}, ${esc(page.name)}</option>`).join("")}</select></label>`;
   }
   if (S.photo && e && (S.coords === "none" || S.ownPhoto)) {
     const n = S.entries.filter((x) => x.page_ref === e.page_ref).indexOf(e) + 1;
-    loc.hidden = false; loc.innerHTML = `<strong>${esc(T("row"))} ${e.row} · ${esc(e.page_ref || "–")}</strong>${esc(e.page_ref ? T("locate", { section: e.page_ref, n }) : "")}`;
+    loc.hidden = false; loc.innerHTML = `<strong>${esc(T("row"))} ${e.row}, ${esc(e.page_ref || "–")}</strong>${esc(e.page_ref ? T("locate", { section: e.page_ref, n }) : "")}`;
   } else loc.hidden = true;
   $$("#stage-tools [data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
 }
 
-// ---------------- 2 · review: ledger ----------------
+// ---------------- 2, review: ledger ----------------
 const narrow = () => matchMedia("(max-width: 720px)").matches;
 function cropHtml(e) {
   if (S.coords !== "sim" || !e._sim_region || S.ownPhoto || !S.photo) {
@@ -296,7 +296,7 @@ function cropHtml(e) {
     return `<div class="crop-none"><strong>${esc(T("crop_none_title"))}</strong>${esc(T("crop_none"))} ${esc(e.page_ref ? T("locate", { section: e.page_ref, n }) : "–")}.</div>`;
   }
   const b = bbox(regionCorners(SIM.regions[e._sim_region])); const p = 10;
-  return `<div class="crop" style="aspect-ratio:${(b.w + 2 * p).toFixed(0)}/${(b.h + 2 * p).toFixed(0)}"><svg viewBox="${b.x - p} ${b.y - p} ${b.w + 2 * p} ${b.h + 2 * p}" role="img" aria-label="${esc(T("row"))} ${e.row}: ${esc(T("written"))} ${esc(e.date_text || "–")} · ${esc(e.raw_text || "–")}"><image href="assets/booklet-demo.jpg" width="1600" height="1100"/></svg><span class="sim-tag">${esc(T("crop_sim"))}</span></div>`;
+  return `<div class="crop" style="aspect-ratio:${(b.w + 2 * p).toFixed(0)}/${(b.h + 2 * p).toFixed(0)}"><svg viewBox="${b.x - p} ${b.y - p} ${b.w + 2 * p} ${b.h + 2 * p}" role="img" aria-label="${esc(T("row"))} ${e.row}: ${esc(T("written"))} ${esc(e.date_text || "–")}, ${esc(e.raw_text || "–")}"><image href="assets/booklet-demo.jpg" width="1600" height="1100"/></svg><span class="sim-tag">${esc(T("crop_sim"))}</span></div>`;
 }
 function entryHtml(e, i) {
   const originalState = entryState(e), selected = i === S.sel;
@@ -330,7 +330,7 @@ function entryHtml(e, i) {
           ${e._dateErr ? `<p class="err-text" id="err-${e.row}">${ic("warning", "ic ic-s")}${esc(T("field_date_err"))}</p>` : ""}
         </div>
       </div>
-      <details class="optional" data-options-row="${e.row}"><summary>${esc(T("precision"))} · ${esc(T("field_dose"))} · ${esc(T("field_batch"))}</summary>
+      <details class="optional" data-options-row="${e.row}"><summary>${esc(T("precision"))}, ${esc(T("field_dose"))}, ${esc(T("field_batch"))}</summary>
         <fieldset class="prec-seg review-precision"><legend class="sr-only">${esc(T("precision"))}</legend>${precOpts}</fieldset>
         <div class="compare">
           <div class="field"><label for="f-dose-${e.row}">${esc(T("field_dose"))}</label><input class="input data" id="f-dose-${e.row}" data-k="dose" data-i="${i}" data-fk="dose-${e.row}" value="${esc(e.dose || "")}"></div>
@@ -373,7 +373,7 @@ function renderLedger() {
         ${S.photo ? `<button type="button" class="btn-photo" data-act="photo-open" data-fk="photo-open">${ic("image", "ic ic-s")}${esc(T("full_photo"))}</button>` : ""}
       </div>
     </div>
-    ${S.notes ? `<p class="model-line ledger-note" role="note">${ic("info", "ic ic-s")}<span><strong>${esc(T("model_note"))}:</strong> ${esc(S.demoFlow ? T("note_row4") : S.notes)} ${S.demoFlow ? `<span class="muted">· ${esc(T("model_meta", { model: S.model, s: S.seconds }))}</span>` : ""}</span></p>` : ""}
+    ${S.notes ? `<p class="model-line ledger-note" role="note">${ic("info", "ic ic-s")}<span><strong>${esc(T("model_note"))}:</strong> ${esc(S.demoFlow ? T("note_row4") : S.notes)} ${S.demoFlow ? `<span class="muted">, ${esc(T("model_meta", { model: S.model, s: S.seconds }))}</span>` : ""}</span></p>` : ""}
         <ol class="entries" id="entries" aria-labelledby="h-review">${list}</ol>
     ${X().emptyNote ? X().emptyNote() : ""}
     <div class="ledger-foot">
@@ -408,7 +408,7 @@ function confirmEntry(i) {
   renderChrome();
 }
 
-// ---------------- 3 · facts ----------------
+// ---------------- 3, facts ----------------
 function renderFacts() {
   const v = $("#view-facts"); const age = ageOn(S.person.birth, S.person.ref); const open = openEntries().length;
   const why = [!S.person.birth ? T("need_birth") : "", open ? T("need_review", { n: open }) : ""].filter(Boolean).join(" ");
@@ -425,7 +425,7 @@ function renderFacts() {
             <div class="field"><label for="p-birth">${esc(T("birth"))}</label><input type="text" inputmode="numeric" class="input data" id="p-birth" data-p="birth" value="${esc(S.person.birth ? fmtDate(S.person.birth, "day") : "")}" placeholder="${esc(T("birth_ph"))}" required aria-describedby="p-age${S.kioskBirthYear ? " p-kiosk-birth-year" : ""}">
               <span class="hint" id="p-age">${age != null ? esc(T("age", { age })) : ""}</span>
               ${S.kioskBirthYear ? `<div class="inline-note warn kiosk-birth-year" id="p-kiosk-birth-year" role="note">${esc(T("kiosk_birth_year_only", { year: S.kioskBirthYear }))}</div>` : ""}</div>
-            <div class="field pharmacy-context-field"><label for="p-canton">${esc(T("canton"))}</label><select class="input" id="p-canton" data-p="canton"><option value="">–</option>${CANTONS.map((c) => `<option value="${c}" ${S.person.canton === c ? "selected" : ""}>${c} · ${esc(CANTON_NAMES[c])}</option>`).join("")}</select>
+            <div class="field pharmacy-context-field"><label for="p-canton">${esc(T("canton"))}</label><select class="input" id="p-canton" data-p="canton"><option value="">–</option>${CANTONS.map((c) => `<option value="${c}" ${S.person.canton === c ? "selected" : ""}>${c}, ${esc(CANTON_NAMES[c])}</option>`).join("")}</select>
               ${S.person.canton ? `<div class="canton-card">${cantonBadge(S.person.canton, true)}</div>` : ""}</div>
             <div class="field"><label for="p-ref">${esc(T("ref_date"))}</label><input type="date" class="input data" id="p-ref" data-p="ref" value="${esc(S.person.ref)}"></div>
           </div>
@@ -441,7 +441,7 @@ function renderFacts() {
       </div>
       <aside class="card" aria-labelledby="sum-h">
         <h2 id="sum-h">${esc(T("confirmed_entries"))}</h2>
-        <ul class="summary-list">${S.entries.map((e) => { const st = entryState(e); return `<li class="${st === "excluded" ? "exc" : ""}">${ic(stIcon[st])}<span>${esc(e.product_name || e.raw_text || T("not_recognised"))} <span class="muted">· ${esc(T("row"))} ${e.row}</span>${isEdited(e) ? ` <span class="chip st-corrected">${esc(T("st_corrected"))}</span>` : ""}</span><span class="d">${esc(fmtDate(e.date, e.date_precision) || "–")}</span></li>`; }).join("")}</ul>
+        <ul class="summary-list">${S.entries.map((e) => { const st = entryState(e); return `<li class="${st === "excluded" ? "exc" : ""}">${ic(stIcon[st])}<span>${esc(e.product_name || e.raw_text || T("not_recognised"))} <span class="muted">, ${esc(T("row"))} ${e.row}</span>${isEdited(e) ? ` <span class="chip st-corrected">${esc(T("st_corrected"))}</span>` : ""}</span><span class="d">${esc(fmtDate(e.date, e.date_precision) || "–")}</span></li>`; }).join("")}</ul>
         ${excluded ? `<p class="muted" style="margin-top:8px;font-size:13.5px">${esc(T("excluded_n", { n: excluded }))}</p>` : ""}
         <div style="margin-top:14px"><a class="btn" href="#review">${ic("edit", "ic ic-s")}${esc(T("edit_review"))}</a></div>
       </aside>
@@ -451,7 +451,7 @@ function renderFacts() {
   X().factsExtras?.(v);
 }
 
-// ---------------- 4 · results ----------------
+// ---------------- 4, results ----------------
 function axisHtml(icn, label, value, cls = "") { return `<div class="axis ${cls}"><div class="ax-h">${ic(icn, "ic ic-s")}${esc(label)}</div><div class="ax-v">${value}</div></div>`; }
 function timelineHtml(it) {
   const doses = it.inputs.map((r) => S.entries.find((e) => e.row === r)).filter(Boolean);
@@ -468,17 +468,17 @@ function timelineHtml(it) {
   const refM = `<line x1="${X(ref)}" x2="${X(ref)}" y1="24" y2="52" stroke="var(--br-color-brand-teal-ink)" stroke-width="2"/><text x="${X(ref)}" y="86" text-anchor="middle" class="tl-r">${esc(T("today"))}</text>`;
   const ndM = nd ? `<rect x="${X(nd) - 7}" y="33" width="14" height="14" rx="3" transform="rotate(45 ${X(nd)} 40)" fill="var(--br-state-sim-bg)" stroke="var(--br-state-sim-edge)" stroke-width="2" stroke-dasharray="3 2"/>` : "";
   const label = `${T("timeline")}: ${doses.map((e) => `${T("row")} ${e.row} ${fmtDate(e.date, e.date_precision)}`).join(", ") || T("none_found")}`;
-  return `<figure class="timeline"><figcaption>${esc(T("timeline"))}${nd ? ` <span class="tl-key"><i></i>${esc(T("next_due"))} · ${esc(T("example_value"))}</span>` : ""}</figcaption>
+  return `<figure class="timeline"><figcaption>${esc(T("timeline"))}${nd ? ` <span class="tl-key"><i></i>${esc(T("next_due"))}, ${esc(T("example_value"))}</span>` : ""}</figcaption>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line x1="${pad}" x2="${W - pad}" y1="40" y2="40" stroke="var(--br-color-line-strong)" stroke-width="2"/>${ticks}${refM}${ndM}${dots}</svg></figure>`;
 }
 function detailHtml(it) {
   const stale = isStale(it);
   const rows = it.inputs.length ? it.inputs.map((r) => `<button type="button" class="row-chip" data-goto="${r}">${esc(T("to_row", { row: r }))}${ic("next-action", "ic ic-s")}</button>`).join(" ") : `<span class="muted">${esc(T("none_found"))}</span>`;
-  const factsTxt = it.factKeys.length ? it.factKeys.map((k) => `${T("q_" + k).replace(/\?$/, "").replace(/ \?$/, "")}: ${S.facts[k] === null ? T("unknown") : S.facts[k] ? T("yes") : T("no")}`).join(" · ") : T("calc_none");
+  const factsTxt = it.factKeys.length ? it.factKeys.map((k) => `${T("q_" + k).replace(/\?$/, "").replace(/ \?$/, "")}: ${S.facts[k] === null ? T("unknown") : S.facts[k] ? T("yes") : T("no")}`).join(", ") : T("calc_none");
   const nextTxt = it.status === "info_missing" ? (it.follow_up_text ? T(it.follow_up_text) : it.follow.map((k) => T("q_" + k)).join(" ")) : T("act_" + it.status);
   return `<div class="detail" id="res-detail" tabindex="-1" aria-labelledby="det-h">
     <h2 id="det-h">${esc(TT("v", it.vaccine))}</h2>
-    ${stale ? `<p class="stale-line">${ic("warning", "ic ic-s")}<strong>${esc(T("stale"))}</strong> · ${esc(T("stale_one"))}</p>` : ""}
+    ${stale ? `<p class="stale-line">${ic("warning", "ic ic-s")}<strong>${esc(T("stale"))}</strong>, ${esc(T("stale_one"))}</p>` : ""}
     <div class="axes">
       ${axisHtml("clinical", T("axis_clinical"), `<span class="chip s-${it.status}">${ic(it.status === "info_missing" ? "state-unknown" : it.status === "up_to_date" ? "state-confirmed" : it.status === "not_indicated" ? "info" : "next-action", "ic")}${esc(TT("s", it.status))}</span> <span class="sim-tag">${esc(T("demo"))}</span>`)}
     </div>
@@ -501,7 +501,7 @@ function detailHtml(it) {
     <details class="disc"><summary>${ic("sources")}${esc(T("sources"))} (${it.citations.length})${ic("disclosure", "ic chev")}</summary>
       ${it.citations.map((c) => `<div class="cite"><span class="sim-tag">${esc(T("src_example"))}</span>
         <blockquote lang="${S.lang}">«${esc(T("src_placeholder"))}»</blockquote>
-        <div class="src-meta">${esc(T("src_meta"))} · <span class="data" style="font-size:12.5px">citation_id: ${esc(c)}</span></div>
+        <div class="src-meta">${esc(T("src_meta"))}, <span class="data" style="font-size:12.5px">citation_id: ${esc(c)}</span></div>
         <div class="src-meta" style="color:var(--br-state-pending-fg)">${ic("warning", "ic ic-s")} ${esc(T("src_unverified"))}</div></div>`).join("")}
     </details>
   </div>`;
@@ -557,7 +557,7 @@ function botHtml(m) {
     case "missing": {
       const mf = missingFacts();
       if (!mf.length) return `<p>${esc(T("as_a_missing_none"))}</p>`;
-      return `<p>${esc(T("as_a_missing"))}</p><ul>${mf.map((f) => `<li class="fact-q"><span>${esc(T("q_" + f.key))} <span class="muted">· ${esc(f.affects.map((a) => TT("v", a)).join(", "))}</span></span>${triHtml(f.key, "c" + m.id)}</li>`).join("")}</ul>`;
+      return `<p>${esc(T("as_a_missing"))}</p><ul>${mf.map((f) => `<li class="fact-q"><span>${esc(T("q_" + f.key))} <span class="muted">, ${esc(f.affects.map((a) => TT("v", a)).join(", "))}</span></span>${triHtml(f.key, "c" + m.id)}</li>`).join("")}</ul>`;
     }
     case "why": {
       const it = R?.items.find((i) => i.vaccine === m.vaccine); if (!it) return `<p>${esc(T("as_need_results"))}</p>`;
@@ -568,8 +568,8 @@ function botHtml(m) {
     }
     case "rows": {
       const used = S.entries.filter((e) => e.review === "confirmed" && e.date), skip = S.entries.filter((e) => !(e.review === "confirmed" && e.date));
-      return `<p>${esc(T("as_a_rows"))}</p><div class="chips">${used.map((e) => `<button type="button" class="row-chip" data-goto="${e.row}">${e.row} · ${esc(e.product_name || "–")} · ${esc(fmtDate(e.date, e.date_precision))}</button>`).join("")}</div>
-        ${skip.length ? `<p>${esc(T("as_a_rows_skip"))}</p><div class="chips">${skip.map((e) => `<button type="button" class="row-chip" data-goto="${e.row}">${e.row} · ${esc(e.product_name || T("not_recognised"))} · ${esc(stLabel(entryState(e)))}</button>`).join("")}</div>` : ""}`;
+      return `<p>${esc(T("as_a_rows"))}</p><div class="chips">${used.map((e) => `<button type="button" class="row-chip" data-goto="${e.row}">${e.row}, ${esc(e.product_name || "–")}, ${esc(fmtDate(e.date, e.date_precision))}</button>`).join("")}</div>
+        ${skip.length ? `<p>${esc(T("as_a_rows_skip"))}</p><div class="chips">${skip.map((e) => `<button type="button" class="row-chip" data-goto="${e.row}">${e.row}, ${esc(e.product_name || T("not_recognised"))}, ${esc(stLabel(entryState(e)))}</button>`).join("")}</div>` : ""}`;
     }
     case "patient": {
       if (!R) return `<p>${esc(T("as_need_results"))}</p>`;

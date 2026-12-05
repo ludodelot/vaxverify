@@ -7,7 +7,7 @@
 
 Every block ends with the same safety line, because the explainer must redirect instead of advising:
 - DE: Bei Fragen zu Ihrer Situation (Schwangerschaft, Immunschwäche, Allergien) fragen Sie bitte Ihre Apothekerin, Ihren Apotheker oder Ihre Ärztin, Ihren Arzt.
-- FR: Pour toute question sur votre situation (grossesse, immunité affaiblie, allergies), adressez-vous à votre pharmacien·ne ou à votre médecin.
+- FR: Pour toute question sur votre situation (grossesse, immunité affaiblie, allergies), adressez-vous à la pharmacie ou à votre médecin.
 - IT: Per domande sulla sua situazione (gravidanza, difese immunitarie ridotte, allergie) si rivolga al/la farmacista o al medico.
 - EN: For questions about your own situation (pregnancy, weakened immune system, allergies), please ask your pharmacist or doctor.
 
@@ -15,7 +15,7 @@ Every block ends with the same safety line, because the explainer must redirect 
 
 ## 1. Influenza (Grippe / grippe / influenza / flu)
 
-Source: D01 Impfplan 2026 p.15, p.24–25 · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D01 Impfplan 2026 p.15, p.24–25, Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor der saisonalen Grippe, einer Virusinfektion mit hohem Fieber, Husten und Gliederschmerzen, die bei älteren oder kranken Menschen schwer verlaufen kann. Empfohlen jedes Jahr im Herbst für Personen ab 65, Schwangere, chronisch Kranke und Menschen, die mit gefährdeten Personen leben oder arbeiten. Häufige Nebenwirkungen: Schmerzen, Rötung oder Schwellung an der Einstichstelle, Müdigkeit, Kopfschmerzen, leichtes Fieber für 1–2 Tage.
 
@@ -29,7 +29,7 @@ Source: D01 Impfplan 2026 p.15, p.24–25 · Side effects: Swissmedicinfo (L02),
 
 ## 2. COVID-19
 
-Source: D01 Impfplan 2026 p.16, p.29 · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D01 Impfplan 2026 p.16, p.29, Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor einem schweren Verlauf von COVID-19, einer Infektion mit dem Coronavirus SARS-CoV-2. Empfohlen im Herbst/Winter vor allem für Personen ab 65 und für Erwachsene mit bestimmten chronischen Krankheiten. Häufige Nebenwirkungen: Schmerzen am Arm, Müdigkeit, Kopf- und Gliederschmerzen, leichtes Fieber oder Frösteln für 1–3 Tage.
 
@@ -43,7 +43,7 @@ Source: D01 Impfplan 2026 p.16, p.29 · Side effects: Swissmedicinfo (L02), Info
 
 ## 3. Tick-borne encephalitis (FSME / encéphalite à tiques / encefalite da zecche / TBE)
 
-Source: D01 Impfplan 2026 p.22 (ages and Ticino exception checked against pack text 04.12.2026) · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D01 Impfplan 2026 p.22 (ages and Ticino exception checked against pack text 04.12.2026), Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor der Frühsommer-Meningoenzephalitis (FSME), einer Hirnhautentzündung, die von Zecken übertragen wird. Empfohlen für Erwachsene und Kinder (in der Regel ab 3 Jahren), die in der Schweiz wohnen oder sich dort aufhalten; die ganze Schweiz ausser dem Kanton Tessin gilt als Risikogebiet. Für vollen Schutz braucht es 3 Dosen, danach eine Auffrischung alle 10 Jahre. Häufige Nebenwirkungen: Schmerzen an der Einstichstelle, Müdigkeit, Kopfschmerzen, Muskelschmerzen, selten leichtes Fieber.
 
@@ -57,7 +57,7 @@ Source: D01 Impfplan 2026 p.22 (ages and Ticino exception checked against pack t
 
 ## 4. Shingles (Gürtelrose / zona / fuoco di Sant'Antonio / herpes zoster)
 
-Source: D01 Impfplan 2026 p.15, p.24 · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D01 Impfplan 2026 p.15, p.24, Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor Gürtelrose, einem schmerzhaften Hautausschlag, der entsteht, wenn das Windpocken-Virus im Körper wieder aktiv wird, und vor langanhaltenden Nervenschmerzen danach. Empfohlen ab 65 Jahren und für Erwachsene ab 18 mit geschwächtem Immunsystem; 2 Dosen im Abstand von 2–6 Monaten. Häufige Nebenwirkungen: deutliche Schmerzen, Rötung und Schwellung am Arm, Müdigkeit, Muskel- und Kopfschmerzen, Frösteln oder Fieber für 1–3 Tage.
 
@@ -71,7 +71,7 @@ Source: D01 Impfplan 2026 p.15, p.24 · Side effects: Swissmedicinfo (L02), Info
 
 ## 5. Diphtheria, tetanus (and pertussis) (dT / dTpa)
 
-Source: D01 Impfplan 2026 p.14–15 · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D01 Impfplan 2026 p.14–15, Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor Starrkrampf (Tetanus, über Wunden), Diphtherie (schwere Halsinfektion) und, wenn Keuchhusten enthalten ist (dTpa), vor Keuchhusten. Erwachsene brauchen eine Auffrischung mit 25, 45 und 65 Jahren, danach alle 10 Jahre. Keuchhusten-Schutz wird in jeder Schwangerschaft und für Personen mit Kontakt zu Säuglingen empfohlen. Häufige Nebenwirkungen: Schmerzen, Rötung oder Schwellung an der Einstichstelle, Müdigkeit, Kopfschmerzen, leichtes Fieber.
 
@@ -85,7 +85,7 @@ Source: D01 Impfplan 2026 p.14–15 · Side effects: Swissmedicinfo (L02), Infov
 
 ## 6. Pneumococcal disease (Pneumokokken / pneumocoques / pneumococchi)
 
-Source: D01 Impfplan 2026 p.15–16, p.26–28 · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D01 Impfplan 2026 p.15–16, p.26–28, Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor Pneumokokken, Bakterien, die Lungenentzündung, Hirnhautentzündung und Blutvergiftung verursachen können. Empfohlen ab 65 Jahren (eine Dosis) und für Erwachsene mit bestimmten Risikofaktoren, zum Beispiel chronischen Herz-, Lungen- oder Nierenkrankheiten oder geschwächtem Immunsystem. Häufige Nebenwirkungen: Schmerzen, Rötung oder Schwellung an der Einstichstelle, eingeschränkte Armbewegung, Müdigkeit, Kopf- und Muskelschmerzen.
 
@@ -99,7 +99,7 @@ Source: D01 Impfplan 2026 p.15–16, p.26–28 · Side effects: Swissmedicinfo (
 
 ## 7. Meningococcal disease (Meningokokken / méningocoques / meningococchi)
 
-Source: D01 Impfplan 2026 p.14, p.25–26 · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D01 Impfplan 2026 p.14, p.25–26, Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor Meningokokken, Bakterien, die eine sehr rasch verlaufende Hirnhautentzündung oder Blutvergiftung auslösen können. Empfohlen für Kleinkinder und Jugendliche (Basis- und Nachholimpfung) sowie für Personen mit bestimmten Risiken, zum Beispiel ohne Milz, bei gewissen Immunstörungen oder für Reisen in Risikogebiete. Häufige Nebenwirkungen: Schmerzen, Rötung oder Schwellung an der Einstichstelle, Kopfschmerzen, Müdigkeit, leichtes Fieber.
 
@@ -113,7 +113,7 @@ Source: D01 Impfplan 2026 p.14, p.25–26 · Side effects: Swissmedicinfo (L02),
 
 ## 8. RSV (Respiratorisches Synzytial-Virus / virus respiratoire syncytial / virus respiratorio sinciziale)
 
-Source: D05 RSV Bulletin p.6 (ages checked against pack text 04.12.2026; D01 Impfplan has older wording, see rule sheet Source_conflicts) · Side effects: Swissmedicinfo (L02), Infovac (L01) · Date: 04.12.2026
+Source: D05 RSV Bulletin p.6 (ages checked against pack text 04.12.2026; D01 Impfplan has older wording, see rule sheet Source_conflicts), Side effects: Swissmedicinfo (L02), Infovac (L01), Date: 04.12.2026
 
 **DE.** Schützt vor dem RS-Virus, das bei älteren Menschen und Säuglingen schwere Atemwegsinfektionen wie Lungenentzündung auslösen kann. Für Erwachsene empfohlen ab 75 Jahren, ab 65 bei hohem Risiko und ab 18 bei sehr hohem Risiko für einen schweren Verlauf, einmalig vor der Wintersaison. Ein Impfstoff kann auch in der Schwangerschaft gegeben werden, um das Neugeborene zu schützen (nur nach ärztlicher Abklärung). Die RSV-Impfung wird derzeit nicht von der Grundversicherung bezahlt. Häufige Nebenwirkungen: Schmerzen an der Einstichstelle, Müdigkeit, Kopf- und Muskelschmerzen.
 

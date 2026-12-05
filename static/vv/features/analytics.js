@@ -217,7 +217,7 @@
     const mostRequested = requests[0]?.[1] || 0;
     const rate = (n, denominator) => denominator ? `${show(100 * n / denominator)}%` : "—";
     return `<div class="analytics-metrics">
-      ${metric("Check-ins", show(total), `A ${show(data.by_kiosk.A)} · B ${show(data.by_kiosk.B)}`, "person")}
+      ${metric("Check-ins", show(total), `A ${show(data.by_kiosk.A)}, B ${show(data.by_kiosk.B)}`, "person")}
       ${metric("Median to review", minutes(data.review_median), `${show(reviews)} reviewed`, "date")}
       ${metric("Oldest wait", minutes(data.oldest_wait), `${show(waiting)} in queue`, "warning")}
       ${metric("Collection rate", rate(collected, approved + collected), `${show(collected)}/${show(approved + collected)} approved`, "confirm")}
@@ -271,7 +271,7 @@
     })).sort((a, b) => (b.entries[0].gap ?? -1) - (a.entries[0].gap ?? -1));
     if (!rows.some((row) => row.entries.some((plan) => plan.target !== null))) return "";
     return `<div class="stock-table-wrap"><table class="stock-table">
-      <caption>Three-month stock gap · doses</caption>
+      <caption>Three-month stock gap, doses</caption>
       <thead><tr><th scope="col">Vaccine</th>${nextMonths.map((m) => `<th scope="col">${e(abbr(m, V().S.lang))} ${Number(m.slice(0, 4))}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(({ vaccine, entries }) => `<tr><th scope="row"><button class="link-btn" type="button" data-stock-vaccine="${vaccine}">${e(label(vaccine))}</button></th>${entries.map(({ gap }) => `<td class="${gap > 0 ? "stock-short" : ""}">${show(gap)}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>`;
@@ -337,8 +337,8 @@
       <div class="analytics-overview">
         <section class="card analytics-card"><h2>Monthly doses</h2>
         ${known.length || last.some((n) => n !== null) ? `<div class="chart-legend"><span>${view.year}</span><span>${view.year - 1}</span></div>${activityChart(series, last, months)}` : "<p class='analytics-empty'>Add a monthly total to start tracking activity.</p>"}</section>
-        <section class="card analytics-card"><h2>Vaccine mix</h2><p>${view.year} · All vaccines</p>
-          ${rank.length ? `<ul class="vaccine-mix">${rank.map(({ v, total }) => `<li><div><span>${e(label(v))}</span><strong>${show(total)} <small>· ${show((total / base) * 100)}%</small></strong></div><meter min="0" max="${base}" value="${total}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>` : "<p class='analytics-empty'>No doses recorded for this year.</p>"}</section>
+        <section class="card analytics-card"><h2>Vaccine mix</h2><p>${view.year}, All vaccines</p>
+          ${rank.length ? `<ul class="vaccine-mix">${rank.map(({ v, total }) => `<li><div><span>${e(label(v))}</span><strong>${show(total)} <small>, ${show((total / base) * 100)}%</small></strong></div><meter min="0" max="${base}" value="${total}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>` : "<p class='analytics-empty'>No doses recorded for this year.</p>"}</section>
       </div>
       <section class="card analytics-card operations-card">
         <div class="analytics-section-head"><h2>Kiosk activity</h2><div>${view.demo ? '<span class="queue-sample">Sample data</span>' : '<span class="analytics-source">Last 12 hours</span> <button class="btn" type="button" data-refresh-operations>Refresh</button>'}</div></div>
@@ -408,8 +408,8 @@
   };
   X.pharmacy = (root) => {
     root.innerHTML = `<div class="page pharmacy-settings">
-      <header class="analytics-header"><div><h1 id="h-pharmacy">${e(V().T("pharmacy_settings"))}</h1><p>${e(X.profileName())} · ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">Analytics ${ic("next-action")}</a></header>
-      <form class="card analytics-card" id="profile-form"><div class="profile-fields"><label>Canton<select class="input" id="pharmacy-canton" name="canton">${V().CANTONS.map((c) => `<option value="${c}" ${V().S.pharmacyCanton === c ? "selected" : ""}>${c} · ${e(V().CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></label>${fields
+      <header class="analytics-header"><div><h1 id="h-pharmacy">${e(V().T("pharmacy_settings"))}</h1><p>${e(X.profileName())}, ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">Analytics ${ic("next-action")}</a></header>
+      <form class="card analytics-card" id="profile-form"><div class="profile-fields"><label>Canton<select class="input" id="pharmacy-canton" name="canton">${V().CANTONS.map((c) => `<option value="${c}" ${V().S.pharmacyCanton === c ? "selected" : ""}>${c}, ${e(V().CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></label>${fields
         .map(
           (field) =>
             `<label>${profileLabels[field]}<input class="input" name="${field}" type="${field === "email" ? "email" : field === "phone" ? "tel" : "text"}" maxlength="100" value="${e(saved.profile[field] || "")}" ${field === "name" ? "required" : ""}></label>`,

@@ -617,7 +617,7 @@
     "date": "2026-12-05",
     "readers": [
       {
-        "reader": "gemma4:26b-a4b · one page per call (current)",
+        "reader": "gemma4:26b-a4b, one page per call (current)",
         "photos": [
           "B1_Meier_p1-2.jpg",
           "B1_Meier_p3-4.jpg",
@@ -641,7 +641,7 @@
         "seconds_per_photo": 36.8
       },
       {
-        "reader": "gemma4:12b · whole double page (before)",
+        "reader": "gemma4:12b, whole double page (before)",
         "photos": [
           "B1_Meier_p1-2.jpg",
           "B1_Meier_p3-4.jpg",

@@ -228,7 +228,7 @@
       <label class="intake-field">${esc(V.T("field_vaccine"))}<input autofocus class="input" name="product" list="booklet-products" required maxlength="90"></label>
       <datalist id="booklet-products">${products.map((product) => `<option value="${esc(product)}"></option>`).join("")}</datalist>
       <label class="intake-field">${esc(V.T("field_date"))}<input class="input" name="date" required maxlength="12" placeholder="${esc(V.T("field_date_ph"))}"></label>
-      <details><summary>${esc(V.T("field_dose"))} · ${esc(V.T("field_batch"))}</summary>
+      <details><summary>${esc(V.T("field_dose"))}, ${esc(V.T("field_batch"))}</summary>
         <div class="intake-fields">
           <label class="intake-field">${esc(V.T("field_dose"))}<input class="input" name="dose" maxlength="30"></label>
           <label class="intake-field">${esc(V.T("field_batch"))}<input class="input" name="batch" maxlength="40"></label>
@@ -418,7 +418,7 @@
       <div class="intake-grid${S.photo ? " has-photo" : ""}">
         <form class="intake-panel" id="intake-form">
           <h2>${esc(t("patient"))}</h2>
-          ${S.kioskReference ? `<p class="intake-queue-reference">Kiosk ${esc(S.kioskReference.kiosk)} · ${esc(S.kioskReference.number)}</p>` : ""}
+          ${S.kioskReference ? `<p class="intake-queue-reference">Kiosk ${esc(S.kioskReference.kiosk)}, ${esc(S.kioskReference.number)}</p>` : ""}
           ${contextFields("start")}
           ${homeQuestions()}
           ${prescriptionPanel(true)}
@@ -593,7 +593,7 @@
                 const doc = window.TEAM.documents.find(({ id }) => id === rule.doc);
                 return `<article class="learning-rule">
                   <h3>${esc(rule.rule)}</h3><p>${esc(rule.quote || t("noRules"))}</p>
-                  <footer>${esc(doc?.title || rule.doc || "—")}${rule.page ? " · p. " + esc(rule.page) : ""}
+                  <footer>${esc(doc?.title || rule.doc || "—")}${rule.page ? ", p. " + esc(rule.page) : ""}
                     ${X.srcLink?.(rule.doc, rule.page) || ""}</footer></article>`;
               }).join("") : `<p class="learning-empty">${esc(t("noRules"))}</p>`}
             </details>${term ? window.VV_TERMS?.button(term, V.S.lang) || "" : ""}</div>`;
@@ -672,7 +672,7 @@
   function placeLines() {
     const S = state(), V = window.VV, p = X.profileInfo?.() || { name: X.profileName?.() };
     const c = S.pharmacyCanton;
-    return [p.name, p.address, [p.postal, p.city].filter(Boolean).join(" "), c ? `${c} · ${(V.CANTON_NAMES[c] || "").split(" / ")[0]}` : "", p.phone, p.hours].filter(Boolean);
+    return [p.name, p.address, [p.postal, p.city].filter(Boolean).join(" "), c ? `${c}, ${(V.CANTON_NAMES[c] || "").split(" / ")[0]}` : "", p.phone, p.hours].filter(Boolean);
   }
   function placeHtml() {
     const S = state(), [name, ...rest] = placeLines();
@@ -698,7 +698,7 @@
         return [
           V.TT("v", r.v),
           r.date
-            ? `${V.fmtDate(r.date, "day")} · ${dateLabel(r)}`
+            ? `${V.fmtDate(r.date, "day")}, ${dateLabel(r)}`
             : dateLabel(r),
           t(r.kind),
           ...r.checks.map(

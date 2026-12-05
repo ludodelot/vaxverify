@@ -313,7 +313,7 @@ test("every vaccine has an alphabetical market list with an official source for 
   const influenza = X.brandComparison("influenza");
   assert.ok(influenza.indexOf("Celldemic") < influenza.indexOf("Efluelda Tetra"));
   assert.ok(influenza.indexOf("Vaxigrip") < influenza.indexOf("VaxigripTetra"));
-  assert.match(X.brandComparison("tbe"), /No\. 450 · listed 31 Oct 2026/);
+  assert.match(X.brandComparison("tbe"), /No\. 450, listed 31 Oct 2026/);
   assert.match(X.brandComparison("rsv"), /Beyfortus and Enflonsia are RSV antibodies/);
   const select = X.brandComparison("influenza", 1);
   assert.equal([...select.matchAll(/<option value="/g)].length, 9);
@@ -328,9 +328,9 @@ test("every vaccine has an alphabetical market list with an official source for 
     V.S.lang = lang;
     const table = X.brandComparison("influenza");
     for (const phrase of phrases) assert.ok(table.includes(phrase), `${lang} market list missing ${phrase}`);
-    assert.match(X.brandComparison("tbe"), lang === "en" ? /No\. 450 · listed 31 Oct 2026/ :
-      lang === "de" ? /Nr\. 450 · aufgeführt am 31\.10\.2026/ :
-      lang === "fr" ? /N° 450 · répertorié le 31\.10\.2026/ : /N\. 450 · nell’elenco del 31\.10\.2026/);
+    assert.match(X.brandComparison("tbe"), lang === "en" ? /No\. 450, listed 31 Oct 2026/ :
+      lang === "de" ? /Nr\. 450, aufgeführt am 31\.10\.2026/ :
+      lang === "fr" ? /N° 450, répertorié le 31\.10\.2026/ : /N\. 450, nell’elenco del 31\.10\.2026/);
   }
 });
 

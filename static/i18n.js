@@ -3,7 +3,7 @@
 window.I18N = {
 de: {
   g: { age_65: "ab 65 Jahren", pregnant: "schwanger", chronic_condition: "chronische Krankheit", close_contact_risk: "Kontakt zu Risikopersonen", none: "keine" },
-  title: "Impfausweis-Leser", subtitle: "Offline · nichts wird gespeichert · nur fiktive Daten",
+  title: "Impfausweis-Leser", subtitle: "Offline, nichts wird gespeichert, nur fiktive Daten",
   step1: "1. Foto des Impfausweises", read: "Ausweis lesen", manual: "Manuell erfassen", demo: "Demo-Modus (vorbereitete Antwort für Beispielbilder)",
   reading: "Lese Ausweis lokal…", seconds: "s",
   step2: "2. Einträge prüfen", review_hint: "Bitte jede orange markierte Zeile mit dem Foto vergleichen, korrigieren und bestätigen.",
@@ -49,7 +49,7 @@ de: {
 },
 fr: {
   g: { age_65: "65 ans et plus", pregnant: "enceinte", chronic_condition: "maladie chronique", close_contact_risk: "contact avec personnes à risque", none: "aucun" },
-  title: "Lecteur de carnet de vaccination", subtitle: "Hors ligne · rien n'est enregistré · données fictives uniquement",
+  title: "Lecteur de carnet de vaccination", subtitle: "Hors ligne, rien n'est enregistré, données fictives uniquement",
   step1: "1. Photo du carnet", read: "Lire le carnet", manual: "Saisie manuelle", demo: "Mode démo (réponse préparée pour les images d'exemple)",
   reading: "Lecture locale du carnet…", seconds: "s",
   step2: "2. Vérifier les entrées", review_hint: "Comparez chaque ligne orange avec la photo, corrigez et confirmez.",
@@ -61,7 +61,7 @@ fr: {
   q_tick_exposure: "Exposition aux tiques en zone à risque (toute la Suisse sauf TI) ?", q_covid_infection_6m: "Infection Covid confirmée au cours des 6 derniers mois ?",
   check: "Calculer le statut", step4: "4. Statut par vaccin", show_calc: "Afficher le calcul", sources: "Sources", next_due: "Prochaine dose dès", due_since: "Échu depuis le",
   clear: "Tout effacer", follow_up: "Information manquante – veuillez répondre ci-dessus :", skipped: "Non pris en compte (date ou vaccin manquant) :",
-  others: "Autres vaccins dans le carnet (non évalués) :", disclaimer: "Information, pas de diagnostic. Le/la pharmacien·ne décide.",
+  others: "Autres vaccins dans le carnet (non évalués) :", disclaimer: "Information, pas de diagnostic. La décision appartient au personnel de la pharmacie.",
   summary_flag: "Résumé – vérifier le texte original dans le document", unverified: "Citation pas encore vérifiée par une personne", accessed: "consulté", page: "page",
   under16: "Personne de moins de 16 ans : hors du champ de la pharmacie – orienter vers un médecin (plan de base enfants).",
   model_ok: "Modèle local prêt", model_missing: "Modèle non installé", ollama_off: "Ollama n'est pas lancé", demo_on: "Mode démo",
@@ -72,11 +72,11 @@ fr: {
     age: "Âge à la date de référence : {age} ans.",
     date_imprecise: "{name} : date approximative ({precision}), date la plus précoce retenue {date}.",
     flu_groups: "Groupes recommandés applicables : {groups}.", season: "La saison commence le {season_start} ; dernière vaccination contre la grippe : {last}.",
-    flu_done_this_season: "Vacciné·e cette saison le {date}. Saison suivante dès le {next}.", flu_due: "Pas de vaccination cette saison. Période recommandée dès le {window_start} jusqu'au début de la vague de grippe.",
+    flu_done_this_season: "Vaccination effectuée le {date}. Saison suivante dès le {next}.", flu_due: "Pas de vaccination cette saison. Période recommandée dès le {window_start} jusqu'au début de la vague de grippe.",
     flu_need_facts: "Moins de 65 ans : groupe à risque inconnu – répondre aux questions.", flu_no_group: "Aucun des groupes recommandés ne s'applique.",
     covid_under65_no_risk: "Moins de 65 ans sans facteur de risque : pas de recommandation dans les règles codées.", covid_under65_risk_check: "Moins de 65 ans avec risque (possible) : voir chap. 3.1k du plan.",
     covid_six_months: "Dernière dose {last} + 6 mois = au plus tôt le {earliest}.", covid_no_dose_found: "Aucune dose Covid trouvée dans le carnet.",
-    covid_done_this_season: "Vacciné·e cette saison le {date}. Prochaine dès le {next}.", covid_due: "Recommandé en automne/hiver ; au plus tôt dès le {earliest}.",
+    covid_done_this_season: "Vaccination effectuée le {date}. Prochaine dès le {next}.", covid_due: "Recommandé en automne/hiver ; au plus tôt dès le {earliest}.",
     tbe_doses: "{n} doses FSME trouvées.", tbe_need_exposure: "Exposition aux tiques inconnue.", tbe_no_exposure: "Pas d'exposition aux tiques en zone à risque.",
     tbe_start_series: "Vaccination de base : 3 doses.", tbe_dose2: "Dose 1 le {prev} + 1 mois → dose 2 dès le {due}.", tbe_dose3: "Dose 2 le {prev} + 5 mois → dose 3 dès le {due} (5–12 mois selon le produit).",
     tbe_booster: "Dernière dose {last} + 10 ans = rappel le {due}.",
@@ -95,7 +95,7 @@ fr: {
 },
 it: {
   g: { age_65: "65 anni e più", pregnant: "incinta", chronic_condition: "malattia cronica", close_contact_risk: "contatto con persone a rischio", none: "nessuno" },
-  title: "Lettore del libretto vaccinale", subtitle: "Offline · nulla viene salvato · solo dati fittizi",
+  title: "Lettore del libretto vaccinale", subtitle: "Offline, nulla viene salvato, solo dati fittizi",
   step1: "1. Foto del libretto", read: "Leggi libretto", manual: "Inserimento manuale", demo: "Modalità demo (risposta preparata per le immagini di esempio)",
   reading: "Lettura locale…", seconds: "s",
   step2: "2. Verifica le voci", review_hint: "Confronta ogni riga arancione con la foto, correggi e conferma.",
@@ -118,7 +118,7 @@ it: {
 },
 en: {
   g: { age_65: "aged 65+", pregnant: "pregnant", chronic_condition: "chronic condition", close_contact_risk: "contact with people at risk", none: "none" },
-  title: "Vaccination booklet reader", subtitle: "Offline · nothing is stored · fictional data only",
+  title: "Vaccination booklet reader", subtitle: "Offline, nothing is stored, fictional data only",
   step1: "1. Photo of the booklet", read: "Read booklet", manual: "Enter manually", demo: "Demo mode (pre-recorded answer for the sample images)",
   reading: "Reading booklet locally…", seconds: "s",
   step2: "2. Review entries", review_hint: "Compare every orange row with the photo, correct it and confirm.",

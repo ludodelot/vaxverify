@@ -14,16 +14,16 @@
   <rect x="104" y="64" width="1392" height="972" rx="10" fill="#efe9dc" filter="url(#shadow)"/>
   <rect x="104" y="64" width="1392" height="972" rx="10" fill="#fff" filter="url(#paper)"/>
   <rect x="770" y="64" width="80" height="972" fill="url(#gutter)"/>
-  <text x="124" y="108" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#8a8273">IMPFAUSWEIS · CERTIFICAT DE VACCINATION</text>
-  <text x="824" y="108" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#8a8273">BEISPIEL, ANNA · 14.03.1957 · FIKTIV</text>
+  <text x="124" y="108" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#8a8273">IMPFAUSWEIS, CERTIFICAT DE VACCINATION</text>
+  <text x="824" y="108" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#8a8273">BEISPIEL, ANNA, 14.03.1957, FIKTIV</text>
   <text x="440" y="1016" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#8a8273">4</text>
   <text x="1150" y="1016" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#8a8273">5</text>
-<text x="124" y="150" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#2b2b2b">Tetanus · Diphtherie · Pertussis</text>
-<text x="124" y="170" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#6b665c">Tétanos · Diphtérie · Coqueluche</text>
+<text x="124" y="150" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#2b2b2b">Tetanus, Diphtherie, Pertussis</text>
+<text x="124" y="170" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#6b665c">Tétanos, Diphtérie, Coqueluche</text>
 <rect x="120" y="182" width="660" height="28" fill="#e6dfcf"/>
 <text x="128" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Datum / Date</text>
-<text x="298" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff · Lot / Vaccin · Lot</text>
-<text x="598" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt · Stempel / Médecin</text>
+<text x="298" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff, Lot / Vaccin, Lot</text>
+<text x="598" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt, Stempel / Médecin</text>
 <line x1="120" y1="210" x2="780" y2="210" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="120" y1="278" x2="780" y2="278" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="120" y1="346" x2="780" y2="346" stroke="#cfc6b3" stroke-width="1.2"/>
@@ -34,8 +34,8 @@
 <text x="124" y="468" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#6b665c">Grippe saisonnière</text>
 <rect x="120" y="480" width="660" height="28" fill="#e6dfcf"/>
 <text x="128" y="499" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Datum / Date</text>
-<text x="298" y="499" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff · Lot / Vaccin · Lot</text>
-<text x="598" y="499" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt · Stempel / Médecin</text>
+<text x="298" y="499" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff, Lot / Vaccin, Lot</text>
+<text x="598" y="499" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt, Stempel / Médecin</text>
 <line x1="120" y1="508" x2="780" y2="508" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="120" y1="576" x2="780" y2="576" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="120" y1="644" x2="780" y2="644" stroke="#cfc6b3" stroke-width="1.2"/>
@@ -48,8 +48,8 @@
 <text x="824" y="170" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#6b665c">Encéphalite à tiques</text>
 <rect x="820" y="182" width="660" height="28" fill="#e6dfcf"/>
 <text x="828" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Datum / Date</text>
-<text x="998" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff · Lot / Vaccin · Lot</text>
-<text x="1298" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt · Stempel / Médecin</text>
+<text x="998" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff, Lot / Vaccin, Lot</text>
+<text x="1298" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt, Stempel / Médecin</text>
 <line x1="820" y1="210" x2="1480" y2="210" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="820" y1="278" x2="1480" y2="278" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="820" y1="346" x2="1480" y2="346" stroke="#cfc6b3" stroke-width="1.2"/>
@@ -59,8 +59,8 @@
 <text x="824" y="400" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#6b665c">Pneumocoques</text>
 <rect x="820" y="412" width="660" height="28" fill="#e6dfcf"/>
 <text x="828" y="431" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Datum / Date</text>
-<text x="998" y="431" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff · Lot / Vaccin · Lot</text>
-<text x="1298" y="431" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt · Stempel / Médecin</text>
+<text x="998" y="431" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff, Lot / Vaccin, Lot</text>
+<text x="1298" y="431" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt, Stempel / Médecin</text>
 <line x1="820" y1="440" x2="1480" y2="440" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="820" y1="508" x2="1480" y2="508" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="990" y1="412" x2="990" y2="508" stroke="#cfc6b3" stroke-width="1.2"/>
@@ -69,8 +69,8 @@
 <text x="824" y="562" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#6b665c">Zona</text>
 <rect x="820" y="574" width="660" height="28" fill="#e6dfcf"/>
 <text x="828" y="593" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Datum / Date</text>
-<text x="998" y="593" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff · Lot / Vaccin · Lot</text>
-<text x="1298" y="593" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt · Stempel / Médecin</text>
+<text x="998" y="593" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff, Lot / Vaccin, Lot</text>
+<text x="1298" y="593" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt, Stempel / Médecin</text>
 <line x1="820" y1="602" x2="1480" y2="602" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="820" y1="670" x2="1480" y2="670" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="990" y1="574" x2="990" y2="670" stroke="#cfc6b3" stroke-width="1.2"/>
@@ -79,8 +79,8 @@
 <text x="824" y="724" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#6b665c">Covid-19</text>
 <rect x="820" y="736" width="660" height="28" fill="#e6dfcf"/>
 <text x="828" y="755" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Datum / Date</text>
-<text x="998" y="755" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff · Lot / Vaccin · Lot</text>
-<text x="1298" y="755" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt · Stempel / Médecin</text>
+<text x="998" y="755" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Impfstoff, Lot / Vaccin, Lot</text>
+<text x="1298" y="755" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#4d483f">Arzt, Stempel / Médecin</text>
 <line x1="820" y1="764" x2="1480" y2="764" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="820" y1="832" x2="1480" y2="832" stroke="#cfc6b3" stroke-width="1.2"/>
 <line x1="990" y1="736" x2="990" y2="832" stroke="#cfc6b3" stroke-width="1.2"/>
@@ -93,7 +93,7 @@
     <rect x="454" y="247" width="2.2" height="15" fill="#333"/><rect x="457.4" y="247" width="1.4" height="15" fill="#333"/><rect x="460.8" y="247" width="1.4" height="15" fill="#333"/><rect x="464.2" y="247" width="2.2" height="15" fill="#333"/><rect x="467.6" y="247" width="1.4" height="15" fill="#333"/><rect x="471" y="247" width="1.4" height="15" fill="#333"/><rect x="474.4" y="247" width="2.2" height="15" fill="#333"/><rect x="477.8" y="247" width="1.4" height="15" fill="#333"/><rect x="481.2" y="247" width="1.4" height="15" fill="#333"/><rect x="484.6" y="247" width="2.2" height="15" fill="#333"/><rect x="488" y="247" width="1.4" height="15" fill="#333"/><rect x="491.4" y="247" width="1.4" height="15" fill="#333"/><rect x="494.8" y="247" width="2.2" height="15" fill="#333"/><rect x="498.2" y="247" width="1.4" height="15" fill="#333"/><rect x="501.6" y="247" width="1.4" height="15" fill="#333"/><rect x="505" y="247" width="2.2" height="15" fill="#333"/><rect x="508.4" y="247" width="1.4" height="15" fill="#333"/><rect x="511.8" y="247" width="1.4" height="15" fill="#333"/><rect x="515.2" y="247" width="2.2" height="15" fill="#333"/><rect x="518.6" y="247" width="1.4" height="15" fill="#333"/><rect x="522" y="247" width="1.4" height="15" fill="#333"/><rect x="525.4" y="247" width="2.2" height="15" fill="#333"/></g>
 <g transform="rotate(-8 604 222)" opacity=".62"><rect x="604" y="222" width="150" height="44" rx="6" fill="none" stroke="#5b3f8c" stroke-width="2"/>
     <text x="679" y="241" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5b3f8c">PRAXIS MUSTERWEG</text>
-    <text x="679" y="257" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt · fiktiv</text></g>
+    <text x="679" y="257" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt, fiktiv</text></g>
 <path d="M624 262 c 12 -22, 22 10, 34 -6 s 18 -14, 26 4 s 16 -10, 30 -2" fill="none" stroke="#1f2c6e" stroke-width="2.2" stroke-linecap="round"/>
 <text x="134" y="554" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="31" fill="#1f2c6e" transform="rotate(1 134 554)" >19.10.22</text>
 <g transform="rotate(1.5 304 517)"><rect x="304" y="517" width="232" height="50" rx="3" fill="#fbfbf8" stroke="#d9d6cc" filter="url(#stk)"/>
@@ -103,13 +103,13 @@
     <rect x="454" y="545" width="2.2" height="15" fill="#333"/><rect x="457.4" y="545" width="1.4" height="15" fill="#333"/><rect x="460.8" y="545" width="1.4" height="15" fill="#333"/><rect x="464.2" y="545" width="2.2" height="15" fill="#333"/><rect x="467.6" y="545" width="1.4" height="15" fill="#333"/><rect x="471" y="545" width="1.4" height="15" fill="#333"/><rect x="474.4" y="545" width="2.2" height="15" fill="#333"/><rect x="477.8" y="545" width="1.4" height="15" fill="#333"/><rect x="481.2" y="545" width="1.4" height="15" fill="#333"/><rect x="484.6" y="545" width="2.2" height="15" fill="#333"/><rect x="488" y="545" width="1.4" height="15" fill="#333"/><rect x="491.4" y="545" width="1.4" height="15" fill="#333"/><rect x="494.8" y="545" width="2.2" height="15" fill="#333"/><rect x="498.2" y="545" width="1.4" height="15" fill="#333"/><rect x="501.6" y="545" width="1.4" height="15" fill="#333"/><rect x="505" y="545" width="2.2" height="15" fill="#333"/><rect x="508.4" y="545" width="1.4" height="15" fill="#333"/><rect x="511.8" y="545" width="1.4" height="15" fill="#333"/><rect x="515.2" y="545" width="2.2" height="15" fill="#333"/><rect x="518.6" y="545" width="1.4" height="15" fill="#333"/><rect x="522" y="545" width="1.4" height="15" fill="#333"/><rect x="525.4" y="545" width="2.2" height="15" fill="#333"/></g>
 <g transform="rotate(6 610 518)" opacity=".62"><rect x="610" y="518" width="150" height="44" rx="6" fill="none" stroke="#5b3f8c" stroke-width="2"/>
     <text x="685" y="537" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5b3f8c">PRAXIS MUSTERWEG</text>
-    <text x="685" y="553" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt · fiktiv</text></g>
+    <text x="685" y="553" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt, fiktiv</text></g>
 <path d="M630 558 c 12 -22, 22 10, 34 -6 s 18 -14, 26 4 s 16 -10, 30 -2" fill="none" stroke="#1f2c6e" stroke-width="2.2" stroke-linecap="round"/>
 <text x="138" y="622" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="31" fill="#1f2c6e" transform="rotate(-1 138 622)" >8.11.23</text>
 <text x="316" y="622" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="30" fill="#1f2c6e" transform="rotate(-2 316 622)" >Grippe</text>
 <g transform="rotate(-4 606 588)" opacity=".62"><rect x="606" y="588" width="150" height="44" rx="6" fill="none" stroke="#5b3f8c" stroke-width="2"/>
     <text x="681" y="607" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5b3f8c">PRAXIS MUSTERWEG</text>
-    <text x="681" y="623" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt · fiktiv</text></g>
+    <text x="681" y="623" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt, fiktiv</text></g>
 <path d="M626 628 c 12 -22, 22 10, 34 -6 s 18 -14, 26 4 s 16 -10, 30 -2" fill="none" stroke="#1f2c6e" stroke-width="2.2" stroke-linecap="round"/>
 <g filter="url(#smudge)">
 <text x="136" y="688" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="30" fill="#1f2c6e" transform="rotate(2 136 688)" >1?.1?.2?</text>
@@ -120,7 +120,7 @@
 <text x="1016" y="256" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="30" fill="#1f2c6e" transform="rotate(-1 1016 256)" >Encepur</text>
 <g transform="rotate(-6 1306 222)" opacity=".62"><rect x="1306" y="222" width="150" height="44" rx="6" fill="none" stroke="#5b3f8c" stroke-width="2"/>
     <text x="1381" y="241" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5b3f8c">PRAXIS MUSTERWEG</text>
-    <text x="1381" y="257" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt · fiktiv</text></g>
+    <text x="1381" y="257" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt, fiktiv</text></g>
 <path d="M1326 262 c 12 -22, 22 10, 34 -6 s 18 -14, 26 4 s 16 -10, 30 -2" fill="none" stroke="#1f2c6e" stroke-width="2.2" stroke-linecap="round"/>
 <text x="834" y="324" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="31" fill="#1f2c6e" transform="rotate(1 834 324)" >14.04.19</text>
 <g transform="rotate(-1 1004 287)"><rect x="1004" y="287" width="232" height="50" rx="3" fill="#fbfbf8" stroke="#d9d6cc" filter="url(#stk)"/>
@@ -130,7 +130,7 @@
     <rect x="1154" y="315" width="2.2" height="15" fill="#333"/><rect x="1157.4" y="315" width="1.4" height="15" fill="#333"/><rect x="1160.8" y="315" width="1.4" height="15" fill="#333"/><rect x="1164.2" y="315" width="2.2" height="15" fill="#333"/><rect x="1167.6" y="315" width="1.4" height="15" fill="#333"/><rect x="1171" y="315" width="1.4" height="15" fill="#333"/><rect x="1174.4" y="315" width="2.2" height="15" fill="#333"/><rect x="1177.8" y="315" width="1.4" height="15" fill="#333"/><rect x="1181.2" y="315" width="1.4" height="15" fill="#333"/><rect x="1184.6" y="315" width="2.2" height="15" fill="#333"/><rect x="1188" y="315" width="1.4" height="15" fill="#333"/><rect x="1191.4" y="315" width="1.4" height="15" fill="#333"/><rect x="1194.8" y="315" width="2.2" height="15" fill="#333"/><rect x="1198.2" y="315" width="1.4" height="15" fill="#333"/><rect x="1201.6" y="315" width="1.4" height="15" fill="#333"/><rect x="1205" y="315" width="2.2" height="15" fill="#333"/><rect x="1208.4" y="315" width="1.4" height="15" fill="#333"/><rect x="1211.8" y="315" width="1.4" height="15" fill="#333"/><rect x="1215.2" y="315" width="2.2" height="15" fill="#333"/><rect x="1218.6" y="315" width="1.4" height="15" fill="#333"/><rect x="1222" y="315" width="1.4" height="15" fill="#333"/><rect x="1225.4" y="315" width="2.2" height="15" fill="#333"/></g>
 <g transform="rotate(5 1308 288)" opacity=".62"><rect x="1308" y="288" width="150" height="44" rx="6" fill="none" stroke="#5b3f8c" stroke-width="2"/>
     <text x="1383" y="307" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5b3f8c">PRAXIS MUSTERWEG</text>
-    <text x="1383" y="323" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt · fiktiv</text></g>
+    <text x="1383" y="323" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt, fiktiv</text></g>
 <path d="M1328 328 c 12 -22, 22 10, 34 -6 s 18 -14, 26 4 s 16 -10, 30 -2" fill="none" stroke="#1f2c6e" stroke-width="2.2" stroke-linecap="round"/>
 <text x="844" y="486" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="32" fill="#1f2c6e" transform="rotate(-2 844 486)" >2017</text>
 <text x="1014" y="486" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="29" fill="#1f2c6e" transform="rotate(-1 1014 486)" >Pneumokokken</text>
@@ -146,7 +146,7 @@
 <text x="1244" y="632" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="22" fill="#1f2c6e" transform="rotate(-6 1244 632)" >1/2</text>
 <g transform="rotate(4 1310 614)" opacity=".62"><rect x="1310" y="614" width="150" height="44" rx="6" fill="none" stroke="#5b3f8c" stroke-width="2"/>
     <text x="1385" y="633" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5b3f8c">PRAXIS MUSTERWEG</text>
-    <text x="1385" y="649" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt · fiktiv</text></g>
+    <text x="1385" y="649" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt, fiktiv</text></g>
 <path d="M1330 654 c 12 -22, 22 10, 34 -6 s 18 -14, 26 4 s 16 -10, 30 -2" fill="none" stroke="#1f2c6e" stroke-width="2.2" stroke-linecap="round"/>
 <text x="834" y="810" font-family="'Bradley Hand', 'Noteworthy', 'Marker Felt', cursive" font-size="31" fill="#1f2c6e" transform="rotate(-1 834 810)" >21.10.24</text>
 <g transform="rotate(-1.5 1004 773)"><rect x="1004" y="773" width="232" height="50" rx="3" fill="#fbfbf8" stroke="#d9d6cc" filter="url(#stk)"/>
@@ -156,7 +156,7 @@
     <rect x="1154" y="801" width="2.2" height="15" fill="#333"/><rect x="1157.4" y="801" width="1.4" height="15" fill="#333"/><rect x="1160.8" y="801" width="1.4" height="15" fill="#333"/><rect x="1164.2" y="801" width="2.2" height="15" fill="#333"/><rect x="1167.6" y="801" width="1.4" height="15" fill="#333"/><rect x="1171" y="801" width="1.4" height="15" fill="#333"/><rect x="1174.4" y="801" width="2.2" height="15" fill="#333"/><rect x="1177.8" y="801" width="1.4" height="15" fill="#333"/><rect x="1181.2" y="801" width="1.4" height="15" fill="#333"/><rect x="1184.6" y="801" width="2.2" height="15" fill="#333"/><rect x="1188" y="801" width="1.4" height="15" fill="#333"/><rect x="1191.4" y="801" width="1.4" height="15" fill="#333"/><rect x="1194.8" y="801" width="2.2" height="15" fill="#333"/><rect x="1198.2" y="801" width="1.4" height="15" fill="#333"/><rect x="1201.6" y="801" width="1.4" height="15" fill="#333"/><rect x="1205" y="801" width="2.2" height="15" fill="#333"/><rect x="1208.4" y="801" width="1.4" height="15" fill="#333"/><rect x="1211.8" y="801" width="1.4" height="15" fill="#333"/><rect x="1215.2" y="801" width="2.2" height="15" fill="#333"/><rect x="1218.6" y="801" width="1.4" height="15" fill="#333"/><rect x="1222" y="801" width="1.4" height="15" fill="#333"/><rect x="1225.4" y="801" width="2.2" height="15" fill="#333"/></g>
 <g transform="rotate(-7 1306 774)" opacity=".62"><rect x="1306" y="774" width="150" height="44" rx="6" fill="none" stroke="#5b3f8c" stroke-width="2"/>
     <text x="1381" y="793" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5b3f8c">PRAXIS MUSTERWEG</text>
-    <text x="1381" y="809" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt · fiktiv</text></g>
+    <text x="1381" y="809" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b3f8c">Beispielstadt, fiktiv</text></g>
 <path d="M1326 814 c 12 -22, 22 10, 34 -6 s 18 -14, 26 4 s 16 -10, 30 -2" fill="none" stroke="#1f2c6e" stroke-width="2.2" stroke-linecap="round"/>
   <rect x="104" y="64" width="1392" height="972" rx="10" fill="url(#light)"/>
 </g>

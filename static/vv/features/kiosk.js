@@ -195,7 +195,7 @@
       <div class="kx-cta"><button class="btn btn-primary kx-start" type="button" data-act="start">${esc(f.start)}</button>
         <span class="kx-tap">${esc(f.tap)}</span></div>
       <p class="kx-trust" data-speak>${lock}<span>${esc(f.trust)}</span></p>
-      <div class="kx-foot"><p class="kx-scope" aria-label="${esc(f.scope)}">${Object.values(copy.vaccines).map(esc).join(" · ")}</p>
+      <div class="kx-foot"><p class="kx-scope" aria-label="${esc(f.scope)}">${Object.values(copy.vaccines).map(esc).join(", ")}</p>
         <button class="kx-link" type="button" data-act="lost">${esc(noBooklet().button)}</button></div>
     </div>`, "hello", focus);
     startAttract();
@@ -325,7 +325,7 @@
     const f = flow();
     const canton = result.canton;
     paint(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(f.noTicketTitle)}</h1><p class="kx-intro" data-speak>${esc(f.noTicketText)}</p>
-      <section id="kx-summary" class="kx-summary" aria-label="${esc(f.summaryTitle)}"><h2>${esc(f.summaryTitle)}</h2><p>${esc(today)} · ${esc(canton)}</p>
+      <section id="kx-summary" class="kx-summary" aria-label="${esc(f.summaryTitle)}"><h2>${esc(f.summaryTitle)}</h2><p>${esc(today)}, ${esc(canton)}</p>
         <ul>${result.results.map((r) => `<li><strong>${esc(vaccineName(r.vaccine))}</strong> ${esc(fill(f.summaryReason, { canton }))}</li>`).join("")}</ul>
         <p>${esc(f.summaryNote)}</p></section>
       <div class="kx-nav kx-nav-end"><button class="btn kx-btn" type="button" data-act="print">${esc(f.print)}</button>

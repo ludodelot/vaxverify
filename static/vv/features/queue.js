@@ -85,7 +85,7 @@
     const key = esc(ticket.ticket);
     return `<li class="queue-row" data-queue-item="${key}">
       <div class="queue-identity"><span class="queue-person" aria-hidden="true">${window.VV.ic("person", "ic ic-s")}</span><div><span class="queue-code">${esc(ticket.number)} <small>Kiosk ${esc(ticket.kiosk)}</small></span><span class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</span></div></div>
-      <div class="queue-request"><strong>${ticket.vaccines.map((vaccine) => esc(labels[vaccine])).join(" · ")}</strong>
+      <div class="queue-request"><strong>${ticket.vaccines.map((vaccine) => esc(labels[vaccine])).join(", ")}</strong>
         <div class="queue-times">${timeline(ticket)}
         ${ticket.has_details ? "<span>Details ready</span>" : ""}</div></div>
       <div class="queue-actions">

@@ -13,7 +13,7 @@ const doc = (id) => TEAM().documents.find((d) => d.id === id);
 
 function layers(v, ctx) {
   const { S } = window.VV;
-  // 0 · safety (GEN-03, GEN-05, GEN-07, GEN-08)
+  // 0, safety (GEN-03, GEN-05, GEN-07, GEN-08)
   const sf = ctx.safety;
   let safety = { k: "ok", rules: [] };
   if (sf.immuno) safety = { k: "refer", rules: ["GEN-03"] };
@@ -21,12 +21,12 @@ function layers(v, ctx) {
   else if (sf.postexp && v !== "dt") safety = { k: "refer", rules: ["GEN-07"] };
   else if (sf.basic_dt && v === "dt") safety = { k: "refer", rules: ["GEN-08"] };
   else if (sf.immuno === null || sf.pregnant === null) safety = { k: "ask", rules: ["GEN-03", "GEN-05"] };
-  // 1 · medical (DEMO scenario + coded rule: under 65 risk groups not coded → info missing)
+  // 1, medical (DEMO scenario + coded rule: under 65 risk groups not coded → info missing)
   const base = window.VV.SC.results.find((r) => r.vaccine === v);
   let med = base ? base.status : "info_missing";
   const fromItem = S.results?.items.find((i) => i.vaccine === v); if (fromItem) med = fromItem.status;
   if (ctx.age != null && ctx.age < 65 && ["influenza", "covid19", "zoster", "pneumococcal"].includes(v) && med !== "up_to_date") med = "info_missing";
-  // 2 · canton (real table)
+  // 2, canton (real table)
   const row = TEAM().canton[ctx.canton] || {};
   const det = TEAM().canton_detail?.[ctx.canton], cd = det?.vaccines?.[v];
   const confl = cantonConflicts(ctx.canton, v);
@@ -35,7 +35,7 @@ function layers(v, ctx) {
   const refConf = confl.find((x) => /refer/i.test(x.engine));
   if (refConf) canton = { ...canton, k: "conflict_refer" };
   if (ctx.canton === "NE" && v === "zoster" && ctx.age != null && ctx.age < 65) canton = { ...canton, k: "not_allowed", age: 65 };
-  // 3 · OKP (rule sheet output; not evaluated for this person → DEMO mapping)
+  // 3, OKP (rule sheet output; not evaluated for this person → DEMO mapping)
   const r3 = ruleL(v, 3)[0];
   const out = (r3?.output || "").toLowerCase();
   const okp = { k: !r3 ? "unknown" : /^not covered/.test(out) ? "not" : /^self-pay/.test(out) ? "self" : /\//.test(out) ? "cond" : /covered/.test(out) ? "covered" : "unknown", rule: r3 };
@@ -82,14 +82,14 @@ function biography(items, ctx) {
   const x = (a) => padL + (a / (age + 6)) * (W - padL - padR);
   let g = "";
   for (let a = 0; a <= age + 6; a += 10) g += `<line x1="${x(a)}" x2="${x(a)}" y1="${top - 8}" y2="${H - 26}" class="bio-grid"/><text x="${x(a)}" y="${H - 8}" class="bio-ax" text-anchor="middle">${a}</text>`;
-  g += `<line x1="${x(age)}" x2="${x(age)}" y1="${top - 14}" y2="${H - 26}" class="bio-now"/><text x="${x(age)}" y="${top - 16}" class="bio-now-t" text-anchor="middle">${esc(T("today"))} · ${age} ${esc(T("age_short"))}</text>`;
+  g += `<line x1="${x(age)}" x2="${x(age)}" y1="${top - 14}" y2="${H - 26}" class="bio-now"/><text x="${x(age)}" y="${top - 16}" class="bio-now-t" text-anchor="middle">${esc(T("today"))}, ${age} ${esc(T("age_short"))}</text>`;
   items.forEach((L, n) => {
     const y = top + n * rowH + rowH / 2, col = VVX.AG_COLOR[L.v];
     g += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" class="bio-lane"/>`;
     g += `<g transform="translate(14 ${y - 9})"><use href="#ag-${L.v}" width="18" height="18" style="color:${col}"/></g><text x="40" y="${y + 4.5}" class="bio-lbl">${esc(TT("v", L.v).replace(/ \(.*\)/, ""))}</text>`;
     S.entries.filter((e) => e.review === "confirmed" && e.date && VVX.vaccineOf(e.antigens) === L.v).forEach((e) => {
       const a = ageOn(birth, e.date); if (a == null) return;
-      g += `<circle cx="${x(a)}" cy="${y}" r="6.5" fill="${e.date_precision === "day" ? col : "#fff"}" stroke="${col}" stroke-width="2" ${e.date_precision === "day" ? "" : 'stroke-dasharray="3 2"'}><title>${esc(T("row"))} ${e.row} · ${esc(window.VV.fmtDate(e.date, e.date_precision))}</title></circle>`;
+      g += `<circle cx="${x(a)}" cy="${y}" r="6.5" fill="${e.date_precision === "day" ? col : "#fff"}" stroke="${col}" stroke-width="2" ${e.date_precision === "day" ? "" : 'stroke-dasharray="3 2"'}><title>${esc(T("row"))} ${e.row}, ${esc(window.VV.fmtDate(e.date, e.date_precision))}</title></circle>`;
     });
     const it = S.results?.items.find((i) => i.vaccine === L.v);
     if (it?.next_due && L.verdict !== "refer" && L.verdict !== "missing") { const a = ageOn(birth, it.next_due); if (a != null) g += `<rect x="${x(a) - 6}" y="${y - 6}" width="12" height="12" transform="rotate(45 ${x(a)} ${y})" class="bio-next"/>`; }
@@ -106,9 +106,9 @@ function allowedMap(v) {
   const groups = Object.entries(M.dots).map(([c, pts]) => { const ok = tbl[c]?.[v] === 1; const confl = cantonConflicts(c, v).some((x) => /refer/i.test(x.engine));
     return `<g class="am ${ok && !confl ? "am-ok" : "am-no"}">${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2"/>`).join("")}</g>`; }).join("");
   const n = Object.keys(tbl).filter((c) => tbl[c][v] === 1 && !cantonConflicts(c, v).some((x) => /refer/i.test(x.engine))).length;
-  return `<figure class="am-fig"><figcaption>${esc(T("map_allowed", { v: TT("v", v) }))} · <strong>${n}/26</strong></figcaption>
+  return `<figure class="am-fig"><figcaption>${esc(T("map_allowed", { v: TT("v", v) }))}, <strong>${n}/26</strong></figcaption>
     <svg class="swiss-map" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="${esc(T("map_allowed", { v: TT("v", v) }))}: ${n}/26">${groups}</svg>
-    <p class="am-leg"><span class="k ok"></span>${esc(T("legend_allowed"))} <span class="k no"></span>${esc(T("legend_not"))} · <span class="muted">${esc(window.TEAM.source.cantonal_table)}</span></p></figure>`;
+    <p class="am-leg"><span class="k ok"></span>${esc(T("legend_allowed"))} <span class="k no"></span>${esc(T("legend_not"))}, <span class="muted">${esc(window.TEAM.source.cantonal_table)}</span></p></figure>`;
 }
 
 // ---------- evidence chain ----------
@@ -117,8 +117,8 @@ function ruleCard(r, extra = "") {
   const d = doc(r.doc);
   return `<div class="ev-rule"><div class="ev-rule-h"><span class="rid">${esc(r.id)}</span><span class="muted">${esc(r.rule)}</span></div>
     ${r.quote ? `<blockquote lang="de">«${esc(r.quote)}»</blockquote>` : ""}
-    <p class="ev-src">${esc(d ? d.title : r.doc)}${r.section ? ` · ${esc(r.section)}` : ""}${r.page ? ` · S. ${esc(r.page)}` : ""}${r.version ? ` · ${esc(r.version)}` : ""}${VVX.srcLink?.(r.doc, r.page) || ""}</p>
-    <p class="ev-check">${r.check === "exact" ? `<span class="ok">✓ ${esc(T("quote_auto"))}</span>` : ""} · <span class="warn">${esc(r.verified ? r.verified : T("quote_human"))}</span>${extra}</p></div>`;
+    <p class="ev-src">${esc(d ? d.title : r.doc)}${r.section ? `, ${esc(r.section)}` : ""}${r.page ? `, S. ${esc(r.page)}` : ""}${r.version ? `, ${esc(r.version)}` : ""}${VVX.srcLink?.(r.doc, r.page) || ""}</p>
+    <p class="ev-check">${r.check === "exact" ? `<span class="ok">✓ ${esc(T("quote_auto"))}</span>` : ""}, <span class="warn">${esc(r.verified ? r.verified : T("quote_human"))}</span>${extra}</p></div>`;
 }
 function evidence(L) {
   const { S, T, esc, cropHtml, fmtDate } = window.VV;
@@ -157,7 +157,7 @@ function calcPanel(L, it, ctx) {
   const row = (k, v, cls = "") => `<li class="${cls}"><span class="cx-k">${esc(k)}</span><span class="cx-v">${v}</span></li>`;
   return `<details class="cx"><summary class="btn">${window.VV.ic("calculation", "ic ic-s")}${esc(c.btn)}</summary>
     <ol class="cx-steps">
-      ${row(c.last, last ? `<span class="data">${esc(fmtDate(last.date, last.date_precision))}</span> · ${esc(last.product_name || "")} (${esc(T("row"))} ${last.row})${doses.length > 1 ? ` · ${doses.length}×` : ""}` : esc(c.none))}
+      ${row(c.last, last ? `<span class="data">${esc(fmtDate(last.date, last.date_precision))}</span>, ${esc(last.product_name || "")} (${esc(T("row"))} ${last.row})${doses.length > 1 ? `, ${doses.length}×` : ""}` : esc(c.none))}
       ${row(c.today, `<span class="data">${esc(fmtDate(S.person.ref, "day"))}</span>${since !== null ? ` → <span class="data">${since}</span> ${esc(c.months)} ${esc(c.since)}` : ""}`)}
       ${row(c.age, `<span class="data">${esc(String(ctx.age ?? "–"))}</span> ${esc(c.years)}`)}
       ${r1 ? row(c.rule, `<span class="data">${esc(r1.id)}</span>${VVX.srcLink?.(r1.doc, r1.page) || ""}`) : ""}
@@ -181,7 +181,7 @@ function whatIfPanel(base) {
   return `<section class="whatif card" aria-labelledby="wi-h">
     <div class="wi-head"><h2 id="wi-h">${window.VV.ic("recalculate", "ic ic-s")} ${esc(T("whatif"))}</h2><p class="muted">${esc(T("whatif_hint"))}</p></div>
     <div class="wi-controls">
-      <label>${esc(T("wi_canton"))}<select class="input" data-wi="canton">${CANTONS.map((k) => `<option value="${k}" ${(w.canton || c.canton) === k ? "selected" : ""}>${k} · ${esc(CANTON_NAMES[k])}</option>`).join("")}</select></label>
+      <label>${esc(T("wi_canton"))}<select class="input" data-wi="canton">${CANTONS.map((k) => `<option value="${k}" ${(w.canton || c.canton) === k ? "selected" : ""}>${k}, ${esc(CANTON_NAMES[k])}</option>`).join("")}</select></label>
       <label>${esc(T("wi_age"))}<span class="wi-age"><button type="button" class="btn" data-wiage="-5">−5</button><span class="data">${c.age != null ? c.age + (w.ageDelta || 0) : "–"}</span><button type="button" class="btn" data-wiage="5">+5</button></span></label>
       <label class="wi-check"><input type="checkbox" data-wi="immuno" ${(w.immuno ?? c.safety.immuno) ? "checked" : ""}>${esc(T("wi_immuno"))}</label>
       ${S.whatIf ? `<button type="button" class="btn btn-ghost" data-wireset>${esc(T("whatif_reset"))}</button>` : ""}
@@ -226,7 +226,7 @@ VVX.renderResults = (v) => {
       <dl class="rx-layers">${["safety", "medical", "canton", "okp"].map((k) => `<div><dt>${esc(T("l_" + k))}${(k === "medical" || k === "okp") && !sel.tree ? ` <span class="sim-tag">${esc(T("demo"))}</span>` : ""}</dt><dd>${cell(k, sel)}</dd></div>`).join("")}</dl>
       <dl class="kv"><dt>${esc(T("next_step"))}</dt><dd><strong>${esc(nextStep(sel))}</strong></dd>
         ${it?.next_due && !["refer", "missing"].includes(sel.verdict) ? `<dt>${esc(T("next_due"))}</dt><dd><span class="ex-val">${esc(fmtDate(it.next_due, "day"))}</span> ${sel.tree ? "" : `<span class="sim-tag">${esc(T("example_value"))}</span>`}</dd>` : ""}</dl>
-      ${sel.canton.note || sel.canton.k === "follow_up" ? `<p class="canton-note">${ic("info", "ic ic-s")}${esc([sel.canton.k === "follow_up" ? T("c_follow") : "", sel.canton.note || ""].filter(Boolean).join(" · "))}</p>` : ""}
+      ${sel.canton.note || sel.canton.k === "follow_up" ? `<p class="canton-note">${ic("info", "ic ic-s")}${esc([sel.canton.k === "follow_up" ? T("c_follow") : "", sel.canton.note || ""].filter(Boolean).join(", "))}</p>` : ""}
       ${sel.canton.conflicts.length ? `<p class="conflict-chip">${ic("warning", "ic ic-s")}${esc(T("conflict"))}: ${sel.canton.conflicts.map((c) => esc(c.id)).join(", ")}</p>` : ""}
       ${evidence(sel)}
       ${allowedMap(sel.v)}
@@ -246,7 +246,7 @@ VVX.renderResults = (v) => {
       <div class="rx-main">
         <table class="matrix"><caption class="sr-only">${esc(T("res_title"))}</caption>
           <thead><tr><th scope="col">${esc(T("col_vac"))}</th><th scope="col">${esc(T("next_step"))}</th>${["safety", "canton", "okp"].map((k) => `<th scope="col" class="lcol">${esc(T("l_" + k))}</th>`).join("")}</tr></thead>
-          ${groups.map(([g, list]) => `<tbody><tr class="grp grp-${g}"><th colspan="5" scope="rowgroup">${esc(T("g_" + g))} · ${list.length}</th></tr>
+          ${groups.map(([g, list]) => `<tbody><tr class="grp grp-${g}"><th colspan="5" scope="rowgroup">${esc(T("g_" + g))}, ${list.length}</th></tr>
             ${list.map((L, n) => {
               const rowItem = S.results?.items.find((i) => i.vaccine === L.v);
               return `<tr class="mrow ${L.v === sel.v ? "is-sel" : ""}" style="--i:${n}"><th scope="row"><div class="mrow-vac"><button type="button" class="mbtn" data-vres="${L.v}" aria-pressed="${L.v === sel.v}">${VVX.agTag(L.v)}${stampV(L.verdict)}</button>${calcPanel(L, rowItem, ctx)}${VVX.hasBrandComparison?.(L.v) ? `<details class="market-info"><summary>${esc(VVX.compareCaption())}</summary>${VVX.brandComparison(L.v)}</details>` : ""}</div></th>

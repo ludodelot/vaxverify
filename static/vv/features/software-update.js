@@ -32,8 +32,8 @@
       unavailable: "Update status unavailable.",
     };
     section.innerHTML = `<h2>Software update</h2>
-      <p role="status">${V.esc(messages[mode])}${inDemo() ? " · Demo" : ""}</p>
-      ${installed ? `<p>Installed ${V.esc(installed)}${mode === "available" ? ` · Available ${V.esc(available)}` : ""}</p>` : ""}
+      <p role="status">${V.esc(messages[mode])}${inDemo() ? ", Demo" : ""}</p>
+      ${installed ? `<p>Installed ${V.esc(installed)}${mode === "available" ? `, Available ${V.esc(available)}` : ""}</p>` : ""}
       ${error ? `<p role="alert">${V.esc(error)}</p>` : ""}
       <div class="summary-actions">
         ${mode === "available" ? `<button class="btn btn-primary" data-install-update ${installing ? "disabled" : ""}>${inDemo() ? "Try update" : "Install update"}</button>` : ""}

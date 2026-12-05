@@ -14,23 +14,23 @@ VVX.ops = (v) => {
     <div class="ops-grid">
       <section class="card"><h2>${esc(T("ops_version"))}</h2>
         <dl class="kv"><dt>${esc(T("rule_sheet"))}</dt><dd><span class="data">alberto/GSK_rule_sheet_draft.xlsx</span></dd>
-          <dt>Kanton</dt><dd>${esc(D.source.cantonal_table)}</dd><dt>Commit</dt><dd><span class="data">${esc(D.source.commit)}</span> · ${esc(D.source.ref)}</dd></dl></section>
-      <section class="card"><h2>${esc(T("ops_rules"))} · ${D.rules.length}</h2>
-        <ul class="bars">${["l_safety", "l_medical", "l_canton", "l_okp"].map((k, l) => `<li><span>${l} · ${esc(T(k))}</span><span class="bar"><i style="width:${(byLayer[l] / max) * 100}%"></i></span><strong class="data">${byLayer[l]}</strong></li>`).join("")}</ul></section>
+          <dt>Kanton</dt><dd>${esc(D.source.cantonal_table)}</dd><dt>Commit</dt><dd><span class="data">${esc(D.source.commit)}</span>, ${esc(D.source.ref)}</dd></dl></section>
+      <section class="card"><h2>${esc(T("ops_rules"))}, ${D.rules.length}</h2>
+        <ul class="bars">${["l_safety", "l_medical", "l_canton", "l_okp"].map((k, l) => `<li><span>${l}, ${esc(T(k))}</span><span class="bar"><i style="width:${(byLayer[l] / max) * 100}%"></i></span><strong class="data">${byLayer[l]}</strong></li>`).join("")}</ul></section>
       <section class="card"><h2>${esc(T("ops_verif"))}</h2>
         <p class="big-num"><span class="data">${exact}/${D.rules.length}</span> ${esc(T("quote_auto"))}</p>
         <p class="big-num warn"><span class="data">${human}/${D.rules.length}</span> ${esc(T("quote_human"))}</p></section>
       <section class="card ops-cycle"><h2>${esc(T("ops_cycle"))}</h2>
         <ol class="cycle">${["cyc1", "cyc2", "cyc3", "cyc4"].map((k, n) => `<li><span class="cn">${n + 1}</span>${esc(T(k))}</li>`).join("")}</ol></section>
-      <section class="card ops-wide"><h2>${esc(T("ops_docs"))} · ${D.documents.length}</h2>
+      <section class="card ops-wide"><h2>${esc(T("ops_docs"))}, ${D.documents.length}</h2>
         <table class="tbl"><thead><tr><th>ID</th><th>${esc(T("ev_source"))}</th><th>${esc(T("ops_version"))}</th></tr></thead><tbody>
-        ${D.documents.map((d) => `<tr><td class="data">${esc(d.id)}</td><td>${esc(d.title)}</td><td>${esc(d.version)} · ${esc(d.date)}</td></tr>`).join("")}</tbody></table></section>
+        ${D.documents.map((d) => `<tr><td class="data">${esc(d.id)}</td><td>${esc(d.title)}</td><td>${esc(d.version)}, ${esc(d.date)}</td></tr>`).join("")}</tbody></table></section>
       <section class="card ops-wide"><h2>${esc(T("impact_title"))}</h2><p class="muted">${esc(T("impact_hint"))}</p>
         <label class="switch-row"><input type="checkbox" id="impact-toggle" ${impactOn ? "checked" : ""}><span>pharmaSuisse 11.11.2026</span></label>
         ${impactOn ? `<p class="impact-n">${ic("warning", "ic ic-s")}<strong>${esc(T("impact_n", { n: changes.length }))}</strong></p>
-        <ul class="impact">${changes.map((c) => `<li><span class="rid">${esc(c.id)}</span> <strong>${esc(c.canton)} · ${esc(c.vaccine)}</strong><span>${esc(c.table)} → ${esc(c.pharmasuisse)}</span><span class="muted">${esc(c.engine)}</span></li>`).join("")}</ul>` : ""}</section>
-      <section class="card ops-wide"><h2>${esc(T("ops_conf"))} · ${ccs.length + D.source_conflicts.length}</h2>
-        <ul class="impact">${ccs.map((c) => `<li><span class="rid">${esc(c.id)}</span> <strong>${esc(c.canton)} · ${esc(c.vaccine)}</strong><span>${esc(c.what)}</span><span class="muted">${esc(T("conflict_rule"))}: ${esc(c.engine)}</span></li>`).join("")}
+        <ul class="impact">${changes.map((c) => `<li><span class="rid">${esc(c.id)}</span> <strong>${esc(c.canton)}, ${esc(c.vaccine)}</strong><span>${esc(c.table)} → ${esc(c.pharmasuisse)}</span><span class="muted">${esc(c.engine)}</span></li>`).join("")}</ul>` : ""}</section>
+      <section class="card ops-wide"><h2>${esc(T("ops_conf"))}, ${ccs.length + D.source_conflicts.length}</h2>
+        <ul class="impact">${ccs.map((c) => `<li><span class="rid">${esc(c.id)}</span> <strong>${esc(c.canton)}, ${esc(c.vaccine)}</strong><span>${esc(c.what)}</span><span class="muted">${esc(T("conflict_rule"))}: ${esc(c.engine)}</span></li>`).join("")}
         ${D.source_conflicts.map((c) => `<li><span class="rid">${esc(c.id)}</span> <strong>${esc(c.topic)}</strong><span>${esc(c.a)} ↔ ${esc(c.b)}</span><span class="muted">${esc(c.handling)}</span></li>`).join("")}</ul></section>
     </div></div>`;
 };
@@ -51,11 +51,11 @@ function qualityCards() {
   const reader = rd ? `<section class="card"><h2>${esc(T("q_r"))}</h2><table class="tbl"><tbody>
       ${row(T("q_v"), num(rd.antigen_pct, " %"))}${row(T("q_d"), num(rd.date_pct, " %"))}${row(T("q_b"), num(rd.batch_pct, " %"))}
       ${row(T("q_m"), num(rd.missed_rows))}${row(T("q_sp"), num(rd.seconds_per_photo))}</tbody></table>
-      <p class="muted">${esc(T("q_note"))} ${esc(Q.reader.date || "")} · ${esc(rd.model || "")}</p></section>` : "";
+      <p class="muted">${esc(T("q_note"))} ${esc(Q.reader.date || "")}, ${esc(rd.model || "")}</p></section>` : "";
   const assistant = as ? `<section class="card"><h2>${esc(T("q_a"))}</h2><table class="tbl"><tbody>
       ${row(T("q_med"), `${num(as.median_seconds)} s`)}${row(T("q_cit"), num(as.pct_with_verified_citation, " %"))}
       ${row(T("q_same"), num(as.pct_pairs_same_sources, " %"))}${row(T("q_drop"), num(as.dropped_points_total))}</tbody></table>
-      <p class="muted">${esc(T("q_dropn"))} ${esc(Q.assistant.date || "")} · ${esc(Q.assistant.model || "")}</p></section>` : "";
+      <p class="muted">${esc(T("q_dropn"))} ${esc(Q.assistant.date || "")}, ${esc(Q.assistant.model || "")}</p></section>` : "";
   return reader || assistant ? `<div class="q-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px">${reader}${assistant}</div>` : "";
 }
 VVX.quality = (v) => {

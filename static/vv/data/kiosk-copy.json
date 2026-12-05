@@ -407,7 +407,7 @@
         "active_shingles": "un zona en ce moment"
       },
       "reasonYes": "Vous avez répondu oui : {topic}.",
-      "reasonUnknown": "Vous n’étiez pas sûr·e : {topic}.",
+      "reasonUnknown": "Vous aviez un doute : {topic}.",
       "reason": {
         "no_booklet": "Pas de carnet avec vous : les doses précédentes ne peuvent pas être vérifiées.",
         "booklet_unknown": "La question sur le carnet n’a pas reçu de réponse.",

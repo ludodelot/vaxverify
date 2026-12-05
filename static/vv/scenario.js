@@ -15,7 +15,7 @@ window.SCENARIO = {
     seconds: 38.4,
     unreadable_notes: "Row 4 under 'Grippe' illegible (stain).",
     entries: [
-      { row: 1, page_ref: "Tetanus · Diphtherie · Pertussis", raw_text: "Boostrix", product_name: "Boostrix", antigens: ["diphtheria", "tetanus", "pertussis"],
+      { row: 1, page_ref: "Tetanus, Diphtherie, Pertussis", raw_text: "Boostrix", product_name: "Boostrix", antigens: ["diphtheria", "tetanus", "pertussis"],
         date: "2011-05-12", date_text: "12.05.11", date_precision: "day", dose: null, batch: "AC37B204AA",
         confidence: 0.9, field_confidence: { vaccine: 0.95, date: 0.9, dose: 0.5, batch: 0.8 }, flags: [], _sim_region: 1, _traps: [{ kind: "two_digit_year", y: "2011", other: "1911" }] },
       { row: 2, page_ref: "Grippe / Influenza", raw_text: "Vaxigrip Tetra", product_name: "Vaxigrip Tetra", antigens: ["influenza"],

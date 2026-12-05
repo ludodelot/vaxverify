@@ -26,10 +26,10 @@ let llm = { status: "idle", data: null, secs: 0 };
 let llmCtl = null, llmTimer = null;
 // Labels for the instant (rules) answer and the "explain more" button, per UI language (English fallback).
 const MODE_TX = {
-  de: { rules: "Mit den offiziellen Regeln berechnet · unter 1 s", deep: "Mehr erklären (KI, ~20 s)", cache: "Gespeicherte Antwort" },
-  fr: { rules: "Calculé avec les règles officielles · moins d'1 s", deep: "Expliquer plus (IA, ~20 s)", cache: "Réponse en mémoire" },
-  it: { rules: "Calcolato con le regole ufficiali · meno di 1 s", deep: "Spiega di più (IA, ~20 s)", cache: "Risposta in memoria" },
-  en: { rules: "Computed from the official rules · under 1 s", deep: "Explain more (AI, ~20 s)", cache: "Saved answer" },
+  de: { rules: "Mit den offiziellen Regeln berechnet, unter 1 s", deep: "Mehr erklären (KI, ~20 s)", cache: "Gespeicherte Antwort" },
+  fr: { rules: "Calculé avec les règles officielles, moins d'1 s", deep: "Expliquer plus (IA, ~20 s)", cache: "Réponse en mémoire" },
+  it: { rules: "Calcolato con le regole ufficiali, meno di 1 s", deep: "Spiega di più (IA, ~20 s)", cache: "Risposta in memoria" },
+  en: { rules: "Computed from the official rules, under 1 s", deep: "Explain more (AI, ~20 s)", cache: "Saved answer" },
 };
 const modeT = (k) => (MODE_TX[window.VV?.S?.lang] || MODE_TX.en)[k];
 function llmStop() { llmCtl?.abort(); llmCtl = null; clearInterval(llmTimer); llmTimer = null; }
@@ -53,11 +53,11 @@ function llmView() {
   if (llm.status === "idle") return "";
   if (llm.status === "loading") return `<section class="ans neu llm" aria-busy="true"><h3>${esc(T("llm_h"))}</h3><p class="muted">${esc(T("llm_wait"))} <span id="ask-llm-secs">${llm.secs}</span> s</p></section>`;
   if (llm.status === "off") return `<p class="ev-src llm-off">${esc(T("llm_off"))}</p>`;
-  const d = llm.data, rules = d.mode === "rules", link = (s) => (s && /^https?:/.test(s.url || "") ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : "");
+  const d = llm.data, rules = d.mode === "rules", link = (s) => (s && /^https?:/.test(s.url || "") ? `, <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : "");
   const pts = (d.points || []).map((pt) => {
     const qs = pt.quotes?.length ? pt.quotes : pt.quote ? [{ quote: pt.quote, source: pt.quote_source }] : [];
     return `<li><p>${esc(pt.text)}</p>${qs.map((q) => { const s = (d.sources || {})[q.source];
-      return `<blockquote lang="de">«${esc(q.quote)}»<footer>${s ? `${esc(s.title)} · ${esc(s.date)}${s.version ? ` · ${esc(s.version)}` : ""}${link(s)}` : ""}</footer></blockquote>`; }).join("")}</li>`; }).join("");
+      return `<blockquote lang="de">«${esc(q.quote)}»<footer>${s ? `${esc(s.title)}, ${esc(s.date)}${s.version ? `, ${esc(s.version)}` : ""}${link(s)}` : ""}</footer></blockquote>`; }).join("")}</li>`; }).join("");
   const badge = rules ? `<p class="ev-src llm-mode">${esc(modeT("rules"))}</p>` : d.mode === "cache" ? `<p class="ev-src llm-mode">${esc(modeT("cache"))}</p>` : "";
   return `<section class="ans ok llm"><h3>${esc(T("llm_h"))}</h3>${badge}<p><strong>${esc(d.short_answer || "")}</strong></p>${pts ? `<ul class="llm-pts">${pts}</ul>` : ""}
     ${d.refer_to_doctor ? `<div class="conflict"><p><strong>${esc(T("llm_doctor"))}</strong></p></div>` : ""}
@@ -85,7 +85,7 @@ function answerOne(p) {
     const ok = L.canton.k === "allowed" || L.canton.k === "follow_up";
     const rCan = TEAM.rules.find((r) => r.id === "GEN-02");
     const canRule = TEAM.rules.find((r) => r.layer === 2 && r.id.startsWith("CAN") && r.vaccine === p.vaccine && r.rule.includes(CANTON_NAMES[p.canton]?.split(" ")[0] || "§"));
-    html += `<article class="ans ${ok ? "ok" : "bad"}"><h3>${window.VV.ic(ok ? "state-confirmed" : "warning", "ic")}${esc(T(ok ? "ans_permit_yes" : "ans_permit_no", { c: `${p.canton} · ${CANTON_NAMES[p.canton]}`, v: TT("v", p.vaccine) }))}</h3>
+    html += `<article class="ans ${ok ? "ok" : "bad"}"><h3>${window.VV.ic(ok ? "state-confirmed" : "warning", "ic")}${esc(T(ok ? "ans_permit_yes" : "ans_permit_no", { c: `${p.canton}, ${CANTON_NAMES[p.canton]}`, v: TT("v", p.vaccine) }))}</h3>
       ${L.canton.k === "follow_up" ? `<p><strong>${esc(T("c_follow"))}</strong></p>` : ""}${L.canton.note ? `<p>${esc(L.canton.note)}</p>` : ""}
       ${L.canton.age ? `<p>${esc(T("wi_age"))}: ≥ ${L.canton.age}</p>` : ""}
       ${L.canton.conflicts.map((c) => `<div class="conflict"><span class="cf-h">${window.VV.ic("warning", "ic ic-s")}${esc(T("ans_conflict", { id: c.id }))}</span><p>${esc(c.what)}</p><p><strong>${esc(T("conflict_rule"))}:</strong> ${esc(c.engine)}</p></div>`).join("")}
@@ -100,7 +100,7 @@ function answerOne(p) {
 }
 function quote(r) {
   if (!r) return ""; const { esc } = window.VV; const d = window.TEAM.documents.find((x) => x.id === r.doc);
-  return `<blockquote lang="de">«${esc(r.quote)}»<footer><span class="rid">${esc(r.id)}</span> ${esc(d ? d.title : r.doc)}${r.page ? ` · S. ${esc(r.page)}` : ""}${r.check === "exact" ? " · ✓ exact" : ""}${window.VVX.srcLink?.(r.doc, r.page) || ""}</footer></blockquote>`;
+  return `<blockquote lang="de">«${esc(r.quote)}»<footer><span class="rid">${esc(r.id)}</span> ${esc(d ? d.title : r.doc)}${r.page ? `, S. ${esc(r.page)}` : ""}${r.check === "exact" ? ", ✓ exact" : ""}${window.VVX.srcLink?.(r.doc, r.page) || ""}</footer></blockquote>`;
 }
 VVX.ask = (v) => {
   const { T, esc, CANTONS, CANTON_NAMES, TT } = window.VV; const p = state.p;
@@ -113,7 +113,7 @@ VVX.ask = (v) => {
     </form>
     ${p ? `<section class="understood card" aria-labelledby="und-h"><h2 id="und-h">${esc(T("understood"))}</h2>
       <div class="und-chips">
-        <label class="uc">${esc(T("canton"))}<select class="input" data-uc="canton"><option value="">${esc(T("any"))}</option>${CANTONS.map((c) => `<option value="${c}" ${p.canton === c ? "selected" : ""}>${c} · ${esc(CANTON_NAMES[c])}</option>`).join("")}</select></label>
+        <label class="uc">${esc(T("canton"))}<select class="input" data-uc="canton"><option value="">${esc(T("any"))}</option>${CANTONS.map((c) => `<option value="${c}" ${p.canton === c ? "selected" : ""}>${c}, ${esc(CANTON_NAMES[c])}</option>`).join("")}</select></label>
         <label class="uc">${esc(T("wi_age"))}<input class="input data" type="number" min="0" max="120" data-uc="age" value="${p.age ?? ""}"></label>
         <label class="uc">${esc(T("col_vac"))}<select class="input" data-uc="vaccine"><option value="">${esc(T("any"))}</option>${VVX.VACCINES.map((x) => `<option value="${x}" ${p.vaccine === x ? "selected" : ""}>${esc(TT("v", x))}</option>`).join("")}</select></label>
         <fieldset class="uc"><legend>${esc(T("topic"))}</legend>${[["permit", "t_permit"], ["cost", "t_cost"], ["due", "t_due"]].map(([k, l]) => `<label class="tchk"><input type="checkbox" data-uct="${k}" ${p.topics.includes(k) ? "checked" : ""}>${esc(T(l))}</label>`).join("")}</fieldset>

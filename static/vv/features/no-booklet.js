@@ -61,7 +61,7 @@
       counterLink: "Pas de carnet avec la personne ?",
       yes: "Oui", no: "Non",
       title: "Pas de carnet de vaccination avec vous ?",
-      intro: "Sans le carnet, nous ne voyons pas quels vaccins vous avez déjà reçus. Cela ne veut pas dire que vous n’êtes pas vacciné·e.",
+      intro: "Sans le carnet, nous ne voyons pas quels vaccins vous avez déjà reçus. Cela ne confirme pas une vaccination.",
       todayTitle: "Aujourd’hui à la pharmacie",
       today: "Certaines vaccinations, comme la grippe ou le COVID-19, peuvent rester possibles après les questions du pharmacien ou de la pharmacienne. Pour les vaccins qui dépendent des doses précédentes, la pharmacie vous demandera votre justificatif ou vous orientera vers un médecin.",
       findTitle: "Comment retrouver votre historique de vaccination",

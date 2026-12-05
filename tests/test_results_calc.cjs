@@ -84,7 +84,7 @@ test("decision-tree calculations show their source, interval, canton, and insura
     const panel = window.VVX.tree.calc(vaccine);
     for (const label of labels) assert.ok(panel.includes(label), `${lang} calculation missing ${label}`);
     assert.match(panel, /https:\/\/example\.org\/rule/);
-    assert.match(panel, /ZH · /);
+    assert.match(panel, /ZH, /);
     assert.match(panel, /2026-10-15/);
   }
 });

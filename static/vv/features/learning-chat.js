@@ -13,7 +13,7 @@
       quizQ: (v, l) => `Which of these is a rule for ${v} (${l})?`, right: "Correct!", wrong: "Not quite.",
       wrongFrom: (v) => `That one belongs to another vaccine (${v}).`, theRule: "The rule", source: "Source",
       streak: "Streak", correct: "Correct", noQuiz: "I can't build a question for this vaccine yet. Try another one.",
-      rules: "Computed from the official rules · under 1 s", deepBtn: "Explain more (AI, ~20 s)", waiting: "Reading the sources…", sec: "s", notIn: "Not in the sources", doctor: "Please refer this to a doctor.",
+      rules: "Computed from the official rules, under 1 s", deepBtn: "Explain more (AI, ~20 s)", waiting: "Reading the sources…", sec: "s", notIn: "Not in the sources", doctor: "Please refer this to a doctor.",
       offline: "I can't check the sources right now; use the library on the right.",
       voiceOn: "Voice on", voiceOff: "Voice off", voiceLabel: "Read answers aloud", answerLabel: "Answer", dropped: "Some points were left out because they could not be backed by a quote.",
       num: ["One.", "Two.", "Three.", "Four."], pageAbbr: "p.", doc: "Document", ruleNote: "Rule texts are shown in the language of the rule sheet.",
@@ -25,7 +25,7 @@
       quizQ: (v, l) => `Welche dieser Aussagen ist eine Regel für ${v} (${l})?`, right: "Richtig!", wrong: "Leider nicht.",
       wrongFrom: (v) => `Diese gehört zu einer anderen Impfung (${v}).`, theRule: "Die Regel", source: "Quelle",
       streak: "Serie", correct: "Richtig", noQuiz: "Für diese Impfung kann ich noch keine Frage bauen. Wähle eine andere.",
-      rules: "Mit den offiziellen Regeln berechnet · unter 1 s", deepBtn: "Mehr erklären (KI, ~20 s)", waiting: "Ich lese die Quellen…", sec: "s", notIn: "Steht nicht in den Quellen", doctor: "Bitte an eine Ärztin oder einen Arzt verweisen.",
+      rules: "Mit den offiziellen Regeln berechnet, unter 1 s", deepBtn: "Mehr erklären (KI, ~20 s)", waiting: "Ich lese die Quellen…", sec: "s", notIn: "Steht nicht in den Quellen", doctor: "Bitte an eine Ärztin oder einen Arzt verweisen.",
       offline: "Ich kann die Quellen gerade nicht abfragen; nutze die Bibliothek rechts.",
       voiceOn: "Stimme an", voiceOff: "Stimme aus", voiceLabel: "Antworten vorlesen", answerLabel: "Antwort", dropped: "Einige Punkte wurden weggelassen, weil sie sich nicht mit einem Zitat belegen liessen.",
       num: ["Eins.", "Zwei.", "Drei.", "Vier."], pageAbbr: "S.", doc: "Dokument", ruleNote: "Die Regeltexte stehen in der Sprache des Regelblatts.",
@@ -37,7 +37,7 @@
       quizQ: (v, l) => `Laquelle de ces affirmations est une règle pour ${v} (${l}) ?`, right: "Exact !", wrong: "Pas tout à fait.",
       wrongFrom: (v) => `Celle-ci concerne un autre vaccin (${v}).`, theRule: "La règle", source: "Source",
       streak: "Série", correct: "Justes", noQuiz: "Je ne peux pas encore construire de question pour ce vaccin. Essaie-en un autre.",
-      rules: "Calculé avec les règles officielles · moins d'1 s", deepBtn: "Expliquer plus (IA, ~20 s)", waiting: "Je lis les sources…", sec: "s", notIn: "Ne figure pas dans les sources", doctor: "À orienter vers un médecin.",
+      rules: "Calculé avec les règles officielles, moins d'1 s", deepBtn: "Expliquer plus (IA, ~20 s)", waiting: "Je lis les sources…", sec: "s", notIn: "Ne figure pas dans les sources", doctor: "À orienter vers un médecin.",
       offline: "Je ne peux pas consulter les sources pour le moment ; utilise la bibliothèque à droite.",
       voiceOn: "Voix activée", voiceOff: "Voix coupée", voiceLabel: "Lire les réponses à voix haute", answerLabel: "Réponse", dropped: "Certains points ont été omis faute de citation pour les appuyer.",
       num: ["Un.", "Deux.", "Trois.", "Quatre."], pageAbbr: "p.", doc: "Document", ruleNote: "Les textes des règles sont dans la langue de la fiche de règles.",
@@ -49,7 +49,7 @@
       quizQ: (v, l) => `Quale di queste è una regola per ${v} (${l})?`, right: "Esatto!", wrong: "Non proprio.",
       wrongFrom: (v) => `Questa riguarda un altro vaccino (${v}).`, theRule: "La regola", source: "Fonte",
       streak: "Serie", correct: "Corrette", noQuiz: "Per ora non riesco a creare una domanda per questo vaccino. Provane un altro.",
-      rules: "Calcolato con le regole ufficiali · meno di 1 s", deepBtn: "Spiega di più (IA, ~20 s)", waiting: "Sto leggendo le fonti…", sec: "s", notIn: "Non è nelle fonti", doctor: "Da indirizzare a un medico.",
+      rules: "Calcolato con le regole ufficiali, meno di 1 s", deepBtn: "Spiega di più (IA, ~20 s)", waiting: "Sto leggendo le fonti…", sec: "s", notIn: "Non è nelle fonti", doctor: "Da indirizzare a un medico.",
       offline: "Ora non posso consultare le fonti; usa la biblioteca a destra.",
       voiceOn: "Voce attiva", voiceOff: "Voce spenta", voiceLabel: "Leggi le risposte ad alta voce", answerLabel: "Risposta", dropped: "Alcuni punti sono stati omessi perché non supportati da una citazione.",
       num: ["Uno.", "Due.", "Tre.", "Quattro."], pageAbbr: "p.", doc: "Documento", ruleNote: "I testi delle regole sono nella lingua del foglio regole.",
@@ -214,7 +214,7 @@
   }
 
   // ---- Rendering ---------------------------------------------------------------------
-  const srcFoot = (r) => `<footer class="lc-src">${esc(t("source"))}: ${esc(docTitle(r))}${r.page ? ` · ${esc(t("pageAbbr"))} ${esc(r.page)}` : ""}${X.srcLink?.(r.doc, r.page) || ""}</footer>`;
+  const srcFoot = (r) => `<footer class="lc-src">${esc(t("source"))}: ${esc(docTitle(r))}${r.page ? `, ${esc(t("pageAbbr"))} ${esc(r.page)}` : ""}${X.srcLink?.(r.doc, r.page) || ""}</footer>`;
   const ruleBox = (r) => `<div class="lc-rule"><strong>${esc(t("theRule"))} ${esc(r.id)}</strong><p>${esc(ruleText(r))}</p>${r.quote ? `<blockquote lang="de">«${esc(r.quote)}»</blockquote>` : ""}${srcFoot(r)}</div>`;
 
   function quizHtml(e, idx) {
@@ -231,14 +231,14 @@
     }
     return `<div class="lc-msg lc-bot"><p>${esc(t("quizQ", vacName(e.q.vaccine), layerName(e.q.layer)))}</p><div class="lc-opts" role="group">${opts}</div>${fb}</div>`;
   }
-  const link = (s) => (s && /^https?:\/\//.test(s.url || "") ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>` : "");
+  const link = (s) => (s && /^https?:\/\//.test(s.url || "") ? `, <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>` : "");
   function askHtml(e) {
     const d = e.data;
     if (e.status === "loading") return `<div class="lc-msg lc-bot" aria-busy="true"><p>${esc(t("waiting"))} <span id="lc-secs">${chat.secs}</span> ${esc(t("sec"))}</p></div>`;
     if (e.status === "off") return `<div class="lc-msg lc-bot lc-off"><p>${esc(t("offline"))}</p></div>`;
     const pts = (d.points || []).map((p) => {
       const s = (d.sources || {})[p.quote_source];
-      return `<li><p>${esc(p.text)}</p>${p.quote ? `<blockquote lang="de">«${esc(p.quote)}»${s ? `<footer>${esc(s.title)}${s.date ? ` · ${esc(s.date)}` : ""}${link(s)}</footer>` : ""}</blockquote>` : ""}</li>`;
+      return `<li><p>${esc(p.text)}</p>${p.quote ? `<blockquote lang="de">«${esc(p.quote)}»${s ? `<footer>${esc(s.title)}${s.date ? `, ${esc(s.date)}` : ""}${link(s)}</footer>` : ""}</blockquote>` : ""}</li>`;
     }).join("");
     return `<div class="lc-msg lc-bot"><p><strong>${esc(d.short_answer || "")}</strong></p>${pts ? `<ul class="lc-points">${pts}</ul>` : ""}
       ${d.not_in_sources ? `<div class="lc-note lc-missing"><strong>${esc(t("notIn"))}</strong><p>${esc(d.not_in_sources)}</p></div>` : ""}
@@ -255,7 +255,7 @@
     if (e.k === "ask") return askHtml(e);
     return "";
   }
-  const scoreHtml = () => `${esc(t("streak"))} <strong>${chat.score.streak}</strong> · ${esc(t("correct"))} <strong>${chat.score.right}/${chat.score.total}</strong>`;
+  const scoreHtml = () => `${esc(t("streak"))} <strong>${chat.score.streak}</strong>, ${esc(t("correct"))} <strong>${chat.score.right}/${chat.score.total}</strong>`;
   const SPEAKER = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="lc-waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 
   function renderThread() {
