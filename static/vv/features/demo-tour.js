@@ -182,6 +182,7 @@
       if (key === "results") product.VV.computeResults();
       if (key === "analytics") product.VVX.setAnalyticsSample(true);
       product.VV.setView(view, { push: false, focus: false });
+      product.VVX.setQueueOpen?.(key === "queue");
       if (key === "consult") {
         const fields = doc.querySelector(".intake-fields");
         const group = doc.createElement("div");
