@@ -212,6 +212,8 @@ def _limit_new_registration(source: str) -> None:
 
 
 def operator(request: Request, x_vv_operator_key: str | None = Header(default=None)) -> None:
+    if request.url.scheme != "https" and not is_loopback(request):
+        raise HTTPException(403, "A secure connection is required for operator access.")
     configured = os.environ.get("BOOKLET_KIOSK_OPERATOR_KEY")
     if configured:
         if x_vv_operator_key and compare_digest(

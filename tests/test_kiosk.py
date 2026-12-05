@@ -137,14 +137,18 @@ def test_kiosk_register_rejects_oversized_body(local):
 
 def test_kiosk_operator_access_on_shared_network(local, monkeypatch):
     remote = TestClient(app, client=("192.0.2.4", 4000))
+    secure_remote = TestClient(app, base_url="https://testserver", client=("192.0.2.4", 4000))
     assert remote.get("/api/kiosk/queue").status_code == 403
     assert remote.get("/api/kiosk/insights").status_code == 403
     monkeypatch.setenv("BOOKLET_KIOSK_OPERATOR_KEY", "fixture-key")
     assert local.get("/api/kiosk/queue").status_code == 401
-    assert remote.get("/api/kiosk/insights", headers={"X-VV-Operator-Key": "wrong"}).status_code == 401
+    assert remote.get("/api/kiosk/insights", headers={"X-VV-Operator-Key": "wrong"}).status_code == 403
     headers = {"X-VV-Operator-Key": "fixture-key"}
-    assert remote.get("/api/kiosk/queue", headers=headers).status_code == 200
-    assert remote.get("/api/kiosk/insights", headers=headers).status_code == 200
+    assert remote.get("/api/kiosk/queue", headers=headers).status_code == 403
+    assert remote.get("/api/kiosk/insights", headers=headers).status_code == 403
+    assert secure_remote.get("/api/kiosk/queue", headers={"X-VV-Operator-Key": "wrong"}).status_code == 401
+    assert secure_remote.get("/api/kiosk/queue", headers=headers).status_code == 200
+    assert secure_remote.get("/api/kiosk/insights", headers=headers).status_code == 200
     assert remote.post("/api/kiosk/register", json={
         "vaccines": ["tbe"], "kiosk": "A", "registration_key": uuid4().hex,
     }).status_code == 403
