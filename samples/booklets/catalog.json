@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "description": "Fictional training booklets grouped as ordered photo inputs. Expected OCR is intentionally not included.",
+  "booklets": [
+    {"id": "case-01", "label": "Case 01", "pages": [{"file": "case-01/page-01.jpg", "layout": "single"}, {"file": "case-01/page-02.jpg", "layout": "single"}]},
+    {"id": "case-02", "label": "Case 02", "pages": [{"file": "case-02/page-01.jpg", "layout": "single"}, {"file": "case-02/page-02.jpg", "layout": "single"}]},
+    {"id": "case-07", "label": "Case 07", "pages": [{"file": "case-07/page-01.jpg", "layout": "spread"}, {"file": "case-07/page-02.jpg", "layout": "spread"}]},
+    {"id": "case-08", "label": "Case 08", "pages": [{"file": "case-08/page-01.jpg", "layout": "single"}, {"file": "case-08/page-02.jpg", "layout": "single"}]},
+    {"id": "case-09", "label": "Case 09", "pages": [{"file": "case-09/page-01.jpg", "layout": "spread"}, {"file": "case-09/page-02.jpg", "layout": "spread"}, {"file": "case-09/page-03.jpg", "layout": "spread"}]},
+    {"id": "case-10", "label": "Case 10", "pages": [{"file": "case-10/page-01.jpg", "layout": "single"}, {"file": "case-10/page-02.jpg", "layout": "single"}]},
+    {"id": "case-11", "label": "Case 11", "pages": [{"file": "case-11/page-01.jpg", "layout": "spread"}, {"file": "case-11/page-02.jpg", "layout": "spread"}, {"file": "case-11/page-03.jpg", "layout": "spread"}]}
+  ]
+}
