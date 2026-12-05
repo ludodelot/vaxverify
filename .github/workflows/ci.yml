@@ -33,6 +33,8 @@ jobs:
         run: for f in tests/*.cjs; do node "$f"; done
       - name: Check JavaScript syntax
         run: find static app -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Check demo launcher syntax
+        run: bash -n run-demo.sh
       - name: Run Java tests
         working-directory: backend
         run: ./mvnw -q test

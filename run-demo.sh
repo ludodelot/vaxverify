@@ -62,8 +62,20 @@ port_busy "$APP_PORT" && { echo "Port $APP_PORT is busy. Use APP_PORT=… ./run-
 say "Starting web app on :$APP_PORT"
 BOOKLET_JAVA_URL="http://127.0.0.1:$JAVA_PORT/api/booklet" STEP1_MODEL="$ASK_MODEL" BOOKLET_MODEL="$READ_MODEL" \
   "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$APP_PORT" &
-PIDS+=($!)
-for _ in $(seq 1 40); do curl -s -o /dev/null -m 1 "http://127.0.0.1:$APP_PORT/api/health" && break; perl -e 'select(undef,undef,undef,0.5)'; done
+APP_PID=$!
+PIDS+=($APP_PID)
+APP_READY=0
+for _ in $(seq 1 40); do
+  if curl -fsS -o /dev/null -m 1 "http://127.0.0.1:$APP_PORT/api/health"; then
+    APP_READY=1
+    break
+  fi
+  perl -e 'select(undef,undef,undef,0.5)'
+done
+if [ "$APP_READY" -ne 1 ]; then
+  echo "Web app did not become healthy within 20 seconds. Check the startup output above."
+  exit 1
+fi
 
 # Fill the answer cache with typical jury questions in the background (never blocks the start)
 if [ "${WARM_CACHE:-1}" = "1" ]; then
