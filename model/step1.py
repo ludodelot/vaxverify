@@ -8,14 +8,16 @@ Pipeline:
      an exact quote copied from one of those sources and a one-line reasoning (why it applies),
   4. the code checks that every cited number exists AND that the quote really appears in a cited
      source (word for word, ignoring spacing/hyphenation/case); otherwise the point is not shown,
-  5. a second call (critic) checks that each quote really PROVES its point; the code removes
-     "not supported" points, flags "partly" ones and only shows extra caveats with a verified quote.
+  5. optional (STEP1_CRITIC=1, off by default for speed): a second call (critic) checks that each
+     quote really PROVES its point; the code removes "not supported" points, flags "partly" ones and
+     only shows extra caveats with a verified quote,
+  6. for every vaccine asked about that no point covers, the code shows its main rule-sheet quote.
 
 Usage:
   python model/step1.py "Patient 55, Grippe und Gürtelrose heute im Kanton NE?"
   python model/step1.py --canton VD "Peut-on vacciner contre le RSV en pharmacie ?"
 Env: STEP1_MODEL (default gemma4:12b), STEP1_MAX_DISTANCE (default 1.0),
-     STEP1_CRITIC (default 1; 0 = skip the second check, faster but reasoning is not checked).
+     STEP1_CRITIC (default 0 = off; 1 = second check of each point by the model, +10-15 s).
 """
 import argparse
 import json
@@ -309,7 +311,9 @@ def uncovered_vaccines(pt: dict, sources: list[dict]) -> list[str]:
     return [v for v in named if v not in covered]
 
 
-CRITIC = os.environ.get("STEP1_CRITIC", "1") != "0"  # STEP1_CRITIC=0 skips the second call
+# Off by default: the task does not ask for a second check, and it adds 10-15 s per answer
+# (judging: "30 s target, 1 min maximum"). STEP1_CRITIC=1 turns it on, e.g. for offline testing.
+CRITIC = os.environ.get("STEP1_CRITIC", "0") == "1"
 
 # The critic CONTINUES the answer's conversation (same system prompt, same sources message, then the
 # answer, then these instructions). Ollama reuses the already processed prompt, so the second call
