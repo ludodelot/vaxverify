@@ -12,7 +12,7 @@
     "hours",
   ];
   let saved = {
-    profile: { name: "START Pharma", city: "Zürich" },
+    profile: { name: "START Pharma", address: "Musterstrasse 1", postal: "8001", city: "Zürich", phone: "044 000 00 00", hours: "Mo–Fr 08:00–18:30, Sa 08:00–16:00" },
     totals: {},
     plans: {},
   };
@@ -270,6 +270,7 @@
   };
   X.profileName = () => saved.profile.name || "START Pharma";
   X.savedCanton = () => saved.profile.canton;
+  X.profileInfo = () => ({ ...saved.profile });
   X.saveCanton = (canton) => {
     saved.profile.canton = canton;
     persist();
@@ -277,7 +278,7 @@
   X.pharmacy = (root) => {
     root.innerHTML = `<div class="page pharmacy-settings">
       <header class="analytics-header"><div><h1 id="h-pharmacy">Pharmacy profile</h1><p>${e(X.profileName())} · ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">Analytics ${ic("next-action")}</a></header>
-      <form class="card analytics-card" id="profile-form"><div class="profile-fields">${fields
+      <form class="card analytics-card" id="profile-form"><div class="profile-fields"><label>Canton<select class="input" id="pharmacy-canton" name="canton">${V().CANTONS.map((c) => `<option value="${c}" ${V().S.pharmacyCanton === c ? "selected" : ""}>${c} · ${e(V().CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></label>${fields
         .map(
           (field) =>
             `<label>${profileLabels[field]}<input class="input" name="${field}" type="${field === "email" ? "email" : field === "phone" ? "tel" : "text"}" maxlength="100" value="${e(saved.profile[field] || "")}" ${field === "name" ? "required" : ""}></label>`,

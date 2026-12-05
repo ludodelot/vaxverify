@@ -11,7 +11,7 @@
 // are illustrative values chosen for the demo, not outputs of app/rules.py.
 window.SCENARIO = {
   extract: {
-    model: "qwen3-vl:8b (demo)",
+    model: "qwen3-vl:8b",
     seconds: 38.4,
     unreadable_notes: "Row 4 under 'Grippe' illegible (stain).",
     entries: [

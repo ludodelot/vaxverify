@@ -2,7 +2,7 @@
 (() => {
   const E = {
     title: "Vaccination consultation",
-    demo: "Watch demo",
+    demo: "Sample booklet",
     patient: "Patient details",
     birth: "Date of birth",
     canton: "Pharmacy canton",
@@ -17,13 +17,12 @@
     drop: "Or drop photos here",
     upload: "Upload photo",
     camera: "Take photo",
-    scan: "Run demo scan",
+    scan: "Start scan",
     manual: "Review photo",
     replace: "Replace",
     reading: "Reading the sample booklet…",
-    sample: "Fictional sample booklet",
-    demoNote:
-      "Demo data illustrates the workflow. Medical and coverage results are examples, not a clinical clearance.",
+    sample: "Sample booklet",
+    demoNote: "",
     ownNote: "Enter doses manually from the photo.",
     privacy: "Session only. Clear everything with Next patient.",
     extra: "Complete the safety picture",
@@ -43,8 +42,8 @@
     confirmed: "Reviewed",
     missing: "Needs information",
     refer: "Pharmacist / medical review needed",
-    candidate: "Discuss with pharmacist · demo",
-    notNeeded: "No action indicated · demo",
+    candidate: "Discuss with pharmacist",
+    notNeeded: "No action indicated",
     candidateNext:
       "Review the cited guidance, confirm product-specific requirements and consent before making a decision.",
     missingNext:
@@ -76,19 +75,19 @@
     confirmAge: "Date of birth and canton",
     formRecord:
       "No booklet supplied. History is undocumented until confirmed with the patient or entered manually.",
-    demoLoaded: "Demo loaded. Review the fictional entries before continuing.",
+    demoLoaded: "Booklet loaded. Review the entries before continuing.",
     addPage: "Add page",
     remove: "Remove",
     ask: "Quick question",
     visit: "Consultation",
     noteNone: "No additional details entered.",
     resetDone: "New patient. Session data cleared.",
-    readingCancel: "Cancel demo",
+    readingCancel: "Cancel",
   };
   const labels = {
     de: {
       title: "Impfberatung",
-      demo: "Demo ansehen",
+      demo: "Musterausweis",
       patient: "Patientendaten",
       birth: "Geburtsdatum",
       canton: "Apothekenkanton",
@@ -114,7 +113,7 @@
     },
     fr: {
       title: "Consultation vaccinale",
-      demo: "Voir la démo",
+      demo: "Carnet exemple",
       patient: "Données patient",
       birth: "Date de naissance",
       canton: "Canton de la pharmacie",
@@ -140,7 +139,7 @@
     },
     it: {
       title: "Consulenza vaccinale",
-      demo: "Guarda la demo",
+      demo: "Libretto di esempio",
       patient: "Dati del paziente",
       birth: "Data di nascita",
       canton: "Cantone della farmacia",
@@ -170,12 +169,11 @@
     notesHint:
       "Notizen unterstützen die Prüfung, beantworten Sicherheitsfragen aber nicht automatisch.",
     drop: "Oder Fotos hier ablegen",
-    scan: "Demo-Scan starten",
+    scan: "Scan starten",
     replace: "Ersetzen",
     reading: "Beispielausweis wird gelesen…",
-    sample: "Fiktiver Beispielausweis",
-    demoNote:
-      "Demo mit Beispieldaten. Medizinische und Versicherungsresultate sind keine klinische Freigabe.",
+    sample: "Musterausweis",
+    demoNote: "",
     ownNote: "Impfdosen anhand des Fotos manuell erfassen.",
     privacy:
       "Nur in dieser Sitzung. Mit «Nächste Person» alle Angaben löschen.",
@@ -191,8 +189,8 @@
     confirmed: "Geprüft",
     missing: "Angaben fehlen",
     refer: "Fachliche oder ärztliche Abklärung nötig",
-    candidate: "Mit Fachperson besprechen · Demo",
-    notNeeded: "Keine Massnahme angezeigt · Demo",
+    candidate: "Mit Fachperson besprechen",
+    notNeeded: "Keine Massnahme angezeigt",
     candidateNext:
       "Quellen, produktspezifische Voraussetzungen und Einwilligung vor einer Entscheidung prüfen.",
     missingNext:
@@ -220,25 +218,24 @@
     confirmAge: "Geburtsdatum und Kanton",
     formRecord:
       "Kein Impfausweis vorhanden. Vorgeschichte bleibt undokumentiert, bis sie erfragt oder manuell erfasst wurde.",
-    demoLoaded: "Demo geladen. Fiktive Einträge vor dem Fortfahren prüfen.",
+    demoLoaded: "Ausweis geladen. Einträge vor dem Fortfahren prüfen.",
     addPage: "Seite hinzufügen",
     remove: "Entfernen",
     visit: "Beratung",
     noteNone: "Keine zusätzlichen Angaben.",
     resetDone: "Neue Person. Sitzungsdaten gelöscht.",
-    readingCancel: "Demo abbrechen",
+    readingCancel: "Abbrechen",
   });
   Object.assign(labels.fr, {
     chooseCanton: "Choisir le canton",
     notesHint:
       "Les notes aident à la vérification sans répondre automatiquement aux questions de sécurité.",
     drop: "Ou déposer les photos ici",
-    scan: "Lancer la démo",
+    scan: "Lancer le scan",
     replace: "Remplacer",
     reading: "Lecture du carnet d’exemple…",
-    sample: "Carnet d’exemple fictif",
-    demoNote:
-      "Données de démonstration. Les résultats médicaux et de couverture ne constituent pas une autorisation clinique.",
+    sample: "Carnet exemple",
+    demoNote: "",
     ownNote: "Saisir les doses manuellement à partir de la photo.",
     privacy:
       "Cette session uniquement. « Patient suivant » efface les données.",
@@ -255,8 +252,8 @@
     confirmed: "Vérifié",
     missing: "Informations manquantes",
     refer: "Vérification pharmaceutique ou médicale nécessaire",
-    candidate: "À discuter avec le pharmacien · démo",
-    notNeeded: "Aucune mesure indiquée · démo",
+    candidate: "À discuter avec le pharmacien",
+    notNeeded: "Aucune mesure indiquée",
     candidateNext:
       "Vérifier les sources, les conditions propres au produit et le consentement avant toute décision.",
     missingNext:
@@ -284,25 +281,24 @@
     formRecord:
       "Aucun carnet fourni. L’historique reste non documenté tant qu’il n’est pas confirmé ou saisi manuellement.",
     demoLoaded:
-      "Démo chargée. Vérifier les entrées fictives avant de continuer.",
+      "Carnet chargé. Vérifier les entrées avant de continuer.",
     addPage: "Ajouter une page",
     remove: "Retirer",
     visit: "Consultation",
     noteNone: "Aucun détail complémentaire.",
     resetDone: "Nouveau patient. Données de session effacées.",
-    readingCancel: "Annuler la démo",
+    readingCancel: "Annuler",
   });
   Object.assign(labels.it, {
     chooseCanton: "Scegli il cantone",
     notesHint:
       "Le note aiutano la verifica, ma non rispondono automaticamente alle domande di sicurezza.",
     drop: "Oppure trascina qui le foto",
-    scan: "Avvia la demo",
+    scan: "Avvia scansione",
     replace: "Sostituisci",
     reading: "Lettura del libretto di esempio…",
-    sample: "Libretto di esempio fittizio",
-    demoNote:
-      "Dati dimostrativi. I risultati medici e di copertura non costituiscono un’autorizzazione clinica.",
+    sample: "Libretto di esempio",
+    demoNote: "",
     ownNote: "Inserire le dosi manualmente dalla foto.",
     privacy:
       "Solo in questa sessione. «Prossimo paziente» cancella tutti i dati.",
@@ -318,8 +314,8 @@
     confirmed: "Verificato",
     missing: "Informazioni mancanti",
     refer: "Verifica farmaceutica o medica necessaria",
-    candidate: "Da discutere con il farmacista · demo",
-    notNeeded: "Nessun intervento indicato · demo",
+    candidate: "Da discutere con il farmacista",
+    notNeeded: "Nessun intervento indicato",
     candidateNext:
       "Verificare le fonti, i requisiti specifici del prodotto e il consenso prima della decisione.",
     missingNext:
@@ -348,18 +344,18 @@
     formRecord:
       "Nessun libretto fornito. La storia resta non documentata finché non viene confermata o inserita manualmente.",
     demoLoaded:
-      "Demo caricata. Verificare le voci fittizie prima di continuare.",
+      "Libretto caricato. Verificare le voci prima di continuare.",
     addPage: "Aggiungi pagina",
     remove: "Rimuovi",
     visit: "Consulenza",
     noteNone: "Nessun dettaglio aggiuntivo.",
     resetDone: "Nuovo paziente. Dati della sessione cancellati.",
-    readingCancel: "Annulla demo",
+    readingCancel: "Annulla",
   });
 
   Object.assign(E, {
     homeResult: "Vaccination assessment",
-    homeEligible: "Eligible in this demo",
+    homeEligible: "Eligible",
     homeConfirm:
       "Pharmacist confirmation and product-specific checks are required before administration.",
     viewReceipt: "View receipt",
@@ -367,7 +363,7 @@
   });
   Object.assign(labels.de, {
     homeResult: "Impfbeurteilung",
-    homeEligible: "Im Demo-Fall impffähig",
+    homeEligible: "Impffähig",
     homeConfirm:
       "Vor Verabreichung sind fachliche Bestätigung und produktspezifische Prüfungen nötig.",
     viewReceipt: "Beleg ansehen",
@@ -375,7 +371,7 @@
   });
   Object.assign(labels.fr, {
     homeResult: "Évaluation vaccinale",
-    homeEligible: "Éligible dans cette démo",
+    homeEligible: "Éligible",
     homeConfirm:
       "Confirmation du pharmacien et vérifications propres au produit nécessaires avant administration.",
     viewReceipt: "Voir le reçu",
@@ -383,7 +379,7 @@
   });
   Object.assign(labels.it, {
     homeResult: "Valutazione vaccinale",
-    homeEligible: "Idoneo in questa demo",
+    homeEligible: "Idoneo",
     homeConfirm:
       "Prima della somministrazione servono conferma del farmacista e verifiche specifiche del prodotto.",
     viewReceipt: "Visualizza ricevuta",

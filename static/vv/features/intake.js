@@ -180,7 +180,6 @@
         </form>
         ${bookletPanel()}
       </div>
-      <p class="intake-disclaimer">${esc(V.T("disclaimer"))}</p>
       <div class="intake-map" aria-hidden="true">${V.swissMap(null, "bg")}</div>
     </div>`;
   };
@@ -280,7 +279,7 @@
           : []),
         { label: t("location"), ok: cantonKnown },
         { label: t("context"), ok: contextKnown },
-        { label: V.T("l_medical") + " · " + V.T("demo"), ok: medicalKnown },
+        { label: V.T("l_medical"), ok: medicalKnown },
       ],
       next: t(
         kind === "refer"
@@ -312,7 +311,7 @@
     const S = state();
     const section = document.createElement("section");
     section.className = "requested-summary";
-    section.innerHTML = `<h2>${esc(t("requested"))}</h2><p>${esc(t("demoNote"))}</p>${S.requestedVaccines.length ? S.requestedVaccines.map((x) => checkHtml(X.requestCheck(x))).join("") : `<p>${esc(t("emptyRequest"))}</p>`}<div class="summary-actions"><a class="btn" href="#photo">${esc(t("forms"))}</a><button type="button" class="btn" data-open-receipt ${S.requestedVaccines.length ? "" : "disabled"}>${icon("coverage")}${esc(t("receipt"))}</button></div>`;
+    section.innerHTML = `<h2>${esc(t("requested"))}</h2>${S.requestedVaccines.length ? S.requestedVaccines.map((x) => checkHtml(X.requestCheck(x))).join("") : `<p>${esc(t("emptyRequest"))}</p>`}<div class="summary-actions"><a class="btn" href="#photo">${esc(t("forms"))}</a><button type="button" class="btn" data-open-receipt ${S.requestedVaccines.length ? "" : "disabled"}>${icon("coverage")}${esc(t("receipt"))}</button></div>`;
     section.insertAdjacentHTML("beforeend", planHtml(true));
     v.querySelector(".page")?.prepend(section);
   };
@@ -396,13 +395,26 @@
     </section>`;
   }
 
+  // Where the check took place (Alberto, 5 Dec): pharmacy from the profile, canton from settings.
+  const PLACE_L = { de: "Ort der Beratung", fr: "Lieu de la consultation", it: "Luogo della consulenza", en: "Place of consultation" };
+  function placeLines() {
+    const S = state(), V = window.VV, p = X.profileInfo?.() || { name: X.profileName?.() };
+    const c = S.pharmacyCanton;
+    return [p.name, p.address, [p.postal, p.city].filter(Boolean).join(" "), c ? `${c} · ${(V.CANTON_NAMES[c] || "").split(" / ")[0]}` : "", p.phone, p.hours].filter(Boolean);
+  }
+  function placeHtml() {
+    const S = state(), [name, ...rest] = placeLines();
+    return `<section class="ticket-place">${icon("canton")}<div><h3>${esc(PLACE_L[S.lang] || PLACE_L.en)}</h3><p class="ticket-place-name">${esc(name || "")}</p>${rest.map((l) => `<p>${esc(l)}</p>`).join("")}</div></section>`;
+  }
   function receiptText() {
     const S = state(),
       V = window.VV;
     return [
       t("receiptTitle"),
       t("receiptHint"),
-      t("receiptDemo"),
+      "",
+      `${PLACE_L[S.lang] || PLACE_L.en}:`,
+      ...placeLines().map((l) => `  ${l}`),
       "",
       `${t("visit")}: ${S.person.ref}`,
       `${t("birth")}: ${S.person.birth || "—"}`,
@@ -486,7 +498,8 @@
       document.body.append(d);
     }
     d.innerHTML = `<div class="ticket-paper"><header class="ticket-head"><div class="ticket-brand"><img src="assets/brand/vaxverify-mark-on-navy.svg" alt="" width="28" height="28"><span>VaxVerify</span><span class="ticket-date">${esc(V.fmtDate(S.person.ref, "day"))}</span></div><h2 id="receipt-title">${esc(t("receiptTitle"))}</h2><div class="ticket-meta"><div><span>${esc(t("birth"))}</span><strong>${esc(V.fmtDate(S.person.birth, "day") || "—")}</strong></div><div><span>${esc(t("canton"))}</span><strong>${esc(S.person.canton || "—")}</strong></div><div><span>${esc(copy.count)}</span><strong>${S.requestedVaccines.length}</strong></div></div></header>
-    <div class="ticket-body"><p class="ticket-disclaimer">${icon("info")}${esc(t("receiptHint"))} ${esc(t("receiptDemo"))}</p>
+    <div class="ticket-body"><p class="ticket-disclaimer">${icon("info")}${esc(t("receiptHint"))}</p>
+    ${placeHtml()}
     ${planHtml()}
     ${S.requestedVaccines
       .map((v) => {
@@ -506,7 +519,7 @@
       V = window.VV;
     const p = document.getElementById("pharmacy-profile");
     if (!p) return;
-    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><span class="pharmacy-mark" aria-hidden="true"></span></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><label for="pharmacy-canton" class="sr-only">${esc(t("changeCanton"))}</label><div class="pharmacy-location">${icon("canton")}<select id="pharmacy-canton" title="${esc(t("changeCanton"))}">${V.CANTONS.map((c) => `<option value="${c}" ${S.pharmacyCanton === c ? "selected" : ""}>${esc(V.CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></div></div>`;
+    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><span class="pharmacy-mark" aria-hidden="true"></span></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><div class="pharmacy-location">${icon("canton")}<span class="pharmacy-canton-txt">${esc(V.CANTON_NAMES[S.pharmacyCanton]?.split(" / ")[0] || S.pharmacyCanton)}</span></div></div>`;
   };
   const oldInit = X.init;
   X.init = () => {
