@@ -146,7 +146,7 @@ const CALC_L = {
 };
 const monthsBetween = (a, b) => { const x = new Date(a), y = new Date(b); return (y.getFullYear() - x.getFullYear()) * 12 + (y.getMonth() - x.getMonth()) - (y.getDate() < x.getDate() ? 1 : 0); };
 function calcPanel(L, it, ctx) {
-  if (VVX.tree) return VVX.tree.calc(L);
+  if (VVX.tree && L.tree) return VVX.tree.calc(L);
   const { S, T, esc, fmtDate } = window.VV; const c = CALC_L[S.lang] || CALC_L.en;
   const doses = S.entries.filter((e) => e.review === "confirmed" && e.date && VVX.vaccineOf(e.antigens) === L.v).sort((a, b) => a.date.localeCompare(b.date));
   const last = doses[doses.length - 1];
@@ -165,6 +165,8 @@ function calcPanel(L, it, ctx) {
       ${row(c.result, `<strong>${esc(verdict)}</strong>`, "cx-res")}
     </ol></details>`;
 }
+
+VVX.calculationPanel = calcPanel;
 
 // ---------- what-if ----------
 function whatIfPanel(base) {
@@ -223,7 +225,6 @@ VVX.renderResults = (v) => {
         ${it?.next_due && !["refer", "missing"].includes(sel.verdict) ? `<dt>${esc(T("next_due"))}</dt><dd><span class="ex-val">${esc(fmtDate(it.next_due, "day"))}</span> ${sel.tree ? "" : `<span class="sim-tag">${esc(T("example_value"))}</span>`}</dd>` : ""}</dl>
       ${sel.canton.note || sel.canton.k === "follow_up" ? `<p class="canton-note">${ic("info", "ic ic-s")}${esc([sel.canton.k === "follow_up" ? T("c_follow") : "", sel.canton.note || ""].filter(Boolean).join(" · "))}</p>` : ""}
       ${sel.canton.conflicts.length ? `<p class="conflict-chip">${ic("warning", "ic ic-s")}${esc(T("conflict"))}: ${sel.canton.conflicts.map((c) => esc(c.id)).join(", ")}</p>` : ""}
-      ${calcPanel(sel, it, ctx)}
       ${evidence(sel)}
       ${allowedMap(sel.v)}
     </div>`;
@@ -243,9 +244,12 @@ VVX.renderResults = (v) => {
         <table class="matrix"><caption class="sr-only">${esc(T("res_title"))}</caption>
           <thead><tr><th scope="col">${esc(T("col_vac"))}</th><th scope="col">${esc(T("next_step"))}</th>${["safety", "canton", "okp"].map((k) => `<th scope="col" class="lcol">${esc(T("l_" + k))}</th>`).join("")}</tr></thead>
           ${groups.map(([g, list]) => `<tbody><tr class="grp grp-${g}"><th colspan="5" scope="rowgroup">${esc(T("g_" + g))} · ${list.length}</th></tr>
-            ${list.map((L, n) => `<tr class="mrow ${L.v === sel.v ? "is-sel" : ""}" style="--i:${n}"><th scope="row"><button type="button" class="mbtn" data-vres="${L.v}" aria-pressed="${L.v === sel.v}">${VVX.agTag(L.v)}${stampV(L.verdict)}</button></th>
-              <td class="mnext">${esc(nextStep(L))}</td>${["safety", "canton", "okp"].map((k) => `<td class="lcol">${cell(k, L)}</td>`).join("")}</tr>
-              ${nar && L.v === sel.v ? `<tr class="mdetail"><td colspan="5">${detail}</td></tr>` : ""}`).join("")}</tbody>`).join("")}
+            ${list.map((L, n) => {
+              const rowItem = S.results?.items.find((i) => i.vaccine === L.v);
+              return `<tr class="mrow ${L.v === sel.v ? "is-sel" : ""}" style="--i:${n}"><th scope="row"><div class="mrow-vac"><button type="button" class="mbtn" data-vres="${L.v}" aria-pressed="${L.v === sel.v}">${VVX.agTag(L.v)}${stampV(L.verdict)}</button>${calcPanel(L, rowItem, ctx)}</div></th>
+                <td class="mnext">${esc(nextStep(L))}</td>${["safety", "canton", "okp"].map((k) => `<td class="lcol">${cell(k, L)}</td>`).join("")}</tr>
+                ${nar && L.v === sel.v ? `<tr class="mdetail"><td colspan="5">${detail}</td></tr>` : ""}`;
+            }).join("")}</tbody>`).join("")}
         </table>
         ${biography(all, ctx)}
         ${whatIfPanel(all)}

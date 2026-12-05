@@ -304,3 +304,8 @@ textarea { font: inherit; }
 .tree-questions select.input { background: #fff; color: #10231c; border: 1px solid #9bb3a8; }
 
 .llm { margin-top: 12px; } .llm-pts { margin: 8px 0 0; padding-left: 18px; } .llm-pts li { margin-bottom: 8px; } .llm-off { margin-top: 12px; }
+
+/* Keep each vaccine's calculation beside its own outcome in the matrix. */
+.mrow-vac { display: grid; gap: 8px; justify-items: start; }
+.mrow-vac .cx { max-width: 100%; }
+.mrow-vac .cx > summary { width: max-content; max-width: 100%; min-height: 44px; padding: 8px 10px; font-size: 12px; }
