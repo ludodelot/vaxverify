@@ -269,8 +269,15 @@
 
     async function useFiles(files) {
       if (!files.length) return;
+      const current = session;
+      if (!current) return;
+      const selected = Array.from(files).slice(0, current.limit);
+      if (!selected.length) {
+        current.message.textContent = text("scanMaxPages");
+        return;
+      }
       close();
-      await accept(files);
+      await accept(selected);
       focusAfter?.();
     }
 
@@ -305,11 +312,13 @@
         message: dialog.querySelector(".camera-message"),
         capture: dialog.querySelector("[data-camera-capture]"),
         done: dialog.querySelector("[data-camera-done]"),
+        fileChoice: dialog.querySelector(".camera-file"),
       };
       dialog.showModal();
       if (!limit) {
         session.stage.hidden = true;
         session.capture.hidden = true;
+        session.fileChoice.hidden = true;
         session.message.textContent = text("scanMaxPages");
       } else {
         void start(session);

@@ -71,6 +71,7 @@ function fixture(getUserMedia, fetchImpl, { remaining = 4 } = {}) {
     canvas, dialog, select, files, focused,
     open: () => document.listeners.click({ target: select("[data-booklet-camera]") }),
     click: (selector) => dialog.listeners.click({ target: select(selector) }),
+    chooseFiles: (chosen) => dialog.listeners.change({ target: { type: "file", files: chosen } }),
   };
 }
 
@@ -108,8 +109,26 @@ test("camera does not start when four booklet pages are already present", async 
   assert.equal(requests, 0);
   assert.equal(f.select(".camera-stage").hidden, true);
   assert.equal(f.select("[data-camera-capture]").hidden, true);
+  assert.equal(f.select(".camera-file").hidden, true);
   assert.equal(f.select(".camera-message").textContent, "scanMaxPages");
+  const rejectedFile = new File(["page"], "page.jpg", { type: "image/jpeg" });
+  f.chooseFiles([rejectedFile]);
+  await flush();
+  assert.equal(f.files.length, 0);
+  assert.equal(f.dialog.open, true);
   f.click("[data-camera-close]");
+});
+
+test("file fallback accepts no more than the remaining booklet page slots", async () => {
+  const f = fixture(async () => ({}), undefined, { remaining: 1 });
+  f.open();
+  const chosen = [
+    new File(["page 1"], "page-1.jpg", { type: "image/jpeg" }),
+    new File(["page 2"], "page-2.jpg", { type: "image/jpeg" }),
+  ];
+  f.chooseFiles(chosen);
+  await flush();
+  assert.deepEqual(f.files.map((file) => file.name), ["page-1.jpg"]);
 });
 
 test("manual shutter does not accept a frame rejected by the local quality check", async () => {
