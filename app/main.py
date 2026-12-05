@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 
 from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
@@ -43,6 +43,74 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8"))
 MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
 JAVA_URL = os.environ.get("BOOKLET_JAVA_URL", "http://127.0.0.1:8080/api/booklet")
+MAX_IMAGE_BYTES = 16 * 1024 * 1024
+MAX_BOOKLET_BYTES = 48 * 1024 * 1024
+MAX_IMAGE_PIXELS = 32_000_000
+UPLOAD_CHUNK_BYTES = 1024 * 1024
+MAX_MULTIPART_OVERHEAD = 1024 * 1024
+
+
+class UploadBodyLimitMiddleware:
+    """Reject oversized upload bodies before Starlette's multipart parser spools them."""
+
+    def __init__(self, app):
+        self.app = app
+
+    @staticmethod
+    def limit_for(path: str) -> int | None:
+        if path == "/api/extract":
+            return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
+        if path == "/api/booklet":
+            return MAX_BOOKLET_BYTES + MAX_MULTIPART_OVERHEAD
+        return None
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        limit = self.limit_for(scope.get("path", ""))
+        if limit is None:
+            await self.app(scope, receive, send)
+            return
+
+        headers = dict(scope.get("headers", []))
+        raw_length = headers.get(b"content-length")
+        if raw_length:
+            try:
+                if int(raw_length) > limit:
+                    await self._reject(send)
+                    return
+            except ValueError:
+                pass
+
+        received = 0
+
+        async def limited_receive():
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > limit:
+                    raise UploadBodyTooLarge
+            return message
+
+        try:
+            await self.app(scope, limited_receive, send)
+        except UploadBodyTooLarge:
+            await self._reject(send)
+
+    @staticmethod
+    async def _reject(send):
+        body = b'{"detail":"Upload request exceeds the allowed size limit."}'
+        await send({"type": "http.response.start", "status": 413,
+                    "headers": [(b"content-type", b"application/json"),
+                                (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+
+class UploadBodyTooLarge(Exception):
+    pass
 
 class WorkspaceStaticFiles(StaticFiles):
     async def get_response(self, path, scope):
@@ -69,6 +137,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Booklet reader (offline)", lifespan=lifespan)
+app.add_middleware(UploadBodyLimitMiddleware)
 app.include_router(kiosk_router)
 app.include_router(kiosk_audio_router)
 app.include_router(update_router)
@@ -139,9 +208,31 @@ def match(q: str = "", section: str | None = None):
     return match_vaccine(q, section)
 
 
+async def _read_image_upload(file: UploadFile, max_bytes: int | None = None) -> bytes:
+    """Read an image in bounded chunks so a large multipart file cannot fill memory."""
+    if max_bytes is None:
+        max_bytes = MAX_IMAGE_BYTES
+    raw = bytearray()
+    while chunk := await file.read(UPLOAD_CHUNK_BYTES):
+        if len(raw) + len(chunk) > max_bytes:
+            raise HTTPException(413, "Uploaded image exceeds the allowed size limit.")
+        raw.extend(chunk)
+    data = bytes(raw)
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            if image.width * image.height > MAX_IMAGE_PIXELS:
+                raise HTTPException(413, "Image dimensions exceed the 32-megapixel limit.")
+            image.verify()
+    except HTTPException:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise HTTPException(415, "The uploaded file is not a valid supported image (such as JPEG or PNG).") from None
+    return data
+
+
 @app.post("/api/extract")
 async def extract(file: UploadFile = File(...), mock: bool = False):
-    raw = await file.read()  # stays in memory
+    raw = await _read_image_upload(file)
     t0 = time.time()
     try:
         if MOCK or mock:
@@ -345,7 +436,13 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
     """Whole booklet (1-4 photos): Java service first, local Python/Ollama as fallback."""
     if not 1 <= len(images) <= 4:
         raise HTTPException(422, "A booklet upload must contain between 1 and 4 photos.")
-    blobs = [(f.filename or "", await f.read(), f.content_type or "image/jpeg") for f in images]  # memory only
+    blobs = []
+    total_bytes = 0
+    for image in images:
+        remaining_bytes = MAX_BOOKLET_BYTES - total_bytes
+        raw = await _read_image_upload(image, min(MAX_IMAGE_BYTES, remaining_bytes))
+        total_bytes += len(raw)
+        blobs.append((image.filename or "", raw, image.content_type or "image/jpeg"))
     t0 = time.time()
     try:
         if MOCK or mock:

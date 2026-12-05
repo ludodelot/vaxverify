@@ -1,7 +1,10 @@
-"""POST /api/booklet: Java proxy with enrichment, Python fallback, error passthrough, demo mode."""
+"""POST /api/booklet: Java proxy with enrichment, Python fallback, upload limits, and demo mode."""
+from io import BytesIO
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app import extract as X
 from app import main
@@ -11,7 +14,14 @@ JAVA_ENTRY = {"page": 2, "row": 1, "page_ref": None, "raw_text": "Boostrix", "da
               "date_text": "01.05.2020", "date_precision": "day", "dose": None, "batch": None,
               "confidence": 0.9, "field_confidence": {"vaccine": 0.9, "date": 0.9, "dose": 0.5, "batch": 0.5},
               "flags": []}
-FILES = [("image", ("a.jpg", b"x", "image/jpeg")), ("image", ("b.jpg", b"y", "image/jpeg"))]
+def jpeg(color):
+    buf = BytesIO()
+    Image.new("RGB", (8, 8), color).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+FILES = [("image", ("a.jpg", jpeg("red"), "image/jpeg")),
+         ("image", ("b.jpg", jpeg("blue"), "image/jpeg"))]
 
 
 def fake_java(monkeypatch, handler):
@@ -50,7 +60,7 @@ def test_fallback_to_python_when_java_down(monkeypatch):
         return {"model": "py", "entries": [dict(JAVA_ENTRY, page=None)], "unreadable_notes": None}
     monkeypatch.setattr(X, "extract", fake_extract)
     body = TestClient(main.app).post("/api/booklet", files=FILES).json()
-    assert body["backend"] == "python" and seen == [b"x", b"y"]
+    assert body["backend"] == "python" and seen == [FILES[0][1][1], FILES[1][1][1]]
     assert [e["page"] for e in body["entries"]] == [1, 2]
 
 
@@ -118,6 +128,83 @@ def test_booklet_upload_rejects_more_than_four_pages():
     res = TestClient(main.app).post("/api/booklet?mock=true", files=files)
     assert res.status_code == 422
     assert "between 1 and 4 photos" in res.json()["detail"]
+
+
+def test_upload_endpoints_reject_invalid_image_data_before_model_or_java(monkeypatch):
+    monkeypatch.setattr(X, "extract", lambda *a, **k: pytest.fail("model must not receive invalid image"))
+    c = TestClient(main.app)
+    single = c.post("/api/extract", files={"file": ("bad.jpg", b"not an image", "image/jpeg")})
+    booklet = c.post("/api/booklet", files=[("image", ("bad.jpg", b"not an image", "image/jpeg"))])
+    assert single.status_code == booklet.status_code == 415
+    assert "JPEG or PNG" in single.json()["detail"]
+    assert "JPEG or PNG" in booklet.json()["detail"]
+
+
+def test_upload_endpoints_reject_oversized_files_before_processing(monkeypatch):
+    monkeypatch.setattr(main, "MAX_IMAGE_BYTES", 10)
+    c = TestClient(main.app)
+    assert c.post("/api/extract", files={"file": ("large.jpg", FILES[0][1][1], "image/jpeg")}).status_code == 413
+    assert c.post("/api/booklet", files=FILES[:1]).status_code == 413
+
+
+@pytest.mark.parametrize("path", ["/api/extract", "/api/booklet"])
+def test_upload_request_body_is_rejected_before_multipart_parsing(monkeypatch, path):
+    monkeypatch.setattr(main, "MAX_IMAGE_BYTES", 4)
+    monkeypatch.setattr(main, "MAX_BOOKLET_BYTES", 4)
+    monkeypatch.setattr(main, "MAX_MULTIPART_OVERHEAD", 0)
+    response = TestClient(main.app).post(
+        path,
+        content=b"x" * 5,
+        headers={"content-type": "multipart/form-data; boundary=unused"},
+    )
+    assert response.status_code == 413
+    assert "request exceeds" in response.json()["detail"].lower()
+
+
+def test_upload_stream_without_content_length_is_stopped_at_the_body_limit(monkeypatch):
+    import asyncio
+
+    monkeypatch.setattr(main, "MAX_IMAGE_BYTES", 4)
+    monkeypatch.setattr(main, "MAX_MULTIPART_OVERHEAD", 0)
+    events = iter([
+        {"type": "http.request", "body": b"abc", "more_body": True},
+        {"type": "http.request", "body": b"de", "more_body": True},
+        {"type": "http.request", "body": b"ignored", "more_body": False},
+    ])
+    consumed = []
+    response = []
+
+    async def receive():
+        event = next(events)
+        consumed.append(event["body"])
+        return event
+
+    async def downstream(scope, receive, send):
+        while (await receive()).get("more_body"):
+            pass
+
+    async def send(message):
+        response.append(message)
+
+    asyncio.run(main.UploadBodyLimitMiddleware(downstream)(
+        {"type": "http", "path": "/api/extract", "headers": []}, receive, send
+    ))
+    assert [message.get("status") for message in response if message["type"] == "http.response.start"] == [413]
+    assert consumed == [b"abc", b"de"]
+
+
+def test_booklet_rejects_total_file_size_over_limit(monkeypatch):
+    monkeypatch.setattr(main, "MAX_IMAGE_BYTES", 100_000)
+    monkeypatch.setattr(main, "MAX_BOOKLET_BYTES", len(FILES[0][1][1]) * 2 - 1)
+    response = TestClient(main.app).post("/api/booklet", files=FILES)
+    assert response.status_code == 413
+
+
+def test_upload_endpoints_reject_images_over_pixel_limit(monkeypatch):
+    monkeypatch.setattr(main, "MAX_IMAGE_PIXELS", 32)
+    c = TestClient(main.app)
+    assert c.post("/api/extract", files={"file": ("large.jpg", FILES[0][1][1], "image/jpeg")}).status_code == 413
+    assert c.post("/api/booklet", files=FILES[:1]).status_code == 413
 
 
 def test_unrecognised_vaccine_cannot_look_sure(monkeypatch):
