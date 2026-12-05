@@ -34,7 +34,7 @@ function answer(p) {
       ${L.canton.k === "follow_up" ? `<p><strong>${esc(T("c_follow"))}</strong></p>` : ""}${L.canton.note ? `<p>${esc(L.canton.note)}</p>` : ""}
       ${L.canton.age ? `<p>${esc(T("wi_age"))}: ≥ ${L.canton.age}</p>` : ""}
       ${L.canton.conflicts.map((c) => `<div class="conflict"><span class="cf-h">${window.VV.ic("warning", "ic ic-s")}${esc(T("ans_conflict", { id: c.id }))}</span><p>${esc(c.what)}</p><p><strong>${esc(T("conflict_rule"))}:</strong> ${esc(c.engine)}</p></div>`).join("")}
-      ${quote(canRule || rCan)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}</p></article>`;
+      ${quote(canRule || rCan)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}${window.VVX.srcLink?.("D04") || ""}</p></article>`;
   }
   if (p.topics.includes("cost")) {
     const rules = TEAM.rules.filter((r) => r.vaccine === p.vaccine && r.layer === 3).slice(0, 2);
@@ -46,7 +46,7 @@ function answer(p) {
 }
 function quote(r) {
   if (!r) return ""; const { esc } = window.VV; const d = window.TEAM.documents.find((x) => x.id === r.doc);
-  return `<blockquote lang="de">«${esc(r.quote)}»<footer><span class="rid">${esc(r.id)}</span> ${esc(d ? d.title : r.doc)}${r.page ? ` · S. ${esc(r.page)}` : ""}${r.check === "exact" ? " · ✓ exact" : ""}</footer></blockquote>`;
+  return `<blockquote lang="de">«${esc(r.quote)}»<footer><span class="rid">${esc(r.id)}</span> ${esc(d ? d.title : r.doc)}${r.page ? ` · S. ${esc(r.page)}` : ""}${r.check === "exact" ? " · ✓ exact" : ""}${window.VVX.srcLink?.(r.doc, r.page) || ""}</footer></blockquote>`;
 }
 VVX.ask = (v) => {
   const { T, esc, CANTONS, CANTON_NAMES, TT } = window.VV; const p = state.p;

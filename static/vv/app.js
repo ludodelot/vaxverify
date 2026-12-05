@@ -519,7 +519,6 @@ function renderResults() {
           ${nar && isSel ? detailHtml(it) : ""}</li>`; }).join("")}</ul>
       ${nar ? "" : detailHtml(sel)}
     </div>
-    <p class="mobile-disc muted">${esc(T("disclaimer"))}</p>
   </div>`;
 }
 

@@ -29,7 +29,7 @@
 
   <div class="top-actions">
     <span id="svc" class="svc" role="status"></span>
-    <label class="language-picker"><span class="sr-only" data-t="lang_label">Language</span><select id="ui-language" aria-label="Interface language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option></select></label>
+    <label class="language-picker"><span class="sr-only" data-t="lang_label">Language</span><select id="ui-language" aria-label="Interface language"><option value="de" title="Deutsch">DE</option><option value="fr" title="Français">FR</option><option value="it" title="Italiano">IT</option><option value="en" title="English">EN</option></select></label>
     <button type="button" class="next-btn" id="btn-next" data-act="next-person" hidden><svg class="ic" aria-hidden="true"><use href="#i-clear-session"/></svg><span data-t="next_person"></span></button>
     <button type="button" class="icon-btn" id="btn-menu" aria-haspopup="dialog" aria-controls="dlg-menu">
       <svg class="ic" aria-hidden="true"><use href="#i-transparency"/></svg><span class="sr-only" data-t="menu"></span>
@@ -80,9 +80,6 @@
   <section id="view-quality" class="view" aria-labelledby="h-quality" hidden></section>
 </main>
 
-<footer class="foot">
-  <span data-t="disclaimer"></span>
-</footer>
 
 <button type="button" class="chat-launcher" id="btn-ask" aria-expanded="false" aria-controls="assistant">
   <svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg><span class="sr-only" data-t="as_title"></span>
@@ -185,11 +182,13 @@
 <script src="features/review-x.js"></script>
 <script src="features/results-x.js"></script>
 <script src="features/ask-x.js"></script>
+<script src="features/source-links.js"></script>
 <script src="features/patient-x.js"></script>
 <script src="features/ops-x.js"></script>
 <link rel="stylesheet" href="features/x.css">
 <link rel="stylesheet" href="emerald-tokens.css">
 <link rel="stylesheet" href="emerald.css">
+<link rel="stylesheet" href="alberto.css">
 <script src="vendor/qrcode-generator.js"></script>
 <script src="features/intake-i18n.js"></script>
 <script src="features/booklet.js"></script>
@@ -199,5 +198,6 @@
 <script src="features/kiosk-shared.js"></script>
 <script src="features/queue.js"></script>
 <script src="app.js"></script>
+<script src="features/chat-fab.js"></script>
 </body>
 </html>
