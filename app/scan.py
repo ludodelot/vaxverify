@@ -31,8 +31,8 @@ GLARE_LEVEL = 250  # grey level counted as blown out
 GLARE_CELL_SHARE = 0.80  # a grid cell this blown out is a glare spot...
 GLARE_PAGE_MEDIAN = 235  # ...when the page itself is not blown out overall
 GLARE_PAGE_CLIPPED_SHARE = 0.30  # a globally bright page with this much clipping is unreadable
-GLARE_HOTSPOT_GRID = 16
-GLARE_HOTSPOT_LEVEL = 252
+GLARE_HOTSPOT_GRID = 20
+GLARE_HOTSPOT_LEVEL = 254  # nearly complete clipping separates specular glare from white ink
 GLARE_HOTSPOT_CELL_SHARE = 0.80
 
 
