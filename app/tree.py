@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import vaccines as V
-from .rules import (CORE, Dose, add_months, add_years, age_on, doses_at_minimum_interval,
+from .rules import (CORE, Dose, add_months, add_years, age_on, booster_date_window, doses_at_minimum_interval,
                     latest_possible_date, tbe_dose3_min_interval, tbe_primary_series)
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "decision_tree"
@@ -146,7 +146,9 @@ def _tbe(ds, p: Facts, age: int, ref: date) -> Medical:
         if len(ds) > len(primary):
             confirm.append("minimum_interval")
         return _due(add_months(latest_possible_date(primary[1]), interval), ref, "dose_3", "catch_up", confirm=confirm)
-    return _due(add_years(ds[-1].date, 10), ref, "booster_10y")
+    earliest_due, latest_due = booster_date_window(ds[-1], 10)
+    confirm = ["tbe_booster_date_imprecise"] if earliest_due <= ref < latest_due else []
+    return _due(latest_due, ref, "booster_10y", confirm=confirm)
 
 
 def _zoster(ds, p: Facts, age: int, ref: date, live=()) -> Medical:

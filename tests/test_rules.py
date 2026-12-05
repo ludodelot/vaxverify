@@ -124,6 +124,20 @@ def test_tbe_accelerated_fourteen_day_first_interval_is_valid():
     assert result.status == R.UP_TO_DATE and result.next_due == d("2036-10-15")
 
 
+def test_year_only_tbe_booster_date_requires_confirmation_during_ambiguous_window():
+    p = R.Person(birth_date=d("1992-09-08"), tick_exposure=True)
+    doses = [
+        R.Dose(d("2015-01-01"), [V.TBE], name="Encepur N"),
+        R.Dose(d("2015-02-01"), [V.TBE], name="Encepur N"),
+        R.Dose(d("2016-01-01"), [V.TBE], name="Encepur N", date_precision="year"),
+    ]
+    uncertain = R.rule_tbe(doses, p, d("2026-06-01"))
+    assert uncertain.status == R.INFO_MISSING
+    assert uncertain.follow_up == ["tbe_booster_date"]
+    assert uncertain.next_due == d("2026-12-31")
+    assert R.rule_tbe(doses, p, d("2027-01-01")).status == R.BOOSTER_DUE
+
+
 def test_month_precision_cannot_complete_shingrix_series():
     p = R.Person(birth_date=d("1958-01-01"))
     result = R.rule_zoster([

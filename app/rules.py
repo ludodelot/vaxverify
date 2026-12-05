@@ -143,6 +143,11 @@ def add_months(d: date, months: int) -> date:
     raise ValueError(d)
 
 
+def booster_date_window(dose: Dose, years: int) -> tuple[date, date]:
+    """Earliest and latest possible due dates when the recorded dose date is imprecise."""
+    return add_years(dose.date, years), add_years(latest_possible_date(dose), years)
+
+
 def doses_at_minimum_interval(doses: list[Dose], months: int) -> list[Dose]:
     """Return the chronological dose sequence that meets its minimum spacing."""
     valid: list[Dose] = []
@@ -271,10 +276,13 @@ def rule_tbe(doses, p: Person, ref: date) -> Result:
         if not product_known: r.notes.append("tbe_dose3_product")
         r.citations.append("tbe_series")
     else:
-        nd = add_years(ds[-1].date, 10)
+        earliest_due, nd = booster_date_window(ds[-1], 10)
         r.next_due = nd
-        r.status = BOOSTER_DUE if ref >= nd else UP_TO_DATE
-        r.step("tbe_booster", last=ds[-1].date, due=nd)
+        ambiguous = earliest_due <= ref < nd
+        r.status = INFO_MISSING if ambiguous else BOOSTER_DUE if ref >= nd else UP_TO_DATE
+        if ambiguous:
+            r.follow_up.append("tbe_booster_date")
+        r.step("tbe_booster", last=ds[-1].date, due=nd, date_ambiguous=ambiguous)
     return r
 
 

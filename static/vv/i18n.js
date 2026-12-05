@@ -91,6 +91,7 @@ de: {
   questions: "Fragen, die Ergebnisse ändern", affects: "Betrifft", yes: "Ja", no: "Nein", unknown: "Unbekannt",
   q_pregnant: "Schwanger?", q_chronic_condition: "Chronische Krankheit oder Immunschwäche?", q_close_contact_risk: "Regelmässiger enger Kontakt zu Risikopersonen?",
   q_tick_exposure: "Zeckenexposition in einem Risikogebiet (ganze Schweiz ausser TI)?", q_covid_infection_6m: "Bestätigte Covid-Infektion in den letzten 6 Monaten?",
+  q_tbe_booster_date: "Genaues Datum der letzten FSME-Impfung bestätigen.",
   confirmed_entries: "Geprüfte Einträge", edit_review: "In der Prüfung ändern", calc: "Status anzeigen", need_birth: "Geburtsdatum fehlt.", need_review: "{n} Einträge noch offen.",
   excluded_n: "{n} nicht berücksichtigt",
 
@@ -205,6 +206,7 @@ fr: {
   questions: "Questions qui changent les résultats", affects: "Concerne", yes: "Oui", no: "Non", unknown: "Inconnu",
   q_pregnant: "Enceinte ?", q_chronic_condition: "Maladie chronique ou immunodéficience ?", q_close_contact_risk: "Contact étroit régulier avec des personnes à risque ?",
   q_tick_exposure: "Exposition aux tiques en zone à risque (toute la Suisse sauf TI) ?", q_covid_infection_6m: "Infection Covid confirmée au cours des 6 derniers mois ?",
+  q_tbe_booster_date: "Confirmer la date exacte de la dernière dose contre la FSME.",
   confirmed_entries: "Entrées vérifiées", edit_review: "Modifier dans la vérification", calc: "Afficher le statut", need_birth: "Date de naissance manquante.", need_review: "{n} entrées encore à vérifier.",
   excluded_n: "{n} non prises en compte",
 
@@ -316,6 +318,7 @@ en: {
   questions: "Questions that change results", affects: "Affects", yes: "Yes", no: "No", unknown: "Unknown",
   q_pregnant: "Pregnant?", q_chronic_condition: "Chronic disease or weakened immune system?", q_close_contact_risk: "Regular close contact with people at risk?",
   q_tick_exposure: "Tick exposure in a risk area (all of Switzerland except TI)?", q_covid_infection_6m: "Confirmed Covid infection in the last 6 months?",
+  q_tbe_booster_date: "Confirm the exact date of the last TBE dose.",
   confirmed_entries: "Reviewed entries", edit_review: "Change in review", calc: "Show status", need_birth: "Date of birth missing.", need_review: "{n} entries still to review.",
   excluded_n: "{n} not counted",
   res_title: "Status per vaccine", res_demo: "Demo scenario: statuses and dates are preset, not calculated by the rules.",
@@ -427,6 +430,7 @@ it: {
   questions: "Domande che cambiano i risultati", affects: "Riguarda", yes: "Sì", no: "No", unknown: "Sconosciuto",
   q_pregnant: "Incinta?", q_chronic_condition: "Malattia cronica o immunodeficienza?", q_close_contact_risk: "Contatto stretto regolare con persone a rischio?",
   q_tick_exposure: "Esposizione alle zecche in zona a rischio (tutta la Svizzera tranne TI)?", q_covid_infection_6m: "Infezione Covid confermata negli ultimi 6 mesi?",
+  q_tbe_booster_date: "Confermare la data esatta dell'ultima dose contro la FSME.",
   confirmed_entries: "Voci verificate", edit_review: "Modifica nella verifica", calc: "Mostra stato", need_birth: "Manca la data di nascita.", need_review: "Ancora {n} voci da verificare.",
   excluded_n: "{n} non considerate",
   res_title: "Stato per vaccino", res_demo: "Scenario dimostrativo: stati e date sono predefiniti, non calcolati dalle regole.",

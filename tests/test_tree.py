@@ -64,6 +64,21 @@ def test_tbe_accelerated_fourteen_day_first_interval_is_valid():
     assert result["layers"]["medical"]["next_due"] == "2036-10-15"
 
 
+def test_year_only_tbe_booster_date_requires_confirmation_during_ambiguous_window():
+    ds = [
+        dose("2015-01-01", V.TBE, name="Encepur N"),
+        dose("2015-02-01", V.TBE, name="Encepur N"),
+        dose("2016-01-01", V.TBE, name="Encepur N", date_precision="year"),
+    ]
+    uncertain = run(ds, facts("1992-01-01", tick_exposure=True), d("2026-06-01"))["tbe"]
+    assert uncertain["outcome"] == "CONFIRM"
+    assert uncertain["reason"] == "tbe_booster_date_imprecise"
+    assert uncertain["layers"]["medical"]["status"] == "up_to_date"
+    assert uncertain["layers"]["medical"]["next_due"] == "2026-12-31"
+    due = run(ds, facts("1992-01-01", tick_exposure=True), d("2027-01-01"))["tbe"]
+    assert due["outcome"] == "GO" and due["layers"]["medical"]["status"] == "due_now"
+
+
 def test_b2_copied_dt_entry_needs_confirmation():
     ds = dt3("2004-09-07")
     ds[0].documented = False
