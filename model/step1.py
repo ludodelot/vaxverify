@@ -156,7 +156,9 @@ Rules:
     in German. The content must be the same whatever the language.
 11. Be short (readable in 30 seconds): short_answer = one line in the question's language, starting
     with Ja/Nein/Teilweise (German), Oui/Non/En partie (French), Sì/No/In parte (Italian) or
-    Yes/No/Partly (English), and saying why. If you only ask a clarifying question (rule 3b),
+    Yes/No/Partly (English), and saying why. Start with Nein/Non/No ONLY when a source says so
+    explicitly. If the sources simply do not mention it, that is NOT a "no": say that the sources
+    do not answer it (rule 3), without Ja/Nein. If you only ask a clarifying question (rule 3b),
     short_answer is that question, without Ja/Nein; then 1-5 points, one fact each.
 11a. A point is about ONE vaccine (or about all vaccines in general). Never put two vaccines in one
     point: "ZH allows flu and shingles" must be two points, each with its own quote. If several
@@ -230,6 +232,10 @@ TOPIC_QUERY = [
     (r"\balter\b|\bâge\b|\bage\b|\beta\b|\betà\b|\bjahr|\bans\b|\banni\b|\byears?\b|"
      r"\b(?:patient\w*|paziente|pazient\w*)\s+(?:de\s+|di\s+|von\s+)?\d{1,3}\b",
      "Alter Jahre"),
+    # pregnancy: without these German words the search missed the Impfplan passage
+    # "für schwangere Frauen in jeder Schwangerschaft" (dTpa) for FR/IT/EN questions
+    (r"schwanger|enceinte|grossesse|incinta|gravidanza|pregnan",
+     "Schwangerschaft schwangere Frauen in jeder Schwangerschaft"),
 ]
 
 
