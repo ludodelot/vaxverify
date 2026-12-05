@@ -36,7 +36,6 @@ body.kiosk-body {
 .kiosk-body { --kx-dosi: 38vmin; }
 @media (min-aspect-ratio: 5/4) and (min-width: 900px) {
   .kx-stage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; }
-  .kx-stage[data-stage="result"] { grid-template-columns: minmax(0, 2fr) minmax(0, 10fr); gap: 1rem; }
   .kx-stage[data-stage="result"] { --kx-dosi: min(18vmin, 10rem); }
   .kx-dosi { justify-self: center; }
   .kiosk-body { --kx-dosi: min(40vmin, 24rem); }
@@ -46,7 +45,7 @@ body.kiosk-body {
 .kx-stage:not([data-stage="welcome"]) { --kx-dosi: min(50vmin, 32vh, 34rem); gap: 1rem; }
 @media (min-aspect-ratio: 5/4) and (min-width: 900px) { .kx-stage:not([data-stage="welcome"]) { --kx-dosi: min(28vmin, 17rem); } }
 .kiosk-body .kiosk-card { padding: clamp(1.2rem, 3vmin, 2.4rem); border-radius: 2rem; min-width: 0; width: min(100%, 720px); display: flex; flex-direction: column; gap: 1.1rem; }
-.kx-stage[data-stage="result"] .kiosk-card { width: min(100%, 1040px); }
+.kx-stage[data-stage="result"] .kiosk-card { width: min(100%, 720px); }
 .kiosk-body .kiosk-card[data-stage="welcome"] { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
 .kiosk-body .kiosk-card h1 { font-size: calc(var(--kx-h1) * .85); line-height: 1.12; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
 .kiosk-body .kiosk-card h2 { font-size: 1.3rem; margin: 0; }
@@ -214,7 +213,7 @@ body.kiosk-body {
 @media (min-aspect-ratio: 5/4) and (min-width: 900px) and (max-height: 900px) {
   .kx-stage[data-stage="result"] .kx-sub,
   .kx-stage[data-stage="result"] .kx-reasons { display: none; }
-  .kx-stage[data-stage="result"] .kx-results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kx-stage[data-stage="result"] .kx-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .kx-no-all { align-self: flex-start; font-size: 1rem; }
 
@@ -232,4 +231,11 @@ body.kiosk-body {
 }
 @media (max-aspect-ratio: 5/4) {
   .kx-stage[data-stage="result"] { --kx-dosi: min(38vmin, 22vh, 22rem); }
+  .kx-stage[data-stage="result"] .kiosk-card { gap: .55rem; }
+  .kx-stage[data-stage="result"] .kx-results { gap: .4rem; }
+  .kx-stage[data-stage="result"] .kx-result { gap: .5rem; padding: .4rem .5rem; }
+  .kx-stage[data-stage="result"] .kx-result h2 { font-size: .95rem; line-height: 1.1; }
+  .kx-stage[data-stage="result"] .kx-status { font-size: .82rem !important; line-height: 1.15; }
+  .kx-stage[data-stage="result"] .kx-reasons { margin-top: .15rem; font-size: .74rem; line-height: 1.1; }
+  .kx-stage[data-stage="result"] .kx-badge { width: 2rem; height: 2rem; }
 }
