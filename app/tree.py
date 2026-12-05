@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import vaccines as V
-from .rules import CORE, Dose, add_months, add_years, age_on
+from .rules import CORE, Dose, add_months, add_years, age_on, tbe_dose3_min_interval
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "decision_tree"
 CONFIG = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
@@ -138,7 +138,9 @@ def _tbe(ds, p: Facts, age: int, ref: date) -> Medical:
     if len(ds) == 1:
         return _due(add_months(ds[0].date, 1), ref, "dose_2", "catch_up")
     if len(ds) == 2:
-        return _due(add_months(ds[0].date, 6), ref, "dose_3", "catch_up", confirm=["Q10_tbe_product_interval"])
+        interval, product_known = tbe_dose3_min_interval(ds)
+        confirm = [] if product_known else ["tbe_product_unclear"]
+        return _due(add_months(ds[-1].date, interval), ref, "dose_3", "catch_up", confirm=confirm)
     return _due(add_years(ds[-1].date, 10), ref, "booster_10y")
 
 

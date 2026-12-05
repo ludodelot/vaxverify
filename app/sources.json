@@ -121,13 +121,13 @@
       "fr_is_summary": false
     },
     "tbe_series": {
-      "doc": "tbe_page",
-      "page": null,
-      "quote_de": "Die Grundimmunisierung umfasst 3 Injektionen; die ersten zwei in der Regel im Abstand von einem Monat.",
-      "quote_fr": "La vaccination complète nécessite 3 injections.",
+      "doc": "tbe_plan",
+      "page": "DE/FR p. 9 (BAG-Bulletin 33/24)",
+      "quote_de": "Encepur N: 3. Dosis 9–12 Monate nach der 2. Dosis; FSME-Immun CC: 5–12 Monate nach der 2. Dosis.",
+      "quote_fr": "Encepur N : 3e dose 9–12 mois après la 2e dose ; FSME-Immun CC : 5–12 mois après la 2e dose.",
       "verified_by_human": false,
       "de_is_summary": true,
-      "fr_is_summary": false
+      "fr_is_summary": true
     },
     "zoster_risk": {
       "doc": "plan",
@@ -247,6 +247,16 @@
     "url_de": "https://www.bag.admin.ch/de/fruehsommer-meningoenzephalitis-fsme",
     "url_fr": "https://www.bag.admin.ch/fr/meningo-encephalite-a-tiques-fsme",
     "accessed": "2026-12-04"
+  },
+  "tbe_plan": {
+    "publisher": "BAG / OFSP + EKIF / CFV",
+    "title_de": "FSME-Impfung: Impfschemata je nach Produkt",
+    "title_fr": "Vaccination contre la FSME : schémas selon le produit",
+    "version_de": "BAG-Bulletin 33/24, Tabelle 1, 12. August 2024",
+    "version_fr": "Bulletin OFSP 33/24, tableau 1, 12 août 2024",
+    "url_de": "https://www.bag.admin.ch/dam/de/sd-web/znrnq5yn8FNB/empfehlungen-impfungen-fsme-update-wichtigstes-in-kuerze.pdf#page=2",
+    "url_fr": "https://www.bag.admin.ch/dam/bag/fr/dokumente/mt/i-und-b/richtlinien-empfehlungen/empfehlungen-spezifische-erreger-krankheiten/zeckenenzephalitis/empfehlungen-impfungen-fsme-update-wichtigstes-in-kuerze.pdf.download.pdf/Recommandations%20de%20vaccination%20contre%20la%20FSME-%20Mise%20%C3%A0%20jour%20-L%E2%80%99essentiel%20en%20bref.pdf#page=2",
+    "accessed": "2026-12-05"
   },
   "rsv_page": {
     "publisher": "BAG / OFSP + EKIF / CFV",

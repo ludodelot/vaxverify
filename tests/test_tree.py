@@ -260,7 +260,23 @@ def test_intake_basic_dt_answer_refers():
     assert run(dt3("2020-01-01"), facts(basic_dt_needed=True), JAN)["dt"]["outcome"] == "DOCTOR"
 
 
-def test_tbe_dose_3_counts_from_dose_1():
-    ds = [dose("2026-06-01", V.TBE), dose("2026-07-01", V.TBE)]
-    m = run(ds, facts("1990-01-01", tick_exposure=True), JAN)["tbe"]["layers"]["medical"]
-    assert m["next_due"] == "2026-12-01"
+def test_tbe_dose3_uses_product_specific_minimum_from_dose_two():
+    first, second = "2026-01-01", "2026-03-01"
+    encepur = run([
+        dose(first, V.TBE, name="Encepur N"), dose(second, V.TBE, name="Encepur N"),
+    ], facts("1990-01-01", tick_exposure=True), d("2026-11-30"))["tbe"]
+    assert encepur["layers"]["medical"]["next_due"] == "2026-12-01"
+    assert encepur["outcome"] == "NOT_NOW" and not encepur["action_due"]
+
+    fsme = run([
+        dose(first, V.TBE, name="FSME-Immun CC"), dose(second, V.TBE, name="FSME-Immun CC"),
+    ], facts("1990-01-01", tick_exposure=True), d("2026-07-31"))["tbe"]
+    assert fsme["layers"]["medical"]["next_due"] == "2026-08-01"
+    assert fsme["outcome"] == "NOT_NOW" and not fsme["action_due"]
+
+    unknown = run([
+        dose(first, V.TBE), dose(second, V.TBE),
+    ], facts("1990-01-01", tick_exposure=True), d("2026-07-31"))["tbe"]
+    assert unknown["layers"]["medical"]["next_due"] == "2026-12-01"
+    assert unknown["outcome"] == "CONFIRM" and unknown["reason"] == "tbe_product_unclear"
+    assert not unknown["action_due"]

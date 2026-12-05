@@ -85,7 +85,7 @@ const REASONS = {
     "Ferita: la valuta il farmacista. Ferita grave: medico o pronto soccorso. Ferita lieve e ciclo di base completo: dose possibile senza prescrizione"],
   Q11_kidney_stage_3: ["Kidney disease stage 3: covered, pharmacist confirms the indication", "Nierenerkrankung Stadium 3: gedeckt, Apotheke bestätigt die Indikation", "Maladie rénale stade 3 : remboursé, le pharmacien confirme l'indication", "Malattia renale stadio 3: coperto, il farmacista conferma l'indicazione"],
   G7: ["No vaccination record", "Kein Impfnachweis", "Aucun carnet", "Nessun libretto"],
-  Q10_tbe_product_interval: ["Dose 3 timing depends on the product", "Zeitpunkt Dosis 3 produktabhängig", "La date de la 3e dose dépend du produit", "La data della 3a dose dipende dal prodotto"],
+  tbe_product_unclear: ["TBE product unclear: use the conservative 9-month interval and confirm", "FSME-Impfstoff unklar: vorsorglich 9 Monate und bestätigen", "Produit FSME non identifié : délai prudent de 9 mois, à confirmer", "Prodotto FSME non identificato: intervallo prudenziale di 9 mesi, da confermare"],
   Q16_copied_or_patient_reported: ["Some doses are copied or patient-reported", "Teils übertragene oder gemeldete Dosen", "Doses recopiées ou déclarées", "Dosi ricopiate o riferite"],
   Q12_rsv_table_3: ["Pharmacist judges the risk table", "Risikotabelle durch Apotheke beurteilen", "Tableau de risque à évaluer", "Tabella di rischio da valutare"],
   pcv20_21_given_before_65: ["PCV20/21 given before 65: check", "PCV20/21 vor 65: prüfen", "PCV20/21 avant 65 ans : vérifier", "PCV20/21 prima dei 65: verificare"],

@@ -125,7 +125,7 @@ flowchart TD
   T1 -->|yes| TS[🟢 dose 1 now, dose 2 +1 month]
   T0 -->|yes, no re-ask| T2{How many?}
   T2 -->|1| T3[🟢 dose 2 = dose 1 + 1 month]
-  T2 -->|2| T4[🟠 dose 3: 6-12 months after dose 1, per product Q10]
+  T2 -->|2| T4[🟠 dose 3: Encepur +9 months or FSME-Immun +5 months after dose 2; unknown product +9 months and confirm]
   T2 -->|3+| T5{last + 10 y ≤ today?}
   T5 -->|yes| TB[🟢 booster, 1 dose]
   T5 -->|no| TU[🟢 up to date]
@@ -282,7 +282,7 @@ flowchart TD
 - **Q7** NE's current order limits pharmacy vaccinations to people without particular risks. For identified risk groups, require pharmacist confirmation until the scope is clarified.
 - **Q8** No booklet for flu/COVID: is the patient's word enough? [yes medically]
 - **Q9** GR follow-up only for single-dose vaccines? [refer]
-- **Q10** TBE dose-3 interval, and is an overdue booster 1 dose? [CONFIRM; 1 dose]
+- **TBE dose 3:** Encepur: earliest 9 months after dose 2; FSME-Immun: earliest 5 months after dose 2. Unknown or mixed product: use 9 months and confirm with the pharmacist (BAG-Bulletin 33/24, table 1). An overdue booster after the primary series is one dose.
 - **Q11** Pneumo kidney disease 18–64: ruled 05.12.2026: ask the stage/GFR. Stage 3 (GFR < 60): covered (D02 p.11), pharmacist confirms the indication (D01 recommends from stage 4). Stage 4+ (GFR < 30): recommended and covered.
 - **Q12** Can RSV Table 3 be judged at the counter? [CONFIRM]
 - **Q13** Does a prescription lift cantonal exclusions? [CONFIRM]

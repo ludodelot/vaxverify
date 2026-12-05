@@ -82,6 +82,26 @@ def test_tbe_series():
     assert r.status == R.CATCH_UP and r.next_due == REF  # 3rd dose overdue (due from 2024-10-25)
 
 
+def test_tbe_dose3_minimum_is_product_specific_and_measured_from_dose_two():
+    p = R.Person(birth_date=d("1992-09-08"), tick_exposure=True)
+    first = d("2026-01-01")
+    second = d("2026-03-01")
+    encepur = R.rule_tbe([
+        R.Dose(first, [V.TBE], name="Encepur N"),
+        R.Dose(second, [V.TBE], name="Encepur N"),
+    ], p, d("2026-07-02"))
+    fsme = R.rule_tbe([
+        R.Dose(first, [V.TBE], name="FSME-Immun CC"),
+        R.Dose(second, [V.TBE], name="FSME-Immun CC"),
+    ], p, d("2026-07-02"))
+    unknown = R.rule_tbe([
+        R.Dose(first, [V.TBE]), R.Dose(second, [V.TBE]),
+    ], p, d("2026-07-02"))
+    assert encepur.next_due == d("2026-12-01")
+    assert fsme.next_due == d("2026-08-01")
+    assert unknown.next_due == d("2026-12-01")
+
+
 def test_flu_done_this_season():
     p = R.Person(birth_date=d("1950-01-01"))
     r = R.rule_influenza([R.Dose(d("2026-10-20"), [V.FLU])], p, REF)
