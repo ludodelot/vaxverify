@@ -34,6 +34,7 @@
   let busy = false;
   let visit = 0;
   let hasBooklet = "";
+  let ticketNeedsPrescription = false;
   const noBooklet = () => window.VV_NO_BOOKLET.text(languagePicker.value);
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" }).format(new Date());
   const REFERENCE_DATE = "2027-01-04"; // rules in force: same date as the counter (rules.json reference_date)
@@ -121,8 +122,18 @@
       ["allergy", intake("allergy")], ["acute", intake("acute")],
       ...safety.map((key) => [key, t("s_" + key)]),
       ...relevant.map(({ key }) => [key, t("q_" + key)]),
-      ["prescription", window.VV_PRESCRIPTION.text(languagePicker.value).question],
+      ...(prescriptionNeeded() ? [["prescription", window.VV_PRESCRIPTION.text(languagePicker.value).question]] : []),
     ];
+  }
+
+  // Ask about a prescription only when an answer means it can matter (same triggers as the counter).
+  const PRESCRIPTION_TRIGGERS = ["immuno", "pregnant", "postexp", "basic_dt"];
+  function prescriptionNeeded() {
+    if (answers.prescription === "yes" || PRESCRIPTION_TRIGGERS.some((key) => answers[key] === "yes")) return true;
+    if (!birth) return false;
+    const [y, m, d] = birth.split("-").map(Number);
+    const [ry, rm, rd] = REFERENCE_DATE.split("-").map(Number);
+    return ry - y - (rm < m || (rm === m && rd < d) ? 1 : 0) < 16;
   }
 
   function renderPreparation() {
@@ -141,9 +152,9 @@
     content.innerHTML = `${step(2)}<h1 id="kiosk-heading" tabindex="-1">${esc(copy.prepare)}</h1>
       <p class="kiosk-selection">${selected.map((vaccine) => esc(copy.vaccines[vaccine])).join(" · ")}</p>
       ${bookletQuestion()}
-      <section class="prescription-info" aria-label="${esc(rx.title)}">
+      ${prescriptionNeeded() ? `<section class="prescription-info" aria-label="${esc(rx.title)}">
         <div class="term-label"><strong>${esc(rx.title)}</strong> ${window.VV_TERMS.button("prescription", languagePicker.value)}</div><p>${esc(rx.bring)}</p><p>${esc(rx.coverageNote)}</p>
-      </section>
+      </section>` : ""}
       <form id="kiosk-prepare">${fields}
         <p id="kiosk-error" role="alert" hidden></p>
         <div class="kiosk-actions"><button class="btn" type="button" data-kiosk-back>${esc(copy.back)}</button>
@@ -181,7 +192,7 @@
     content.innerHTML = `<h1 id="kiosk-heading" tabindex="-1">${esc(copy.number)}</h1>
       <output class="kiosk-number">${esc(ticket.number)}</output>
       <p role="status" class="collection-status" data-status="${esc(ticket.status)}">${esc(copy.status[ticket.status])}</p>
-      <p>${esc(copy.next)}</p><p>${esc(rx.bring)}</p>
+      <p>${esc(copy.next)}</p>${ticketNeedsPrescription ? `<p>${esc(rx.bring)}</p>` : ""}
       <div class="kiosk-actions">${ticket.approved_at ? `<button type="button" class="btn" data-kiosk-receipt>${esc(copy.viewReceipt)}</button>` : ""}
       <button type="button" class="btn btn-primary" data-kiosk-done>${esc(copy.done)}</button></div>`;
     animateStage();
@@ -211,8 +222,19 @@
   }
 
   content.addEventListener("input", ({ target }) => {
-    if (target.name === "birth") birth = target.value;
-    if (target.dataset.answer) answers[target.dataset.answer] = target.value;
+    if (target.name === "birth") {
+      const before = prescriptionNeeded();
+      birth = target.value;
+      if (before !== prescriptionNeeded()) renderPreparation(), content.querySelector('input[name="birth"]')?.focus();
+    }
+    if (target.dataset.answer) {
+      const before = prescriptionNeeded();
+      answers[target.dataset.answer] = target.value;
+      if (before !== prescriptionNeeded()) {
+        renderPreparation();
+        content.querySelector(`input[name="${target.name}"][value="${target.value}"]`)?.focus();
+      }
+    }
     if (target.name === "has_booklet") {
       hasBooklet = target.value;
       renderPreparation();
@@ -255,6 +277,7 @@
       });
       if (visit !== activeVisit) return;
       ticket = result;
+      ticketNeedsPrescription = prescriptionNeeded();
       stage = "ticket";
       selected = [];
       birth = "";

@@ -89,9 +89,34 @@
     return ["immuno", "pregnant", "postexp", ...(vaccine === "dt" ? ["basic_dt", "wound"] : [])];
   }
 
+  // Ask about a prescription only when it can change the answer: a safety gate that a doctor's
+  // order can lift (pregnancy, immunodeficiency, autoimmune), post-exposure, a missing basic dT series,
+  // under 16, no vaccination record, or the engine says the canton or basic insurance needs a doctor.
+  function prescriptionNeeded() {
+    const S = state();
+    if (S.prescription === true) return true;
+    if (["pregnant", "immuno", "postexp", "basic_dt"].some((key) => S.safety[key] === true)) return true;
+    if (S.treeFacts?.autoimmune === true || S.treeFacts?.record === "none") return true;
+    const age = S.person.birth ? window.VV.ageOn(S.person.birth, S.person.ref) : null;
+    if (age != null && age < 16) return true;
+    return S.requestedVaccines.some((v) => {
+      const r = window.VVX.tree?.result(v);
+      return Boolean(r) && (r.layers.insurance.cover === "doctor_order" || ["not_listed", "follow_up_only"].includes(r.layers.canton.reason));
+    });
+  }
+
+  function refreshPrescriptionPanel() {
+    const form = document.querySelector("#intake-form");
+    if (!form) return;
+    const html = prescriptionPanel(true);
+    const panel = form.querySelector(".prescription-info");
+    if (panel) panel.outerHTML = html;
+    else if (html) form.querySelector("#select-vaccine-note")?.insertAdjacentHTML("beforebegin", html);
+  }
+
   function prescriptionPanel(editable = false) {
     const S = state();
-    if (!S.requestedVaccines.length) return "";
+    if (!S.requestedVaccines.length || !prescriptionNeeded()) return "";
     const rx = window.VV_PRESCRIPTION?.details(S.lang, S.person.ref, S.pharmacyCanton, S.safety.pregnant);
     if (!rx) return "";
     return `<section class="prescription-info" aria-label="${esc(rx.title)}">
@@ -795,6 +820,7 @@
     const k = q.dataset.intake;
     if (k === "birth") {
       S.person.birth = q.validity.valid ? q.value : "";
+      refreshPrescriptionPanel();
       return;
     }
     if (k === "canton") {
@@ -812,10 +838,7 @@
     if (q.dataset.homeSafety) {
       S.safety[q.dataset.homeSafety] = JSON.parse(q.value);
       X.invalidateAssessment();
-      if (q.dataset.homeSafety === "pregnant") {
-        const panel = document.querySelector("#intake-form .prescription-info");
-        if (panel) panel.outerHTML = prescriptionPanel(true);
-      }
+      refreshPrescriptionPanel();
       return;
     }
     if (q.dataset.homeFact) {
