@@ -212,10 +212,12 @@ const all = () => {
   return VVX.VACCINES.map((v) => VVX.layers(v, ctx));
 };
 const ruleOf = (id) => window.TEAM.rules.find((r) => r.id === id);
-const WORDS = { en: ["Show calculation", "Dose in booklet", "No dose in booklet", "Reference date", "Age", "Rule", "Next dose", "Reason", "Result"],
-  de: ["Berechnung zeigen", "Dosis im Ausweis", "Keine Dosis im Ausweis", "Stichtag", "Alter", "Regel", "Nächste Dosis", "Grund", "Ergebnis"],
-  fr: ["Afficher le calcul", "Dose dans le carnet", "Aucune dose dans le carnet", "Date de référence", "Âge", "Règle", "Prochaine dose", "Motif", "Résultat"],
-  it: ["Mostra il calcolo", "Dose nel libretto", "Nessuna dose nel libretto", "Data di riferimento", "Età", "Regola", "Prossima dose", "Motivo", "Risultato"] };
+const WORDS = {
+  en: { labels: ["Show calculation", "Dose in booklet", "No dose in booklet", "Reference date", "Age", "Rule", "Next dose", "Reason", "Result", "Time since last dose", "Insurance layer", "No interval can be calculated without a confirmed dose", "Not calculated"], cover: { okp: "OKP covered", self_pay: "Self-paid", doctor_order: "Doctor's order required", none: "No chargeable dose", unknown: "Unknown" } },
+  de: { labels: ["Berechnung zeigen", "Dosis im Ausweis", "Keine Dosis im Ausweis", "Stichtag", "Alter", "Regel", "Nächste Dosis", "Grund", "Ergebnis", "Zeit seit letzter Dosis", "Versicherungsebene", "Ohne bestätigte Dosis kein Intervall berechenbar", "Nicht berechnet"], cover: { okp: "Von der OKP gedeckt", self_pay: "Selbst zu bezahlen", doctor_order: "Ärztliche Anordnung erforderlich", none: "Keine verrechenbare Dosis", unknown: "Unbekannt" } },
+  fr: { labels: ["Afficher le calcul", "Dose dans le carnet", "Aucune dose dans le carnet", "Date de référence", "Âge", "Règle", "Prochaine dose", "Motif", "Résultat", "Temps depuis la dernière dose", "Couverture d'assurance", "Aucun intervalle calculable sans dose confirmée", "Non calculé"], cover: { okp: "Pris en charge par l’AOS", self_pay: "À la charge du patient", doctor_order: "Prescription médicale requise", none: "Aucune dose facturable", unknown: "Inconnu" } },
+  it: { labels: ["Mostra il calcolo", "Dose nel libretto", "Nessuna dose nel libretto", "Data di riferimento", "Età", "Regola", "Prossima dose", "Motivo", "Risultato", "Tempo dall'ultima dose", "Copertura assicurativa", "Nessun intervallo calcolabile senza una dose confermata", "Non calcolato"], cover: { okp: "Coperto dall’AOMS", self_pay: "A carico del paziente", doctor_order: "Richiesta prescrizione medica", none: "Nessuna dose fatturabile", unknown: "Sconosciuto" } },
+};
 const PATIENT = {
   CONFIRM: { de: "Die Apotheke prüft das", fr: "La pharmacie va vérifier", it: "La farmacia verificherà", en: "The pharmacist will check" },
   ASK: { de: "Noch einige Fragen", fr: "Encore quelques questions", it: "Ancora alcune domande", en: "A few questions first" },
@@ -235,17 +237,28 @@ VVX.tree = {
   calc(L) {
     const r = L.tree; if (!r) return "";
     const { S, esc, fmtDate, ageOn, ic } = window.VV;
-    const w = WORDS[S.lang] || WORDS.en;
-    const row = (k, v) => `<li><span class="cx-k">${esc(k)}</span><span class="cx-v">${esc(v)}</span></li>`;
+    const w = WORDS[S.lang] || WORDS.en, labels = w.labels;
+    const row = (k, v, trustedHtml = false) => `<li><span class="cx-k">${esc(k)}</span><span class="cx-v">${trustedHtml ? v : esc(v)}</span></li>`;
     const next = r.layers.medical.next_due;
-    return `<details class="cx"><summary class="btn">${ic("calculation", "ic ic-s")}${esc(w[0])}</summary><ol class="cx-steps">
-      ${r.doses_found.length ? r.doses_found.map((d) => row(w[1], `${fmtDate(d.date, d.precision)} · ${d.name || ""}`)).join("") : row(w[1], w[2])}
-      ${row(w[3], fmtDate(S.person.ref, "day"))}
-      ${row(w[4], String(ageOn(S.person.birth, S.person.ref)))}
-      ${VVX.tree.rules(L.v).map((x) => row(w[5], `${x.id} · ${x.rule}`)).join("")}
-      ${next ? row(w[6], fmtDate(next, "day")) : ""}
-      ${row(w[7], why(r.reason))}
-      ${row(w[8], t(r.outcome === "GO" && !r.action_due ? "OK" : r.outcome))}
+    const doses = r.doses_found || [];
+    const last = doses[doses.length - 1];
+    const elapsed = last?.date ? window.VVX.calcMonthsBetween?.(last.date, S.person.ref) : null;
+    const ruleRows = VVX.tree.rules(L.v).map((x) => {
+      const link = window.VVX.srcLink?.(x.doc, x.page) || "";
+      return row(labels[5], `<span class="data">${esc(x.id)}</span> · ${esc(x.rule)}${link}`, true);
+    }).join("");
+    const cover = r.layers.insurance?.cover;
+    const coverText = w.cover[cover] || w.cover.unknown;
+    return `<details class="cx"><summary class="btn">${ic("calculation", "ic ic-s")}${esc(labels[0])}</summary><ol class="cx-steps">
+      ${doses.length ? doses.map((d) => row(labels[1], `${fmtDate(d.date, d.precision)} · ${d.name || ""}`)).join("") : row(labels[1], labels[2])}
+      ${row(labels[3], fmtDate(S.person.ref, "day"))}
+      ${row(labels[4], String(ageOn(S.person.birth, S.person.ref)))}
+      ${ruleRows || row(labels[5], labels[12])}
+      ${row(labels[9], elapsed == null ? labels[11] : `${elapsed} ${S.lang === "en" ? "months" : S.lang === "de" ? "Monate" : S.lang === "fr" ? "mois" : "mesi"}`)}
+      ${next ? row(labels[6], fmtDate(next, "day")) : ""}
+      ${row(labels[10], coverText)}
+      ${row(labels[7], why(r.reason))}
+      ${row(labels[8], t(r.outcome === "GO" && !r.action_due ? "OK" : r.outcome))}
     </ol></details>`;
   },
   // assistant: "why" and "patient" answers

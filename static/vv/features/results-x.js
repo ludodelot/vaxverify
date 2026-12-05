@@ -139,12 +139,13 @@ function evidence(L) {
 
 // ---------- calculation (Alberto, 5 Dec): step-by-step, one button ----------
 const CALC_L = {
-  de: { btn: "Berechnung zeigen", last: "Letzte Dosis im Ausweis", none: "keine Dosis im Ausweis", age: "Alter am Stichtag", years: "Jahre", rule: "Regel", interval: "Abstand", next: "Nächste Dosis", today: "Stichtag", canton: "Kanton", result: "Ergebnis", months: "Monate", since: "seit letzter Dosis" },
-  fr: { btn: "Afficher le calcul", last: "Dernière dose dans le carnet", none: "aucune dose dans le carnet", age: "Âge à la date de référence", years: "ans", rule: "Règle", interval: "Intervalle", next: "Prochaine dose", today: "Date de référence", canton: "Canton", result: "Résultat", months: "mois", since: "depuis la dernière dose" },
-  it: { btn: "Mostra il calcolo", last: "Ultima dose nel libretto", none: "nessuna dose nel libretto", age: "Età alla data di riferimento", years: "anni", rule: "Regola", interval: "Intervallo", next: "Prossima dose", today: "Data di riferimento", canton: "Cantone", result: "Risultato", months: "mesi", since: "dall'ultima dose" },
-  en: { btn: "Show calculation", last: "Last dose in booklet", none: "no dose in booklet", age: "Age on reference date", years: "years", rule: "Rule", interval: "Interval", next: "Next dose", today: "Reference date", canton: "Canton", result: "Result", months: "months", since: "since last dose" },
+  de: { btn: "Berechnung zeigen", last: "Letzte Dosis im Ausweis", none: "keine Dosis im Ausweis", age: "Alter am Stichtag", years: "Jahre", rule: "Regel", interval: "Zeit seit letzter Dosis", noInterval: "Ohne bestätigte Dosis nicht berechenbar", next: "Nächste Dosis", today: "Stichtag", canton: "Kanton", insurance: "Versicherungsebene (Demo)", demoInsurance: "Keine individuelle Deckungsprüfung", result: "Ergebnis", months: "Monate", since: "seit letzter Dosis" },
+  fr: { btn: "Afficher le calcul", last: "Dernière dose dans le carnet", none: "aucune dose dans le carnet", age: "Âge à la date de référence", years: "ans", rule: "Règle", interval: "Temps depuis la dernière dose", noInterval: "Non calculable sans dose confirmée", next: "Prochaine dose", today: "Date de référence", canton: "Canton", insurance: "Couverture d'assurance (démo)", demoInsurance: "Aucune vérification individuelle", result: "Résultat", months: "mois", since: "depuis la dernière dose" },
+  it: { btn: "Mostra il calcolo", last: "Ultima dose nel libretto", none: "nessuna dose nel libretto", age: "Età alla data di riferimento", years: "anni", rule: "Regola", interval: "Tempo dall'ultima dose", noInterval: "Non calcolabile senza dose confermata", next: "Prossima dose", today: "Data di riferimento", canton: "Cantone", insurance: "Copertura assicurativa (demo)", demoInsurance: "Nessuna verifica individuale", result: "Risultato", months: "mesi", since: "dall'ultima dose" },
+  en: { btn: "Show calculation", last: "Last dose in booklet", none: "no dose in booklet", age: "Age on reference date", years: "years", rule: "Rule", interval: "Time since last dose", noInterval: "Cannot be calculated without a confirmed dose", next: "Next dose", today: "Reference date", canton: "Canton", insurance: "Insurance layer (demo)", demoInsurance: "No individual coverage check", result: "Result", months: "months", since: "since last dose" },
 };
 const monthsBetween = (a, b) => { const x = new Date(a), y = new Date(b); return (y.getFullYear() - x.getFullYear()) * 12 + (y.getMonth() - x.getMonth()) - (y.getDate() < x.getDate() ? 1 : 0); };
+VVX.calcMonthsBetween = monthsBetween;
 function calcPanel(L, it, ctx) {
   if (VVX.tree && L.tree) return VVX.tree.calc(L);
   const { S, T, esc, fmtDate } = window.VV; const c = CALC_L[S.lang] || CALC_L.en;
@@ -159,9 +160,11 @@ function calcPanel(L, it, ctx) {
       ${row(c.last, last ? `<span class="data">${esc(fmtDate(last.date, last.date_precision))}</span> · ${esc(last.product_name || "")} (${esc(T("row"))} ${last.row})${doses.length > 1 ? ` · ${doses.length}×` : ""}` : esc(c.none))}
       ${row(c.today, `<span class="data">${esc(fmtDate(S.person.ref, "day"))}</span>${since !== null ? ` → <span class="data">${since}</span> ${esc(c.months)} ${esc(c.since)}` : ""}`)}
       ${row(c.age, `<span class="data">${esc(String(ctx.age ?? "–"))}</span> ${esc(c.years)}`)}
-      ${r1 ? row(c.rule, `<span class="data">${esc(r1.id)}</span> · ${esc(r1.rule)}`) : ""}
+      ${r1 ? row(c.rule, `<span class="data">${esc(r1.id)}</span> · ${esc(r1.rule)}${VVX.srcLink?.(r1.doc, r1.page) || ""}`) : ""}
+      ${row(c.interval, last ? `${Math.max(0, since)} ${esc(c.months)} ${esc(c.since)}` : esc(c.noInterval))}
       ${it?.next_due && !["refer", "missing"].includes(L.verdict) ? row(c.next, `<span class="data">${esc(fmtDate(it.next_due, "day"))}</span>`) : ""}
       ${row(c.canton, esc(L.canton.k === "allowed" || L.canton.k === "follow_up" ? `${ctx.canton} ✓` : `${ctx.canton} ✗`))}
+      ${row(c.insurance, esc(c.demoInsurance))}
       ${row(c.result, `<strong>${esc(verdict)}</strong>`, "cx-res")}
     </ol></details>`;
 }
