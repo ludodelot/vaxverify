@@ -127,7 +127,7 @@ const isStale = (item) => demoResult(SC.results.find((r) => r.vaccine === item.v
 function renderChrome() {
   document.documentElement.lang = S.lang;
   const viewTitle = { analytics: "Analytics", pharmacy: "Pharmacy profile", learning: X().learningLabel() };
-  document.title = `VaxVerify · ${viewTitle[S.view] || T("step_" + S.view)}`;
+  document.title = `Vax Verify Switzerland · ${viewTitle[S.view] || T("step_" + S.view)}`;
   $$("[data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
   $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
   document.documentElement.style.setProperty("--topbar-h", $("#topbar").offsetHeight + "px");
@@ -684,7 +684,7 @@ function resetAll() {
   S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
   S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null }; S.pages = []; S.page = 0; S.whatIf = null;
   S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false; $("#as-input").value = ""; X().resetQuestion?.(); X().stopQueueDemo?.();
-  S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
+  S.kioskReference = null; S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
 }
 function storeManualDose({ product, date, dose, batch }) {
   const name = product.trim();

@@ -66,9 +66,10 @@
   function row(ticket) {
     const key = esc(ticket.ticket);
     return `<li class="queue-row">
-      <div><span class="queue-code">${esc(ticket.number)} <small>Kiosk ${esc(ticket.kiosk)}</small></span><span class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</span></div>
+      <div class="queue-identity"><span class="queue-person" aria-hidden="true">${window.VV.ic("person", "ic ic-s")}</span><div><span class="queue-code">${esc(ticket.number)} <small>Kiosk ${esc(ticket.kiosk)}</small></span><span class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</span></div></div>
       <div class="queue-request"><strong>${ticket.vaccines.map((vaccine) => esc(labels[vaccine])).join(" · ")}</strong>
-        <div class="queue-times">${timeline(ticket)}</div></div>
+        <div class="queue-times">${timeline(ticket)}
+        ${ticket.has_details ? "<span>Details ready</span>" : ""}${ticket.has_photo ? "<span>Booklet photo</span>" : ""}</div></div>
       <div class="queue-actions">
         ${ticket.status === "waiting" ? `<button type="button" class="btn" data-queue-review="${key}">Review request</button>` : ""}
         ${ticket.status === "approved" ? `<button type="button" class="btn btn-primary" data-queue-collect="${key}">Mark collected</button>` : ""}
@@ -151,21 +152,74 @@
 
   function staffDialog(ticket, trigger) {
     const dialog = document.querySelector("#queue-review-dialog");
+    const S = window.VV.S;
+    const active = S.kioskReference || S.requestedVaccines?.length || S.person.birth || S.photo || S.patientNotes;
     dialog.innerHTML = `<form method="dialog" class="sheet-in">
       <h2 id="queue-review-heading">Review request ${esc(ticket.number)}</h2>
       <ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labels[vaccine])}</li>`).join("")}</ul>
-      <p>Confirm approval for collection after reviewing the request at the counter.</p>
+      <p>Review the request at the counter before confirming collection.</p>
+      ${ticket.has_photo || ticket.has_details ? '<p>Patient details are ready to load.</p>' : ""}
+      ${!ticket.demo && active ? '<p class="muted">Opening this request replaces the current consultation.</p>' : ""}
       <p id="queue-review-error" role="alert" hidden></p>
       <div class="sheet-actions">
         <button class="btn" value="cancel" autofocus>Close</button>
+        ${!ticket.demo ? `<button class="btn btn-primary" type="button" data-queue-load="${esc(ticket.ticket)}">Open consultation</button>` : ""}
         <button class="btn" type="button" data-queue-change="decline" data-token="${esc(ticket.ticket)}">Refer to staff</button>
-        <button class="btn btn-primary" type="button" data-queue-change="approve" data-token="${esc(ticket.ticket)}">Approve collection</button>
+        <button class="btn ${ticket.demo ? "btn-primary" : ""}" type="button" data-queue-change="approve" data-token="${esc(ticket.ticket)}">Approve collection</button>
       </div></form>`;
+    dialog.returnValue = "";
     dialog.showModal();
     dialog.addEventListener("close", () => {
+      if (dialog.returnValue === "loaded") return;
       if (trigger.isConnected) trigger.focus();
       else document.querySelector("#queue-title")?.focus({ preventScroll: true });
     }, { once: true });
+  }
+
+  async function openConsultation(ticket, trigger) {
+    const dialog = trigger.closest("dialog");
+    const message = dialog.querySelector("#queue-review-error");
+    const V = window.VV;
+    trigger.disabled = true;
+    message.hidden = true;
+    try {
+      const details = ticket.has_details || ticket.has_photo
+        ? await call("intake", { method: "POST", key: operatorKey, signal: AbortSignal.timeout(7000), body: { ticket: ticket.ticket } })
+        : null;
+      if (!dialog.open || !trigger.isConnected) return;
+      let file;
+      if (details?.photo) {
+        const bytes = Uint8Array.from(atob(details.photo), (character) => character.charCodeAt(0));
+        file = new File([bytes], "booklet.jpg", { type: "image/jpeg" });
+      }
+      dialog.close("loaded");
+      V.resetAll();
+      const S = V.S;
+      S.requestedVaccines = [...ticket.vaccines];
+      S.kioskReference = { number: ticket.number, kiosk: ticket.kiosk };
+      S.person.birth = details?.birth || "";
+      for (const [key, value] of Object.entries(details?.answers || {})) {
+        for (const group of [S.safety, S.extraSafety, S.facts]) {
+          if (Object.hasOwn(group, key)) group[key] = value;
+        }
+      }
+      V.setView("photo");
+      if (file) await X.addBookletPhotos([file]);
+      V.announce("Kiosk request loaded.");
+      document.querySelector("#h-photo")?.focus();
+    } catch (error) {
+      if (!dialog.open) return;
+      if (error.status === 404) {
+        ticket.has_details = false;
+        ticket.has_photo = false;
+        message.textContent = "The saved details expired. Open the consultation to continue with the vaccine request.";
+      } else {
+        message.textContent = error.message || "The request could not be loaded.";
+      }
+      message.hidden = false;
+    } finally {
+      trigger.disabled = false;
+    }
   }
 
   document.addEventListener("submit", async (event) => {
@@ -176,12 +230,13 @@
   });
 
   document.addEventListener("click", async (event) => {
-    const trigger = event.target.closest("[data-queue-review],[data-queue-collect],[data-queue-receipt],[data-queue-change]");
+    const trigger = event.target.closest("[data-queue-review],[data-queue-load],[data-queue-collect],[data-queue-receipt],[data-queue-change]");
     if (!trigger) return;
-    const { queueReview, queueCollect, queueReceipt, queueChange, token } = trigger.dataset;
-    const ticket = shownTickets().find((item) => item.ticket === (queueReview || queueCollect || queueReceipt || token));
+    const { queueReview, queueLoad, queueCollect, queueReceipt, queueChange, token } = trigger.dataset;
+    const ticket = shownTickets().find((item) => item.ticket === (queueReview || queueLoad || queueCollect || queueReceipt || token));
     if (!ticket) return;
     if (queueReview) return staffDialog(ticket, trigger);
+    if (queueLoad) return openConsultation(ticket, trigger);
     if (queueReceipt) return receipt(document.querySelector("#collection-receipt"), ticket, X.profileName());
     if (ticket.demo) {
       const at = new Date(Date.now() + relativeTimeOffset).toISOString();

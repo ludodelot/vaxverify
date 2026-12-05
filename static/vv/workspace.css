@@ -301,3 +301,80 @@ body.kiosk-body {
   background: var(--color-deep);
 }
 .camera-file:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.brand-region {
+  display: block;
+  color: var(--color-white-dim);
+  font-size: .76rem;
+  line-height: 1.15;
+  letter-spacing: .035em;
+}
+#topbar .brand .mark { width: 34px; height: 34px; margin-top: 0; flex-shrink: 0; }
+#pharmacy-profile .pharmacy-avatar { overflow: visible; }
+.pharmacy-emblem {
+  display: block;
+  width: min(100%, 50px);
+  height: auto;
+  filter: drop-shadow(0 2px 3px #123c3650);
+  transition: transform 380ms var(--ease-out);
+}
+.pharmacy-avatar:is(:hover, :focus-visible) .pharmacy-emblem {
+  transform: rotateY(-19deg) translateY(-2px) scale(1.08);
+}
+.queue-row > .queue-identity:first-child {
+  grid-template-columns: 29px minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+}
+.queue-identity > div { display: grid; justify-items: start; gap: 3px; }
+.queue-person {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  color: var(--color-forest);
+  background: #e4f1e9;
+  border: 1px solid #d4e8db;
+  border-radius: 9px;
+}
+.intake-queue-reference {
+  width: fit-content;
+  margin: 0 0 10px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #e0efe5;
+  color: var(--color-forest);
+  font-size: .85rem;
+}
+.kiosk-wordmark { font-size: 1.14rem; line-height: 1.1; }
+.kiosk-wordmark small { display: block; font-size: .74rem; margin-top: 3px; color: var(--color-muted); }
+#kiosk-brand-label { margin-inline-start: auto; text-align: end; font-size: .88rem; color: var(--color-muted); }
+.kiosk-card .kiosk-step { margin: 0 0 8px; font-size: .84rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.kiosk-card h1 { line-height: 1.12; }
+.kiosk-selection { margin: 0 0 14px; color: var(--color-muted); }
+.kiosk-prep-grid { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); align-items: start; gap: 16px; }
+.kiosk-booklet {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: 17px;
+  background: radial-gradient(ellipse at 95% 0%, #326251, transparent 65%), #19392e;
+  color: #f0faf3;
+}
+.kiosk-booklet h2 { margin-bottom: 12px; font-size: 1.1rem; }
+.kiosk-booklet img { display: block; margin-inline: auto; max-width: 100%; max-height: 28vh; object-fit: contain; border-radius: 8px; }
+.kiosk-booklet .empty-booklet { margin-block: 20px; border-radius: 0; }
+.kiosk-booklet .btn { color: var(--color-forest); background: var(--color-surface); font-weight: 600; }
+.kiosk-booklet [role="alert"] { color: #ffe0cc; }
+.kiosk-health legend { width: 100%; font-weight: 600; }
+.kiosk-health legend small { float: inline-end; color: var(--color-muted); font-weight: 400; }
+.kiosk-field { display: grid; gap: 4px; margin-bottom: 9px; }
+.kiosk-field .input { width: 100%; min-height: 44px; }
+.kiosk-privacy { margin-top: 10px; color: var(--color-muted); font-size: .9rem; }
+@media (max-width: 650px) {
+  .kiosk-prep-grid { grid-template-columns: 1fr; }
+  .kiosk-booklet .empty-booklet { margin-block: 10px; }
+  #topbar .brand .mark { width: 28px; height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pharmacy-avatar:is(:hover, :focus-visible) .pharmacy-emblem { transform: none; }
+}

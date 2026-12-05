@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
 Language = Literal["en", "de", "fr", "it"]
-Cue = Literal["start", "ticket"]
+Cue = Literal["start", "prepare", "ticket"]
 COPY_PATH = Path(__file__).resolve().parents[1] / "static" / "vv" / "data" / "kiosk-copy.json"
 COPY = json.loads(COPY_PATH.read_text(encoding="utf-8"))
 
@@ -23,11 +23,13 @@ lock = Lock()
 retry_after: dict[tuple[Language, Cue], float] = {}
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=12)
 def synthesize(language: Language, cue: Cue, voice: str, api_key: str) -> bytes:
     copy = COPY[language]
     if cue == "start":
         text = f"{copy['choose']}. {copy['join']}."
+    elif cue == "prepare":
+        text = copy["prepareAudio"]
     else:
         text = copy["next"]
     url = httpx.URL("https://api.elevenlabs.io").copy_with(path=f"/v1/text-to-speech/{voice}")

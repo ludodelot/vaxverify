@@ -122,3 +122,57 @@ def test_kiosk_audio_only_sends_localized_instructions_and_reuses_clip(local, mo
         "model_id": "eleven_multilingual_v2",
     }
     kiosk_audio.synthesize.cache_clear()
+
+
+def test_prepared_kiosk_intake_is_private_and_expires_separately(local, monkeypatch):
+    from base64 import b64encode
+    from io import BytesIO
+    from PIL import Image
+
+    clock = datetime(2026, 12, 5, 8, tzinfo=timezone.utc)
+    monkeypatch.setattr(kiosk, "now", lambda: clock)
+    data = BytesIO()
+    Image.new("RGB", (8, 8), "white").save(data, format="JPEG")
+    photo = b64encode(data.getvalue()).decode()
+    payload = {
+        "vaccines": ["influenza"], "kiosk": "B", "registration_key": uuid4().hex,
+        "intake": {"birth": "1956-11-08", "answers": {"allergy": False}, "photo": photo},
+    }
+    response = local.post("/api/kiosk/prepare", json=payload)
+    assert response.status_code == 201
+    public = response.json()
+    assert "intake" not in public and "has_photo" not in public
+    assert local.post("/api/kiosk/prepare", json=payload).json() == public
+    lookup = {"ticket": public["ticket"]}
+    assert local.post("/api/kiosk/ticket", json=lookup).json() == public
+    entry = local.get("/api/kiosk/queue").json()["tickets"][0]
+    assert entry["has_details"] is True and entry["has_photo"] is True
+    assert "birth" not in entry and "photo" not in entry
+    private = local.post("/api/kiosk/intake", json=lookup)
+    assert private.status_code == 200
+    assert private.headers["cache-control"] == "no-store"
+    assert private.json() == payload["intake"]
+
+    remote = TestClient(app, client=("192.0.2.4", 4000))
+    assert remote.post("/api/kiosk/intake", json=lookup).status_code == 403
+    assert remote.post("/api/kiosk/prepare", json=payload).status_code == 403
+    clock += kiosk.INTAKE_EXPIRATION
+    kiosk.purge_expired()
+    assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
+    assert local.post("/api/kiosk/ticket", json=lookup).status_code == 200
+
+
+def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(local):
+    body = {"vaccines": ["influenza"], "registration_key": uuid4().hex}
+    assert local.post("/api/kiosk/prepare", json={
+        **body, "intake": {"birth": "2024-01-01", "answers": {"anything": True}},
+    }).status_code == 422
+    assert local.post("/api/kiosk/prepare", json={
+        **body, "intake": {"photo": "not-a-jpeg!"},
+    }).status_code == 422
+    ticket = local.post("/api/kiosk/prepare", json={
+        **body, "intake": {"answers": {"acute": True}},
+    }).json()
+    lookup = {"ticket": ticket["ticket"]}
+    assert local.patch("/api/kiosk/queue", json={**lookup, "action": "decline"}).status_code == 200
+    assert local.post("/api/kiosk/intake", json=lookup).status_code == 404

@@ -4,9 +4,11 @@ Nothing is stored: no database, no files written, images handled in memory only.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import time
+from contextlib import asynccontextmanager, suppress
 from datetime import date
 from pathlib import Path
 
@@ -18,6 +20,7 @@ from pydantic import BaseModel
 
 from . import extract as X
 from . import rules as R
+from .kiosk import purge_expired
 from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
 from .vaccines import match_vaccine
@@ -34,7 +37,23 @@ class WorkspaceStaticFiles(StaticFiles):
         return response
 
 
-app = FastAPI(title="Booklet reader (offline)")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async def purge_kiosk_records():
+        while True:
+            await asyncio.sleep(30)
+            purge_expired()
+
+    maintenance = asyncio.create_task(purge_kiosk_records())
+    try:
+        yield
+    finally:
+        maintenance.cancel()
+        with suppress(asyncio.CancelledError):
+            await maintenance
+
+
+app = FastAPI(title="Booklet reader (offline)", lifespan=lifespan)
 app.include_router(kiosk_router)
 app.include_router(kiosk_audio_router)
 app.mount("/static", WorkspaceStaticFiles(directory=ROOT / "static"), name="static")

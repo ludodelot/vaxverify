@@ -40,7 +40,18 @@
       "note": "Collection record only. Payment and administration are handled at the counter.",
       "print": "Print receipt",
       "close": "Close"
-    }
+    },
+    "continue": "Continue",
+    "prepare": "Prepare for your consultation",
+    "birth": "Date of birth",
+    "back": "Back",
+    "retake": "Change photo",
+    "remove": "Remove photo",
+    "privacy": "Only the pharmacy team can see what you share. You can fill in any missing details at the counter.",
+    "optional": "Optional",
+    "photoError": "Choose a readable photo under 12 MB.",
+    "secureNotice": "Photo and health details need a secure connection. You can still take a number and speak to staff.",
+    "prepareAudio": "You can take a photo of your vaccination booklet and answer a few questions. When you are ready, join the queue."
   },
   "de": {
     "brand": "Anmeldung in der Apotheke",
@@ -83,7 +94,18 @@
       "note": "Abholbeleg. Bezahlung und Verabreichung erfolgen am Schalter.",
       "print": "Beleg drucken",
       "close": "Schliessen"
-    }
+    },
+    "continue": "Weiter",
+    "prepare": "Beratung vorbereiten",
+    "birth": "Geburtsdatum",
+    "back": "Zurück",
+    "retake": "Foto ändern",
+    "remove": "Foto entfernen",
+    "privacy": "Nur das Apothekenteam sieht Ihre Angaben. Fehlende Angaben können Sie am Schalter ergänzen.",
+    "optional": "Freiwillig",
+    "photoError": "Wählen Sie ein gut lesbares Foto unter 12 MB.",
+    "secureNotice": "Für Fotos und Gesundheitsangaben ist eine sichere Verbindung nötig. Sie können trotzdem eine Wartenummer ziehen.",
+    "prepareAudio": "Sie können Ihren Impfausweis fotografieren und einige Fragen beantworten. Melden Sie sich danach an."
   },
   "fr": {
     "brand": "Accueil à la pharmacie",
@@ -126,7 +148,18 @@
       "note": "Reçu de retrait. Le paiement et l’administration se font au comptoir.",
       "print": "Imprimer le reçu",
       "close": "Fermer"
-    }
+    },
+    "continue": "Continuer",
+    "prepare": "Préparer votre consultation",
+    "birth": "Date de naissance",
+    "back": "Retour",
+    "retake": "Changer la photo",
+    "remove": "Retirer la photo",
+    "privacy": "Seule l’équipe de la pharmacie voit vos réponses. Vous pouvez compléter les informations au comptoir.",
+    "optional": "Facultatif",
+    "photoError": "Choisissez une photo lisible de moins de 12 Mo.",
+    "secureNotice": "Une connexion sécurisée est nécessaire pour la photo et les données de santé. Vous pouvez quand même prendre un ticket.",
+    "prepareAudio": "Vous pouvez photographier votre carnet de vaccination et répondre à quelques questions. Prenez ensuite un ticket."
   },
   "it": {
     "brand": "Accoglienza in farmacia",
@@ -169,6 +202,17 @@
       "note": "Ricevuta di ritiro. Il pagamento e la somministrazione avvengono al banco.",
       "print": "Stampa ricevuta",
       "close": "Chiudi"
-    }
+    },
+    "continue": "Continua",
+    "prepare": "Prepara la tua consulenza",
+    "birth": "Data di nascita",
+    "back": "Indietro",
+    "retake": "Cambia foto",
+    "remove": "Rimuovi foto",
+    "privacy": "Solo il personale della farmacia può vedere i dati condivisi. Puoi completare le informazioni al banco.",
+    "optional": "Facoltativo",
+    "photoError": "Scegli una foto leggibile di meno di 12 MB.",
+    "secureNotice": "Per foto e dati sanitari serve una connessione sicura. Puoi comunque metterti in coda.",
+    "prepareAudio": "Puoi fotografare il libretto delle vaccinazioni e rispondere a qualche domanda. Poi mettiti in coda."
   }
 }

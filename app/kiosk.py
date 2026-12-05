@@ -1,24 +1,40 @@
 """Shared, short-lived collection queue for a single pharmacy process."""
 from __future__ import annotations
 
+from base64 import b64decode
+from binascii import Error as Base64Error
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from io import BytesIO
+from datetime import date, datetime, timedelta, timezone
 from ipaddress import ip_address
 from secrets import compare_digest, token_hex
 from statistics import median
+from zoneinfo import ZoneInfo
 from threading import Lock
 from typing import Literal
 from uuid import UUID
 import os
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator
+from PIL import Image, UnidentifiedImageError
+from starlette.concurrency import run_in_threadpool
 
 Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"]
 Kiosk = Literal["A", "B"]
 Stage = Literal["waiting", "approved", "collected", "declined"]
 MAX_QUEUE = 200
 EXPIRATION = timedelta(hours=12)
+INTAKE_EXPIRATION = timedelta(minutes=30)
+MAX_PHOTO = 1024 * 1024
+MAX_ENCODED_PHOTO = 4 * ((MAX_PHOTO + 2) // 3)
+MAX_INTAKE_BODY = MAX_ENCODED_PHOTO + 4096
+MAX_ACTIVE_PHOTOS = 32
+Question = Literal[
+    "immuno", "pregnant", "basic_dt", "postexp", "allergy", "acute",
+    "chronic_condition", "close_contact_risk", "tick_exposure", "covid_infection_6m",
+]
+
 
 
 def no_cache(response: Response) -> None:
@@ -40,6 +56,24 @@ class Registration(BaseModel):
         return list(dict.fromkeys(value))
 
 
+class Intake(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    birth: date | None = None
+    answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
+    photo: str | None = Field(default=None, max_length=MAX_ENCODED_PHOTO)
+
+    @field_validator("birth")
+    @classmethod
+    def past_birth(cls, value: date | None) -> date | None:
+        if value and not date(1900, 1, 1) <= value <= datetime.now(ZoneInfo("Europe/Zurich")).date():
+            raise ValueError("Invalid date of birth")
+        return value
+
+
+class PreparedRegistration(Registration):
+    intake: Intake
+
+
 class TicketLookup(BaseModel):
     model_config = ConfigDict(extra="forbid")
     ticket: str = Field(pattern=r"^[0-9a-f]{32}$")
@@ -59,9 +93,19 @@ class Ticket:
     joined_at: datetime
     kiosk: Kiosk
     status: Stage = "waiting"
+    intake: Intake | None = None
     reviewed_at: datetime | None = None
     approved_at: datetime | None = None
     collected_at: datetime | None = None
+
+    def staff(self) -> dict:
+        return {
+            **self.public(),
+            "has_details": bool(self.intake and (self.intake.birth or any(
+                answer is not None for answer in self.intake.answers.values()
+            ))),
+            "has_photo": bool(self.intake and self.intake.photo),
+        }
 
     def public(self) -> dict:
         return {
@@ -87,6 +131,26 @@ def now() -> datetime:
 def prune(at: datetime) -> None:
     for token in [token for token, ticket in tickets.items() if at - ticket.joined_at >= EXPIRATION]:
         del tickets[token]
+    for ticket in tickets.values():
+        if at - ticket.joined_at >= INTAKE_EXPIRATION:
+            ticket.intake = None
+
+
+def purge_expired() -> None:
+    with lock:
+        prune(now())
+
+
+def is_loopback(request: Request) -> bool:
+    try:
+        return bool(request.client and ip_address(request.client.host).is_loopback)
+    except ValueError:
+        return False
+
+
+def secure_intake(request: Request) -> None:
+    if request.url.scheme != "https" and not is_loopback(request):
+        raise HTTPException(403, "A secure connection is required for patient details.")
 
 
 def operator(request: Request, x_vv_operator_key: str | None = Header(default=None)) -> None:
@@ -97,17 +161,17 @@ def operator(request: Request, x_vv_operator_key: str | None = Header(default=No
         ):
             return
         raise HTTPException(401, "Operator key required.")
-    host = request.client.host if request.client else ""
-    try:
-        if ip_address(host).is_loopback:
-            return
-    except ValueError:
-        pass
+    if is_loopback(request):
+        return
     raise HTTPException(403, "Staff access requires an operator key when used over the network.")
 
 
 @router.post("/register", status_code=201)
 def register(body: Registration) -> dict:
+    return register_ticket(body)
+
+
+def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
     with lock:
         joined_at = now()
         prune(joined_at)
@@ -116,13 +180,59 @@ def register(body: Registration) -> dict:
                 return ticket.public()
         if len(tickets) >= MAX_QUEUE:
             raise HTTPException(429, "Queue is full. Please speak to pharmacy staff.")
+        if intake and intake.photo and sum(bool(t.intake and t.intake.photo) for t in tickets.values()) >= MAX_ACTIVE_PHOTOS:
+            raise HTTPException(429, "Photo capacity reached. Continue without a photo or speak to staff.")
         numbers = {ticket.number for ticket in tickets.values()}
         number = token_hex(3).upper()
         while number in numbers:
             number = token_hex(3).upper()
         ticket = Ticket(token_hex(16), body.registration_key, number, body.vaccines, joined_at, body.kiosk)
+        ticket.intake = intake
         tickets[ticket.token] = ticket
         return ticket.public()
+
+
+def validate_photo(value: str) -> None:
+    try:
+        decoded = b64decode(value, validate=True)
+        if len(decoded) > MAX_PHOTO:
+            raise ValueError
+        with Image.open(BytesIO(decoded), formats=["JPEG"]) as image:
+            if image.width * image.height > 6_000_000:
+                raise ValueError
+            image.load()
+    except (Base64Error, ValueError, UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise HTTPException(422, "Invalid booklet photo.") from None
+
+
+def prepare_registration(raw: bytearray) -> dict:
+    try:
+        body = PreparedRegistration.model_validate_json(raw)
+    except ValidationError:
+        raise HTTPException(422, "Check the patient details.") from None
+    if body.intake.photo is not None:
+        validate_photo(body.intake.photo)
+    return register_ticket(body, body.intake)
+
+
+@router.post("/prepare", status_code=201, dependencies=[Depends(secure_intake)])
+async def prepare(request: Request) -> dict:
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > MAX_INTAKE_BODY:
+            raise HTTPException(413, "Booklet photo is too large.")
+        raw.extend(chunk)
+    return await run_in_threadpool(prepare_registration, raw)
+
+
+@router.post("/intake", dependencies=[Depends(operator), Depends(secure_intake)])
+def review_intake(body: TicketLookup) -> dict:
+    with lock:
+        prune(now())
+        ticket = tickets.get(body.ticket)
+        if ticket is None or ticket.intake is None:
+            raise HTTPException(404, "Patient details expired or unavailable.")
+        return ticket.intake.model_dump(mode="json")
 
 
 @router.post("/ticket")
@@ -140,7 +250,7 @@ def queue() -> dict:
     with lock:
         at = now()
         prune(at)
-        return {"now": at, "tickets": [ticket.public() for ticket in tickets.values()]}
+        return {"now": at, "tickets": [ticket.staff() for ticket in tickets.values()]}
 
 
 @router.get("/insights", dependencies=[Depends(operator)])
@@ -196,6 +306,8 @@ def update(body: TicketChange) -> dict:
         ticket.status = target
         if target in {"approved", "declined"}:
             ticket.reviewed_at = at
+        if target in {"declined", "collected"}:
+            ticket.intake = None
         if target == "approved":
             ticket.approved_at = at
         elif target == "collected":

@@ -33,6 +33,14 @@ Open `/kiosk?station=A` or `/kiosk?station=B` on each device. Both kiosks and th
 
 The queue is a single-process prototype held in memory. Tickets expire after 12 hours and clear on server restart. For a shared network, configure `BOOKLET_KIOSK_OPERATOR_KEY` and serve over HTTPS with one FastAPI worker. Enter that key in the staff browser to unlock the queue and operational metrics. Keep kiosk access on the pharmacy network.
 
+## Patient intake at the kiosk
+
+Pick the requested vaccines, then use **Continue** to prepare the consultation. A patient can take or upload one photo of the booklet, enter their date of birth, and answer relevant questions. All information in this step is optional. **Join the queue** shows the ticket number. **Cancel** clears the draft.
+
+In **Clients waiting**, choose **Review request**, then **Open consultation**. The intake opens with the requested vaccines, the patient’s answers and the optional booklet photo. Select **Read booklet** at the counter to use the existing local OCR workflow. The pharmacist verifies the source before making a decision.
+
+On a shared network the intake requires HTTPS, and only an operator with the configured key can retrieve the details. The staff queue shows only whether details and a photo are available. The patient-facing ticket and analytics contain neither. The details are kept in memory and access expires after 30 minutes or when staff close the request as collected or referred. The ticket remains available for the existing collection workflow.
+
 ## Camera and kiosk audio
 
 On the consultation page, **Take photo** opens the camera on localhost or HTTPS. Allow browser camera access, align the page, then capture, retake or use the photo. If the camera is unavailable, **Choose photo** opens the device picker. A photo goes through the existing local booklet flow after acceptance. Select **Read booklet** to start extraction.

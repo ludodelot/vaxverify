@@ -24,7 +24,7 @@ def test_served_by_app():
     from fastapi.testclient import TestClient
     from app.main import app
     r = TestClient(app).get("/static/vv/index.html")
-    assert r.status_code == 200 and "VaxVerify" in r.text
+    assert r.status_code == 200 and "<title>Vax Verify Switzerland</title>" in r.text
 
 
 def _bundle():

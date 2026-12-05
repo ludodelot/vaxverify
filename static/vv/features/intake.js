@@ -239,6 +239,7 @@
       <div class="intake-grid${S.photo ? " has-photo" : ""}">
         <form class="intake-panel" id="intake-form">
           <h2>${esc(t("patient"))}</h2>
+          ${S.kioskReference ? `<p class="intake-queue-reference">Kiosk ${esc(S.kioskReference.kiosk)} · ${esc(S.kioskReference.number)}</p>` : ""}
           ${contextFields("start")}
           ${homeQuestions()}
           <p id="select-vaccine-note" class="inline-note" hidden>${esc(t("emptyRequest"))}</p>
@@ -559,7 +560,7 @@
       d.setAttribute("aria-labelledby", "receipt-title");
       document.body.append(d);
     }
-    d.innerHTML = `<div class="ticket-paper"><header class="ticket-head"><div class="ticket-brand"><img src="assets/brand/vaxverify-mark-on-navy.svg" alt="" width="28" height="28"><span>VaxVerify</span><span class="ticket-date">${esc(V.fmtDate(S.person.ref, "day"))}</span></div><h2 id="receipt-title">${esc(t("receiptTitle"))}</h2><div class="ticket-meta"><div><span>${esc(t("birth"))}</span><strong>${esc(V.fmtDate(S.person.birth, "day") || "—")}</strong></div><div><span>${esc(t("canton"))}</span><strong>${esc(S.person.canton || "—")}</strong></div><div><span>${esc(copy.count)}</span><strong>${S.requestedVaccines.length}</strong></div></div></header>
+    d.innerHTML = `<div class="ticket-paper"><header class="ticket-head"><div class="ticket-brand"><img src="assets/brand/vaxverify-mark-on-navy.svg" alt="" width="28" height="28"><span>Vax Verify</span><span class="ticket-date">${esc(V.fmtDate(S.person.ref, "day"))}</span></div><h2 id="receipt-title">${esc(t("receiptTitle"))}</h2><div class="ticket-meta"><div><span>${esc(t("birth"))}</span><strong>${esc(V.fmtDate(S.person.birth, "day") || "—")}</strong></div><div><span>${esc(t("canton"))}</span><strong>${esc(S.person.canton || "—")}</strong></div><div><span>${esc(copy.count)}</span><strong>${S.requestedVaccines.length}</strong></div></div></header>
     <div class="ticket-body"><p class="ticket-disclaimer">${icon("info")}${esc(t("receiptHint"))} ${S.demoFlow ? esc(t("receiptDemo")) : ""}</p>
     ${placeHtml()}
     ${planHtml()}
@@ -581,7 +582,7 @@
       V = window.VV;
     const p = document.getElementById("pharmacy-profile");
     if (!p) return;
-    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><span class="pharmacy-mark" aria-hidden="true"></span></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><div class="pharmacy-location">${icon("canton")}<a href="#pharmacy" data-edit-canton class="pharmacy-canton-txt" aria-label="${esc(t("changeCanton"))}">${esc(V.CANTON_NAMES[S.pharmacyCanton]?.split(" / ")[0] || S.pharmacyCanton)}</a></div></div>`;
+    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><img class="pharmacy-emblem" src="assets/brand/start-pharma.svg?v=2" alt="" width="48" height="48"></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><div class="pharmacy-location">${icon("canton")}<a href="#pharmacy" data-edit-canton class="pharmacy-canton-txt" aria-label="${esc(t("changeCanton"))}">${esc(V.CANTON_NAMES[S.pharmacyCanton]?.split(" / ")[0] || S.pharmacyCanton)}</a></div></div>`;
   };
   const oldInit = X.init;
   X.init = () => {
