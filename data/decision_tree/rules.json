@@ -42,8 +42,8 @@
     {"id": "G4", "if": "autoimmune == true", "then": {"AR|SG|ZH": "DOCTOR", "other": "CONFIRM"}, "applies": "all", "src": "T01 Cantons; CAN-06"},
     {"id": "G5a", "if": "fever_today == true", "then": "NOT_NOW", "applies": "all", "open_question": "Q14"},
     {"id": "G5b", "if": "severe_vaccine_allergy == true", "then": "DOCTOR", "applies": "all", "src": "T01 Cantons (contraindication)", "open_question": "Q14"},
-    {"id": "G6a", "if": "case_contact == true", "then": "DOCTOR", "applies": "all", "src": "D03 p.4; GEN-07"},
-    {"id": "G6b", "if": "wound_today == true", "then": "CONFIRM", "applies": ["dt"], "src": "SC-03; GEN-07; DT-12", "open_question": "Q5"},
+    {"id": "G6a", "if": "case_contact == true", "then": "DOCTOR", "applies": ["influenza", "covid19", "tbe", "zoster", "pneumococcal", "meningococcal", "rsv"], "src": "D03 p.4; GEN-07"},
+    {"id": "G6b", "if": "wound_today == true", "then": "CONFIRM", "applies": ["dt"], "ruling": "Issue #19: the pharmacist assesses wound severity. Serious wounds (deep, dirty, heavy bleeding, or bite) go to a doctor or emergency room. For a minor wound with complete basic immunisation, the pharmacist may give tetanus prophylaxis; incomplete or unknown basic immunisation goes to a doctor.", "src": "SC-03; GEN-07; DT-12"},
     {"id": "G7", "if": "record_available == none", "then": "DOCTOR", "applies": ["tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"], "flu_covid": "patient's word medically, see Q8", "src": "D03 p.3; GEN-04", "open_question": "Q8"},
     {"id": "G7b", "if": "record_available == will_bring", "then": "ASK", "applies": "history-based vaccines"},
     {"id": "G8", "if": "prescription_for != null", "then": "prescription_branch"}
@@ -115,7 +115,7 @@
     },
     "dt": {
       "steps": [
-        {"if": "wound_today", "then": "CONFIRM", "open_question": "Q5", "src": "SC-03"},
+        {"if": "wound_today", "then": "CONFIRM", "ruling": "The pharmacist assesses severity; refer serious wounds or incomplete/unknown basic immunisation to a doctor.", "src": "SC-03"},
         {"if": "pregnant", "then": "DOCTOR", "say": "dTpa every pregnancy from week 13, ideally by week 26", "src": "D01 p.26"},
         {"if": "immunodeficiency", "then": "DOCTOR", "say": "interval 10 y", "src": "D01 p.7 Fn.13 DT-04"},
         {"if": "documented doses < 3 (stamped)", "then": "DOCTOR", "src": "D03 p.4 GEN-08"},
@@ -175,7 +175,6 @@
   "open_questions": {
     "Q2": "Insurance answers: 2026 law or 2027 rules (default 2027 + banner)",
     "Q4": "NE shingles 'over 65': >=65 or >65",
-    "Q5": "Tetanus after wound without doctor's order (Kommentar) vs 'nach ärztlicher Anordnung' (KLV)",
     "Q6": "Season start 1 Sep (rule sheet) vs 1 Aug (code)",
     "Q7": "Cantonal 'healthy persons' vs chronic-illness target groups",
     "Q8": "No booklet + flu/COVID: patient's word enough?",

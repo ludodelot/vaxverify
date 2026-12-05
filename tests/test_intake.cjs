@@ -108,6 +108,16 @@ test("unknown safety answers for a selected vaccine need information", () => {
     assert.equal(check().kind, "missing", key);
   }
 });
+test("dT intake omits post-exposure and does not request a prescription for case contact", () => {
+  const { S, X } = fixture();
+  S.requestedVaccines = ["dt"];
+  S.safety.postexp = true;
+  assert.deepEqual(Array.from(X.intakeSafetyKeys("dt")), ["immuno", "pregnant", "basic_dt", "wound"]);
+  assert.equal(X.prescriptionNeeded(), false);
+  S.requestedVaccines = ["influenza", "dt"];
+  assert.equal(X.prescriptionNeeded(), true);
+  assert.ok(Array.from(X.intakeSafetyKeys("influenza")).includes("postexp"));
+});
 test("a stated safety concern always requires professional review", () => {
   for (const key of ["allergy", "acute"]) {
     const { S, check } = fixture();

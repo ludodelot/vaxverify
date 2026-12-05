@@ -123,8 +123,9 @@
   // ---- questions: same keys and order as before (contract with app/kiosk.py) ----
   const activeVaccines = () => selected.filter((vaccine) => !preRed.has(vaccine));
   function questions() {
-    const safety = ["immuno", "pregnant", "postexp"];
     const chosen = activeVaccines();
+    const safety = ["immuno", "pregnant"];
+    if (chosen.some((vaccine) => vaccine !== "dt")) safety.push("postexp");
     if (chosen.includes("dt")) safety.push("basic_dt", "wound");
     // the selected vaccines' questions from the decision tree; yes/no ones only (the counter asks the rest)
     const age = ageNow();
@@ -139,9 +140,10 @@
   }
 
   // Ask about a prescription only when an answer means it can matter (same triggers as the counter).
-  const PRESCRIPTION_TRIGGERS = ["immuno", "pregnant", "postexp", "basic_dt"];
+  const PRESCRIPTION_TRIGGERS = ["immuno", "pregnant", "basic_dt"];
   function prescriptionNeeded() {
-    if (answers.prescription === "yes" || PRESCRIPTION_TRIGGERS.some((key) => answers[key] === "yes")) return true;
+    const postExposureMatters = activeVaccines().some((vaccine) => vaccine !== "dt") && answers.postexp === "yes";
+    if (answers.prescription === "yes" || postExposureMatters || PRESCRIPTION_TRIGGERS.some((key) => answers[key] === "yes")) return true;
     const age = ageNow();
     return age != null && age < 16;
   }

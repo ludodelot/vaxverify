@@ -277,7 +277,8 @@ def _gates(v: str, p: Facts) -> list[tuple[str, str, str | None]]:
     tri("G4", "autoimmune", DOCTOR if CONDITIONS[p.canton]["excludes_autoimmune"] == "yes" else CONFIRM)
     tri("G5a", "fever_today", NOT_NOW)
     tri("G5b", "severe_vaccine_allergy", DOCTOR)
-    tri("G6a", "case_contact", DOCTOR)
+    if v != "dt":  # dT is not a post-exposure vaccine for contact with a case
+        tri("G6a", "case_contact", DOCTOR)
     if v == "dt":
         tri("G6b", "wound_today", CONFIRM)
     if v in HISTORY_BASED and p.record == "none":
@@ -329,7 +330,7 @@ def _insurance(v: str, p: Facts, age: int, medical: Medical, ds: list[Dose]) -> 
     if v == "rsv" or medical.self_pay:
         return "self_pay"
     # doctor needed: unknown status, post-exposure (not the tetanus wound), basic dT catch-up, medical risk from 20
-    if (p.record == "none" and v in HISTORY_BASED) or (p.case_contact and not (v == "dt" and p.wound_today)):
+    if (p.record == "none" and v in HISTORY_BASED) or (p.case_contact and v != "dt"):
         return "doctor_order"
     if (v == "dt" and medical.reason == "basic_series_not_documented") or (v == "meningococcal" and medical.reason == "medical_risk" and age >= 20):
         return "doctor_order"

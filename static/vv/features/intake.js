@@ -101,7 +101,11 @@
       </div>`;
   }
   function safetyKeys(vaccine) {
-    return ["immuno", "pregnant", "postexp", ...(vaccine === "dt" ? ["basic_dt", "wound"] : [])];
+    return [
+      "immuno",
+      "pregnant",
+      ...(vaccine === "dt" ? ["basic_dt", "wound"] : ["postexp"]),
+    ];
   }
 
   // Ask about a prescription only when it can change the answer: a safety gate that a doctor's
@@ -110,7 +114,8 @@
   function prescriptionNeeded() {
     const S = state();
     if (S.prescription === true) return true;
-    if (["pregnant", "immuno", "postexp", "basic_dt"].some((key) => S.safety[key] === true)) return true;
+    if (["pregnant", "immuno", "basic_dt"].some((key) => S.safety[key] === true)) return true;
+    if (S.safety.postexp === true && S.requestedVaccines.some((v) => v !== "dt")) return true;
     if (S.treeFacts?.autoimmune === true || S.treeFacts?.record === "none") return true;
     const age = S.person.birth ? window.VV.ageOn(S.person.birth, S.person.ref) : null;
     if (age != null && age < 16) return true;
@@ -119,6 +124,9 @@
       return Boolean(r) && (r.layers.insurance.cover === "doctor_order" || ["not_listed", "follow_up_only"].includes(r.layers.canton.reason));
     });
   }
+
+  X.intakeSafetyKeys = safetyKeys;
+  X.prescriptionNeeded = prescriptionNeeded;
 
   function refreshPrescriptionPanel() {
     const form = document.querySelector("#intake-form");

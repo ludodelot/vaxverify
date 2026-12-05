@@ -101,16 +101,32 @@ def test_wound_and_case_contact_are_separate():
     wound = run(dt3("2020-01-01"), facts(wound_today=True))
     assert wound["dt"]["outcome"] == "CONFIRM" and wound["dt"]["reason"] == "G6b" and wound["influenza"]["outcome"] != "DOCTOR"
     contact = run(dt3("2020-01-01"), facts(case_contact=True))
-    assert all(r["outcome"] == "DOCTOR" for r in contact.values())
+    assert all(r["outcome"] == "DOCTOR" for vaccine, r in contact.items() if vaccine != "dt")
+    assert contact["dt"]["outcome"] != "DOCTOR"
+    both = run(dt3("2020-01-01"), facts(case_contact=True, wound_today=True))["dt"]
+    assert both["outcome"] == "CONFIRM" and both["reason"] == "G6b"
 
 
 @pytest.mark.parametrize("gate", ["pregnant", "immunodeficiency", "severe_vaccine_allergy", "case_contact"])
 def test_doctor_gates_cover_all_vaccines(gate):
-    assert {r["outcome"] for r in run(p=facts(**{gate: True})).values()} == {"DOCTOR"}
+    results = run(p=facts(**{gate: True}))
+    if gate == "case_contact":
+        assert all(r["outcome"] == "DOCTOR" for vaccine, r in results.items() if vaccine != "dt")
+        assert results["dt"]["reason"] != "G6a"
+    else:
+        assert {r["outcome"] for r in results.values()} == {"DOCTOR"}
 
 
 def test_gate_doctor_beats_wound():
     assert run(dt3("2000-01-01"), facts(pregnant=True, wound_today=True))["dt"]["outcome"] == "DOCTOR"
+
+
+def test_issue_19_wound_ruling_is_recorded_as_resolved():
+    gates = {gate["id"]: gate for gate in T.CONFIG["gates"]}
+    assert "dt" not in gates["G6a"]["applies"]
+    assert gates["G6b"]["then"] == "CONFIRM"
+    assert "minor wound" in gates["G6b"]["ruling"]
+    assert "Q5" not in T.CONFIG["open_questions"]
 
 
 def test_wound_asks_for_confirmation_even_if_up_to_date():

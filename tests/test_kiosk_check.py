@@ -56,6 +56,13 @@ def test_wound_only_matters_for_dt_and_shingles_only_for_zoster():
     assert result["zoster"]["color"] == "amber" and result["influenza"]["color"] == "green"
 
 
+def test_post_exposure_contact_does_not_flag_dt_but_wound_still_does():
+    result = run(["dt"], answers={"postexp": True, "wound": False})["dt"]
+    assert result["color"] == "green"
+    result = run(["dt"], answers={"postexp": True, "wound": True})["dt"]
+    assert result["color"] == "amber" and result["reasons"] == ["wound"]
+
+
 def test_no_booklet_makes_dose_dependent_vaccines_amber_but_not_flu():
     result = run(["dt", "tbe", "influenza", "covid19"], has_booklet=False)
     assert result["dt"] == {"vaccine": "dt", "color": "amber", "reasons": ["no_booklet"]}

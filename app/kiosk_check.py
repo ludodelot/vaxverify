@@ -32,7 +32,8 @@ def reference_date() -> date:
 
 
 def _safety_keys(vaccine: str) -> tuple[str, ...]:
-    return SAFETY_ALL + SAFETY_EXTRA.get(vaccine, ())
+    common = tuple(key for key in SAFETY_ALL if not (vaccine == "dt" and key == "postexp"))
+    return common + SAFETY_EXTRA.get(vaccine, ())
 
 
 def check_vaccine(vaccine: str, *, canton: str, birth_year: int | None, answers: dict, has_booklet: bool | None,

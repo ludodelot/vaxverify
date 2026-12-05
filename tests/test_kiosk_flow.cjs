@@ -36,6 +36,8 @@ test("the questions keep their order and keys (contract with app/kiosk.py)", () 
   const src = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
   const order = [...src.matchAll(/\["(allergy|acute)", intake/g)].map((m) => m[1]);
   assert.deepEqual(order, ["allergy", "acute"]);
-  assert.match(src, /const safety = \["immuno", "pregnant", "postexp"\];/);
+  assert.match(src, /const safety = \["immuno", "pregnant"\];/);
+  assert.match(src, /chosen\.some\(\(vaccine\) => vaccine !== "dt"\)\) safety\.push\("postexp"\)/);
   assert.match(src, /safety\.push\("basic_dt", "wound"\)/);
+  assert.match(src, /const postExposureMatters = activeVaccines\(\)\.some\(\(vaccine\) => vaccine !== "dt"\) && answers\.postexp === "yes"/);
 });
