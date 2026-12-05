@@ -34,6 +34,7 @@
   let busy = false;
   let visit = 0;
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" }).format(new Date());
+  const REFERENCE_DATE = "2027-01-04"; // rules in force: same date as the counter (rules.json reference_date)
   const intake = (key) => window.VV_INTAKE_I18N[languagePicker.value]?.[key] || window.VV_INTAKE_I18N.en[key];
   const strings = () => window.I18N[languagePicker.value];
   const t = (key) => strings()[key] || window.I18N.en[key];
@@ -93,9 +94,8 @@
   }
 
   function questions() {
-    const safety = ["immuno", "pregnant"];
-    if (selected.includes("dt")) safety.push("basic_dt");
-    if (selected.some((vaccine) => vaccine !== "dt")) safety.push("postexp");
+    const safety = ["immuno", "pregnant", "postexp"];
+    if (selected.includes("dt")) safety.push("basic_dt", "wound");
     const relevant = window.SCENARIO.facts.filter(({ affects }) => affects.some((vaccine) => selected.includes(vaccine)));
     return [
       ["allergy", intake("allergy")], ["acute", intake("acute")],
@@ -106,7 +106,7 @@
   }
 
   function renderPreparation() {
-    const rx = window.VV_PRESCRIPTION.details(languagePicker.value, today);
+    const rx = window.VV_PRESCRIPTION.details(languagePicker.value, REFERENCE_DATE);
     const fields = window.isSecureContext ? `
       <fieldset class="kiosk-health"><legend>${esc(intake("patient"))} <small>${esc(copy.optional)}</small></legend>
         <label class="kiosk-field"><span>${esc(copy.birth)}</span><input type="date" class="input" name="birth" min="1900-01-01" max="${today}" value="${esc(birth)}"></label>
