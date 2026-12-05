@@ -902,6 +902,7 @@
       return;
     }
     if (q.hasAttribute("data-prescription-answer")) {
+      X.invalidateAssessment();
       S.prescription = JSON.parse(q.value);
       return;
     }

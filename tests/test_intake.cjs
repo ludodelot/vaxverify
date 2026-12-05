@@ -108,6 +108,21 @@ test("the Facts bulk No button updates visible answers and invalidates assessmen
   assert.deepEqual(safetyFields.map((field) => field.checked), [false, true]);
   assert.equal(S.assessmentDirty, true);
 });
+test("changing the prescription answer after an assessment invalidates its result", () => {
+  const { S, listeners } = fixture();
+  S.assessmentDirty = false;
+  const answer = {
+    value: "false",
+    dataset: {},
+    hasAttribute: (name) => name === "data-prescription-answer",
+    matches: () => false,
+  };
+
+  for (const listener of listeners.change) listener({ target: answer });
+
+  assert.equal(S.prescription, false);
+  assert.equal(S.assessmentDirty, true);
+});
 test("running the demo asks before replacing an active consultation", () => {
   const { S, V, browser, listeners } = fixture();
   S.demoFlow = false;
