@@ -74,6 +74,7 @@
     S.demoFlow = false;
     S.notes = null;
     S.model = null;
+    S.scanSummary = null;
   }
 
   X.cancelBookletScan = () => {
@@ -165,6 +166,7 @@
     const timeout = setTimeout(() => controller.abort("timeout"), 200000);
     S.phase = "reading";
     S.photoMessage = "";
+    S.scanSummary = null;
     render();
     try {
       if (!loopback()) {
@@ -220,10 +222,19 @@
         entries.map((entry) => [entry.row, entry._manual ? originals[entry.row] : clone(entry)]),
       );
       S.notes = notes.join(" ");
+      S.model = result.model;
+      S.seconds = result.seconds;
+      const scanned = entries.slice(manualCount);
+      S.scanSummary = {
+        rows: scanned.length,
+        check: scanned.filter(X.requiresPhotoReview).length,
+        seconds: result.seconds,
+      };
       S.sel = 0;
       S.results = null;
       S.layersNow = null;
       S.phase = "done";
+      app().announce?.(X.scanSummaryText?.() || "");
     } catch (caught) {
       let error = caught;
       if (signal.aborted && signal.reason !== "timeout") return;

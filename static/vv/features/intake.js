@@ -56,8 +56,22 @@
     S.patientNotes ??= "";
     S.notesReviewed ??= false;
     S.extraSafety ??= { allergy: null, acute: null };
+    S.baseTouched ??= new Set();
     return S;
   };
+  // Base case: an unanswered yes/no question starts as "No (base case)" so the usual case needs no
+  // typing. It stays labelled until someone picks an answer; choosing "Not yet confirmed" is kept.
+  const baseCase = (id, value, set) => {
+    const S = state();
+    if (value != null || S.baseTouched.has(id)) return { value, base: false };
+    set(false);
+    return { value: false, base: true };
+  };
+  document.addEventListener("change", (ev) => {
+    const d = ev.target.dataset || {};
+    const id = d.homeSafety ? "s:" + d.homeSafety : d.extraSafety ? "x:" + d.extraSafety : d.treeFact ? "t:" + d.treeFact : null;
+    if (id) state().baseTouched.add(id);
+  }, true);
   const esc = (v) => window.VV.esc(v),
     icon = (n) => window.VV.ic(n, "ic ic-s");
   const options = (all = false) =>
@@ -145,21 +159,25 @@
         T("s_" + key),
         "home-safety",
         key,
-        S.safety[key],
+        baseCase("s:" + key, S.safety[key], (v) => (S.safety[key] = v)),
       ]),
       ...["allergy", "acute"].map((key) => [
         t(key),
         "extra-safety",
         key,
-        S.extraSafety[key],
+        baseCase("x:" + key, S.extraSafety[key], (v) => (S.extraSafety[key] = v)),
       ]),
     ];
     const TQ = window.VV_TREE_Q;
     const treeRows = treeQuestions.map((q) => {
-      const value = S.treeFacts?.[q.fact];
-      const options = q.options === "kidney"
+      const yesNo = q.options !== "kidney";
+      const b = yesNo
+        ? baseCase("t:" + q.fact, S.treeFacts?.[q.fact], (v) => ((S.treeFacts ||= {})[q.fact] = v))
+        : { value: S.treeFacts?.[q.fact], base: false };
+      const value = b.value;
+      const options = !yesNo
         ? [["", t("unknown")], ["none", TQ.label("kidney_none", S.lang)], ["3", TQ.label("kidney_3", S.lang)], ["4", TQ.label("kidney_4", S.lang)]]
-        : [["", t("unknown")], ["false", t("no")], ["true", t("yes")]];
+        : [["", t("unknown")], ["false", t(b.base ? "noBaseCase" : "no")], ["true", t("yes")]];
       return `<label class="home-question">
         <span>${esc(TQ.label(q.id, S.lang))}</span>
         <select class="input" data-tree-fact="${q.fact}">${options.map(([val, text]) =>
@@ -170,7 +188,7 @@
       <legend>${esc(t("consultationQuestions"))}</legend>
       ${questions
         .map(
-          ([label, attribute, key, value]) => `<label class="home-question">
+          ([label, attribute, key, { value, base }]) => `<label class="home-question">
         <span>${esc(label)}</span>
         <select class="input" data-${attribute}="${key}">
           ${[
@@ -180,7 +198,7 @@
           ]
             .map(
               ([answer, text]) =>
-                `<option value="${answer}" ${answer === value ? "selected" : ""}>${esc(t(text))}</option>`,
+                `<option value="${answer}" ${answer === value ? "selected" : ""}>${esc(t(base && answer === false ? "noBaseCase" : text))}</option>`,
             )
             .join("")}
         </select>
@@ -275,6 +293,14 @@
   });
 
   X.bookletText = t;
+  X.scanSummaryText = () => {
+    const sum = state().scanSummary;
+    if (!sum) return "";
+    const fill = (k, v) => t(k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "");
+    return `${fill("scanDone", { rows: sum.rows, s: sum.seconds ?? "–" })} ${
+      sum.check ? fill("scanCheck", { n: sum.check }) : state().notes ? t("reviewRequired") : t("scanAllClear")
+    }`;
+  };
 
   function bookletPanel() {
     const S = state();
@@ -326,6 +352,7 @@
         ${S.photo && !reading ? `<div class="booklet-manual-action">${manualButton()}</div>` : ""}
         ${S.entries.some((entry) => entry._manual && entry.review === "confirmed") ? `<ul class="scan-entries manual-booklet-list">${S.entries.filter((entry) => entry._manual && entry.review === "confirmed").map((entry) => `<li><span>${esc(entry.product_name)}</span><time datetime="${esc(entry.date)}">${esc(window.VV.fmtDate(entry.date, entry.date_precision))}</time></li>`).join("")}</ul>` : ""}
       </section>
+      ${S.scanSummary && !reading && S.phase === "done" ? `<p class="inline-note scan-summary" role="status">${esc(X.scanSummaryText())}</p>` : ""}
       ${S.photoMessage ? `<p class="inline-note" role="alert">${esc(t(S.photoMessage))}</p>` : ""}
       ${
         showReview && !reading
@@ -771,6 +798,7 @@
     window.VV.announce(t("resetDone"));
   };
   X.resetIntake = () => {
+    window.VV.S.baseTouched = new Set();
     X.resetQuestion?.();
     X.cancelBookletWork();
     clearDemoTimers();
