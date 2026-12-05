@@ -9,8 +9,10 @@ import io
 import json
 import logging
 import os
+import re
 import sys
 import time
+from collections import OrderedDict
 from contextlib import asynccontextmanager, suppress
 from datetime import date
 from pathlib import Path
@@ -156,9 +158,17 @@ async def extract(file: UploadFile = File(...), mock: bool = False):
 log = logging.getLogger("booklet.ask")
 
 
+try:  # instant rules answer; needs pandas + the model/ helpers, the app still starts without it
+    from . import fast_answer
+except Exception:  # noqa: BLE001
+    logging.getLogger("booklet").warning("fast_answer unavailable: every question goes to the model", exc_info=True)
+    fast_answer = None
+
+
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     canton: str | None = None
+    deep: bool = False  # True = skip the instant rules answer and ask the language model ("Explain more")
 
 
 def _stringify_keys(obj):
@@ -169,18 +179,69 @@ def _stringify_keys(obj):
     return obj
 
 
+# In-memory LRU of language-model answers (nothing on disk). The key has no "deep" flag: the model's
+# answer does not depend on it (deep only skips the rules answer), so warm-up and "Explain more" share entries.
+ASK_CACHE_SIZE = 128
+_ask_cache: "OrderedDict[tuple, dict]" = OrderedDict()
+
+
+def _ask_key(question: str, canton: str | None, lang: str) -> tuple:
+    return (re.sub(r"[\s?!.¿¡]+", " ", question.casefold()).strip(), (canton or "").upper(), lang)
+
+
+def _cache_get(key: tuple) -> dict | None:
+    hit = _ask_cache.get(key)
+    if hit is not None:
+        _ask_cache.move_to_end(key)
+    return hit
+
+
+def _cache_put(key: tuple, res: dict) -> None:
+    _ask_cache[key] = res
+    _ask_cache.move_to_end(key)
+    while len(_ask_cache) > ASK_CACHE_SIZE:
+        _ask_cache.popitem(last=False)
+
+
 @app.post("/api/ask")
-async def ask(body: AskIn):
-    """Answer with official sources (RAG + local model, model/step1.py). Never fails the UI:
-    on any problem it answers 200 {"unavailable": true}."""
+async def ask(body: AskIn, deep: bool = False):
+    """Answer with official sources. 1) instant answer computed by code (app/fast_answer.py, "mode":
+    "rules") for the typical permission / payment / recommendation questions, 2) otherwise RAG + local
+    model (model/step1.py, "mode": "llm", cached in memory -> "cache"). {"deep": true} (or ?deep=true)
+    skips step 1. Never fails the UI: on any problem it answers 200 {"unavailable": true}."""
     t0 = time.time()
+    deep = deep or body.deep
     limit = float(os.environ.get("ASK_TIMEOUT", "45"))
+    model_dir = str(ROOT / "model")
+    if model_dir not in sys.path:
+        sys.path.insert(0, model_dir)
+    lang = None
     try:
-        model_dir = str(ROOT / "model")
-        if model_dir not in sys.path:
-            sys.path.insert(0, model_dir)
+        if fast_answer is None:
+            raise ImportError("app.fast_answer not available")
+        lang = fast_answer.step1.detect_language(body.question)
+        if not deep:
+            fast = fast_answer.answer_fast(body.question, body.canton, lang)
+            if fast is not None:
+                res = _stringify_keys(fast)
+                res["seconds"] = round(time.time() - t0, 3)
+                return res
+    except Exception:  # noqa: BLE001 - the rules answer is optional: fall through to the model
+        log.exception("fast answer failed")
+    key = _ask_key(body.question, body.canton, lang or "")
+    cached = _cache_get(key)
+    if cached is not None:
+        return {**cached, "mode": "cache", "seconds": round(time.time() - t0, 3)}
+    try:
         import step1  # lazy: chromadb / ollama are heavy and optional
-        res = await asyncio.wait_for(asyncio.to_thread(step1.ask, body.question, body.canton), limit)
+
+        def run() -> dict:
+            out = _stringify_keys(step1.ask(body.question, body.canton))
+            out["mode"] = "llm"
+            if not str(out.get("warning", "")).startswith("model failed"):  # never cache a failure
+                _cache_put(key, dict(out))  # also when the request already timed out: the next ask is instant
+            return out
+        res = await asyncio.wait_for(asyncio.to_thread(run), limit)
     except ImportError as e:
         log.warning("ask unavailable (import): %s", e)
         return {"unavailable": True, "reason": "assistant modules not installed"}
@@ -190,7 +251,6 @@ async def ask(body: AskIn):
     except Exception as e:  # noqa: BLE001 - the UI must keep working
         log.exception("ask failed")
         return {"unavailable": True, "reason": type(e).__name__}
-    res = _stringify_keys(res)
     res["seconds"] = round(time.time() - t0, 1)
     return res
 

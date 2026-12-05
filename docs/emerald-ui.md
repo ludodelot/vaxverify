@@ -76,3 +76,20 @@ Learning and the assistant display a short, alphabetical product comparison for 
 ![Home assessment with receipt action](screenshots/emerald/02-home-result.jpg)
 
 ![Consultation ticket with QR](screenshots/emerald/03-receipt.jpg)
+
+## Learning mode: Dosi and voice
+
+Learning mode (`#learning`) is a conversation with Dosi, a 3D mint capsule mascot in a pharmacist coat (`mascot.js`, `mascot.css`; one PNG per expression in `assets/mascot/`, cut from the design grid with `tools/cut_mascot.py`, on a stage coloured like the grid background so the baked floor shadow blends in). The fixed rule library stays on the right. Dosi has 11 states (idle, talking, thinking, listening, happy, celebrate, unsure, careful, oops, hello, sleeping); `prefers-reduced-motion` keeps only the pose change.
+
+- Quiz (`learning-chat.js`): deterministic, no LLM. The correct answer is a rule of the chosen vaccine; distractors are real rules of the same layer from other vaccines. After each answer the rule, its verbatim quote and the source link are shown. Streak and score are kept in memory and in `localStorage` (`vv.learning.score.v1`).
+- Free question: `POST /api/ask {question, canton: null}`; shows cited points, "not in the sources" and the refer-to-doctor notice, or a fallback pointing to the library when the model is unavailable.
+- Languages: DE/FR/IT/EN, following the UI language. Rule texts stay in the language of the rule sheet.
+
+### Voice
+
+The speaker button is off by default (opt-in, `localStorage` key `vv.learning.voice.v1`).
+
+- Sent to ElevenLabs via `POST /api/voice {text (1-700), lang}`: only text the app writes (greeting, quiz questions, answer feedback) and the assistant's `short_answer` and point texts. These are general knowledge, which is the agreed exception to "nothing leaves the device".
+- Never sent: the question typed by the pharmacist, patient data, booklet content.
+- Server (`app/voice.py`): model `eleven_multilingual_v2`, mp3. Variables: `ELEVENLABS_API_KEY` and `BOOKLET_VOICE_ID` (falls back to `BOOKLET_KIOSK_VOICE_ID`). Without them the endpoint returns 503. In-memory LRU cache (64 entries, keyed by language and text, nothing on disk); after an ElevenLabs failure it answers 503 for 30 s; the text is never logged.
+- Fallback: on 503 or any error the browser uses `speechSynthesis` with a voice of the UI language (and skips `/api/voice` for 30 s).

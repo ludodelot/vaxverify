@@ -12,7 +12,7 @@ APP_PORT="${APP_PORT:-8791}"
 JAVA_PORT="${JAVA_PORT:-8080}"
 # reading: gemma4:26b-a4b, one page per call (measured on B1-B5: 93 % vaccine, 93 % date, 90 % batch)
 READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:26b-a4b}"
-ASK_MODEL="${STEP1_MODEL:-gemma4:12b}"
+ASK_MODEL="${STEP1_MODEL:-gemma4:26b-a4b}"
 # chromadb needs Python <= 3.13; prefer a 3.12 venv if one exists
 for c in "${BOOKLET_PY:-}" "$HOME/Dev/booklet-venv/bin/python" ".venv/bin/python"; do
   [ -n "$c" ] && [ -x "$c" ] && PY="$c" && break
@@ -62,6 +62,13 @@ BOOKLET_JAVA_URL="http://127.0.0.1:$JAVA_PORT/api/booklet" STEP1_MODEL="$ASK_MOD
   "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$APP_PORT" &
 PIDS+=($!)
 for _ in $(seq 1 40); do curl -s -o /dev/null -m 1 "http://127.0.0.1:$APP_PORT/api/health" && break; perl -e 'select(undef,undef,undef,0.5)'; done
+
+# Fill the answer cache with typical jury questions in the background (never blocks the start)
+if [ "${WARM_CACHE:-1}" = "1" ]; then
+  "$PY" tools/warm_cache.py --base "http://127.0.0.1:$APP_PORT" >/tmp/booklet-warm.log 2>&1 &
+  PIDS+=($!)
+  say "Warming the answer cache in the background (log: /tmp/booklet-warm.log)"
+fi
 
 say "Health:"
 curl -s "http://127.0.0.1:$APP_PORT/api/health"; echo

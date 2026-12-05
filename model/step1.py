@@ -40,11 +40,14 @@ def _rag():
     return rag
 
 
-MODEL = os.environ.get("STEP1_MODEL", "gemma4:12b")
+MODEL = os.environ.get("STEP1_MODEL", "gemma4:26b-a4b")  # measured: ~2x faster than 12b, no dropped quotes
 # Guards against a model that never stops (seen once: >13 min on one question). The longest real
 # answer so far was ~1000 tokens; the counter target is 30 s and the maximum 1 minute.
 MAX_ANSWER_TOKENS = int(os.environ.get("STEP1_MAX_TOKENS", "1500"))
 TIMEOUT_S = float(os.environ.get("STEP1_TIMEOUT", "90"))
+# Context window sent to Ollama. gemma4 reserves 262144 tokens by default (slow to allocate);
+# the longest prompt is ~10k tokens, so 16384 is enough. 0 = leave it to Ollama.
+NUM_CTX = int(os.environ.get("STEP1_NUM_CTX", "16384"))
 client = ollama.Client(timeout=TIMEOUT_S)
 # bge-m3 vectors are normalised; Chroma's default distance is squared L2 = 2 - 2*cosine.
 # 1.0 ~ cosine 0.5. Passages further away are treated as "not relevant". Tune on test questions.
@@ -422,6 +425,13 @@ CRITIC_SCHEMA = {
 }
 
 
+def _options() -> dict:
+    opts = {"temperature": 0, "num_predict": MAX_ANSWER_TOKENS}
+    if NUM_CTX:
+        opts["num_ctx"] = NUM_CTX
+    return opts
+
+
 def critic_review(messages: list[dict], answer_json: str, lang: str, result: dict,
                   points: list[dict]) -> dict:
     """Second pass by the same local model, continuing the answer's conversation: does each
@@ -439,7 +449,7 @@ def critic_review(messages: list[dict], answer_json: str, lang: str, result: dic
         format=CRITIC_SCHEMA,
         think=False,
         keep_alive="30m",
-        options={"temperature": 0, "num_predict": MAX_ANSWER_TOKENS},
+        options=_options(),
     )
     return json.loads(response.message.content)
 
@@ -587,7 +597,7 @@ def ask(question: str, canton: str | None = None) -> dict:
             think=False,
             keep_alive="30m",
             # temperature 0: same question -> same answer (needed for identical DE/FR)
-            options={"temperature": 0, "num_predict": MAX_ANSWER_TOKENS},
+            options=_options(),
         )
         if response.done_reason == "length":
             raise ValueError(f"answer longer than {MAX_ANSWER_TOKENS} tokens (model did not stop)")

@@ -70,3 +70,65 @@ def test_ne_team_decision_line_in_canton_facts():
     assert sum("Team decision (source conflict CC-01)" in t for t in text) == 1
     assert sum("Team decision (source conflict CC-02)" in t for t in text) == 1
     assert sum("Team decision" in t for t in text) == 2
+
+
+# ---- rules first, model as fallback, in-memory cache, deep ----
+@pytest.fixture
+def fresh_cache():
+    main._ask_cache.clear()
+    yield
+    main._ask_cache.clear()
+
+
+def counting_step1(monkeypatch, result=None):
+    calls = []
+
+    def ask(q, c):
+        calls.append(q)
+        return result or {"short_answer": "Ja (Modell)", "points": [], "sources": {1: {"title": "t"}}, "canton": c}
+    fake_step1(monkeypatch, ask)
+    return calls
+
+
+def test_rules_answer_comes_first_without_calling_the_model(monkeypatch, fresh_cache):
+    calls = counting_step1(monkeypatch)
+    for q in (Q_DE, Q_FR):
+        body = TestClient(main.app).post("/api/ask", json={"question": q}).json()
+        assert body["mode"] == "rules" and body["points"] and body["seconds"] < 1
+    assert calls == []
+
+
+def test_falls_back_to_model_then_cache(monkeypatch, fresh_cache):
+    calls = counting_step1(monkeypatch)
+    c = TestClient(main.app)
+    q = "Welche Nebenwirkungen hat die Gürtelrose-Impfung?"
+    first = c.post("/api/ask", json={"question": q}).json()
+    assert first["mode"] == "llm" and first["sources"] == {"1": {"title": "t"}}
+    again = c.post("/api/ask", json={"question": "  welche nebenwirkungen hat die gürtelrose-impfung  "}).json()
+    assert again["mode"] == "cache" and again["short_answer"] == "Ja (Modell)" and calls == [q]
+    other_canton = c.post("/api/ask", json={"question": q, "canton": "ZH"}).json()
+    assert other_canton["mode"] == "llm" and len(calls) == 2  # canton is part of the key
+
+
+def test_deep_skips_rules_body_and_query(monkeypatch, fresh_cache):
+    calls = counting_step1(monkeypatch)
+    c = TestClient(main.app)
+    a = c.post("/api/ask", json={"question": Q_DE, "deep": True}).json()
+    b = c.post("/api/ask?deep=true", json={"question": Q_DE}).json()
+    assert a["mode"] == "llm" and b["mode"] == "cache" and len(calls) == 1
+    assert c.post("/api/ask", json={"question": Q_DE}).json()["mode"] == "rules"  # normal ask is still instant
+
+
+def test_failures_are_not_cached(monkeypatch, fresh_cache):
+    calls = counting_step1(monkeypatch, {"short_answer": "x", "points": [], "sources": {}, "warning": "model failed: Timeout"})
+    c = TestClient(main.app)
+    q = "Wie lange schützt die Gürtelrose-Impfung?"
+    c.post("/api/ask", json={"question": q})
+    assert c.post("/api/ask", json={"question": q}).json()["mode"] == "llm" and len(calls) == 2
+
+
+def test_cache_is_bounded(monkeypatch, fresh_cache):
+    counting_step1(monkeypatch)
+    for i in range(main.ASK_CACHE_SIZE + 10):
+        main._cache_put(("q%d" % i, "", "German"), {"short_answer": "x"})
+    assert len(main._ask_cache) == main.ASK_CACHE_SIZE and ("q0", "", "German") not in main._ask_cache
