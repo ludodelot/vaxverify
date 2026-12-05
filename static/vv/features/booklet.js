@@ -26,7 +26,7 @@
         const response = await fetch("/api/health", { signal: probe.signal, cache: "no-store" });
         if (response.ok) {
           const health = await response.json();
-          ready = Boolean(health.java?.up) || (!health.mock && health.model_installed);
+          ready = Boolean(health.java?.up);
         }
       }
     } catch {
@@ -173,7 +173,7 @@
       const health = await fetch("/api/health", { signal }).then((response) =>
         response.json(),
       );
-      if (!health.java?.up && (health.mock || !health.model_installed))
+      if (!health.java?.up)
         throw new Error("scannerUnavailable");
       const entries = S.entries.filter((entry) => entry._manual && entry.bookletPage == null);
       const originals = S.original;

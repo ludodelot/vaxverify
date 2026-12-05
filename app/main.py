@@ -40,6 +40,7 @@ from .vaccines import match_vaccine
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8"))
 MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
 JAVA_URL = os.environ.get("BOOKLET_JAVA_URL", "http://127.0.0.1:8080/api/booklet")
 
 class WorkspaceStaticFiles(StaticFiles):
@@ -91,16 +92,14 @@ def legacy_index():
 
 @app.get("/api/health")
 def health():
-    info = {"model": X.MODEL, "mock": MOCK, "ollama": False, "model_installed": False}
+    """The booklet is read only by the Java service; Ollama here is needed for the assistant search."""
+    info = {"mock": MOCK, "ollama": False}
+    tags = []
     try:
-        tags = httpx.get(f"{X.OLLAMA_HOST}/api/tags", timeout=2).json()
+        tags = [m.get("name", "") for m in httpx.get(f"{OLLAMA_HOST}/api/tags", timeout=2).json().get("models", [])]
         info["ollama"] = True
-        info["model_installed"] = any(m["name"] == X.MODEL or m["name"].startswith(X.MODEL + ":")
-                                      for m in tags.get("models", []))
-        info["_tags"] = [m.get("name", "") for m in tags.get("models", [])]
     except Exception:
         pass
-    tags = info.pop("_tags", [])
     info["java"] = _java_health()
     info["rag"] = {"ready": (ROOT / "model" / "chroma_db").is_dir()
                    and any(n == "bge-m3" or n.startswith("bge-m3:") for n in tags)}
@@ -130,6 +129,7 @@ def match(q: str = "", section: str | None = None):
 
 @app.post("/api/extract")
 async def extract(file: UploadFile = File(...), mock: bool = False):
+    """One photo (legacy UI at /legacy). Read by the Java service, like /api/booklet."""
     raw = await file.read()  # stays in memory
     t0 = time.time()
     try:
@@ -142,13 +142,10 @@ async def extract(file: UploadFile = File(...), mock: bool = False):
             res = {"model": "demo (pre-recorded answer)", "entries": X.postprocess(data),
                    "unreadable_notes": data.get("unreadable_notes")}
         else:
-            res = X.extract(raw)
-    except X.PrivacyError as e:
-        raise HTTPException(400, str(e))
-    except httpx.HTTPError as e:
-        raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
-    except json.JSONDecodeError:
-        raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
+            res = await _read_with_java([(file.filename or "", raw, file.content_type or "image/jpeg")])
+            if isinstance(res, JSONResponse):
+                return res
+            res = {k: res[k] for k in ("model", "entries", "unreadable_notes")}
     finally:
         del raw
     res["seconds"] = round(time.time() - t0, 1)
@@ -319,10 +316,43 @@ def _dedupe(entries: list[dict]) -> list[dict]:
     return out
 
 
+async def _read_with_java(blobs: list[tuple[str, bytes, str]], promptText: str | None = None):
+    """Send each page to the Java reader (one photo per call: gemma4 reads only the first of several).
+
+    Returns the merged result, or a JSONResponse with the Java error. Java down -> 503: there is no
+    second reader, the pharmacist can still enter the rows by hand."""
+    data = {"promptText": promptText} if promptText else None
+    entries, notes, models = [], [], []
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=3)) as client:
+            for page, (n, b, ct) in enumerate(blobs, 1):
+                for part, pct in _split_spread(b, ct):
+                    r = await client.post(JAVA_URL, files=[("image", (n or "page.jpg", part, pct))], data=data)
+                    if r.status_code >= 400:
+                        try:
+                            prob = r.json()
+                        except ValueError:
+                            prob = {}
+                        return JSONResponse({"detail": prob.get("detail") or r.text[:300],
+                                             "title": prob.get("title")}, status_code=r.status_code)
+                    one = r.json()
+                    models.append(one.get("model"))
+                    entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
+                    if one.get("unreadable_notes"):
+                        notes.append(one["unreadable_notes"])
+    except (httpx.ConnectError, httpx.ConnectTimeout):
+        raise HTTPException(503, f"Booklet reader (Java service) not reachable at {JAVA_URL}. "
+                                 "Start it (./run-demo.sh) or enter the rows by hand.")
+    except httpx.TimeoutException:
+        raise HTTPException(504, "The booklet reader took too long. Retake the photo or enter rows by hand.")
+    return {"model": models[0] if models else None, "pages": len(blobs), "entries": _dedupe(entries),
+            "unreadable_notes": " ".join(notes) or None, "backend": "java"}
+
+
 @app.post("/api/booklet")
 async def booklet(images: list[UploadFile] = File(..., alias="image"),
                   promptText: str | None = Form(None), mock: bool = False):
-    """Whole booklet (1-4 photos): Java service first, local Python/Ollama as fallback."""
+    """Whole booklet (1-4 photos), read by the Java service (gemma4:12b). No second reader."""
     blobs = [(f.filename or "", await f.read(), f.content_type or "image/jpeg") for f in images]  # memory only
     t0 = time.time()
     try:
@@ -339,50 +369,9 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
             res = {"model": "demo (pre-recorded answer)", "pages": len(blobs), "entries": entries,
                    "unreadable_notes": " ".join(notes) or None, "backend": "demo"}
         else:
-            res = None
-            try:
-                # one photo per call: gemma4 reads only the first photo when given several
-                data = {"promptText": promptText} if promptText else None
-                entries, notes, models = [], [], []
-                async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=3)) as client:
-                    for page, (n, b, ct) in enumerate(blobs, 1):
-                        for part, pct in _split_spread(b, ct):
-                            r = await client.post(JAVA_URL, files=[("image", (n or "page.jpg", part, pct))], data=data)
-                            if r.status_code >= 400:
-                                try:
-                                    prob = r.json()
-                                except ValueError:
-                                    prob = {}
-                                return JSONResponse({"detail": prob.get("detail") or r.text[:300],
-                                                     "title": prob.get("title")}, status_code=r.status_code)
-                            one = r.json()
-                            models.append(one.get("model"))
-                            entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
-                            if one.get("unreadable_notes"):
-                                notes.append(one["unreadable_notes"])
-                entries = _dedupe(entries)
-                res = {"model": models[0] if models else None, "pages": len(blobs), "entries": entries,
-                       "unreadable_notes": " ".join(notes) or None, "backend": "java"}
-            except (httpx.ConnectError, httpx.ConnectTimeout):
-                res = None
-            if res is None:
-                entries, notes, model = [], [], X.MODEL
-                for page, (_, raw, ct) in enumerate(blobs, 1):
-                    for part, _ in _split_spread(raw, ct):
-                        one = await asyncio.to_thread(X.extract, part)
-                        model = one.get("model", model)
-                        entries += [{**e, "page": page} for e in one["entries"]]
-                        if one.get("unreadable_notes"):
-                            notes.append(one["unreadable_notes"])
-                entries = _dedupe(entries)
-                res = {"model": model, "pages": len(blobs), "entries": entries,
-                       "unreadable_notes": " ".join(notes) or None, "backend": "python"}
-    except X.PrivacyError as e:
-        raise HTTPException(400, str(e))
-    except httpx.HTTPError as e:
-        raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
-    except json.JSONDecodeError:
-        raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
+            res = await _read_with_java(blobs, promptText)
+            if isinstance(res, JSONResponse):
+                return res
     finally:
         del blobs
     res["seconds"] = round(time.time() - t0, 1)

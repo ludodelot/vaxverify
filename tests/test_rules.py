@@ -166,10 +166,3 @@ def test_hard_sample_flags_illegible_row():
     assert out[3]["date_precision"] == "year"
 
 
-def test_privacy_guard(monkeypatch):
-    from app import extract as X
-    monkeypatch.setattr(X, "OLLAMA_HOST", "https://example.com")
-    try:
-        X._check_local(); assert False
-    except X.PrivacyError:
-        pass

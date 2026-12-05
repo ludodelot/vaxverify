@@ -1,83 +1,17 @@
-"""Read a booklet photo with a LOCAL vision model (Ollama) and return entries.
+"""Shared booklet-entry format: Swiss date parsing and post-processing of a reader's JSON.
 
-Privacy: the image only lives in memory, is sent to Ollama on localhost and
-is never written to disk. Remote/cloud Ollama hosts and '-cloud' models are refused.
+The booklet photos are read only by the Java service (backend/, gemma4:12b via local Ollama);
+app/main.py forwards uploads there. This module has no model of its own: it turns raw rows
+(from the Java service or the demo samples) into the shared entry format and can only LOWER confidence.
 """
 from __future__ import annotations
 
-import base64
-import io
-import json
-import os
 import re
 from datetime import date
-from urllib.parse import urlparse
-
-import httpx
-from PIL import Image, ImageOps
 
 from .vaccines import match_vaccine
 
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
-MODEL = os.environ.get("BOOKLET_MODEL", "qwen3-vl:8b")
-MAX_SIDE = int(os.environ.get("BOOKLET_MAX_SIDE", "1600"))  # smaller = faster, less accurate
 LOW_CONFIDENCE = 0.75
-
-PROMPT = """You are reading ONE photo of a Swiss vaccination booklet (Impfausweis / carnet de vaccination /
-libretto delle vaccinazioni) or an international certificate. Entries are often handwritten, stamped,
-or a small vaccine sticker with product name and batch number (Lot / Ch.-B. / Ch.-Nr.).
-Pages are often organised by disease with a heading (e.g. "Tetanus / Diphtherie", "Grippe", "FSME").
-
-Transcribe EVERY vaccination row you can see, exactly as written. Do not guess or correct:
-- If a field is unreadable, use null and give it low confidence.
-- vaccine_text: product or disease name as written (sticker or handwriting).
-- section: the page/column heading the row sits under, if any.
-- date_text: the date exactly as written (e.g. "12.03.19", "3/2021", "2015").
-- dose_text: dose number if written (e.g. "1", "2.", "Booster", "Rappel").
-- batch_text: batch/lot number if written.
-- confidence_*: your confidence 0.0-1.0 that you read that field correctly.
-Return only JSON matching the schema."""
-
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "entries": {"type": "array", "items": {"type": "object", "properties": {
-            "row": {"type": "integer"},
-            "section": {"type": ["string", "null"]},
-            "vaccine_text": {"type": ["string", "null"]},
-            "date_text": {"type": ["string", "null"]},
-            "dose_text": {"type": ["string", "null"]},
-            "batch_text": {"type": ["string", "null"]},
-            "confidence_vaccine": {"type": "number"},
-            "confidence_date": {"type": "number"},
-            "confidence_dose": {"type": "number"},
-            "confidence_batch": {"type": "number"},
-        }, "required": ["vaccine_text", "date_text", "confidence_vaccine", "confidence_date"]}},
-        "unreadable_notes": {"type": ["string", "null"]},
-    },
-    "required": ["entries"],
-}
-
-
-class PrivacyError(RuntimeError):
-    pass
-
-
-def _check_local():
-    host = urlparse(OLLAMA_HOST).hostname or ""
-    if host not in ("127.0.0.1", "localhost", "::1"):
-        raise PrivacyError(f"OLLAMA_HOST_URL must be localhost, got {host!r}: nothing may leave the device.")
-    if "cloud" in MODEL.lower():
-        raise PrivacyError(f"Model {MODEL!r} looks like an Ollama cloud model; use a local one.")
-
-
-def prepare_image(raw: bytes) -> str:
-    """Fix phone rotation, downscale for speed, return base64 JPEG (in memory)."""
-    img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
-    img.thumbnail((MAX_SIDE, MAX_SIDE))
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=90)
-    return base64.b64encode(buf.getvalue()).decode()
 
 
 # ---------- date parsing (Swiss formats) ----------
@@ -149,21 +83,3 @@ def postprocess(model_json: dict, today: date | None = None) -> list[dict]:
             "flags": flags,
         })
     return out
-
-
-def extract(raw_image: bytes, timeout: float = 120.0) -> dict:
-    _check_local()
-    payload = {
-        "model": MODEL,
-        "messages": [{"role": "user", "content": PROMPT, "images": [prepare_image(raw_image)]}],
-        "format": SCHEMA,
-        "stream": False,
-        "options": {"temperature": 0, "num_ctx": 8192},
-        "keep_alive": "30m",
-    }
-    r = httpx.post(f"{OLLAMA_HOST}/api/chat", json=payload, timeout=timeout)
-    r.raise_for_status()
-    content = r.json()["message"]["content"]
-    content = re.sub(r"<think>.*?</think>", "", content, flags=re.S).strip()
-    data = json.loads(content)
-    return {"model": MODEL, "entries": postprocess(data), "unreadable_notes": data.get("unreadable_notes")}

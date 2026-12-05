@@ -25,8 +25,8 @@ async function health() {
   if (!h) { el.textContent = "?"; return; }
   if (h.mock) { el.textContent = T("demo_on"); el.className = "chip warn"; $("#demo").checked = true; }
   else if (!h.ollama) { el.textContent = T("ollama_off"); el.className = "chip bad"; }
-  else if (!h.model_installed) { el.textContent = `${T("model_missing")}: ${h.model}`; el.className = "chip bad"; }
-  else { el.textContent = `${T("model_ok")}: ${h.model}`; el.className = "chip ok"; }
+  else if (!h.java?.up) { el.textContent = `${T("model_missing")}: Java reader`; el.className = "chip bad"; }
+  else { el.textContent = `${T("model_ok")}: Java reader`; el.className = "chip ok"; }
 }
 
 // ---------- step 1 ----------

@@ -40,7 +40,7 @@ def _rag():
     return rag
 
 
-MODEL = os.environ.get("STEP1_MODEL", "gemma4:26b-a4b")  # measured: ~2x faster than 12b, no dropped quotes
+MODEL = os.environ.get("STEP1_MODEL", "gemma4:12b")  # team model, same as the Java reader
 # Guards against a model that never stops (seen once: >13 min on one question). The longest real
 # answer so far was ~1000 tokens; the counter target is 30 s and the maximum 1 minute.
 MAX_ANSWER_TOKENS = int(os.environ.get("STEP1_MAX_TOKENS", "1500"))

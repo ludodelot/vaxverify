@@ -1,9 +1,8 @@
-"""POST /api/booklet: Java proxy with enrichment, Python fallback, error passthrough, demo mode."""
+"""POST /api/booklet and /api/extract: Java-only reader with enrichment, error passthrough, demo mode."""
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import extract as X
 from app import main
 
 SAMPLES = main.ROOT / "samples"
@@ -39,19 +38,25 @@ def test_java_entries_are_enriched(monkeypatch):
     assert e["raw_text"] == "Boostrix"
 
 
-def test_fallback_to_python_when_java_down(monkeypatch):
+def test_java_down_is_503_and_no_other_reader(monkeypatch):
     def handler(req):
         raise httpx.ConnectError("down", request=req)
     fake_java(monkeypatch, handler)
-    seen = []
+    res = TestClient(main.app).post("/api/booklet", files=FILES)
+    assert res.status_code == 503 and "Java" in res.json()["detail"]
+    assert not hasattr(main.X, "extract")  # the Python/Ollama reader is gone
 
-    def fake_extract(raw):
-        seen.append(raw)
-        return {"model": "py", "entries": [dict(JAVA_ENTRY, page=None)], "unreadable_notes": None}
-    monkeypatch.setattr(X, "extract", fake_extract)
-    body = TestClient(main.app).post("/api/booklet", files=FILES).json()
-    assert body["backend"] == "python" and seen == [b"x", b"y"]
-    assert [e["page"] for e in body["entries"]] == [1, 2]
+
+def test_legacy_extract_goes_to_java(monkeypatch):
+    seen = []
+    def handler(req):
+        seen.append(1)
+        return httpx.Response(200, json={"model": "gemma4:12b", "entries": [JAVA_ENTRY], "unreadable_notes": None})
+    fake_java(monkeypatch, handler)
+    res = TestClient(main.app).post("/api/extract", files={"file": ("a.jpg", b"x", "image/jpeg")})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert seen == [1] and body["model"] == "gemma4:12b" and "pertussis" in body["entries"][0]["antigens"]
 
 
 @pytest.mark.parametrize("status", [413, 504])
