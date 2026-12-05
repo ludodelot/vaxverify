@@ -13,6 +13,7 @@
     "number": "Your queue number",
     "next": "Keep this number for the counter. You can clear this screen while you wait.",
     "viewReceipt": "View receipt",
+    "sampleRequest": "Sample request",
     "done": "Done",
     "status": {
       "waiting": "Waiting for staff review",
@@ -163,6 +164,7 @@
     "number": "Ihre Wartenummer",
     "next": "Zeigen Sie diese Nummer am Schalter. Während Sie warten, können Sie den Bildschirm freigeben.",
     "viewReceipt": "Beleg anzeigen",
+    "sampleRequest": "Beispielanfrage",
     "done": "Fertig",
     "status": {
       "waiting": "Warten auf Prüfung",
@@ -313,6 +315,7 @@
     "number": "Votre numéro d’attente",
     "next": "Présentez ce numéro au comptoir. Vous pouvez libérer l’écran pendant l’attente.",
     "viewReceipt": "Voir le reçu",
+    "sampleRequest": "Demande de démonstration",
     "done": "Terminer",
     "status": {
       "waiting": "En attente de vérification",
@@ -463,6 +466,7 @@
     "number": "Il tuo numero di attesa",
     "next": "Mostra questo numero al banco. Puoi liberare lo schermo mentre aspetti.",
     "viewReceipt": "Visualizza ricevuta",
+    "sampleRequest": "Richiesta di esempio",
     "done": "Fine",
     "status": {
       "waiting": "In attesa di verifica",

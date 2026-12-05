@@ -613,5 +613,69 @@
   Object.assign(labels.de, {"demoPhoto": "Ausweisfoto", "demoRead": "Einträge lesen", "demoReview": "Prüfen", "skipAnimation": "Animation überspringen"});
   Object.assign(labels.fr, {"demoPhoto": "Photo du carnet", "demoRead": "Lecture des entrées", "demoReview": "Vérifier", "skipAnimation": "Passer l’animation"});
   Object.assign(labels.it, {"demoPhoto": "Foto del libretto", "demoRead": "Lettura delle voci", "demoReview": "Verifica", "skipAnimation": "Salta animazione"});
+  const queueCopy = {
+    en: {
+      heading: "Clients waiting", bubble: "Clients waiting", bubbleCount: "Clients waiting: {n}", ready: "Ready for collection: {n}",
+      justNow: "Just now", minutesAgo: "{n} min ago", hoursAgo: "{h} h {m} min ago",
+      registered: "Registered", approved: "Approved", collected: "Collected", detailsReady: "Details ready",
+      review: "Review request", markCollected: "Mark collected", viewReceipt: "View receipt", sample: "Sample queue",
+      staffKey: "Staff access key", unlock: "Unlock queue", rejected: "The staff access key was rejected.",
+      denied: "Configure a staff access key to open the queue from another device.",
+      offline: "Queue unavailable. Reconnecting…", connecting: "Connecting to the queue…", empty: "No clients waiting.", history: "Recent requests",
+      request: "Request {n}", detailsToLoad: "Patient details are ready to load.", replaceWarning: "Opening this request replaces the current consultation.",
+      openConsultation: "Open consultation", expired: "The saved details expired. Open the consultation to continue with the vaccine request.",
+      loadError: "The request could not be loaded.", loaded: "Kiosk request loaded.", updateError: "The queue could not be updated.", close: "Close",
+      kiosk: "Kiosk", sampleRequest: "Sample request", status: { waiting: "Waiting for staff review", approved: "Approved for collection", collected: "Collected", declined: "Speak to pharmacy staff" },
+      vaccines: { influenza: "Influenza", covid19: "COVID-19", tbe: "Tick-borne encephalitis", zoster: "Shingles", dt: "Diphtheria and tetanus", pneumococcal: "Pneumococcal", meningococcal: "Meningococcal", rsv: "RSV" },
+      receipt: { title: "Collection receipt", requested: "Requested items", registered: "Registered", approved: "Approved by pharmacy staff", collected: "Collected", number: "Queue number", note: "Collection record only. Payment and administration are handled at the counter.", print: "Print receipt", close: "Close" },
+    },
+    de: {
+      heading: "Wartende Personen", bubble: "Wartende Personen", bubbleCount: "Wartende Personen: {n}", ready: "Zur Abholung bereit: {n}",
+      justNow: "Gerade eben", minutesAgo: "vor {n} Min.", hoursAgo: "vor {h} Std. {m} Min.",
+      registered: "Angemeldet", approved: "Freigegeben", collected: "Abgeholt", detailsReady: "Angaben bereit",
+      review: "Anfrage prüfen", markCollected: "Als abgeholt markieren", viewReceipt: "Beleg ansehen", sample: "Beispielwarteschlange",
+      staffKey: "Zugangsschlüssel des Teams", unlock: "Warteschlange öffnen", rejected: "Der Zugangsschlüssel wurde abgelehnt.",
+      denied: "Richten Sie einen Zugangsschlüssel ein, um die Warteschlange auf einem anderen Gerät zu öffnen.",
+      offline: "Warteschlange nicht verfügbar. Verbindung wird erneut hergestellt…", connecting: "Verbindung zur Warteschlange…", empty: "Keine wartenden Personen.", history: "Letzte Anfragen",
+      request: "Anfrage {n}", detailsToLoad: "Die Patientendaten können geladen werden.", replaceWarning: "Beim Öffnen dieser Anfrage wird die aktuelle Beratung ersetzt.",
+      openConsultation: "Beratung öffnen", expired: "Die gespeicherten Angaben sind abgelaufen. Öffnen Sie die Beratung, um mit der Impfstoffanfrage fortzufahren.",
+      loadError: "Die Anfrage konnte nicht geladen werden.", loaded: "Kioskanfrage geladen.", updateError: "Die Warteschlange konnte nicht aktualisiert werden.", close: "Schliessen",
+      kiosk: "Kiosk", sampleRequest: "Beispielanfrage", status: { waiting: "Wartet auf Prüfung durch das Apothekenteam", approved: "Zur Abholung freigegeben", collected: "Abgeholt", declined: "Bitte wenden Sie sich an das Apothekenteam" },
+      vaccines: { influenza: "Grippe", covid19: "COVID-19", tbe: "FSME", zoster: "Gürtelrose", dt: "Diphtherie und Tetanus", pneumococcal: "Pneumokokken", meningococcal: "Meningokokken", rsv: "RSV" },
+      receipt: { title: "Abholbeleg", requested: "Angefragte Impfungen", registered: "Angemeldet", approved: "Vom Apothekenteam freigegeben", collected: "Abgeholt", number: "Wartenummer", note: "Abholbeleg. Bezahlung und Verabreichung erfolgen am Schalter.", print: "Beleg drucken", close: "Schliessen" },
+    },
+    fr: {
+      heading: "Personnes en attente", bubble: "Personnes en attente", bubbleCount: "Personnes en attente : {n}", ready: "Prêtes à retirer : {n}",
+      justNow: "À l’instant", minutesAgo: "il y a {n} min", hoursAgo: "il y a {h} h {m} min",
+      registered: "Enregistrée", approved: "Autorisée", collected: "Retirée", detailsReady: "Informations disponibles",
+      review: "Examiner la demande", markCollected: "Marquer comme retirée", viewReceipt: "Voir le reçu", sample: "File d’attente de démonstration",
+      staffKey: "Clé d’accès du personnel", unlock: "Ouvrir la file d’attente", rejected: "La clé d’accès du personnel a été refusée.",
+      denied: "Configurez une clé d’accès pour ouvrir la file d’attente depuis un autre appareil.",
+      offline: "File d’attente indisponible. Reconnexion…", connecting: "Connexion à la file d’attente…", empty: "Aucune personne en attente.", history: "Demandes récentes",
+      request: "Demande {n}", detailsToLoad: "Les informations du patient sont prêtes à être chargées.", replaceWarning: "L’ouverture de cette demande remplacera la consultation en cours.",
+      openConsultation: "Ouvrir la consultation", expired: "Les informations enregistrées ont expiré. Ouvrez la consultation pour poursuivre avec la demande de vaccin.",
+      loadError: "Impossible de charger la demande.", loaded: "Demande du kiosque chargée.", updateError: "Impossible de mettre à jour la file d’attente.", close: "Fermer",
+      kiosk: "Borne", sampleRequest: "Demande de démonstration", status: { waiting: "En attente de l’examen par l’équipe de la pharmacie", approved: "Autorisé au retrait", collected: "Retiré", declined: "Veuillez vous adresser à l’équipe de la pharmacie" },
+      vaccines: { influenza: "Grippe", covid19: "COVID-19", tbe: "Encéphalite à tiques", zoster: "Zona", dt: "Diphtérie et tétanos", pneumococcal: "Pneumocoques", meningococcal: "Méningocoques", rsv: "VRS" },
+      receipt: { title: "Reçu de retrait", requested: "Vaccins demandés", registered: "Enregistrée", approved: "Autorisée par l’équipe de la pharmacie", collected: "Retirée", number: "Numéro d’attente", note: "Confirmation du retrait uniquement. Le paiement et l’administration ont lieu au comptoir.", print: "Imprimer le reçu", close: "Fermer" },
+    },
+    it: {
+      heading: "Persone in attesa", bubble: "Persone in attesa", bubbleCount: "Persone in attesa: {n}", ready: "Pronte per il ritiro: {n}",
+      justNow: "Proprio ora", minutesAgo: "{n} min fa", hoursAgo: "{h} h {m} min fa",
+      registered: "Registrata", approved: "Autorizzata", collected: "Ritirata", detailsReady: "Dati disponibili",
+      review: "Esamina la richiesta", markCollected: "Segna come ritirata", viewReceipt: "Visualizza ricevuta", sample: "Coda di esempio",
+      staffKey: "Chiave di accesso del personale", unlock: "Apri la coda", rejected: "La chiave di accesso del personale non è valida.",
+      denied: "Configura una chiave di accesso per aprire la coda da un altro dispositivo.",
+      offline: "Coda non disponibile. Riconnessione…", connecting: "Connessione alla coda…", empty: "Nessuna persona in attesa.", history: "Richieste recenti",
+      request: "Richiesta {n}", detailsToLoad: "I dati del paziente sono pronti per essere caricati.", replaceWarning: "Aprire questa richiesta sostituirà la consulenza in corso.",
+      openConsultation: "Apri la consulenza", expired: "I dati salvati sono scaduti. Apri la consulenza per proseguire con la richiesta del vaccino.",
+      loadError: "Impossibile caricare la richiesta.", loaded: "Richiesta del chiosco caricata.", updateError: "Impossibile aggiornare la coda.", close: "Chiudi",
+      kiosk: "Chiosco", sampleRequest: "Richiesta di esempio", status: { waiting: "In attesa della verifica del personale della farmacia", approved: "Autorizzata per il ritiro", collected: "Ritirata", declined: "Rivolgiti al personale della farmacia" },
+      vaccines: { influenza: "Influenza", covid19: "COVID-19", tbe: "Encefalite da zecche", zoster: "Herpes zoster", dt: "Difterite e tetano", pneumococcal: "Pneumococco", meningococcal: "Meningococco", rsv: "RSV" },
+      receipt: { title: "Ricevuta di ritiro", requested: "Vaccini richiesti", registered: "Registrata", approved: "Autorizzata dal personale della farmacia", collected: "Ritirata", number: "Numero di coda", note: "Solo conferma del ritiro. Il pagamento e la somministrazione avvengono al banco.", print: "Stampa ricevuta", close: "Chiudi" },
+    },
+  };
+  Object.assign(E, { queue: queueCopy.en });
+  for (const lang of ["de", "fr", "it"]) Object.assign(labels[lang], { queue: queueCopy[lang] });
   window.VV_INTAKE_I18N = { en: E, ...labels };
 })();
