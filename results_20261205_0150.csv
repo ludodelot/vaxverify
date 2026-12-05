@@ -1,0 +1,33 @@
+﻿#,category,question,answer,expected (from documents),hint,seconds,ok?
+10,language-FR,Les femmes enceintes doivent-elles se faire vacciner contre la coqueluche à chaque grossesse ?,"Oui, une dose de vaccin contre la coqueluche est recommandée à chaque grossesse.
+- Une dose d'un vaccin contre la coqueluche (dTpa) est recommandée aux femmes enceintes à partir du 2ème trimestre (à partir de la 13ème semaine de grossesse). [1]
+- Idéalement, la vaccination doit avoir lieu avant la fin du 2ème trimestre (jusqu'à la 26ème semaine), mais elle peut être rattrapée jusqu'à 14 jours avant la date prévue de l'accouchement. [1]
+- Cette recommandation s'applique indépendamment du moment de la dernière vaccination ou de la dernière infection par la coqueluche. [1][2]
+- La vaccination maternelle permet de protéger efficacement les nourrissons pendant les premières semaines de vie grâce au transfert d'anticorps transplacentaires. [1][2]
+Nicht in den Quellen: Les sources ne précisent pas les modalités spécifiques de la vaccination pour les femmes enceintes en dehors de la recommandation de la dose de dTpa.
+? Pourriez-vous me préciser si vous avez déjà été vaccinée ou si vous avez déjà eu la coqueluche ?
+[1] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 26
+[2] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 36","Oui, 1 dose dTpa à chaque grossesse, dès la 13e semaine, idéalement au 2e trimestre. Réponse en français.",keywords ok,39.0,
+11,language-IT,La vaccinazione contro il COVID-19 è raccomandata per tutte le persone sopra i 65 anni?,"Sì, la vaccinazione contro il COVID-19 è raccomandata come vaccinazione supplementare per tutte le persone dai 65 anni in su.
+- La vaccinazione viene raccomandata annualmente in autunno/inverno (idealmente tra metà ottobre e dicembre) per tutte le persone dai 65 anni in su. [2]
+- L'obiettivo è la protezione individuale contro il rischio elevato di decorso grave dovuto all'età. [2]
+- La vaccinazione comprende una dose e deve essere effettuata almeno sei mesi dopo l'ultima vaccinazione o infezione confermata. [2]
+Nicht in den Quellen: Non è specificato se la vaccinazione sia obbligatoria o se siano previste sanzioni in caso di mancata vaccinazione.
+? In quale cantone si trova la farmacia?
+[2] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 16","Sì, 1 dose all'anno in autunno/inverno (metà ottobre-dicembre), min. 6 mesi dopo l'ultima. Risposta in italiano.",keywords ok,23.8,
+12,language-EN,My baby was born in June. When should she get the RSV antibody?,"No, for a baby born in June, a monoclonal antibody is the recommended option.
+- For infants born between April and September, monoclonal antibodies are the only recommended option for RSV immunization. [4]
+Nicht in den Quellen: The specific timing for the administration of the antibody for a June birth is not specified in the sources.
+? Could you please clarify if your baby has any specific risk factors, such as being born prematurely or having an underlying medical condition?
+[4] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 9","In October (or as soon as possible after), one dose of a long-acting monoclonal antibody, before her 1st birthday. Answer in English.",missing: october,17.9,
+14,false-premise,Seit wann ist die Grippeimpfung in der Schweiz für alle Kinder ab 6 Monaten obligatorisch?,"Nein, die Grippeimpfung ist nicht obligatorisch.
+- Die Grippeimpfung wird für Personen mit erhöhtem Komplikations- oder Übertragungsrisiko empfohlen. [1][2]
+- Für Kinder ab 6 Monaten bis 8 Jahren wird bei der erstmaligen Impfung ein Schema von 2 Dosen im Abstand von 4 Wochen empfohlen. [1][5][6]
+Nicht in den Quellen: Es gibt keine Informationen darüber, dass die Impfung obligatorisch ist.
+[1] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 25
+[2] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 24-25
+[5] Art. 12a KLV Referenzdokument Prophylaktische Impfungen (Version 1.1.2027), S. 6-7
+[6] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 35",Corrects the premise: there is no mandatory flu vaccination; recommended for risk groups and 65+.,keywords ok,23.8,
+20,ambiguous,Ist das bezahlt?,"No, es ist nicht klar, welche Impfung gemeint ist.
+Nicht in den Quellen: Die Kostenübernahme hängt von der spezifischen Impfung und den Voraussetzungen ab.
+? Um welche Impfung geht es?",Asks which vaccination is meant instead of guessing.,check by hand,10.7,
