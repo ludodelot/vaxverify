@@ -135,9 +135,14 @@ def test_unanswered_facts_never_give_go():
 
 
 def test_canton_layer():
+    assert "Q3" not in T.CONFIG["open_questions"]
+    assert "Q11" not in T.CONFIG["open_questions"]
     assert run(p=facts(canton="AG"))["pneumococcal"]["reason"] == "not_listed"
-    ne = run(p=facts(canton="NE"))["pneumococcal"]
-    assert ne["outcome"] == "GO" and ne["layers"]["canton"]["reason"] == "pharmasuisse_followed"
+    ne = run(p=facts(canton="NE"))
+    for vaccine in ("pneumococcal", "meningococcal"):
+        assert ne[vaccine]["layers"]["canton"]["reason"] == "pharmasuisse_followed"
+        assert "Team decision to follow it" in ne[vaccine]["layers"]["canton"]["note"]
+    assert ne["pneumococcal"]["outcome"] == "GO"
     assert run(p=facts("1962-01-01", "NE"))["zoster"]["reason"] == "below_cantonal_age"
     assert run(p=facts(canton="VD"))["zoster"]["reason"] == "follow_up_only"
     assert run([dose("2026-01-01", V.ZOSTER_RZV)], facts(canton="VD"))["zoster"]["layers"]["canton"]["outcome"] != "DOCTOR"

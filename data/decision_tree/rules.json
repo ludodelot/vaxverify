@@ -141,7 +141,7 @@
         {"else": "not_indicated"}
       ],
       "okp_2027": {"pharmacy": ["65+ once", "18-64 non-immune risk"], "extra_dose_65": "only if prior PCV13/15 given 2023-01-01..2025-12-31 (SC-06)", "never": ["PPV23"], "src": "D02 4.8 p.10-11"},
-      "open_question": ["Q3 NE conflict", "Q9 GR follow-up only", "Q11 kidney stage 3 vs 4"]
+      "open_question": ["Q9 GR follow-up only"]
     },
     "meningococcal": {
       "steps": [
@@ -168,9 +168,12 @@
     }
   },
 
+  "team_decisions": {
+    "NE_pneumococcal_meningococcal": "Follow the pharmaSuisse overview dated 11.11.2026 (Allowed), per the mentor decision in issue #23, despite the 05.09.2023 cantonal order not listing these vaccines.",
+    "pneumococcal_kidney_stage": "Q11 ruling 05.12.2026: CKD stage 3 is covered with pharmacist confirmation; stage 4+ is recommended and covered."
+  },
   "open_questions": {
     "Q2": "Insurance answers: 2026 law or 2027 rules (default 2027 + banner)",
-    "Q3": "NE pneumo/meningo: arrêté 2023 no vs pharmaSuisse 11.11.2026 yes",
     "Q4": "NE shingles 'over 65': >=65 or >65",
     "Q5": "Tetanus after wound without doctor's order (Kommentar) vs 'nach ärztlicher Anordnung' (KLV)",
     "Q6": "Season start 1 Sep (rule sheet) vs 1 Aug (code)",
@@ -178,7 +181,6 @@
     "Q8": "No booklet + flu/COVID: patient's word enough?",
     "Q9": "GR follow-up only for single-dose vaccines",
     "Q10": "TBE dose 3 interval per product; overdue booster 1 dose",
-    "Q11": "Pneumo kidney: RULED 05.12.2026: ask stage/GFR; stage 3 (GFR<60) covered (D02 p.11), pharmacist confirms; stage 4+ (GFR<30) recommended and covered",
     "Q12": "RSV Table 3 risk judged at the counter?",
     "Q13": "Does a prescription lift cantonal exclusions outside AR/ZH?",
     "Q14": "Allergy/fever rules not in rule sheet",
