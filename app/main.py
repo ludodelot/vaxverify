@@ -32,6 +32,7 @@ from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
 from . import extract as X
 from . import rules as R
 from . import tree as T
+from .analytics import router as analytics_router
 from .kiosk import purge_expired
 from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
@@ -139,6 +140,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Booklet reader (offline)", lifespan=lifespan)
 app.add_middleware(UploadBodyLimitMiddleware)
 app.include_router(kiosk_router)
+app.include_router(analytics_router)
 app.include_router(kiosk_audio_router)
 app.include_router(update_router)
 app.include_router(voice_router)

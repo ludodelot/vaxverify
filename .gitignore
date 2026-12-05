@@ -17,6 +17,7 @@ __pycache__/
 # RAG: source PDFs and generated files (rebuild with model/prepare.py,
 # model/matrix_to_chunks.py and model/rag.py build)
 model/data/
+data/analytics.csv
 model/*.jsonl
 model/chunks_preview.md
 model/chroma_db/

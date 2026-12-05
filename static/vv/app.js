@@ -116,6 +116,7 @@ function demoResult(r) {
 }
 function computeResults() {
   S.assessmentDirty = false;
+  S.analyticsPending = !S.demoFlow;
   S.results = { at: Date.now(), items: SC.results.map(demoResult), age: ageOn(S.person.birth, S.person.ref), canton: S.person.canton, ref: S.person.ref };
   const order = { booster_due: 0, catch_up: 0, info_missing: 1, up_to_date: 2, not_indicated: 3 };
   S.results.items.sort((a, b) => order[a.status] - order[b.status]);

@@ -449,6 +449,10 @@
     if (!secure()) {
       for (const r of out.results) if (r.color !== "red") { r.color = "amber"; r.reasons = ["no_secure"]; }
     }
+    fetch("/api/analytics", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ canton: out.canton, mode: "kiosk", results: out.results.map((r) => ({
+        vaccine: r.vaccine, outcome: r.color, reason: r.reasons[0] || "",
+      })) }), cache: "no-store" }).catch(() => {});
     showResult(out);
   }
   function showResult(out) {

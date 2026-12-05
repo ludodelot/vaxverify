@@ -54,6 +54,7 @@
   };
   let live = "";
   let operations;
+  let completedChecks;
   let loadingOperations = false;
   let chartKey = "";
   let doseMonth = currentMonth;
@@ -243,6 +244,22 @@
     }
   }
 
+  async function refreshCompletedChecks() {
+    const body = document.getElementById("analytics-checks-body");
+    if (!body) return;
+    if (view.demo) { body.innerHTML = '<p class="analytics-empty">Sample data is not saved.</p>'; return; }
+    try {
+      completedChecks = await (await fetch("/api/analytics", { cache: "no-store" })).json();
+      if (V().S.view !== "analytics") return;
+      const byVaccine = Object.entries(completedChecks.by_vaccine || {}).sort((a, b) => b[1] - a[1]);
+      body.innerHTML = completedChecks.total
+        ? `<p><strong>${show(completedChecks.total)}</strong> vaccine results recorded</p><ul class="vaccine-mix">${byVaccine.map(([v, n]) => `<li><div><span>${e(label(v))}</span><strong>${show(n)}</strong></div><meter min="0" max="${byVaccine[0][1]}" value="${n}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>`
+        : '<p class="analytics-empty">No completed checks recorded yet.</p>';
+    } catch {
+      if (V().S.view === "analytics") body.innerHTML = '<p class="analytics-empty">Completed check totals unavailable.</p>';
+    }
+  }
+
   function stockTable(data) {
     const nextMonths = [view.month, priorMonth(view.month, -1), priorMonth(view.month, -2)];
     const rows = X.VACCINES.map((vaccine) => ({
@@ -327,6 +344,7 @@
         <div class="analytics-section-head"><h2>Kiosk activity</h2><div>${view.demo ? '<span class="queue-sample">Sample data</span>' : '<span class="analytics-source">Last 12 hours</span> <button class="btn" type="button" data-refresh-operations>Refresh</button>'}</div></div>
         <div id="analytics-operations-body">${operationsHtml(view.demo ? sampleOperations : operations)}</div>
       </section>
+      <section class="card analytics-card"><h2>Completed checks</h2><div id="analytics-checks-body"><p class="analytics-empty">Loading completed check totals…</p></div></section>
       <section class="card analytics-card demand-card" id="demand-planning"><h2>Demand planning</h2>
         <div class="analytics-filters"><label>Planning month<input class="input" type="month" data-dashboard="month" value="${e(view.month)}"></label>
           <label>Vaccine<select class="input" data-dashboard="planVaccine">${vaccineOptions(view.planVaccine)}</select></label></div>
@@ -369,6 +387,7 @@
       });
     }
     void refreshOperations();
+    void refreshCompletedChecks();
   };
 
   const profileLabels = {

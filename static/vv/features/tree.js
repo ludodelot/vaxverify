@@ -140,7 +140,7 @@ const current = () => { const body = request(); return body && answer?.key === J
 async function assess() {
   const body = request(); if (!body) return;
   const key = JSON.stringify(body);
-  if (wanted === key || (answer?.key === key && !answer.error)) return apply();
+  if (wanted === key || (answer?.key === key && !answer.error)) { recordIfPending(answer.data); return apply(); }
   wanted = key;
   try {
     const response = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: key, cache: "no-store" });
@@ -148,6 +148,7 @@ async function assess() {
     const data = await response.json();
     if (wanted !== key) return;
     answer = { key, data };
+    recordIfPending(data);
   } catch {
     if (wanted !== key) return;
     answer = { key, error: true };
@@ -155,6 +156,16 @@ async function assess() {
   wanted = null;
   apply();
   window.VV.render();
+}
+
+function recordIfPending(data) {
+  const S = window.VV.S;
+  if (!S.analyticsPending || S.demoFlow || !data?.results?.length) return;
+  S.analyticsPending = false;
+  fetch("/api/analytics", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ canton: data.canton, mode: "counter", results: data.results.map((r) => ({
+      vaccine: r.vaccine, outcome: r.outcome, reason: (r.reason || "").toLowerCase(),
+    })) }), cache: "no-store" }).catch(() => {});
 }
 
 const STATUS = { due_now: "booster_due", catch_up: "catch_up", due_soon: "up_to_date", up_to_date: "up_to_date", not_indicated: "not_indicated", not_now: "not_indicated", info_missing: "info_missing", refer: "info_missing" };
