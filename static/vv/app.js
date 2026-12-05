@@ -34,7 +34,7 @@ const ic = (n, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href=
 const S = {
   lang: "en", view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false,
   entries: [], original: {}, sel: -1, filter: "all", coords: "sim", regionsOn: true, listMode: false,
-  person: { birth: "", canton: PHARMACY_CANTON, ref: REF_TODAY }, facts: {}, results: null, resSel: null,
+  person: { birth: "", canton: PHARMACY_CANTON, ref: REF_TODAY }, kioskBirthYear: null, facts: {}, results: null, resSel: null,
   svcOff: false, notes: null, model: null, seconds: null, readT0: 0, readTimer: null, holdReading: false,
   vt: { s: 1, x: 0, y: 0, rot: 0 },
   chat: [{ role: "bot", kind: "hello" }], asOpen: false,
@@ -421,8 +421,9 @@ function renderFacts() {
         <div class="card">
           <h2>${ic("person", "ic ic-s")} ${esc(T("facts_title"))}</h2>
           <div class="person">
-            <div class="field"><label for="p-birth">${esc(T("birth"))}</label><input type="text" inputmode="numeric" class="input data" id="p-birth" data-p="birth" value="${esc(S.person.birth ? fmtDate(S.person.birth, "day") : "")}" placeholder="${esc(T("birth_ph"))}" required aria-describedby="p-age">
-              <span class="hint" id="p-age">${age != null ? esc(T("age", { age })) : ""}</span></div>
+            <div class="field"><label for="p-birth">${esc(T("birth"))}</label><input type="text" inputmode="numeric" class="input data" id="p-birth" data-p="birth" value="${esc(S.person.birth ? fmtDate(S.person.birth, "day") : "")}" placeholder="${esc(T("birth_ph"))}" required aria-describedby="p-age${S.kioskBirthYear ? " p-kiosk-birth-year" : ""}">
+              <span class="hint" id="p-age">${age != null ? esc(T("age", { age })) : ""}</span>
+              ${S.kioskBirthYear ? `<div class="inline-note warn kiosk-birth-year" id="p-kiosk-birth-year" role="note">${esc(T("kiosk_birth_year_only", { year: S.kioskBirthYear }))}</div>` : ""}</div>
             <div class="field pharmacy-context-field"><label for="p-canton">${esc(T("canton"))}</label><select class="input" id="p-canton" data-p="canton"><option value="">–</option>${CANTONS.map((c) => `<option value="${c}" ${S.person.canton === c ? "selected" : ""}>${c} · ${esc(CANTON_NAMES[c])}</option>`).join("")}</select>
               ${S.person.canton ? `<div class="canton-card">${cantonBadge(S.person.canton, true)}</div>` : ""}</div>
             <div class="field"><label for="p-ref">${esc(T("ref_date"))}</label><input type="date" class="input data" id="p-ref" data-p="ref" value="${esc(S.person.ref)}"></div>
@@ -710,7 +711,7 @@ function resetAll() {
   S.scannerConnection = "";
   S.pages.forEach(p => { if (p.url?.startsWith("blob:")) URL.revokeObjectURL(p.url); });
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
-  S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
+  S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; S.kioskBirthYear = null; SC.facts.forEach((f) => (S.facts[f.key] = null));
   S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null, wound: null }; S.pages = []; S.page = 0; S.whatIf = null;
   S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false; $("#as-input").value = ""; X().resetQuestion?.(); X().stopQueueDemo?.();
   S.kioskReference = null; S.prescription = null; S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.treeFacts = {}; X().tree?.reset(); S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
@@ -745,7 +746,7 @@ function addEntry() {
   S.entries.push(e); S.original[row] = clone(e); S.filter = "all"; select(S.entries.length - 1, { zoom: false }); renderChrome();
   $(`#f-vac-${row}`)?.focus();
 }
-function fillSample() { S.person.birth = SC.sample.birth_date; S.person.canton = S.pharmacyCanton; Object.keys(S.safety).forEach((k) => (S.safety[k] = false)); }
+function fillSample() { S.person.birth = SC.sample.birth_date; S.kioskBirthYear = null; S.person.canton = S.pharmacyCanton; Object.keys(S.safety).forEach((k) => (S.safety[k] = false)); }
 
 document.addEventListener("click", (ev) => {
   const mc = ev.target.closest("[data-picker] [data-c]");
@@ -817,7 +818,7 @@ document.addEventListener("change", (ev) => {
   }
   if (t.dataset.p) {
     let val = t.value;
-    if (t.dataset.p === "birth") { const p = parseDateInput(val); val = p.ok && p.prec === "day" ? p.iso : ""; t.setAttribute("aria-invalid", String(!!t.value && !val)); if (t.value && !val) return; }
+    if (t.dataset.p === "birth") { const p = parseDateInput(val); val = p.ok && p.prec === "day" ? p.iso : ""; t.setAttribute("aria-invalid", String(!!t.value && !val)); if (t.value && !val) return; if (val) S.kioskBirthYear = null; }
     S.person[t.dataset.p] = val; renderFacts(); $(`#p-${t.dataset.p}`)?.focus(); return;
   }
   if (t.dataset.safety) { S.safety[t.dataset.safety] = JSON.parse(t.value); return; }

@@ -283,6 +283,7 @@
       S.requestedVaccines = [...ticket.vaccines];
       S.kioskReference = { number: ticket.number, kiosk: ticket.kiosk };
       S.person.birth = details?.birth || "";
+      S.kioskBirthYear = details?.birth_year ?? null;
       S.prescription = details?.answers?.prescription ?? null;
       for (const [key, value] of Object.entries(details?.answers || {})) {
         for (const group of [S.safety, S.extraSafety, S.facts]) {

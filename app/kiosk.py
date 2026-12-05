@@ -13,7 +13,7 @@ from uuid import UUID
 import os
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from . import kiosk_check
@@ -58,7 +58,14 @@ class Registration(BaseModel):
 class Intake(BaseModel):
     model_config = ConfigDict(extra="forbid")
     birth: date | None = None
+    birth_year: int | None = Field(default=None, ge=1900, le=2100)
     answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def one_birth_value(self) -> "Intake":
+        if self.birth is not None and self.birth_year is not None:
+            raise ValueError("Provide either a full birth date or a birth year")
+        return self
 
     @field_validator("birth")
     @classmethod
@@ -99,7 +106,7 @@ class Ticket:
     def staff(self) -> dict:
         return {
             **self.public(),
-            "has_details": bool(self.intake and (self.intake.birth or any(
+            "has_details": bool(self.intake and (self.intake.birth or self.intake.birth_year or any(
                 answer is not None for answer in self.intake.answers.values()
             ))),
         }
