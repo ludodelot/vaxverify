@@ -3,18 +3,23 @@ package com.predictor.app.service;
 import java.time.DateTimeException;
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.time.Month;
+import java.time.format.TextStyle;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Dates as written in Swiss booklets -> ISO date + precision. Same rules as parse_date in app/extract.py:
  * "12.03.19" -> 2019-03-12 (day), "3/2021" -> 2021-03-01 (month), "2015" -> 2015-01-01 (year).
  * Month/year-only dates get the EARLIEST possible day (a booster then shows as due sooner, never later).
- * Stamped month names in DE/FR/IT/EN ("02. JUNI 1996", "03. FEB. 1997", "08. LUG. 2010") are first
+ * Month names in DE/FR/IT/RM/EN ("02. JUNI 1996", "03. FEB. 1997", "08. LUG. 2010", "7.Mai76") are first
  * rewritten to digits ("02.06.1996"); an abbreviation must be a >= 3-letter prefix of ONE month.
  * Anything else, impossible dates (31.02.) and future dates -> unreadable (null), never a guess.
  */
@@ -28,20 +33,40 @@ public final class SwissDateParser {
     private static final Pattern MONTH = Pattern.compile("(\\d{1,2})[./-](\\d{4}|\\d{2})");
     private static final Pattern YEAR = Pattern.compile("(19|20)\\d{2}");
 
-    /** Index = month - 1. Accents folded, lowercase. Same table as MONTH_NAMES in app/extract.py. */
-    private static final List<List<String>> MONTH_NAMES = List.of(
-            List.of("januar", "janvier", "gennaio", "january", "janv"),
-            List.of("februar", "fevrier", "febbraio", "february", "fevr"),
-            List.of("marz", "maerz", "mars", "marzo", "march"),
-            List.of("april", "avril", "aprile"),
-            List.of("mai", "maggio", "may"),
-            List.of("juni", "juin", "giugno", "june"),
-            List.of("juli", "juillet", "luglio", "july"),
-            List.of("august", "aout", "agosto"),
-            List.of("september", "septembre", "settembre", "sept"),
-            List.of("oktober", "octobre", "ottobre", "october"),
-            List.of("november", "novembre"),
-            List.of("dezember", "decembre", "dicembre", "december"));
+    /** Languages whose month names a booklet may use: the four Swiss national languages + English. */
+    private static final List<Locale> LOCALES = Stream.of("de-CH", "fr-CH", "it-CH", "rm-CH", "en")
+            .map(Locale::forLanguageTag).toList();
+
+    /**
+     * Index = month - 1. Built from the JDK's locale data (CLDR), not typed in: full and short names,
+     * written and stand-alone forms, accents folded, lowercase, dots removed ("févr." -> "fevr").
+     * German umlauts are also kept as "ae/oe/ue" ("März" -> "marz" and "maerz"); a Romansh article
+     * ("da schaner", "d’avrigl") is dropped.
+     */
+    private static final List<Set<String>> MONTH_NAMES = buildMonthNames();
+
+    static List<Set<String>> buildMonthNames() {
+        List<Set<String>> months = new ArrayList<>();
+        for (Month month : Month.values()) {
+            Set<String> names = new LinkedHashSet<>();
+            for (Locale locale : LOCALES)
+                for (TextStyle style : List.of(TextStyle.FULL_STANDALONE, TextStyle.FULL, TextStyle.SHORT_STANDALONE, TextStyle.SHORT)) {
+                    String[] words = month.getDisplayName(style, locale).toLowerCase(locale).split("[\\s'’]+");
+                    String word = words[words.length - 1];
+                    for (String v : List.of(word, word.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue"))) {
+                        String f = fold(v);
+                        if (f.length() >= 3 && f.chars().allMatch(c -> c >= 'a' && c <= 'z')) names.add(f);
+                    }
+                }
+            months.add(Set.copyOf(names));
+        }
+        return List.copyOf(months);
+    }
+
+    private static String fold(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFKD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[. ]", "");
+    }
 
     private static final Pattern NAMED = Pattern.compile(
             "(?:(\\d{1,2})\\s*[./-]?\\s*)?(\\p{L}+)\\.?\\s*[./-]?\\s*(\\d{4}|\\d{2})");
@@ -51,8 +76,7 @@ public final class SwissDateParser {
 
     /** Month word -> 1..12, or 0 when unknown or ambiguous ("Jui"). */
     static int monthNumber(String word) {
-        String w = Normalizer.normalize(word, Normalizer.Form.NFKD).replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT).replaceAll("[. ]", "");
+        String w = fold(word);
         if (w.length() < 3 || !w.chars().allMatch(Character::isLetter)) return 0;
         Set<Integer> hits = new HashSet<>();
         for (int i = 0; i < MONTH_NAMES.size(); i++)

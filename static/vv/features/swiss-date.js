@@ -1,24 +1,38 @@
 // Booklet dates typed or corrected on the Review screen -> ISO date + precision.
 // Same rules as parse_date in app/extract.py and SwissDateParser.java:
 //   "12.03.19" -> day, "3/2021" or "07.98" -> month (first day), "2015" -> year (1 January).
-// Stamped month names in DE/FR/IT/EN are rewritten to digits first: "02. JUNI 1996" -> "02.06.1996",
+// Month names in DE/FR/IT/RM/EN are rewritten to digits first: "02. JUNI 1996" -> "02.06.1996",
 // "03. FEB. 1997" -> "03.02.1997", "08. LUG. 2010" -> "08.07.2010", "Juli 98" -> "07.98".
 // An abbreviation must be a >= 3-letter prefix of ONE month ("Jui" = juin or juillet stays unreadable).
 // Impossible dates (31.02.) and dates after `today` are rejected, never guessed.
 (() => {
   const VVX = (window.VVX = window.VVX || {});
-  // index = month - 1; accents folded, lowercase (same table as MONTH_NAMES in app/extract.py)
-  const MONTH_NAMES = [
-    ["januar", "janvier", "gennaio", "january", "janv"], ["februar", "fevrier", "febbraio", "february", "fevr"],
-    ["marz", "maerz", "mars", "marzo", "march"], ["april", "avril", "aprile"], ["mai", "maggio", "may"],
-    ["juni", "juin", "giugno", "june"], ["juli", "juillet", "luglio", "july"], ["august", "aout", "agosto"],
-    ["september", "septembre", "settembre", "sept"], ["oktober", "octobre", "ottobre", "october"],
-    ["november", "novembre"], ["dezember", "decembre", "dicembre", "december"],
-  ];
+  // Languages whose month names a booklet may use: the four Swiss national languages + English.
+  const LOCALES = ["de-CH", "fr-CH", "it-CH", "rm-CH", "en"];
+  const fold = (w) => w.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[. ]/g, "");
+  // index = month - 1. Built from the browser's locale data (Intl / CLDR), not typed in: long and short
+  // names, accents folded, dots removed ("févr." -> "fevr"); German umlauts also as "ae/oe/ue"
+  // ("März" -> "marz" and "maerz"); a Romansh article ("da schaner") is dropped.
+  const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => {
+    const names = new Set();
+    const day = new Date(Date.UTC(2000, i, 15));
+    for (const locale of LOCALES) {
+      for (const month of ["long", "short"]) {
+        let text;
+        try { text = new Intl.DateTimeFormat(locale, { month, timeZone: "UTC" }).format(day); } catch { continue; }
+        const word = text.toLowerCase().split(/[\s'’]+/).pop();
+        for (const v of [word, word.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")]) {
+          const f = fold(v);
+          if (f.length >= 3 && /^[a-z]+$/.test(f)) names.add(f);
+        }
+      }
+    }
+    return [...names];
+  });
   const p2 = (n) => String(n).padStart(2, "0");
 
   VVX.monthNumber = (word) => {
-    const w = (word || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[. ]/g, "");
+    const w = fold(word || "");
     if (w.length < 3 || !/^[a-z]+$/.test(w)) return 0;
     const hits = new Set();
     MONTH_NAMES.forEach((names, i) => { if (names.some((n) => n.startsWith(w))) hits.add(i + 1); });
