@@ -330,3 +330,10 @@ textarea { font: inherit; }
 .vac-combo-list .vc-label mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
 .vac-combo-list .vc-ags { font-size: 12px; color: var(--br-color-ink-2); }
 .vac-combo-list .vc-empty { padding: 8px 10px; font-size: 13px; color: var(--br-color-ink-2); }
+
+/* Assessment card / receipt: insurance verdict (intake.js) and answered tree facts (tree.js) */
+.home-vaccine > .home-insurance { display: flex; align-items: center; gap: 6px; color: inherit; font-weight: 600; }
+.request-insurance, .ticket-insurance { margin: 4px 0 0; }
+.tree-answered { margin-top: 8px; }
+.tree-answered > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.tree-questions.is-answered { padding-top: 4px; padding-bottom: 4px; }

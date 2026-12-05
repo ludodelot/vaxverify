@@ -509,8 +509,10 @@
     const cantonBlock =
       !!S.person.canton &&
       ["not_allowed", "conflict_refer"].includes(L.canton.k);
-    const medicalKnown =
-      S.demoFlow && !S.assessmentDirty && !["info_missing"].includes(L.med);
+    // the engine's medical layer when it answered; the demo table otherwise
+    const medicalKnown = L.tree
+      ? L.tree.layers.medical.status !== "info_missing"
+      : S.demoFlow && !S.assessmentDirty && !["info_missing"].includes(L.med);
     const kind =
       safetyBlock || cantonBlock
         ? "refer"
@@ -524,7 +526,9 @@
           : ["none", "ok"].includes(L.verdict)
             ? "notNeeded"
             : "candidate";
-    // With an answer from /api/decision, its outcome decides.
+    // With an answer from /api/decision, its outcome decides. CONFIRM is not missing patient data:
+    // every question is answered and one check is left for the pharmacist (e.g. canton TI, where only
+    // pharmaSuisse confirms the permission). Only ASK (or no answer yet) means "Needs information".
     const outcome = L.tree?.outcome;
     const treeKind = !outcome
       ? "missing"
@@ -534,11 +538,15 @@
           ? "notNeeded"
           : outcome === "GO" && contextKnown
             ? "candidate"
-            : "missing";
+            : outcome === "CONFIRM" && contextKnown
+              ? "toConfirm"
+              : "missing";
+    const finalKind = X.tree ? treeKind : kind;
     return {
       v,
-      kind: X.tree ? treeKind : kind,
+      kind: finalKind,
       L,
+      insurance: X.tree?.coverText?.(L) || null,
       checks: [
         { label: t("confirmAge"), ok: !!S.person.birth && !!S.person.canton },
         { label: t("history"), ok: historyKnown },
@@ -550,17 +558,20 @@
         { label: t("context"), ok: contextKnown },
         { label: V.T("l_medical"), ok: medicalKnown },
       ],
-      next: t(
-        (X.tree ? treeKind : kind) === "refer"
-          ? "referNext"
-          : (X.tree ? treeKind : kind) === "missing"
-            ? "missingNext"
-            : "candidateNext",
-      ),
+      next:
+        finalKind === "toConfirm"
+          ? t("toConfirmNext").replace("{check}", X.tree.why(L.tree.reason))
+          : t(
+              finalKind === "refer"
+                ? "referNext"
+                : finalKind === "missing"
+                  ? "missingNext"
+                  : "candidateNext",
+            ),
     };
   };
   const checkHtml = (r) =>
-    `<article class="request-card"><h3>${esc(window.VV.TT("v", r.v))}</h3><p class="request-next"><strong>${esc(t(r.kind))}</strong></p><ul class="requirement-list">${r.checks.map((c) => `<li>${icon(c.ok ? "state-confirmed" : "state-unknown")}<span>${esc(c.label)}: ${esc(t(c.ok ? "confirmed" : "missing"))}</span></li>`).join("")}</ul><p class="request-next">${esc(r.next)}</p></article>`;
+    `<article class="request-card"><h3>${esc(window.VV.TT("v", r.v))}</h3><p class="request-next"><strong>${esc(t(r.kind))}</strong></p>${r.insurance ? `<p class="request-insurance">${esc(t("insurance"))}: <strong>${esc(r.insurance)}</strong></p>` : ""}<ul class="requirement-list">${r.checks.map((c) => `<li>${icon(c.ok ? "state-confirmed" : "state-unknown")}<span>${esc(c.label)}: ${esc(t(c.ok ? "confirmed" : "missing"))}</span></li>`).join("")}</ul><p class="request-next">${esc(r.next)}</p></article>`;
   function homeResult() {
     const S = state();
     if (!S.results || !S.requestedVaccines.length || S.assessmentDirty)
@@ -568,7 +579,7 @@
     return `<section class="home-result" aria-labelledby="home-result-title"><h2 id="home-result-title" tabindex="-1">${esc(t("homeResult"))}</h2><div class="home-result-vaccines">${S.requestedVaccines
       .map((v) => {
         const r = X.requestCheck(v);
-        return `<article class="home-vaccine is-${r.kind}"><div><h3>${esc(window.VV.TT("v", v))}</h3><p>${icon(r.kind === "candidate" || r.kind === "notNeeded" ? "state-confirmed" : r.kind === "refer" ? "warning" : "state-unknown")}<strong>${esc(t(r.kind === "candidate" ? "homeEligible" : r.kind))}</strong></p></div><span>${esc(r.kind === "candidate" ? t("homeConfirm") : r.L.tree ? X.tree.next(r.L) : r.next)}</span></article>`;
+        return `<article class="home-vaccine is-${r.kind}"><div><h3>${esc(window.VV.TT("v", v))}</h3><p>${icon(r.kind === "candidate" || r.kind === "notNeeded" ? "state-confirmed" : r.kind === "toConfirm" ? "state-pending" : r.kind === "refer" ? "warning" : "state-unknown")}<strong>${esc(t(r.kind === "candidate" ? "homeEligible" : r.kind))}</strong></p></div><span>${esc(r.kind === "candidate" ? t("homeConfirm") : r.kind === "toConfirm" ? r.next : r.L.tree ? X.tree.next(r.L) : r.next)}</span>${r.insurance ? `<span class="home-insurance">${icon("coverage")}${esc(t("insurance"))}: ${esc(r.insurance)}</span>` : ""}</article>`;
       })
       .join(
         "",
@@ -637,7 +648,7 @@
         );
         // Dates come from /api/decision, only for a settled outcome.
         const date =
-          ["candidate", "notNeeded"].includes(result.kind)
+          ["candidate", "toConfirm", "notNeeded"].includes(result.kind)
             ? item?.next_due || null
             : null;
         return { ...result, date };
@@ -710,6 +721,7 @@
             ? `${V.fmtDate(r.date, "day")}, ${dateLabel(r)}`
             : dateLabel(r),
           t(r.kind),
+          ...(r.insurance ? [`${t("insurance")}: ${r.insurance}`] : []),
           ...r.checks.map(
             (c) => `• ${c.label}: ${t(c.ok ? "confirmed" : "missing")}`,
           ),
@@ -722,6 +734,7 @@
       t("privacy"),
     ].join("\n");
   }
+  X.receiptText = receiptText; // the downloadable receipt (also read by tests)
   const PATIENT_GUIDE =
     "https://www.bag.admin.ch/en/vaccinations-and-prevention";
   X.patientGuideUrl = PATIENT_GUIDE;
@@ -787,7 +800,7 @@
     ${S.requestedVaccines
       .map((v) => {
         const r = X.requestCheck(v);
-        return `<section class="ticket-vaccine"><div class="ticket-vaccine-heading">${X.agGlyph(v, "ic ic-l")}<h3>${esc(V.TT("v", v))}</h3></div><p class="ticket-verdict">${esc(t(r.kind))}</p><div class="ticket-checks">${r.checks.map((c) => `<span class="ticket-check ${c.ok ? "is-reviewed" : ""}">${icon(c.ok ? "state-confirmed" : "state-unknown")}<span>${esc(c.label)}<small>${esc(c.ok ? copy.ready : copy.pending)}</small></span></span>`).join("")}</div></section>`;
+        return `<section class="ticket-vaccine"><div class="ticket-vaccine-heading">${X.agGlyph(v, "ic ic-l")}<h3>${esc(V.TT("v", v))}</h3></div><p class="ticket-verdict">${esc(t(r.kind))}</p>${r.insurance ? `<p class="ticket-insurance">${esc(t("insurance"))}: <strong>${esc(r.insurance)}</strong></p>` : ""}<div class="ticket-checks">${r.checks.map((c) => `<span class="ticket-check ${c.ok ? "is-reviewed" : ""}">${icon(c.ok ? "state-confirmed" : "state-unknown")}<span>${esc(c.label)}<small>${esc(c.ok ? copy.ready : copy.pending)}</small></span></span>`).join("")}</div></section>`;
       })
       .join("")}
     ${S.patientNotes ? `<section class="ticket-notes"><h3>${esc(t("notes"))}</h3><p>${esc(S.patientNotes)}</p></section>` : ""}

@@ -47,6 +47,9 @@
     refer: "Pharmacist / medical review needed",
     candidate: "Discuss with pharmacist",
     notNeeded: "No action indicated",
+    toConfirm: "Eligible after one pharmacist check",
+    toConfirmNext: "All patient answers are in. One check is left for the pharmacist: {check}.",
+    insurance: "Insurance (OKP)",
     candidateNext:
       "Review the cited guidance, confirm product-specific requirements and consent before making a decision.",
     missingNext:
@@ -203,6 +206,9 @@
     refer: "Fachliche oder ärztliche Abklärung nötig",
     candidate: "Mit Fachperson besprechen",
     notNeeded: "Keine Massnahme angezeigt",
+    toConfirm: "Impffähig nach einer Prüfung durch die Apotheke",
+    toConfirmNext: "Alle Angaben der Person liegen vor. Die Apotheke prüft noch: {check}.",
+    insurance: "Versicherung (OKP)",
     candidateNext:
       "Quellen, produktspezifische Voraussetzungen und Einwilligung vor einer Entscheidung prüfen.",
     missingNext:
@@ -266,6 +272,9 @@
     refer: "Vérification pharmaceutique ou médicale nécessaire",
     candidate: "À discuter avec le pharmacien",
     notNeeded: "Aucune mesure indiquée",
+    toConfirm: "Éligible après une vérification en pharmacie",
+    toConfirmNext: "Toutes les réponses de la personne sont là. Il reste une vérification pour la pharmacie : {check}.",
+    insurance: "Assurance (AOS)",
     candidateNext:
       "Vérifier les sources, les conditions propres au produit et le consentement avant toute décision.",
     missingNext:
@@ -328,6 +337,9 @@
     refer: "Verifica farmaceutica o medica necessaria",
     candidate: "Da discutere con il farmacista",
     notNeeded: "Nessun intervento indicato",
+    toConfirm: "Idoneo dopo una verifica in farmacia",
+    toConfirmNext: "Tutte le risposte della persona ci sono. Resta una verifica per la farmacia: {check}.",
+    insurance: "Assicurazione (AOMS)",
     candidateNext:
       "Verificare le fonti, i requisiti specifici del prodotto e il consenso prima della decisione.",
     missingNext:

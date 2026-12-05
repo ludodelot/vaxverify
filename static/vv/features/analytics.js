@@ -13,7 +13,8 @@
     "hours",
   ];
   let saved = {
-    profile: { name: defaultName, city: "Zürich" },
+    // no default city: the canton is chosen in settings, an invented "Zürich" contradicted it (TI receipt)
+    profile: { name: defaultName },
     totals: {},
     plans: {},
   };
@@ -23,6 +24,11 @@
       saved = previous;
       if (["START Pharma", "Fictional QA Pharmacy"].includes(saved.profile.name)) {
         saved.profile.name = defaultName;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+      }
+      // the old built-in default city, never typed by anyone (no street or postcode with it)
+      if (saved.profile.city === "Zürich" && !saved.profile.address && !saved.profile.postal) {
+        delete saved.profile.city;
         localStorage.setItem(storageKey, JSON.stringify(saved));
       }
     }
