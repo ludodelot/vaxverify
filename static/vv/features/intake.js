@@ -4,6 +4,7 @@
   const X = window.VVX;
   const messages = window.VV_INTAKE_I18N;
   const t = (k) => messages[window.VV?.S.lang]?.[k] || messages.en[k] || k;
+  const queueT = (k) => messages[window.VV?.S.lang]?.queue?.[k] || messages.en.queue[k] || k;
   let topic = "influenza";
   let demoTimers = [];
   let demoStep = 0;
@@ -415,7 +416,7 @@
         <h1 id="h-photo">${esc(t("title"))}</h1>
         <div class="intake-header-actions">
           <div class="queue-float">
-            <button type="button" id="queue-bubble" class="queue-bubble" aria-expanded="false" aria-controls="pharmacy-queue" aria-label="Clients waiting" title="Clients waiting">${window.VV.ic("person", "ic")}<span class="queue-bubble-count" data-queue-bubble-count>0</span></button>
+            <button type="button" id="queue-bubble" class="queue-bubble" aria-expanded="false" aria-controls="pharmacy-queue" aria-label="${esc(queueT("bubble"))}" title="${esc(queueT("bubble"))}">${window.VV.ic("person", "ic")}<span class="queue-bubble-count" data-queue-bubble-count>0</span></button>
             <section id="pharmacy-queue" class="queue-panel queue-popover" aria-labelledby="queue-title" hidden></section>
           </div>
           <button class="btn-demo tour-eye" type="button" data-full-tour title="${esc(t("tour55"))}" aria-label="${esc(t("tour55"))}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2"/><path d="M6.8 10.5s1.4-2.2 3.7-2.2 3.7 2.2 3.7 2.2-1.4 2.2-3.7 2.2-3.7-2.2-3.7-2.2Z"/><circle cx="10.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/></svg></button>
@@ -427,7 +428,7 @@
       <div class="intake-grid${S.photo ? " has-photo" : ""}">
         <form class="intake-panel" id="intake-form">
           <h2>${esc(t("patient"))}</h2>
-          ${S.kioskReference ? `<p class="intake-queue-reference">Kiosk ${esc(S.kioskReference.kiosk)}, ${esc(S.kioskReference.number)}</p>` : ""}
+          ${S.kioskReference ? `<p class="intake-queue-reference">${esc(queueT("kiosk"))} ${esc(S.kioskReference.kiosk)}, ${esc(S.kioskReference.number)}</p>` : ""}
           ${contextFields("start")}
           ${homeQuestions()}
           ${prescriptionPanel(true)}

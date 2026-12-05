@@ -233,6 +233,28 @@ const WORDS = {
   fr: { labels: ["Afficher le calcul", "Dose dans le carnet", "Aucune dose dans le carnet", "Date de référence", "Âge", "Règle", "Prochaine dose", "Motif", "Résultat", "Temps depuis la dernière dose", "Couverture d'assurance", "Aucun intervalle calculable sans dose confirmée", "Non calculé", "Canton"], cover: { okp: "Pris en charge par l’AOS (sans franchise, quote-part de 10 %)", self_pay: "À la charge du patient", doctor_order: "Prescription médicale requise", none: "Aucune dose facturable", unknown: "Inconnu" }, canton: { allowed: "Autorisé", follow_up: "Doses de suivi uniquement", not_allowed: "Non autorisé", conflict_refer: "Orientation requise : sources divergentes", unknown: "Inconnu" } },
   it: { labels: ["Mostra il calcolo", "Dose nel libretto", "Nessuna dose nel libretto", "Data di riferimento", "Età", "Regola", "Prossima dose", "Motivo", "Risultato", "Tempo dall'ultima dose", "Copertura assicurativa", "Nessun intervallo calcolabile senza una dose confermata", "Non calcolato", "Cantone"], cover: { okp: "Coperto dall’AOMS (senza franchigia, aliquota del 10 %)", self_pay: "A carico del paziente", doctor_order: "Richiesta prescrizione medica", none: "Nessuna dose fatturabile", unknown: "Sconosciuto" }, canton: { allowed: "Consentito", follow_up: "Solo dosi successive", not_allowed: "Non consentito", conflict_refer: "Invio: fonti in conflitto", unknown: "Sconosciuto" } },
 };
+const DATE_RANGE = {
+  en: "range based on an imprecise date",
+  de: "Spanne aufgrund eines ungenauen Datums",
+  fr: "fourchette fondée sur une date imprécise",
+  it: "intervallo basato su una data imprecisa",
+};
+function possibleDoseDates(dose) {
+  const [year, month] = dose.date.split("-").map(Number);
+  if (dose.precision === "year") return [`${year}-01-01`, `${year}-12-31`];
+  if (dose.precision === "month") {
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const prefix = `${year}-${String(month).padStart(2, "0")}`;
+    return [`${prefix}-01`, `${prefix}-${lastDay}`];
+  }
+  return [dose.date, dose.date];
+}
+function elapsedMonthsRange(dose, ref) {
+  const [earliest, latest] = possibleDoseDates(dose);
+  const fromLatest = window.VVX.calcMonthsBetween?.(latest, ref);
+  const fromEarliest = window.VVX.calcMonthsBetween?.(earliest, ref);
+  return fromLatest == null || fromEarliest == null ? null : [Math.min(fromLatest, fromEarliest), Math.max(fromLatest, fromEarliest)];
+}
 const PATIENT = {
   CONFIRM: { de: "Die Apotheke prüft das", fr: "La pharmacie va vérifier", it: "La farmacia verificherà", en: "The pharmacist will check" },
   ASK: { de: "Noch einige Fragen", fr: "Encore quelques questions", it: "Ancora alcune domande", en: "A few questions first" },
@@ -257,7 +279,7 @@ VVX.tree = {
     const next = r.layers.medical.next_due;
     const doses = r.doses_found || [];
     const last = doses[doses.length - 1];
-    const elapsed = last?.date ? window.VVX.calcMonthsBetween?.(last.date, S.person.ref) : null;
+    const elapsedRange = last?.date ? elapsedMonthsRange(last, S.person.ref) : null;
     const ruleRows = VVX.tree.rules(L.v).map((x) => {
       const link = window.VVX.srcLink?.(x.doc, x.page) || "";
       return row(labels[5], `<span class="data">${esc(x.id)}</span>${link}`, true);
@@ -266,12 +288,16 @@ VVX.tree = {
     const coverText = w.cover[cover] || w.cover.unknown;
     const cantonCode = S.person.canton || S.pharmacyCanton || "–";
     const cantonText = w.canton[L.canton?.k] || w.canton.unknown;
+    const monthUnit = S.lang === "en" ? "months" : S.lang === "de" ? "Monate" : S.lang === "fr" ? "mois" : "mesi";
+    const elapsedText = !elapsedRange ? labels[11] : elapsedRange[0] === elapsedRange[1]
+      ? `${elapsedRange[0]} ${monthUnit}`
+      : `${elapsedRange[0]}–${elapsedRange[1]} ${monthUnit} (${DATE_RANGE[S.lang] || DATE_RANGE.en})`;
     return `<details class="cx"><summary class="btn">${ic("calculation", "ic ic-s")}${esc(labels[0])}</summary><ol class="cx-steps">
       ${doses.length ? doses.map((d) => row(labels[1], `${fmtDate(d.date, d.precision)}, ${d.name || ""}`)).join("") : row(labels[1], labels[2])}
       ${row(labels[3], fmtDate(S.person.ref, "day"))}
       ${row(labels[4], String(ageOn(S.person.birth, S.person.ref)))}
       ${ruleRows || row(labels[5], labels[12])}
-      ${row(labels[9], elapsed == null ? labels[11] : `${elapsed} ${S.lang === "en" ? "months" : S.lang === "de" ? "Monate" : S.lang === "fr" ? "mois" : "mesi"}`)}
+      ${row(labels[9], elapsedText)}
       ${next ? row(labels[6], fmtDate(next, "day")) : ""}
       ${row(labels[13], `${cantonCode}, ${cantonText}`)}
       ${row(labels[10], coverText)}
