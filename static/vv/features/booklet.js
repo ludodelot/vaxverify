@@ -1,6 +1,7 @@
 // All photo inputs share the same page list and object URL lifecycle.
 (() => {
   const X = window.VVX;
+  const MAX_BOOKLET_PAGES = 4;
   let pendingScan;
   let pendingUpload = 0;
   let scannerProbe;
@@ -126,11 +127,21 @@
   async function addPhotos(files, replace = false) {
     const { S, render } = app();
     if (!files.length || S.phase === "reading") return;
+    const existingPages = S.pages.filter((page) => !page.demo).length;
+    const replacesExisting = replace && S.pages[S.page] && !S.pages[S.page].demo;
+    const capacity = Math.max(0, MAX_BOOKLET_PAGES - existingPages + Number(Boolean(replacesExisting)));
+    const selected = Array.from(files).slice(0, capacity);
+    const truncated = selected.length < files.length;
+    if (!selected.length) {
+      S.photoMessage = "maxBookletPages";
+      render();
+      return;
+    }
     const upload = ++pendingUpload;
     const supported = /\.(jpe?g|png|webp)$/i;
     const pages = [];
     let rejected = false;
-    for (let file of files) {
+    for (let file of selected) {
       if (isHeic(file) && file.size > 0 && file.size <= 25 * 1024 * 1024) {
         file = (await heicToJpeg(file)) || file;
         if (upload !== pendingUpload) return;
@@ -159,7 +170,7 @@
       pages.forEach(dispose);
       return;
     }
-    S.photoMessage = rejected ? "invalidPhoto" : "";
+    S.photoMessage = truncated ? "maxBookletPages" : rejected ? "invalidPhoto" : "";
     S.photoDetail = "";
     if (pages.length) {
       const first = S.pages[0]?.demo ? 0 : replace ? S.page : S.pages.length;

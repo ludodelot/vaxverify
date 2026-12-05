@@ -35,6 +35,7 @@ function fixture(pharmacy) {
     setTimeout,
     clearTimeout,
     Blob,
+    Image: class { async decode() {} },
     URL,
   });
   for (const file of [
@@ -129,6 +130,33 @@ test("a fully reviewed fictional scenario is a demo discussion candidate, never 
   const { check } = fixture();
   assert.equal(check().kind, "candidate");
   assert.ok(check().checks.every((x) => x.ok));
+});
+
+test("adding booklet photos never exceeds the four-page API limit", async () => {
+  const { S, browser, listeners } = fixture();
+  S.phase = "loaded";
+  S.scannerConnection = "offline";
+  S.entries = [];
+  S.original = {};
+  S.pages = [1, 2, 3].map((n) => ({ name: `existing-${n}.jpg`, url: `blob:existing-${n}`, file: {} }));
+  const files = [
+    new File(["page 4"], "page-4.jpg", { type: "image/jpeg" }),
+    new File(["page 5"], "page-5.jpg", { type: "image/jpeg" }),
+  ];
+  const input = {
+    matches: (selector) => selector === "[data-booklet-file]",
+    files,
+    dataset: { bookletFile: "add" },
+    value: "selected",
+  };
+  const uploadHandler = listeners.change.find((listener) => listener.toString().includes("data-booklet-file"));
+  assert.ok(uploadHandler, "booklet upload handler is registered");
+  uploadHandler({ target: input });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(S.pages.length, 4);
+  assert.equal(S.pages.at(-1).name, "page-4.jpg");
+  assert.equal(S.photoMessage, "maxBookletPages");
+  assert.equal(input.value, "");
 });
 test("unknown safety answers for a selected vaccine need information", () => {
   for (const key of ["immuno", "pregnant", "postexp"]) {
