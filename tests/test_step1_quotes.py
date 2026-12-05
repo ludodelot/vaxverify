@@ -157,3 +157,48 @@ def test_vaccine_without_any_point_gets_rule_sheet_fallback():
     assert len(out) == 1 and out[0]["kind"] == "rule"
     assert facts[out[0]["source"] - 1]["rule_id"] == "HZ-01" and "65 Jahren" in out[0]["quote"]
     assert "Herpes zoster" in out[0]["text"]
+
+
+# --- guard: a model that never stops or times out gives a safe "no answer", never half an answer
+
+def _fake_client(behaviour):
+    class R:  # minimal stand-in for an ollama ChatResponse
+        def __init__(self, reason, content):
+            self.done_reason, self.message = reason, type("M", (), {"content": content})()
+
+    class C:
+        def chat(self, **kw):
+            if behaviour == "timeout":
+                raise TimeoutError("read timed out")
+            return R("length", '{"short_answer": "Ja, ab 65 ... ')
+    return C()
+
+
+def test_endless_or_timed_out_answer_becomes_safe_no_answer(monkeypatch):
+    monkeypatch.setattr(step1, "build_sources", lambda q, c: ([], "ZH", ["Influenza"]))
+    for behaviour in ("length", "timeout"):
+        monkeypatch.setattr(step1, "client", _fake_client(behaviour))
+        r = step1.ask("Grippeimpfung im Kanton ZH mit 39 Grad Fieber?")
+        assert r["points"] == [] and r["short_answer"] == step1.MODEL_FAILED["German"]
+        assert r["warning"].startswith("model failed")
+
+
+# --- coverage block owns payment / permission; wrong-vaccine quotes are dropped -------------
+
+def test_quote_about_another_vaccine_drops_the_point():
+    src = [{"title": "Impfplan, S. 24", "text": "Personen mit einer Immunschwäche haben ein erhöhtes Risiko, an Herpes Zoster zu erkranken."}]
+    pt = {"text": "Die Grippeimpfung wird für Personen mit Immunschwäche empfohlen.", "sources": [1], "reasoning": "r",
+          "quotes": [{"source": 1, "quote": "Personen mit einer Immunschwäche haben ein erhöhtes Risiko"}]}
+    assert step1.verify_point(pt, src) is None
+    assert step1.code_checks(pt, src) == "quote is about a different vaccine than the point"
+
+
+def test_payment_and_permission_points_belong_to_the_coverage_block():
+    pay = {"text": "La vaccination contre les pneumocoques n'est pas remboursée.", "quotes": [{"source": 1, "quote": "x"}]}
+    permit = {"text": "Im Kanton ZH dürfen Apotheken impfen.", "quotes": [{"source": 1, "quote": "x"}]}
+    medical = {"text": "Die Grippeimpfung wird ab 65 Jahren empfohlen.", "quotes": [{"source": 1, "quote": "x"}]}
+    src = [{"title": "Impfplan 2026, S. 12", "text": "..."}]
+    assert step1.is_coverage_point(pay, src) and step1.is_coverage_point(permit, src)
+    assert not step1.is_coverage_point(medical, src)
+    canton_row = [{"title": "zh.ch [Cantonal table, row ZH|Influenza]", "text": "..."}]
+    assert step1.is_coverage_point(medical, canton_row)   # only quotes the canton table -> permission

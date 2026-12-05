@@ -66,6 +66,15 @@ def version_of_file(file: str) -> str:
     return ""
 
 
+def rule_by_id(rule_id: str) -> dict | None:
+    """One rule-sheet row (with its verbatim quote and the document's title) or None."""
+    rules, docs = load()
+    for r in rules:
+        if r["id"] == rule_id:
+            return {**r, "doc_title": docs.get(r["doc"], {}).get("title") or r["document"]}
+    return None
+
+
 def headline_rule_id(vaccine: str) -> str | None:
     """The vaccine's main recommendation: its first medical (layer 1) rule in the sheet
     (FLU-01 "everyone 65+", HZ-01 "immunocompetent 65+", ...)."""
@@ -89,7 +98,7 @@ def _other_canton(rule_text: str, canton: str | None) -> bool:
 
 
 def rule_facts(vaccines: list[str], canton: str | None = None, about_pharmacy: bool = False,
-               has_age: bool = False, question: str = "") -> list[dict]:
+               has_age: bool = False, question: str = "", layers: tuple | None = None) -> list[dict]:
     """Rule-sheet quotes relevant to the question, as numbered-source dicts.
 
     - every rule for the vaccines asked about (medical, cantonal, insurance, safety),
@@ -120,6 +129,8 @@ def rule_facts(vaccines: list[str], canton: str | None = None, about_pharmacy: b
                 continue
         else:
             continue
+        if layers and r["layer"] not in layers:
+            continue  # e.g. insurance / canton rows when the code computes those itself
         picked.append(r)
     return [{
         "title": f"{docs.get(r['doc'], {}).get('title') or r['document']}, {r['section']}, "
