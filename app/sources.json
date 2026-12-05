@@ -164,6 +164,78 @@
       "verified_by_human": false,
       "de_is_summary": true,
       "fr_is_summary": true
+    },
+    "men_teen": {
+      "doc": "plan",
+      "page": "DE S. 14 (Kap. 1.4 d)",
+      "quote_de": "Unabhängig davon, ob als Kleinkind bereits geimpft oder nicht, wird die Impfung gegen Meningokokken der Serogruppen A,C,W,Y und seit 2024 die Impfungen gegen Serogruppe B allen Jugendlichen im Alter von 11– 15 Jahren als ergänzende Impfung empfohlen … MCV-ACWY … 1 Impfdosis … 2 Dosen 4CMenB (Minimalintervall 1 Monat).",
+      "quote_fr": "Vaccination complémentaire contre les méningocoques des sérogroupes A, C, W, Y (1 dose MCV-ACWY) et B (2 doses 4CMenB, intervalle minimal 1 mois) recommandée à tous les adolescents de 11 à 15 ans, qu'ils aient été vaccinés ou non dans la petite enfance.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": true
+    },
+    "men_catchup": {
+      "doc": "plan",
+      "page": "DE S. 19 (Meningokokken-Nachholimpfung)",
+      "quote_de": "Nachholimpfungen betreffen deshalb nur die jeweilige Altersgruppe, unabhängig von früher erfolgten Impfungen. … Eine Nachholimpfung der im Alter von 11–15 Jahren empfohlenen Impfungen gegen Meningokokken der Serogruppe B und ACWY wird bis zum 20. Geburtstag empfohlen.",
+      "quote_fr": "Le rattrapage des vaccinations contre les méningocoques B et ACWY recommandées à 11–15 ans est recommandé jusqu'au 20e anniversaire ; il ne concerne que la tranche d'âge respective, indépendamment des vaccinations antérieures.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": true
+    },
+    "men_risk": {
+      "doc": "plan",
+      "page": "DE/FR Kap./chap. 3.1",
+      "quote_de": "Meningokokken-Impfung für Risikogruppen ab 20 Jahren: siehe Impfplan Kapitel 3.1 (Spezifische Risikogruppen-Empfehlungen).",
+      "quote_fr": "Vaccination contre les méningocoques pour les groupes à risque dès 20 ans : voir chapitre 3.1 du plan.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": true
+    },
+    "rsv_adults": {
+      "doc": "rsv_page",
+      "page": "S. 6 / p. 6",
+      "quote_de": "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle. Gemäss aktuellem Wissenstand ist eine Dosis mindestens 3 Jahre wirksam. … 1. Als ergänzende Impfung für alle Personen ab 75 Jahren. 2. Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung. … 3. Als Risikogruppenimpfung für Patientinnen und Patienten im Alter von 18 bis 64 Jahren mit einem sehr hohen Risiko für eine schwere RSV-Erkrankung.",
+      "quote_fr": "Une dose unique d'un vaccin autorisé contre le VRS, de préférence avant ou au début d'une vague de VRS (efficace au moins 3 ans selon les connaissances actuelles) : 1. vaccination complémentaire pour toutes les personnes dès 75 ans ; 2. vaccination des groupes à risque pour les personnes de 65 à 74 ans à risque élevé ; 3. vaccination des groupes à risque pour les patients de 18 à 64 ans à risque très élevé.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": true
+    },
+    "rsv_timing": {
+      "doc": "rsv_page",
+      "page": "S. 7 / p. 7",
+      "quote_de": "Die RSV-Impfung sollte idealerweise zwischen Mitte Oktober und Mitte November verabreicht werden. Sie kann auch früher oder später verabreicht werden, wenn immer möglich jedoch vor Beginn der saisonalen RSV-Epidemie ab Oktober. Die RSV-Impfung kann gleichzeitig mit, vor oder nach einer Grippe- und/oder Covid-19-Impfung erfolgen.",
+      "quote_fr": "La vaccination contre le VRS devrait idéalement être administrée entre mi-octobre et mi-novembre, si possible avant le début de l'épidémie saisonnière ; elle peut être faite en même temps, avant ou après une vaccination contre la grippe et/ou le Covid-19.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": true
+    },
+    "rsv_risk_table": {
+      "doc": "rsv_page",
+      "page": "S. 7, Tabelle 3 / p. 7, tableau 3",
+      "quote_de": "A) PATIENTINNEN UND PATIENTEN MIT FOLGENDEN CHRONISCHEN ERKRANKUNGEN: Alter 18 bis 64 Jahre mit sehr hohem Risiko | Alter 65 bis 74 Jahre mit hohem Risiko (z. B. chronische Herz-Insuffizienz ab NYHA III bzw. ab NYHA II; COPD GOLD 3 bzw. GOLD 2 …)",
+      "quote_fr": "Tableau 3 : liste des maladies chroniques définissant le risque très élevé (18–64 ans) et le risque élevé (65–74 ans), p. ex. insuffisance cardiaque chronique dès NYHA III resp. NYHA II, BPCO GOLD 3 resp. GOLD 2.",
+      "verified_by_human": false,
+      "de_is_summary": true,
+      "fr_is_summary": true
+    },
+    "rsv_okp": {
+      "doc": "rsv_page",
+      "page": "S. 1 / p. 1",
+      "quote_de": "Für RSV-Impfungen für (nicht-schwangere) Erwachsene besteht aktuell keine Kostenübernahme durch die Grundversicherung. Eine allfällige Kostenübernahme ist zurzeit in Prüfung (Stand Herbst 2026).",
+      "quote_fr": "Les vaccinations contre le VRS des adultes (non enceintes) ne sont actuellement pas prises en charge par l'assurance de base ; une prise en charge est en cours d'examen (état automne 2026).",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": true
+    },
+    "rsv_pregnancy": {
+      "doc": "rsv_page",
+      "page": "S. 4 / p. 4",
+      "quote_de": "Die EKIF und das BAG empfehlen die Impfung von Schwangeren ab 18 Jahren mit 1 Einzeldosis des RSV-Impfstoffs Abrysvo®. Abrysvo® soll allen Schwangeren zwischen der 32+0 und 36+0 SSW (Schwangerschaftswoche) angeboten und verabreicht werden, wenn der voraussichtliche Geburtstermin zwischen Anfang Oktober und Ende März liegt …",
+      "quote_fr": "La CFV et l'OFSP recommandent la vaccination des femmes enceintes dès 18 ans avec 1 dose unique d'Abrysvo®, entre 32+0 et 36+0 semaines de grossesse, si le terme prévu se situe entre début octobre et fin mars.",
+      "verified_by_human": false,
+      "de_is_summary": false,
+      "fr_is_summary": true
     }
   },
   "tbe_page": {
@@ -175,5 +247,15 @@
     "url_de": "https://www.bag.admin.ch/de/fruehsommer-meningoenzephalitis-fsme",
     "url_fr": "https://www.bag.admin.ch/fr/meningo-encephalite-a-tiques-fsme",
     "accessed": "2026-12-04"
+  },
+  "rsv_page": {
+    "publisher": "BAG / OFSP + EKIF / CFV",
+    "title_de": "Empfehlungen zur Impfung und Immunisierung gegen das Respiratorische Synzytial-Virus (RSV), Update 2026",
+    "title_fr": "Recommandations pour la vaccination et l'immunisation contre le virus respiratoire syncytial (VRS), mise à jour 2026",
+    "version_de": "BAG-Bulletin 2026, 1, 36-88; veröffentlicht am 29. September 2026",
+    "version_fr": "Bulletin OFSP 2026, 1, 36-88; publié le 29 septembre 2026",
+    "url_de": "https://www.bag.admin.ch/de/bag-bulletin-2026-1-36",
+    "url_fr": "https://www.bag.admin.ch/fr/bag-bulletin-2026-1-36",
+    "accessed": "2026-12-05"
   }
 }

@@ -1,4 +1,5 @@
-"""Explicit, deterministic rules for the 6 core vaccines of the GSK case.
+"""Explicit, deterministic rules for the 8 mandatory vaccines of the GSK case
+(statements/00_README.pdf section 1; GSK presentation slide 12).
 
 No language model is involved here. Every rule:
   * returns one status: up_to_date | booster_due | catch_up | info_missing | not_indicated
@@ -19,7 +20,7 @@ from . import vaccines as V
 UP_TO_DATE, BOOSTER_DUE, CATCH_UP, INFO_MISSING, NOT_INDICATED = (
     "up_to_date", "booster_due", "catch_up", "info_missing", "not_indicated")
 
-CORE = ["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal"]
+CORE = ["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"]
 
 
 @dataclass
@@ -293,8 +294,88 @@ def rule_pneumo(doses, p: Person, ref: date) -> Result:
     return r
 
 
+def rule_meningococcal(doses, p: Person, ref: date) -> Result:
+    """Adults in pharmacy scope (>= 16): ACWY (1 dose) + B (2 doses, >= 1 month apart) are a
+    catch-up until the 20th birthday. Only doses given from age 11 count: the adolescent
+    vaccination is independent of doses given as a small child. From 20: risk groups only."""
+    r = Result("meningococcal", INFO_MISSING, citations=["men_teen", "men_catchup"])
+    ds = _doses(doses, V.MEN); _found(r, ds)
+    age = age_on(p.birth_date, ref)
+    r.step("age", age=age)
+    if age >= 20:
+        if p.chronic_condition is False:
+            r.status = NOT_INDICATED; r.citations = ["men_catchup"]; r.step("men_20_no_risk")
+        else:
+            r.status = INFO_MISSING; r.citations = ["men_catchup", "men_risk"]; r.step("men_20_risk_check")
+            if p.chronic_condition is None: r.follow_up.append("chronic_condition")
+        r.notes.append("men_risk_situations")
+        return r
+    deadline = add_years(p.birth_date, 20)
+    since11 = [d for d in ds if d.date >= add_years(p.birth_date, 11)]
+    acwy = [d for d in since11 if V.MEN_ACWY in d.antigens]
+    menb = [d for d in since11 if V.MEN_B in d.antigens]
+    unknown = [d for d in since11 if V.MEN_ACWY not in d.antigens and V.MEN_B not in d.antigens]
+    r.step("men_catchup_until", deadline=deadline, counted=len(since11), ignored_before_11=len(ds) - len(since11))
+    if unknown:
+        r.status = INFO_MISSING; r.step("men_serogroup_unknown", date=unknown[-1].date); return r
+    todo, due = [], ref
+    r.step("men_acwy", n=len(acwy), needed=1)
+    if not acwy:
+        todo.append("acwy")
+    r.step("men_b", n=len(menb), needed=2)
+    if len(menb) == 0:
+        todo.append("b_dose1")
+    elif len(menb) == 1:
+        todo.append("b_dose2")
+        due = max(ref, add_months(menb[0].date, 1))
+        r.step("men_b_dose2", prev=menb[0].date, due=due)
+    if todo:
+        r.status, r.next_due = CATCH_UP, due
+        r.step("men_todo", todo=todo, deadline=deadline)
+    else:
+        r.status = UP_TO_DATE; r.step("men_complete")
+    return r
+
+
+def rule_rsv(doses, p: Person, ref: date) -> Result:
+    """One single dose (no booster defined yet): all >= 75; 65-74 with high risk and 18-64 with
+    very high risk (BAG Table 3 - the condition list differs per age, so a generic 'chronic
+    condition' never decides alone). Pregnancy is a separate (maternal) recommendation."""
+    r = Result("rsv", INFO_MISSING, citations=["rsv_adults", "rsv_okp"])
+    ds = _doses(doses, V.RSV); _found(r, ds)
+    age = age_on(p.birth_date, ref)
+    r.step("age", age=age)
+    r.notes.append("rsv_no_okp")
+    if p.pregnant:
+        r.notes.append("rsv_pregnancy"); r.citations.append("rsv_pregnancy")
+    if ds:
+        r.status = UP_TO_DATE; r.citations.append("rsv_timing")
+        r.step("rsv_single_dose_done", date=ds[-1].date)
+        r.notes.append("rsv_booster_not_defined")
+        return r
+    # preferably before / at the start of the RSV wave: from mid-October (season Oct-Mar)
+    in_season = ref.month >= 10 or ref.month <= 3
+    best = ref if in_season else date(ref.year, 10, 15)
+    if age >= 75:
+        r.status, r.next_due = CATCH_UP, best; r.citations.append("rsv_timing")
+        r.step("rsv_75_plus", due=best)
+    elif age < 18:
+        r.status = NOT_INDICATED; r.step("rsv_under_18")
+    elif p.chronic_condition is False:
+        r.status = NOT_INDICATED; r.step("rsv_no_risk", group="65_74_high" if age >= 65 else "18_64_very_high")
+    else:
+        r.status = INFO_MISSING; r.citations.append("rsv_risk_table")
+        r.step("rsv_risk_check", group="65_74_high" if age >= 65 else "18_64_very_high")
+        if p.chronic_condition is None:
+            r.follow_up.append("chronic_condition")
+        else:
+            r.notes.append("rsv_check_table3")
+    return r
+
+
 RULES = {"influenza": rule_influenza, "covid19": rule_covid, "tbe": rule_tbe,
-         "zoster": rule_zoster, "dt": rule_dt, "pneumococcal": rule_pneumo}
+         "zoster": rule_zoster, "dt": rule_dt, "pneumococcal": rule_pneumo,
+         "meningococcal": rule_meningococcal, "rsv": rule_rsv}
 
 
 def evaluate(doses: list[Dose], person: Person, ref: date | None = None) -> dict:

@@ -16,6 +16,7 @@ D, T, P, POLIO, HIB, HEPB, HEPA = "diphtheria", "tetanus", "pertussis", "polio",
 MMR, VAR, HPV, FLU, COVID, RSV, TBE, MEN = "mmr", "varicella", "hpv", "influenza", "covid19", "rsv", "tbe", "meningococcal"
 PCV13, PCV15, PCV20, PCV21, PPSV23 = "pcv13", "pcv15", "pcv20", "pcv21", "ppsv23"
 ZOSTER_RZV, ZOSTER_LIVE = "zoster_rzv", "zoster_live"
+MEN_ACWY, MEN_B = "men_acwy", "men_b"  # serogroup detail; MEN alone = serogroup unknown
 
 # name -> antigens. Keys are matched after normalisation (lowercase, no accents,
 # no spaces/punctuation). Alphabetical inside each group: no brand is favoured.
@@ -60,7 +61,10 @@ NAMES: dict[str, list[str]] = {
     "Comirnaty": [COVID], "Spikevax": [COVID], "Nuvaxovid": [COVID], "Covid-19": [COVID], "Covid": [COVID],
     "Abrysvo": [RSV], "Arexvy": [RSV], "mResvia": [RSV], "RSV": [RSV], "VRS": [RSV],
     "Encepur": [TBE], "FSME-Immun": [TBE], "FSME": [TBE], "TBE": [TBE], "Zecken": [TBE],
-    "Bexsero": [MEN], "MenQuadfi": [MEN], "Menveo": [MEN], "Nimenrix": [MEN], "Trumenba": [MEN],
+    "Bexsero": [MEN, MEN_B], "MenQuadfi": [MEN, MEN_ACWY], "Menveo": [MEN, MEN_ACWY],
+    "Nimenrix": [MEN, MEN_ACWY], "Trumenba": [MEN, MEN_B], "MenACWY": [MEN, MEN_ACWY], "MCV-ACWY": [MEN, MEN_ACWY],
+    "MenB": [MEN, MEN_B], "4CMenB": [MEN, MEN_B],
+    "Meningokokken": [MEN], "Meningocoques": [MEN],  # serogroup unknown
     "Pneumokokken": [PCV13],  # generation unknown -> treated as "older/unknown" PCV
     "Pneumocoques": [PCV13],
     "Herpes Zoster": [ZOSTER_RZV], "Gurtelrose": [ZOSTER_RZV], "Zona": [ZOSTER_RZV],
