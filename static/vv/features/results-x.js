@@ -169,19 +169,19 @@ function calcPanel(L, it, ctx) {
 // ---------- what-if ----------
 function whatIfPanel(base) {
   const { S, T, esc, CANTONS, CANTON_NAMES, TT } = window.VV;
-  const w = S.whatIf || {}, alt = window.VVX.VACCINES.map((v) => VVX.demoLayers(v, ctxWhatIf()));
-  const now = window.VVX.VACCINES.map((v) => VVX.demoLayers(v, ctxNow()));
-  const changes = alt.filter((L, n) => L.verdict !== now[n].verdict);
+  const w = S.whatIf || {};
+  const alt = S.whatIf ? VVX.tree.hypothetical(w) : null; // null: not asked, loading or unavailable
+  const changes = (alt || []).filter((L) => base.some((x) => x.v === L.v && x.tree && x.verdict !== L.verdict));
   const c = ctxNow();
   return `<section class="whatif card" aria-labelledby="wi-h">
-    <div class="wi-head"><h2 id="wi-h">${window.VV.ic("recalculate", "ic ic-s")} ${esc(T("whatif"))} <span class="sim-tag">${esc(T("demo"))}</span></h2><p class="muted">${esc(T("whatif_hint"))}</p></div>
+    <div class="wi-head"><h2 id="wi-h">${window.VV.ic("recalculate", "ic ic-s")} ${esc(T("whatif"))}</h2><p class="muted">${esc(T("whatif_hint"))}</p></div>
     <div class="wi-controls">
       <label>${esc(T("wi_canton"))}<select class="input" data-wi="canton">${CANTONS.map((k) => `<option value="${k}" ${(w.canton || c.canton) === k ? "selected" : ""}>${k} · ${esc(CANTON_NAMES[k])}</option>`).join("")}</select></label>
       <label>${esc(T("wi_age"))}<span class="wi-age"><button type="button" class="btn" data-wiage="-5">−5</button><span class="data">${c.age != null ? c.age + (w.ageDelta || 0) : "–"}</span><button type="button" class="btn" data-wiage="5">+5</button></span></label>
       <label class="wi-check"><input type="checkbox" data-wi="immuno" ${(w.immuno ?? c.safety.immuno) ? "checked" : ""}>${esc(T("wi_immuno"))}</label>
       ${S.whatIf ? `<button type="button" class="btn btn-ghost" data-wireset>${esc(T("whatif_reset"))}</button>` : ""}
     </div>
-    <div class="wi-out" aria-live="polite">${S.whatIf ? (changes.length ? `<p><strong>${esc(T("whatif_n", { n: changes.length }))}</strong></p><ul class="wi-list">${changes.map((L) => { const b = base.find((x) => x.v === L.v);
+    <div class="wi-out" aria-live="polite">${S.whatIf ? (!alt ? `<p class="muted">…</p>` : changes.length ? `<p><strong>${esc(T("whatif_n", { n: changes.length }))}</strong></p><ul class="wi-list">${changes.map((L) => { const b = base.find((x) => x.v === L.v);
       return `<li>${VVX.agTag(L.v)} ${stampV(b.verdict)} <span aria-hidden="true">→</span> ${stampV(L.verdict)}</li>`; }).join("")}</ul>` : `<p class="muted">${esc(T("whatif_none"))}</p>`) : ""}
       <p class="same-dec">${window.VV.ic("state-confirmed", "ic ic-s")}${esc(T("same_dec"))}</p></div>
   </section>`;

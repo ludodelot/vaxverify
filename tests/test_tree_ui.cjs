@@ -54,3 +54,13 @@ test("the pharmacist's answer about the record is not overridden", () => {
   window.VVX.tree.assess();
   assert.strictEqual(sent.person.record, "booklet");
 });
+
+test("what-if sends the changed detail to the same engine", () => {
+  let sent;
+  const S = { lang: "en", person: { birth: "1956-02-29", canton: "ZH", ref: "2027-01-04" }, entries: [], safety: {}, facts: {} };
+  const window = { VV: { S, ageOn: () => 70, render() {} }, VVX: { layers: () => ({}), VACCINES: [] } };
+  vm.runInNewContext(js, { window, document: { addEventListener() {} },
+    fetch: (_, o) => { sent = JSON.parse(o.body); return new Promise(() => {}); } });
+  assert.strictEqual(window.VVX.tree.hypothetical({ canton: "NE", ageDelta: 5, immuno: true }), null);
+  assert.deepStrictEqual([sent.person.canton, sent.person.birth_date, sent.person.immunodeficiency], ["NE", "1951-02-28", true]);
+});

@@ -163,7 +163,28 @@ function apply() {
   }
 }
 
-VVX.demoLayers = demoLayers; // what-if and quick question: hypothetical, labelled
+const verdictOf = (r) => r.outcome === "DOCTOR" ? "refer" : r.outcome === "GO" ? (r.action_due ? (r.layers.medical.status === "catch_up" ? "catch" : "due") : "ok") : r.outcome === "NOT_NOW" ? "none" : "missing";
+// what-if: the same request with one detail changed, answered by the same engine
+let hypo = null; // { key, results } — results null while loading or after an error
+function hypothetical(change) {
+  const body = request(); if (!body) return null;
+  if (change.canton) body.person.canton = change.canton;
+  if (change.immuno != null) body.person.immunodeficiency = change.immuno;
+  if (change.ageDelta) {
+    const [y, rest] = [Number(body.person.birth_date.slice(0, 4)), body.person.birth_date.slice(4)];
+    body.person.birth_date = `${y - change.ageDelta}${rest === "-02-29" ? "-02-28" : rest}`;
+  }
+  const key = JSON.stringify(body);
+  if (hypo?.key !== key) {
+    const mine = (hypo = { key, results: null });
+    fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: key, cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.status))))
+      .then((data) => { if (hypo === mine) { mine.results = data.results; window.VV.render(); } })
+      .catch(() => {});
+  }
+  return hypo.results && hypo.results.map((r) => ({ v: r.vaccine, verdict: verdictOf(r) }));
+}
+VVX.demoLayers = demoLayers; // quick question only: canton permission from the team's table
 VVX.layers = (v, ctx) => {
   const base = demoLayers(v, ctx);
   const r = result(v);
@@ -171,7 +192,7 @@ VVX.layers = (v, ctx) => {
   const { gates, medical, canton, insurance } = r.layers;
   const safety = gates.some((g) => g.outcome === "DOCTOR") ? "refer" : gates.some((g) => g.outcome !== "CONFIRM") ? "ask" : "ok";
   const cantonK = ["not_listed", "below_cantonal_age"].includes(canton.reason) ? "not_allowed" : canton.status === "follow_up_only" ? "follow_up" : canton.reason === "sources_disagree" ? "conflict_refer" : "allowed";
-  const verdict = r.outcome === "DOCTOR" ? "refer" : r.outcome === "GO" ? (r.action_due ? (medical.status === "catch_up" ? "catch" : "due") : "ok") : r.outcome === "NOT_NOW" ? "none" : "missing";
+  const verdict = verdictOf(r);
   return { ...base, safety: { k: safety, rules: [] }, med: STATUS[medical.status],
     canton: { ...base.canton, k: cantonK, note: [canton.products ? `${canton.products.join(", ")} ${t("only")}` : null, canton.note].filter(Boolean).join(" · ") || null },
     okp: { ...base.okp, k: { okp: "covered", self_pay: "self", doctor_order: "cond" }[insurance.cover] || "unknown" },
@@ -195,7 +216,7 @@ const PATIENT = {
 };
 
 VVX.tree = {
-  assess, result, all, why,
+  assess, result, all, why, hypothetical,
   rules: (v) => (result(v)?.rules || []).map(ruleOf).filter(Boolean),
   patientStatus: (L, lang) => PATIENT[L.tree?.outcome]?.[lang] || null,
   // outcome and reason in words
@@ -225,7 +246,7 @@ VVX.tree = {
     if (!L) return null;
     return `<p><strong>${esc(TT("v", L.v))}</strong></p><p>${esc(VVX.tree.next(L))}</p><p class="muted">${esc(VVX.tree.rules(L.v).map((x) => x.id).join(", "))}</p>`;
   },
-  reset() { answer = null; wanted = null; },
+  reset() { answer = null; wanted = null; hypo = null; },
   // next-step line for a vaccine
   next(L) {
     if (!L.tree) return t(current()?.error ? "error" : current()?.data?.out_of_scope ? "under16" : wanted ? "loading" : "stale");
