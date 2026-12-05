@@ -69,7 +69,9 @@ LANG_WORDS = {
                "de", "du", "au", "aux", "et", "à", "ans", "remboursé", "rembourse", "vacciner", "patiente",
                "pharmacie", "aujourd", "hui", "zona", "coqueluche", "enceinte", "vaccin", "remboursée"},
     "Italian": {"il", "è", "per", "contro", "sono", "della", "gli", "tutte", "tutti", "vaccinazione",
-                "anni", "quale", "posso", "mio", "che", "di", "raccomandata"},
+                "anni", "quale", "posso", "mio", "che", "di", "raccomandata", "ciao", "oggi",
+                "voglio", "imparare", "come", "stai", "buongiorno", "grazie", "vorrei", "perché",
+                "perche", "puoi", "spiegare", "aiutami", "insegnami"},
     "English": {"the", "is", "my", "when", "should", "she", "he", "what", "get", "can", "does", "do",
                 "which", "how", "vaccine", "born", "old", "years"},
 }
@@ -571,9 +573,13 @@ def is_unclear(question: str, vaccines: list[str]) -> bool:
     return not vaccines and len(words) <= 6 and any(w in REFERRING for w in words)
 
 
-def ask(question: str, canton: str | None = None) -> dict:
+def ask(question: str, canton: str | None = None, lang: str | None = None) -> dict:
     check_local_ollama(MODEL)
-    lang = detect_language(question)
+    # The UI's selected language takes precedence; language detection is only a fallback for
+    # CLI / older callers that do not send a language.
+    language_names = {"de": "German", "fr": "French", "it": "Italian", "en": "English"}
+    lang = language_names.get((lang or "").lower(), lang) if lang else None
+    lang = lang if lang in CLARIFY else detect_language(question)
     if is_unclear(question, cantons.find_vaccines(question)):
         return {"short_answer": CLARIFY[lang], "points": [], "not_in_sources": None, "questions": [],
                 "refer_to_doctor": False, "sources": {}, "canton": canton, "vaccines": [],
