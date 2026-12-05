@@ -135,7 +135,7 @@
     const html = prescriptionPanel(true);
     const panel = form.querySelector(".prescription-info");
     if (panel) panel.outerHTML = html;
-    else if (html) form.querySelector("#select-vaccine-note")?.insertAdjacentHTML("beforebegin", html);
+    else if (html) form.querySelector(".intake-cta")?.insertAdjacentHTML("beforebegin", html);
   }
 
   function prescriptionPanel(editable = false) {
@@ -431,7 +431,6 @@
           ${contextFields("start")}
           ${homeQuestions()}
           ${prescriptionPanel(true)}
-          <p id="select-vaccine-note" class="inline-note" hidden>${esc(t("emptyRequest"))}</p>
           <div class="intake-cta"><button class="btn btn-primary" type="submit" ${locked ? "disabled" : ""}>${esc(t("showAssessment"))}${icon("next-action")}</button></div>
         </form>
         ${bookletPanel()}
@@ -969,14 +968,6 @@
     ev.preventDefault();
     const S = state();
     const V = window.VV;
-    if (!S.requestedVaccines.length) {
-      V.announce(t("emptyRequest"));
-      const error = document.querySelector("#select-vaccine-note");
-      error.hidden = false;
-      document.querySelector("#start-vaccine").focus();
-      return;
-    }
-
     if (S.phase === "reading") return;
     if (S.entries.some((entry) => entry.review === "open")) {
       V.announce(t("bookletNotReviewed"));
@@ -988,6 +979,12 @@
     }
     S.manualIntake = !S.photo && !S.demoFlow;
     V.computeResults();
+    // No vaccine requested: the home card would be empty, so open the full
+    // assessment, which covers every vaccine.
+    if (!S.requestedVaccines.length) {
+      V.setView("results");
+      return;
+    }
     V.render();
     V.announce(t("homeResult"));
     document.querySelector("#home-result-title")?.focus();
