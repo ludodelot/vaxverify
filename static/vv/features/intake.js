@@ -16,6 +16,21 @@
     demoTimers = [];
   }
 
+  function hasPatientConsultationData(S = state()) {
+    return Boolean(
+      S.ownPhoto ||
+        S.entries?.length ||
+        S.requestedVaccines?.length ||
+        S.person?.birth ||
+        S.patientNotes?.trim() ||
+        S.kioskReference ||
+        Object.values(S.safety || {}).some((value) => value != null) ||
+        Object.values(S.extraSafety || {}).some((value) => value != null) ||
+        Object.values(S.treeFacts || {}).some((value) => value != null) ||
+        Object.values(S.facts || {}).some((value) => value != null),
+    );
+  }
+
   function markDemoStep(index) {
     demoStep = index;
     const preview = document.querySelector("[data-demo-stage]");
@@ -87,7 +102,11 @@
   }
   function safetyKeys(vaccine) {
     // dT: tetanus prophylaxis after an injury is allowed (GEN-07), so dT asks about the wound, not post-exposure.
-    return ["immuno", "pregnant", ...(vaccine === "dt" ? ["basic_dt", "wound"] : ["postexp"])];
+    return [
+      "immuno",
+      "pregnant",
+      ...(vaccine === "dt" ? ["basic_dt", "wound"] : ["postexp"]),
+    ];
   }
 
   // Ask about a prescription only when it can change the answer: a safety gate that a doctor's
@@ -973,6 +992,11 @@
     const S = state(),
       V = window.VV;
     if (b.hasAttribute("data-intake-demo")) {
+      if (
+        !S.demoFlow &&
+        hasPatientConsultationData(S) &&
+        !window.confirm(t("replaceWithDemo"))
+      ) return;
       V.resetAll();
       state();
       V.loadSample();

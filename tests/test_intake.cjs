@@ -98,7 +98,7 @@ test("the Facts bulk No button updates visible answers and invalidates assessmen
   S.facts.chronic_condition = true;
   S.results = { items: [] };
   const button = { dataset: { fillNo: "facts" } };
-  const event = { target: { closest: (selector) => selector === '[data-fill-no="facts"]' ? button : null } };
+  const event = { target: { closest: (selector) => selector === "[data-fill-no]" ? button : null } };
   for (const listener of listeners.click) listener(event);
 
   assert.equal(S.facts.chronic_condition, false);

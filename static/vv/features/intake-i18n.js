@@ -3,6 +3,8 @@
   const E = {
     title: "Vaccination consultation",
     demo: "Run demo",
+    replaceWithDemo:
+      "This will replace the current patient consultation with the demo sample. Continue?",
     tour55: "Full product walkthrough · 55 sec",
     patient: "Patient details",
     birth: "Date of birth",
@@ -89,6 +91,8 @@
     de: {
       title: "Impfberatung",
       demo: "Demo starten",
+      replaceWithDemo:
+        "Die aktuelle Patientenberatung wird durch das Demobeispiel ersetzt. Fortfahren?",
       tour55: "Kompletter Produktrundgang · 55 Sek.",
       patient: "Patientendaten",
       birth: "Geburtsdatum",
@@ -116,6 +120,8 @@
     fr: {
       title: "Consultation vaccinale",
       demo: "Lancer la démo",
+      replaceWithDemo:
+        "La consultation en cours sera remplacée par l’exemple de démonstration. Continuer ?",
       tour55: "Visite complète du produit · 55 s",
       patient: "Données patient",
       birth: "Date de naissance",
@@ -143,6 +149,8 @@
     it: {
       title: "Consulenza vaccinale",
       demo: "Avvia demo",
+      replaceWithDemo:
+        "La consulenza in corso sarà sostituita con l’esempio dimostrativo. Continuare?",
       tour55: "Percorso completo del prodotto · 55 s",
       patient: "Dati del paziente",
       birth: "Data di nascita",
