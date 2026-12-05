@@ -95,6 +95,39 @@
       </div></li>`;
   }
 
+  // Floating "Clients waiting" bubble (top right): count badge, click opens the queue as a popover.
+  let bubbleCount = null;
+  function bubble(count, ready) {
+    const btn = document.querySelector("#queue-bubble");
+    if (!btn) return;
+    const badge = btn.querySelector("[data-queue-bubble-count]");
+    badge.textContent = count == null ? "—" : String(count);
+    btn.dataset.count = count == null ? "" : String(count);
+    const label = count == null ? "Clients waiting" : `Clients waiting: ${count}${ready ? `, ${ready} ready for collection` : ""}`;
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    if (count != null && bubbleCount != null && count > bubbleCount) {
+      btn.classList.remove("is-new"); void btn.offsetWidth; btn.classList.add("is-new");
+    }
+    bubbleCount = count;
+  }
+  function setQueueOpen(open) {
+    const btn = document.querySelector("#queue-bubble"), panel = slot();
+    if (!btn || !panel) return;
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) { btn.classList.remove("is-new"); panel.querySelector("#queue-title")?.focus({ preventScroll: true }); }
+  }
+  document.addEventListener("click", (event) => {
+    const btn = event.target.closest?.("#queue-bubble");
+    if (btn) { setQueueOpen(slot()?.hidden ?? false); return; }
+    const panel = slot();
+    if (panel && !panel.hidden && !event.target.closest?.(".queue-float") && !event.target.closest?.("dialog")) setQueueOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && slot() && !slot().hidden && !document.querySelector("dialog[open]")) { setQueueOpen(false); document.querySelector("#queue-bubble")?.focus(); }
+  });
+
   function render(force = false) {
     const root = slot();
     if (!root) return;
@@ -115,10 +148,7 @@
     root.innerHTML = `<header class="queue-heading"><div>
         <h2 id="queue-title" tabindex="-1">Clients waiting <span class="queue-count">${mode === "online" ? waiting.length : "—"}</span></h2>
         ${ready.length ? `<p>${ready.length} ready for collection</p>` : ""}
-      </div>${isDemo() ? '<span class="queue-sample">Sample queue</span>' : `<div class="queue-kiosks">
-        <a class="btn" href="/kiosk?station=A" target="_blank" rel="noopener" aria-label="Open kiosk A">Kiosk A</a>
-        <a class="btn" href="/kiosk?station=B" target="_blank" rel="noopener" aria-label="Open kiosk B">Kiosk B</a>
-      </div>`}</header>
+      </div>${isDemo() ? '<span class="queue-sample">Sample queue</span>' : ""}</header>
       ${mode === "auth" ? `<form id="queue-access"><label for="queue-key">Staff access key</label><div>
         <input id="queue-key" class="input" type="password" required autocomplete="off"><button class="btn btn-primary">Unlock queue</button>
       </div>${accessError ? `<p role="alert">${esc(accessError)}</p>` : ""}</form>` : ""}
@@ -127,6 +157,7 @@
       ${mode === "loading" ? "<p role='status'>Connecting to the queue…</p>" : ""}
       ${mode === "online" ? (open.length ? `<ul class="queue-list">${open.map(row).join("")}</ul>` : "<p>No clients waiting.</p>") : ""}
       ${mode === "online" && closed.length ? `<details class="queue-history" ${expanded ? "open" : ""}><summary>Recent requests</summary><ul class="queue-list">${closed.map(row).join("")}</ul></details>` : ""}`;
+    bubble(mode === "online" ? waiting.length : null, ready.length);
     if (mode === "online") {
       if (seenDemo === isDemo() || isDemo()) {
         let arrivals = 0;

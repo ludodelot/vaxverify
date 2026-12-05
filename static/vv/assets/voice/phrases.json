@@ -1,0 +1,870 @@
+[
+ {
+  "lang": "en",
+  "text": "Hi, I'm Dosi. I help you learn the vaccination rules."
+ },
+ {
+  "lang": "en",
+  "text": "Go ahead, type your question. I only answer from the sources."
+ },
+ {
+  "lang": "en",
+  "text": "I can't build a question for this vaccine yet. Try another one."
+ },
+ {
+  "lang": "en",
+  "text": "I can't check the sources right now; use the library on the right."
+ },
+ {
+  "lang": "en",
+  "text": "Correct!"
+ },
+ {
+  "lang": "en",
+  "text": "Not quite."
+ },
+ {
+  "lang": "en",
+  "text": "One."
+ },
+ {
+  "lang": "en",
+  "text": "Two."
+ },
+ {
+  "lang": "en",
+  "text": "Three."
+ },
+ {
+  "lang": "en",
+  "text": "Four."
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for all (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for all (Canton)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for all (Safety)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for all (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Diphtheria-tetanus (±pertussis) (Safety)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Diphtheria-tetanus (±pertussis) (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Diphtheria-tetanus (±pertussis) (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Diphtheria-tetanus (±pertussis) (Canton)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Influenza (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Influenza (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for COVID-19 (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for COVID-19 (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for TBE (tick-borne encephalitis) (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for TBE (tick-borne encephalitis) (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Shingles (herpes zoster) (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Shingles (herpes zoster) (Safety)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Shingles (herpes zoster) (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Shingles (herpes zoster) (Canton)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Pneumococcal (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Pneumococcal (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Pneumococcal (Canton)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Meningococcal (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for Meningococcal (Basic insurance)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for RSV (Medical)?"
+ },
+ {
+  "lang": "en",
+  "text": "Which of these is a rule for RSV (Basic insurance)?"
+ },
+ {
+  "lang": "de",
+  "text": "Hallo, ich bin Dosi. Ich helfe dir, die Impfregeln zu lernen."
+ },
+ {
+  "lang": "de",
+  "text": "Stell deine Frage. Ich antworte nur aus den Quellen."
+ },
+ {
+  "lang": "de",
+  "text": "Für diese Impfung kann ich noch keine Frage bauen. Wähle eine andere."
+ },
+ {
+  "lang": "de",
+  "text": "Ich kann die Quellen gerade nicht abfragen; nutze die Bibliothek rechts."
+ },
+ {
+  "lang": "de",
+  "text": "Richtig!"
+ },
+ {
+  "lang": "de",
+  "text": "Leider nicht."
+ },
+ {
+  "lang": "de",
+  "text": "Eins."
+ },
+ {
+  "lang": "de",
+  "text": "Zwei."
+ },
+ {
+  "lang": "de",
+  "text": "Drei."
+ },
+ {
+  "lang": "de",
+  "text": "Vier."
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für all (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für all (Kanton)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für all (Sicherheit)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für all (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Diphtherie-Tetanus (±Pertussis) (Sicherheit)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Diphtherie-Tetanus (±Pertussis) (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Diphtherie-Tetanus (±Pertussis) (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Diphtherie-Tetanus (±Pertussis) (Kanton)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Grippe (Influenza) (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Grippe (Influenza) (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Covid-19 (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Covid-19 (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für FSME (Zeckenenzephalitis) (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für FSME (Zeckenenzephalitis) (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Herpes Zoster (Gürtelrose) (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Herpes Zoster (Gürtelrose) (Sicherheit)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Herpes Zoster (Gürtelrose) (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Herpes Zoster (Gürtelrose) (Kanton)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Pneumokokken (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Pneumokokken (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Pneumokokken (Kanton)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Meningokokken (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für Meningokokken (Grundversicherung)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für RSV (Medizinisch)?"
+ },
+ {
+  "lang": "de",
+  "text": "Welche dieser Aussagen ist eine Regel für RSV (Grundversicherung)?"
+ },
+ {
+  "lang": "fr",
+  "text": "Salut, je suis Dosi. Je t'aide à apprendre les règles de vaccination."
+ },
+ {
+  "lang": "fr",
+  "text": "Écris ta question. Je réponds uniquement à partir des sources."
+ },
+ {
+  "lang": "fr",
+  "text": "Je ne peux pas encore construire de question pour ce vaccin. Essaie-en un autre."
+ },
+ {
+  "lang": "fr",
+  "text": "Je ne peux pas consulter les sources pour le moment ; utilise la bibliothèque à droite."
+ },
+ {
+  "lang": "fr",
+  "text": "Exact !"
+ },
+ {
+  "lang": "fr",
+  "text": "Pas tout à fait."
+ },
+ {
+  "lang": "fr",
+  "text": "Un."
+ },
+ {
+  "lang": "fr",
+  "text": "Deux."
+ },
+ {
+  "lang": "fr",
+  "text": "Trois."
+ },
+ {
+  "lang": "fr",
+  "text": "Quatre."
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour all (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour all (Canton) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour all (Sécurité) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour all (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Diphtérie-tétanos (±coqueluche) (Sécurité) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Diphtérie-tétanos (±coqueluche) (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Diphtérie-tétanos (±coqueluche) (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Diphtérie-tétanos (±coqueluche) (Canton) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Grippe (influenza) (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Grippe (influenza) (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Covid-19 (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Covid-19 (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour FSME (encéphalite à tiques) (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour FSME (encéphalite à tiques) (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Zona (herpès zoster) (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Zona (herpès zoster) (Sécurité) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Zona (herpès zoster) (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Zona (herpès zoster) (Canton) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Pneumocoques (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Pneumocoques (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Pneumocoques (Canton) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Méningocoques (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour Méningocoques (Assurance de base) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour VRS (Médical) ?"
+ },
+ {
+  "lang": "fr",
+  "text": "Laquelle de ces affirmations est une règle pour VRS (Assurance de base) ?"
+ },
+ {
+  "lang": "it",
+  "text": "Ciao, sono Dosi. Ti aiuto a imparare le regole sulle vaccinazioni."
+ },
+ {
+  "lang": "it",
+  "text": "Scrivi la tua domanda. Rispondo solo dalle fonti."
+ },
+ {
+  "lang": "it",
+  "text": "Per ora non riesco a creare una domanda per questo vaccino. Provane un altro."
+ },
+ {
+  "lang": "it",
+  "text": "Ora non posso consultare le fonti; usa la biblioteca a destra."
+ },
+ {
+  "lang": "it",
+  "text": "Esatto!"
+ },
+ {
+  "lang": "it",
+  "text": "Non proprio."
+ },
+ {
+  "lang": "it",
+  "text": "Uno."
+ },
+ {
+  "lang": "it",
+  "text": "Due."
+ },
+ {
+  "lang": "it",
+  "text": "Tre."
+ },
+ {
+  "lang": "it",
+  "text": "Quattro."
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per all (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per all (Cantone)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per all (Sicurezza)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per all (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Difterite-tetano (±pertosse) (Sicurezza)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Difterite-tetano (±pertosse) (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Difterite-tetano (±pertosse) (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Difterite-tetano (±pertosse) (Cantone)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Influenza (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Influenza (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Covid-19 (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Covid-19 (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per TBE (encefalite da zecche) (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per TBE (encefalite da zecche) (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Herpes zoster (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Herpes zoster (Sicurezza)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Herpes zoster (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Herpes zoster (Cantone)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Pneumococco (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Pneumococco (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Pneumococco (Cantone)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Meningococco (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per Meningococco (Assicurazione di base)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per RSV (Medico)?"
+ },
+ {
+  "lang": "it",
+  "text": "Quale di queste è una regola per RSV (Assicurazione di base)?"
+ },
+ {
+  "lang": "en",
+  "text": "Pharmacists can vaccinate at OKP cost, without a doctor's order, people aged 16+ (from 1 Jan 2027), apart from listed exceptions."
+ },
+ {
+  "lang": "en",
+  "text": "The canton grants the permission to vaccinate and decides which vaccines it covers. Always check the canton (layer 2) before saying yes."
+ },
+ {
+  "lang": "en",
+  "text": "Immunodeficiency (congenital, leukaemia, lymphoma, HIV, chemotherapy, immunosuppressive therapy): medical order needed."
+ },
+ {
+  "lang": "en",
+  "text": "Unknown vaccination status (no booklet or other record): medical order needed."
+ },
+ {
+  "lang": "en",
+  "text": "Pregnancy: vaccinations must be ordered by a doctor."
+ },
+ {
+  "lang": "en",
+  "text": "Live vaccines need medical review, especially the first dose. (None of the 8 case vaccines is live as used in adults; relevant for MMR/varicella bonus.)"
+ },
+ {
+  "lang": "en",
+  "text": "Post-exposure vaccination needs a doctor. Exception: tetanus prophylaxis after an injury if basic immunisation is complete."
+ },
+ {
+  "lang": "en",
+  "text": "Catch-up of the BASIC immunisation against diphtheria, tetanus and/or polio needs a doctor (boosters are fine)."
+ },
+ {
+  "lang": "en",
+  "text": "Pharmacist qualification: federal diploma from 2022 or valid FPH certificate."
+ },
+ {
+  "lang": "en",
+  "text": "Art. 12a vaccinations and the advice are exempt from the franchise (deductible); the co-payment (Selbstbehalt) still applies."
+ },
+ {
+  "lang": "en",
+  "text": "Occupational and travel indications are never paid by OKP."
+ },
+ {
+  "lang": "en",
+  "text": "The vaccine product must be on the Spezialitätenliste (SL) and SL limitations apply."
+ },
+ {
+  "lang": "en",
+  "text": "Anything outside Art. 12a KLV is not paid by OKP."
+ },
+ {
+  "lang": "en",
+  "text": "Cantonal rules always prevail over the pharmaSuisse overview."
+ },
+ {
+  "lang": "en",
+  "text": "Age definitions: 'ab 65 Jahren' means from the 65th birthday; 'Alter 4–7 Jahre' means from the 4th birthday to the day before the 8th birthday."
+ },
+ {
+  "lang": "en",
+  "text": "Everyone 65+: one flu dose every year."
+ },
+ {
+  "lang": "en",
+  "text": "Best time: mid-October until the flu wave starts."
+ },
+ {
+  "lang": "en",
+  "text": "High-dose vaccine preferred for everyone 75+ and for 65–74 with an extra risk factor."
+ },
+ {
+  "lang": "en",
+  "text": "Risk groups (any age from 6 months): chronic heart, lung, metabolic, neurological, liver, kidney disease, asplenia, immunodeficiency."
+ },
+ {
+  "lang": "en",
+  "text": "Pregnant women and women who gave birth in the last 4 weeks (pharmacy: needs doctor order, GEN-05)."
+ },
+ {
+  "lang": "en",
+  "text": "Close contacts of risk persons or of babies under 6 months, and health/care staff."
+ },
+ {
+  "lang": "en",
+  "text": "Anyone who wants to lower their risk can consider it."
+ },
+ {
+  "lang": "en",
+  "text": "Adults: 1 dose per season."
+ },
+ {
+  "lang": "en",
+  "text": "OKP pays for everyone 65+ (1 dose per season; high-dose only as per SL)."
+ },
+ {
+  "lang": "en",
+  "text": "OKP pays for listed risk groups (pregnant/postpartum, nursing-home residents, chronic diseases). Contacts and healthy adults under 65 are NOT in the list."
+ },
+ {
+  "lang": "en",
+  "text": "Everyone 65+: one dose every autumn/winter (ideally mid-October to December)."
+ },
+ {
+  "lang": "en",
+  "text": "At least 6 months after the last COVID dose or a confirmed infection. One dose, whatever the number of earlier doses."
+ },
+ {
+  "lang": "en",
+  "text": "16–64: only with specific pre-existing conditions (list p.29) or trisomy 21."
+ },
+ {
+  "lang": "en",
+  "text": "People without risk factors are already well protected against severe COVID (reason for 'not indicated')."
+ },
+ {
+  "lang": "en",
+  "text": "Risk persons 16+: 1 dose, min. 6 months after last dose/infection, repeat yearly."
+ },
+ {
+  "lang": "en",
+  "text": "Pregnant women (2nd/3rd trimester) are a risk group (pharmacy: refer, GEN-05)."
+ },
+ {
+  "lang": "en",
+  "text": "OKP pays: 65+ (1 dose in autumn/winter) and 16+ with a listed condition."
+ },
+ {
+  "lang": "en",
+  "text": "All of Switzerland except canton Ticino is a TBE risk area."
+ },
+ {
+  "lang": "en",
+  "text": "Recommended for everyone from 3 years who lives in or visits a risk area. Not needed without exposure."
+ },
+ {
+  "lang": "en",
+  "text": "Primary series: 3 doses at 0, 1 and 6–12 months (interval 2→3 per product). Accelerated: 14 days between doses 1 and 2."
+ },
+ {
+  "lang": "en",
+  "text": "Booster every 10 years."
+ },
+ {
+  "lang": "en",
+  "text": "OKP pays for people 3+ who live in or visit a risk area (incl. Ticino residents visiting one): 3 doses, then booster every 10 years. Not for occupational indication."
+ },
+ {
+  "lang": "en",
+  "text": "Immunocompetent people 65+: 2 doses of the adjuvanted subunit vaccine at 0 and 2 months (also after the old live vaccine)."
+ },
+ {
+  "lang": "en",
+  "text": "At least 2 months after a previous live zoster vaccine."
+ },
+ {
+  "lang": "en",
+  "text": "Do not vaccinate during an active shingles episode: wait until it has healed."
+ },
+ {
+  "lang": "en",
+  "text": "No serology needed; past chickenpox/shingles does not matter. Vaccine does not treat shingles."
+ },
+ {
+  "lang": "en",
+  "text": "Also recommended from 50 with (current or future) immunodeficiency, and from 18 with severe immunodeficiency. Pharmacy: refer (GEN-03)."
+ },
+ {
+  "lang": "en",
+  "text": "OKP pays 65+ (2 doses, 2 months apart) and the risk groups above, only with the adjuvanted subunit vaccine."
+ },
+ {
+  "lang": "en",
+  "text": "Adults 16–64 with complete basic immunisation: dTpa booster at 25; dT boosters at 45 and 65."
+ },
+ {
+  "lang": "en",
+  "text": "The age at the last booster sets the interval: given at 16–24 -> next in 10 years; at 25–64 -> next in 20 years."
+ },
+ {
+  "lang": "en",
+  "text": "65+: booster at 65, then every 10 years. If the last dose was before 65, the 20-year interval still applies."
+ },
+ {
+  "lang": "en",
+  "text": "Immunodeficiency: dT every 10 years (pharmacy: refer, GEN-03)."
+ },
+ {
+  "lang": "en",
+  "text": "No plain dT vaccine is available: use dTpa, dTpa-IPV or dT-IPV as per the substitution recommendation."
+ },
+ {
+  "lang": "en",
+  "text": "A 25-year-old never vaccinated against pertussis also gets dTpa (min. 2 years after the last tetanus dose). No routine pertussis boosters from 26."
+ },
+ {
+  "lang": "en",
+  "text": "Regular contact with babies under 6 months: one dTpa if no pertussis vaccine in the last 10 years; min. 4 weeks after the last tetanus dose."
+ },
+ {
+  "lang": "en",
+  "text": "Missed boosters in the past do not need to be caught up (just give the next one)."
+ },
+ {
+  "lang": "en",
+  "text": "Earlier doses probable but not documented: 1 dose dT(pa)-IPV and tetanus antibody check after 4 weeks (or treat as unvaccinated). Needs a doctor (serology, GEN-04/GEN-08)."
+ },
+ {
+  "lang": "en",
+  "text": "OKP booster schedule: 16–24 every 10 y; at 25; 25–64 every 20 y; 65+ every 10 y. Pertussis to protect others (family/job) is NOT covered; pertussis catch-up only up to 25."
+ },
+ {
+  "lang": "en",
+  "text": "Pertussis vaccine to protect others (family, job) is not paid by OKP; catch-up for pertussis only up to age 25."
+ },
+ {
+  "lang": "en",
+  "text": "Tetanus prophylaxis after injury: KLV reference doc says 'nach ärztlicher Anordnung'."
+ },
+ {
+  "lang": "en",
+  "text": "Everyone 65+: one single dose of a conjugate vaccine (PCV20 or PCV21, equivalent)."
+ },
+ {
+  "lang": "en",
+  "text": "65+ with earlier PCV13 (≥1 year ago): 1 dose PCV21 or PCV20. Earlier PCV15 (≥1 year): 1 dose PCV21. Already PCV20/21 at 65+: nothing more."
+ },
+ {
+  "lang": "en",
+  "text": "Only the old polysaccharide vaccine (PPV23, e.g. 'Pneumovax 23') ≥12 months ago: 1 dose of a higher-valent PCV."
+ },
+ {
+  "lang": "en",
+  "text": "Risk groups at any age (heart failure NYHA III/IV, COPD GOLD 3, severe asthma, cirrhosis, asplenia, kidney failure, diabetes with organ impact, cancer, transplant, immunosuppression, HIV, cochlear implant…). Adults 18–64: PCV20 or PCV21."
+ },
+ {
+  "lang": "en",
+  "text": "OKP pays: 65+ once (highest-valent adult PCV); risk persons only up to 5 and from 18; only conjugate vaccines (PCV)."
+ },
+ {
+  "lang": "en",
+  "text": "OKP extra dose for 65+ only if the earlier PCV13/PCV15 was given between 01.01.2023 and 31.12.2025."
+ },
+ {
+  "lang": "en",
+  "text": "All adolescents 11–15: MenACWY (1 dose) and MenB (2 doses, ≥1 month apart), whether or not vaccinated as a toddler."
+ },
+ {
+  "lang": "en",
+  "text": "Catch-up for missing MenB and MenACWY: up to the 5th or the 20th birthday."
+ },
+ {
+  "lang": "en",
+  "text": "Risk groups (complement defects, eculizumab/ravulizumab, asplenia, …), lab staff, recruits, travellers to endemic areas, close contacts of a case. Booster every 5 years if risk persists."
+ },
+ {
+  "lang": "en",
+  "text": "MenB from 24 months: 2 doses 2 months apart (min. 1 month). Licensed up to 24 years; off-label from 25 for risk persons."
+ },
+ {
+  "lang": "en",
+  "text": "OKP pays adolescents 11–19: ACWY 1 dose, MenB 2 doses. Not travel, not occupational."
+ },
+ {
+  "lang": "en",
+  "text": "One RSV dose for everyone 75+; 65–74 with high risk; 18–64 with very high risk (Tabelle 3)."
+ },
+ {
+  "lang": "en",
+  "text": "Single dose, effective at least 3 years; no booster recommended yet."
+ },
+ {
+  "lang": "en",
+  "text": "Ideally mid-October to mid-November; can be given at the same time as flu and/or COVID."
+ },
+ {
+  "lang": "en",
+  "text": "OKP does NOT pay RSV vaccination for adults, whatever the age or risk, except pregnant persons in weeks 32 0/7–36 0/7 (who need a doctor's order anyway)."
+ },
+ {
+  "lang": "en",
+  "text": "Same message in the RSV bulletin: not reimbursed for non-pregnant people, under review."
+ },
+ {
+  "lang": "en",
+  "text": "Pharmacy permission comes from the cantonal table: Allowed / Not in cantonal list (doctor) / Follow-up doses only (first dose by a doctor)."
+ },
+ {
+  "lang": "en",
+  "text": "Where the cantonal text and pharmaSuisse disagree, the table uses the cantonal text."
+ },
+ {
+  "lang": "en",
+  "text": "Neuchâtel: pharmacies may give shingles vaccine only to people over 65."
+ },
+ {
+  "lang": "en",
+  "text": "Neuchâtel: pneumococcal and meningococcal not on the cantonal list (pharmaSuisse says allowed). Refer to doctor."
+ },
+ {
+  "lang": "en",
+  "text": "Fribourg and Vaud: polio (IPV) not allowed in pharmacies, so no dTpa-IPV / dT-IPV."
+ },
+ {
+  "lang": "en",
+  "text": "Most cantons exclude pregnancy, immunodeficiency, autoimmune disease or 'particular risk' from pharmacy vaccination (see sheet Cantons, column General conditions)."
+ }
+]

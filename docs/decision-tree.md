@@ -151,7 +151,7 @@ flowchart TD
 ```
 - **Canton, not on list:** FR, GL, SG.
 - **Canton, follow-up only:** VD (dose 1 by a doctor).
-- **NE:** allowed only for people over 65 (Q4).
+- **NE:** the 12.11.2025 order says "over 65". Age 65 requires pharmacist confirmation while Q4 is open; age 66+ can proceed if other gates pass.
 - **OKP from 2027:** 65+ with the subunit vaccine. Immunodeficient people need a doctor's order. (D02 4.17)
 - **Sources:** D01 p.15, p.24.
 
@@ -198,7 +198,7 @@ flowchart TD
 ```
 - **Canton, not on list:** AG, FR, GL, SG, VD.
 - **Canton, follow-up only:** GR. This is a single dose, so in practice the patient goes to a doctor (Q9).
-- **NE:** 🟠, because the cantonal arrêté and pharmaSuisse disagree (Q3).
+- **NE:** allowed by the current 12.11.2025 cantonal order.
 - **OKP from 2027:** 65+ once, and 18–64 with a non-immune risk.
   - The extra dose at 65+ is paid only if the earlier PCV13/15 was given 2023–2025.
   - PPV23 is never paid. (D02 4.8)
@@ -219,7 +219,7 @@ flowchart TD
 ```
 - **Canton, not on list:** AG, FR, GL, JU, SG, VD.
 - **Canton, follow-up only:** GR (MenB dose 2 only).
-- **NE:** 🟠 (Q3).
+- **NE:** 🟠 under the team decision to follow pharmaSuisse; the current cantonal order does not list meningococcal vaccination.
 - **OKP from 2027:** ages 16–19 only. (D02 4.9–4.10)
 
 ### RSV
@@ -276,11 +276,10 @@ flowchart TD
 ## 7. Open questions (defaults in brackets)
 - **Q1** dT: ruled 05.12.2026 (team, with mentors): last dose at 25–54 → +20 y; at 55–64 or 65+ → +10 y (50 → 70, 56 → 66). Differs from D01 p.15 read literally.
 - **Q2** Insurance answers: 2026 law or 2027 rules? [2027 + banner]
-- **Q3** NE pneumo/meningo: are they allowed? [CONFIRM, refer]
-- **Q4** NE shingles "over 65": does that mean ≥65? [≥65]
+- **Q4** NE shingles: the current order says "over 65". Age 65 requires pharmacist confirmation until the threshold is clarified; 66+ may proceed if other gates pass.
 - **Q5** Tetanus after a wound: ruled 05.12.2026: the pharmacist judges the wound. Serious → doctor or emergency. Minor and basic series complete → a dose is possible without a doctor's order (D03 p.4), CONFIRM. "Wound" and "contact with a sick person" are separate questions.
 - **Q6** Season start: 1 Sep or 1 Aug? [1 Sep]
-- **Q7** Do chronic-illness target groups fit the cantonal wording "healthy persons"? [yes if not immune-related]
+- **Q7** NE's current order limits pharmacy vaccinations to people without particular risks. For identified risk groups, require pharmacist confirmation until the scope is clarified.
 - **Q8** No booklet for flu/COVID: is the patient's word enough? [yes medically]
 - **Q9** GR follow-up only for single-dose vaccines? [refer]
 - **Q10** TBE dose-3 interval, and is an overdue booster 1 dose? [CONFIRM; 1 dose]

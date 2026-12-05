@@ -92,6 +92,8 @@ const REASONS = {
   Q13_G2: ["Prescription with pregnancy: check the canton", "Rezept bei Schwangerschaft: Kanton prüfen", "Ordonnance et grossesse : vérifier", "Ricetta in gravidanza: verificare"],
   Q13_G3: ["Prescription with immunodeficiency: check", "Rezept bei Immunschwäche: prüfen", "Ordonnance et déficit immunitaire : vérifier", "Ricetta e immunodeficienza: verificare"],
   Q13_G4: ["Prescription with autoimmune disease: check", "Rezept bei Autoimmunerkrankung: prüfen", "Ordonnance et auto-immunité : vérifier", "Ricetta e autoimmunità: verificare"],
+  Q4_NE_zoster_age_65: ["Neuchâtel: shingles at exactly age 65 needs pharmacist confirmation", "Neuenburg: Gürtelrose-Impfung genau mit 65 Jahren durch Apotheke bestätigen lassen", "Neuchâtel : confirmer avec le pharmacien la vaccination contre le zona à 65 ans exactement", "Neuchâtel: confermare con il farmacista la vaccinazione contro l'herpes zoster esattamente a 65 anni"],
+  Q7_NE_health_scope: ["Neuchâtel: a health risk may fall outside pharmacy vaccination authorization; confirm before proceeding", "Neuenburg: ein Gesundheitsrisiko kann ausserhalb der Impfberechtigung der Apotheke liegen; vorab bestätigen", "Neuchâtel : un risque de santé peut être hors du champ de vaccination en pharmacie ; confirmer avant de procéder", "Neuchâtel: un rischio per la salute può esulare dall'autorizzazione alla vaccinazione in farmacia; confermare prima di procedere"],
   minimum_interval: ["Minimum interval not reached", "Mindestabstand nicht erreicht", "Intervalle minimal non atteint", "Intervallo minimo non raggiunto"],
   prescription: ["Doctor's prescription", "Ärztliches Rezept", "Ordonnance médicale", "Ricetta medica"],
 };

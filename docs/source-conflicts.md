@@ -21,7 +21,7 @@ flowchart TD
   A --> A2["Pneumococcal kidney threshold: stage 3 or 4 (SC-01)"]
   A --> A3["Pneumococcal extra dose 65+: payment window (SC-06)"]
   A --> A4["dT booster: +20 years or 45/65 milestones (Q1)"]
-  A --> A5["NE pneumo and meningo: order 2023 vs pharmaSuisse 2026 (CC-01, CC-02)"]
+  A --> A5["NE meningococcal: 2025 order vs pharmaSuisse 2026 (CC-02)"]
 
   B --> B1["pharmaSuisse only: AI, GL, JU, NW, OW, SH, TI, VD, some vaccines (CC-05, 06, 12)"]
   B --> B2["SG: only the 2021 text read (CC-07)"]
@@ -58,7 +58,8 @@ flowchart TD
 
 | Rows | Conflict | What we do |
 |---|---|---|
-| CC-01, CC-02 | NE pneumococcal and meningococcal: the cantonal order of 05.09.2023 does not list them; D04 (11.11.2026) allows them | **Team decision: follow D04, allowed.** This departs from the rule sheet and from D04's own note that cantonal rules prevail (GEN-14). Check with the canton |
+| CC-01 | NE pneumococcal: the 12.11.2025 cantonal order lists pneumococcal vaccination; D04 (11.11.2026) also lists it as allowed | The current cantonal order allows pneumococcal vaccination; the previous source conflict is resolved |
+| CC-02 | NE meningococcal: the 12.11.2025 cantonal order does not list meningococcal vaccination; D04 (11.11.2026) lists it as allowed | Team decision: follow D04 and retain the source conflict (GEN-14) |
 | SC-02, SC-08 | D01 recommends pertussis and flu vaccination to protect others; D02 does not pay it | Recommend, self-pay |
 | SC-04 | D01 still points to the older RSV advice (from 60); D05 says all from 75, risk groups below | D05, the newer one |
 | SC-05 | RSV recommended but not reimbursed for non-pregnant adults | Recommend, self-pay |
@@ -67,7 +68,7 @@ flowchart TD
 | SC-10 | Zoster covered for immunodeficient people; D03 requires a doctor's order | Refer |
 | SC-11 | Pack asks for 8 vaccines; starter code had 6 | 8 vaccines |
 | SC-12 | Meningococcal catch-up age is ambiguous in D01 | D02: until the day before the 20th birthday |
-| CC-03 | NE shingles: order says over 65, D04 shows no age limit | Minimum age 65 (Q4: is it 65 or 66?) |
+| CC-03 | NE shingles: the current 12.11.2025 order says over 65; D04 shows no age limit | Age 65 requires pharmacist confirmation while Q4 is open; age 66+ may proceed |
 | CC-08 | The GE website still asks for a prescription for reimbursement (pre-2027 rule) | National 2027 rule |
 | CC-09 | FR and VD: no IPV in pharmacies, and no plain dT exists | The API returns dTpa only. **The UI does not show this yet** |
 | CC-10, CC-11 | GR and VD: follow-up doses only | GR single-dose vaccines: refer. Zoster and dT: a follow-up dose needs an earlier documented dose |
@@ -88,6 +89,6 @@ flowchart TD
 
 ## How we close these
 
-1. Send the open decisions (2-5) and the NE choice to the mentors.
+1. Send the remaining open decisions to the mentors; check NE meningococcal authorization with the canton.
 2. Each answer becomes one small PR: rule, test, and this table.
 3. Until answered, the app keeps the behaviour above.

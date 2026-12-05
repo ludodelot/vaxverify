@@ -89,7 +89,7 @@ Learning mode (`#learning`) is a conversation with Dosi, a 3D mint capsule masco
 
 The speaker button is off by default (opt-in, `localStorage` key `vv.learning.voice.v1`).
 
-- Sent to ElevenLabs via `POST /api/voice {text (1-700), lang}`: only text the app writes (greeting, quiz questions, answer feedback) and the assistant's `short_answer` and point texts. These are general knowledge, which is the agreed exception to "nothing leaves the device".
-- Never sent: the question typed by the pharmacist, patient data, booklet content.
+- Sent to ElevenLabs via `POST /api/voice {text (1-700), lang}`: only generic learning-mode greetings, quiz questions and feedback. Answers to typed questions use the browser's local speech and never go to ElevenLabs.
+- Never sent: the question typed by the pharmacist, assistant answers to those questions, patient data, or booklet content. Demo mode disables ElevenLabs voice endpoints.
 - Server (`app/voice.py`): model `eleven_multilingual_v2`, mp3. Variables: `ELEVENLABS_API_KEY` and `BOOKLET_VOICE_ID` (falls back to `BOOKLET_KIOSK_VOICE_ID`). Without them the endpoint returns 503. In-memory LRU cache (64 entries, keyed by language and text, nothing on disk); after an ElevenLabs failure it answers 503 for 30 s; the text is never logged.
 - Fallback: on 503 or any error the browser uses `speechSynthesis` with a voice of the UI language (and skips `/api/voice` for 30 s).

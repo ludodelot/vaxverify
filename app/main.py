@@ -14,7 +14,7 @@ import sys
 import time
 from collections import OrderedDict
 from contextlib import asynccontextmanager, suppress
-from datetime import date
+from datetime import date, date as Date
 from pathlib import Path
 from typing import Literal
 
@@ -26,6 +26,8 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
+
+from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
 
 from . import extract as X
 from . import rules as R
@@ -93,6 +95,9 @@ def legacy_index():
 def health():
     info = {"model": X.MODEL, "mock": MOCK, "ollama": False, "model_installed": False}
     try:
+        X._check_local()
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"), X.OLLAMA_HOST)
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
         tags = httpx.get(f"{X.OLLAMA_HOST}/api/tags", timeout=2).json()
         info["ollama"] = True
         info["model_installed"] = any(m["name"] == X.MODEL or m["name"].startswith(X.MODEL + ":")
@@ -109,12 +114,18 @@ def health():
 
 def _java_health() -> dict:
     """Java has no health endpoint: any HTTP answer from its base URL (even 404/405) means up."""
+    if not _is_local_url(JAVA_URL):
+        return {"up": False, "model": None}
     u = urlsplit(JAVA_URL)
     try:
         httpx.get(f"{u.scheme}://{u.netloc}/", timeout=1)
         return {"up": True, "model": None}
     except httpx.HTTPError:
         return {"up": False, "model": None}
+
+
+def _is_local_url(url: str) -> bool:
+    return is_local_url(url)
 
 
 @app.get("/api/sources")
@@ -149,6 +160,8 @@ async def extract(file: UploadFile = File(...), mock: bool = False):
         raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
     except json.JSONDecodeError:
         raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
+    except (Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
+        raise HTTPException(415, "Cannot read this image. Please send a JPEG or PNG photo.") from e
     finally:
         del raw
     res["seconds"] = round(time.time() - t0, 1)
@@ -168,6 +181,7 @@ except Exception:  # noqa: BLE001
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     canton: str | None = None
+    lang: Literal["de", "fr", "it", "en"] | None = None
     deep: bool = False  # True = skip the instant rules answer and ask the language model ("Explain more")
 
 
@@ -219,7 +233,8 @@ async def ask(body: AskIn, deep: bool = False):
     try:
         if fast_answer is None:
             raise ImportError("app.fast_answer not available")
-        lang = fast_answer.step1.detect_language(body.question)
+        lang = ({"de": "German", "fr": "French", "it": "Italian", "en": "English"}.get(body.lang)
+                if body.lang else fast_answer.step1.detect_language(body.question))
         if not deep:
             fast = fast_answer.answer_fast(body.question, body.canton, lang)
             if fast is not None:
@@ -235,8 +250,10 @@ async def ask(body: AskIn, deep: bool = False):
     try:
         import step1  # lazy: chromadb / ollama are heavy and optional
 
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
+
         def run() -> dict:
-            out = _stringify_keys(step1.ask(body.question, body.canton))
+            out = _stringify_keys(step1.ask(body.question, body.canton, lang=lang))
             out["mode"] = "llm"
             if not str(out.get("warning", "")).startswith("model failed"):  # never cache a failure
                 _cache_put(key, dict(out))  # also when the request already timed out: the next ask is instant
@@ -248,6 +265,9 @@ async def ask(body: AskIn, deep: bool = False):
     except asyncio.TimeoutError:
         log.warning("ask timed out after %ss", limit)
         return {"unavailable": True, "reason": f"timeout after {limit:g} s"}
+    except LocalOnlyError as e:
+        log.warning("ask blocked by local-only policy: %s", e)
+        return {"unavailable": True, "reason": str(e)}
     except Exception as e:  # noqa: BLE001 - the UI must keep working
         log.exception("ask failed")
         return {"unavailable": True, "reason": type(e).__name__}
@@ -323,6 +343,8 @@ def _dedupe(entries: list[dict]) -> list[dict]:
 async def booklet(images: list[UploadFile] = File(..., alias="image"),
                   promptText: str | None = Form(None), mock: bool = False):
     """Whole booklet (1-4 photos): Java service first, local Python/Ollama as fallback."""
+    if not 1 <= len(images) <= 4:
+        raise HTTPException(422, "A booklet upload must contain between 1 and 4 photos.")
     blobs = [(f.filename or "", await f.read(), f.content_type or "image/jpeg") for f in images]  # memory only
     t0 = time.time()
     try:
@@ -339,6 +361,10 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
             res = {"model": "demo (pre-recorded answer)", "pages": len(blobs), "entries": entries,
                    "unreadable_notes": " ".join(notes) or None, "backend": "demo"}
         else:
+            if not _is_local_url(JAVA_URL):
+                raise X.PrivacyError(
+                    "BOOKLET_JAVA_URL must point to localhost or a loopback IP; nothing may leave the device."
+                )
             res = None
             try:
                 # one photo per call: gemma4 reads only the first photo when given several
@@ -383,6 +409,8 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
         raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
     except json.JSONDecodeError:
         raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
+    except (Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
+        raise HTTPException(415, "Cannot read this image. Please send a JPEG or PNG photo.") from e
     finally:
         del blobs
     res["seconds"] = round(time.time() - t0, 1)
@@ -393,7 +421,7 @@ Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal",
 
 
 class EntryIn(BaseModel):
-    date: str | None = None
+    date: Date | None = None
     antigens: list[str] = []
     product_name: str | None = None
     raw_text: str | None = None
@@ -402,7 +430,7 @@ class EntryIn(BaseModel):
 
 
 class PersonIn(BaseModel):
-    birth_date: str
+    birth_date: date
     pregnant: bool | None = None
     chronic_condition: bool | None = None
     close_contact_risk: bool | None = None
@@ -414,7 +442,7 @@ class PersonIn(BaseModel):
 class EvalIn(BaseModel):
     entries: list[EntryIn]
     person: PersonIn
-    ref_date: str | None = None
+    ref_date: date | None = None
 
 
 def _doses_from(entries: list[EntryIn]):
@@ -423,7 +451,7 @@ def _doses_from(entries: list[EntryIn]):
         if not e.date or not e.antigens:
             skipped.append(e.raw_text or e.product_name or "?")
             continue
-        doses.append(R.Dose(date=date.fromisoformat(e.date), antigens=e.antigens,
+        doses.append(R.Dose(date=e.date, antigens=e.antigens,
                             name=e.product_name or e.raw_text or "", date_precision=e.date_precision or "day", documented=e.documented))
     return doses, skipped
 
@@ -431,8 +459,8 @@ def _doses_from(entries: list[EntryIn]):
 @app.post("/api/evaluate")
 def evaluate(body: EvalIn):
     doses, skipped = _doses_from(body.entries)
-    person = R.Person(**{**body.person.model_dump(), "birth_date": date.fromisoformat(body.person.birth_date)})
-    ref = date.fromisoformat(body.ref_date) if body.ref_date else date.today()
+    person = R.Person(**body.person.model_dump())
+    ref = body.ref_date or date.today()
     out = R.evaluate(doses, person, ref)
     out["skipped_entries"] = skipped
     return out

@@ -50,7 +50,7 @@ def test_b2_copied_dt_entry_needs_confirmation():
 def test_b2_shingles_due_soon_and_covid_due():
     r = run([dose("2026-10-15", V.ZOSTER_RZV), dose("2025-11-03", V.COVID)], facts("1959-01-01", "NE"))
     assert r["zoster"]["outcome"] == "NOT_NOW" and r["zoster"]["layers"]["medical"]["next_due"] == "2026-12-15"
-    assert r["covid19"]["outcome"] == "GO"
+    assert r["covid19"]["outcome"] == "CONFIRM" and r["covid19"]["reason"] == "Q7_NE_health_scope"
 
 
 def test_b3_pneumo_after_ppv23():
@@ -69,6 +69,10 @@ def test_q1_ruling_dt_booster_by_age_at_last_dose():
     assert run(dt3("2016-06-01"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2026-06-01"  # 56 -> 66
     assert run(dt3("2014-12-31"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2034-12-31"  # 54 -> +20
     assert run(dt3("2026-01-02"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2036-01-02"  # 66 -> +10
+
+
+def test_resolved_q1_is_not_left_in_the_open_question_list():
+    assert "Q1" not in T.CONFIG["open_questions"]
 
 
 def test_q11_ruling_pneumococcal_kidney_stage():
@@ -97,16 +101,32 @@ def test_wound_and_case_contact_are_separate():
     wound = run(dt3("2020-01-01"), facts(wound_today=True))
     assert wound["dt"]["outcome"] == "CONFIRM" and wound["dt"]["reason"] == "G6b" and wound["influenza"]["outcome"] != "DOCTOR"
     contact = run(dt3("2020-01-01"), facts(case_contact=True))
-    assert all(r["outcome"] == "DOCTOR" for r in contact.values())
+    assert all(r["outcome"] == "DOCTOR" for vaccine, r in contact.items() if vaccine != "dt")
+    assert contact["dt"]["outcome"] != "DOCTOR"
+    both = run(dt3("2020-01-01"), facts(case_contact=True, wound_today=True))["dt"]
+    assert both["outcome"] == "CONFIRM" and both["reason"] == "G6b"
 
 
 @pytest.mark.parametrize("gate", ["pregnant", "immunodeficiency", "severe_vaccine_allergy", "case_contact"])
 def test_doctor_gates_cover_all_vaccines(gate):
-    assert {r["outcome"] for r in run(p=facts(**{gate: True})).values()} == {"DOCTOR"}
+    results = run(p=facts(**{gate: True}))
+    if gate == "case_contact":
+        assert all(r["outcome"] == "DOCTOR" for vaccine, r in results.items() if vaccine != "dt")
+        assert results["dt"]["reason"] != "G6a"
+    else:
+        assert {r["outcome"] for r in results.values()} == {"DOCTOR"}
 
 
 def test_gate_doctor_beats_wound():
     assert run(dt3("2000-01-01"), facts(pregnant=True, wound_today=True))["dt"]["outcome"] == "DOCTOR"
+
+
+def test_issue_19_wound_ruling_is_recorded_as_resolved():
+    gates = {gate["id"]: gate for gate in T.CONFIG["gates"]}
+    assert "dt" not in gates["G6a"]["applies"]
+    assert gates["G6b"]["then"] == "CONFIRM"
+    assert "minor wound" in gates["G6b"]["ruling"]
+    assert "Q5" not in T.CONFIG["open_questions"]
 
 
 def test_wound_asks_for_confirmation_even_if_up_to_date():
@@ -131,12 +151,38 @@ def test_unanswered_facts_never_give_go():
 
 
 def test_canton_layer():
+    assert "Q3" not in T.CONFIG["open_questions"]
+    assert "Q11" not in T.CONFIG["open_questions"]
     assert run(p=facts(canton="AG"))["pneumococcal"]["reason"] == "not_listed"
-    ne = run(p=facts(canton="NE"))["pneumococcal"]
-    assert ne["outcome"] == "GO" and ne["layers"]["canton"]["reason"] == "pharmasuisse_followed"
+    ne = run(p=facts(canton="NE"))
+    assert ne["pneumococcal"]["layers"]["canton"]["status"] == "allowed"
+    assert ne["pneumococcal"]["layers"]["canton"]["reason"] is None
+    assert ne["meningococcal"]["layers"]["canton"]["reason"] == "pharmasuisse_followed"
+    assert "Team decision to follow it" in ne["meningococcal"]["layers"]["canton"]["note"]
+    assert ne["pneumococcal"]["outcome"] == "GO"
     assert run(p=facts("1962-01-01", "NE"))["zoster"]["reason"] == "below_cantonal_age"
     assert run(p=facts(canton="VD"))["zoster"]["reason"] == "follow_up_only"
     assert run([dose("2026-01-01", V.ZOSTER_RZV)], facts(canton="VD"))["zoster"]["layers"]["canton"]["outcome"] != "DOCTOR"
+
+
+def test_ne_age_65_zoster_waits_for_threshold_confirmation():
+    age_65 = run(p=facts("1961-12-05", "NE"))["zoster"]
+    age_66 = run(p=facts("1960-12-04", "NE"))["zoster"]
+    assert age_65["outcome"] == "CONFIRM" and age_65["reason"] == "Q4_NE_zoster_age_65"
+    assert age_66["outcome"] == "GO"
+
+
+def test_ne_risk_groups_do_not_automatically_clear_pharmacy_scope():
+    risk = dict.fromkeys(T.CORE, False)
+    risk["influenza"] = True
+    flu = run(p=facts("1980-01-01", "NE", risk=risk))["influenza"]
+    older_flu = run(p=facts("1961-12-05", "NE"))["influenza"]
+    assert flu["outcome"] == "CONFIRM" and flu["reason"] == "Q7_NE_health_scope"
+    assert older_flu["outcome"] == "CONFIRM" and older_flu["reason"] == "Q7_NE_health_scope"
+
+    risk["rsv"] = True
+    rsv = run(p=facts("1950-01-01", "NE", risk=risk))["rsv"]
+    assert rsv["outcome"] == "DOCTOR" and rsv["reason"] == "not_listed"
 
 
 def test_prescription_branch():

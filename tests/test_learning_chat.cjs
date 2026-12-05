@@ -79,7 +79,8 @@ test("mascot: animated states have an 8-frame sprite sheet, still states a PNG",
   const head = fs.readFileSync(path.join(assets, "anim", "idle.webp"));
   assert.equal(head.subarray(0, 4).toString(), "RIFF");
   const w = head.readUIntLE(24, 3) + 1, h = head.readUIntLE(27, 3) + 1;
-  assert.equal(w, 350 * 8); assert.equal(h, 420);
+  // 8 frames of 350x420, or a whole-number upscale of it (tools/enhance_mascot.py makes 700x840)
+  assert.equal(w % 8, 0); assert.equal((w / 8) * 420, 350 * h); assert.ok(h >= 420 && h % 420 === 0, `height ${h}`);
 });
 
 test("sprite sequences stay inside the 8 frames and talking is a soft pattern", () => {
@@ -92,4 +93,43 @@ test("sprite sequences stay inside the 8 frames and talking is a soft pattern", 
     assert.ok(c.fps <= 10, `${name} fps`);
   }
   assert.ok(ANIM.talking.fps <= 8 && ANIM.talking.seq.length === 4);
+});
+
+test("offline voice pack lists every fixed line, rule texts once in English", () => {
+  window.VV = { S: { lang: "de" }, T: (k) => k, TT: (g, k) => k };
+  const phrases = window.VVX.learningChat.voicePhrases();
+  assert.equal(window.VV.S.lang, "de", "language restored");
+  for (const L of ["en", "de", "fr", "it"]) {
+    const mine = phrases.filter((p) => p.lang === L).map((p) => p.text);
+    for (const k of ["hello", "right", "wrong"]) assert.ok(mine.includes(messages[L][k]), `${L} ${k}`);
+    messages[L].num.forEach((n) => assert.ok(mine.includes(n), `${L} ${n}`));
+  }
+  for (const r of rules.filter((r) => String(r.rule || "").trim())) assert.ok(phrases.some((p) => p.lang === "en" && p.text === r.rule.replace(/\s+/g, " ").trim()), r.id);
+  assert.equal(new Set(phrases.map((p) => p.lang + "|" + p.text)).size, phrases.length, "no duplicates");
+});
+
+test("an unapproved kiosk phrase does not disable ElevenLabs for the next learning line", async () => {
+  let voiceRequests = 0, browserSpeeches = 0, audioPlayers = 0;
+  const w = { VVX: {}, speechSynthesis: {
+    getVoices: () => [], cancel: () => {}, speak: () => { browserSpeeches++; },
+  } };
+  const ctx = vm.createContext({
+    window: w, document: {}, localStorage: {}, setTimeout, clearTimeout, console,
+    SpeechSynthesisUtterance: function (text) { this.text = text; },
+    fetch: async (url) => {
+      if (url.endsWith("manifest.json")) return { ok: false };
+      voiceRequests++;
+      return voiceRequests === 1
+        ? { ok: false, status: 422 }
+        : { ok: true, status: 200, blob: async () => ({}) };
+    },
+    URL: { createObjectURL: () => "blob:fixture", revokeObjectURL: () => {} },
+    Audio: function () { audioPlayers++; this.play = () => Promise.resolve(); this.pause = () => {}; },
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/learning-chat.js"), "utf8"), ctx);
+  await w.VVX.speak([{ text: "Correct!", lang: "en" }], "en");
+  await w.VVX.speak([{ text: "Correct!", lang: "en" }], "en");
+  assert.equal(voiceRequests, 2, "the second approved line should still reach ElevenLabs");
+  assert.equal(browserSpeeches, 1, "only the rejected kiosk phrase should use browser speech");
+  assert.equal(audioPlayers, 1, "the following approved phrase should play the ElevenLabs audio");
 });

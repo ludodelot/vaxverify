@@ -10,7 +10,8 @@ for the 6 core vaccines (flu, COVID-19, TBE/FSME, shingles, dT/dTpa, pneumococca
 "Show calculation" and the exact cited passage (DE + FR, document, version, page, link, date).
 
 Nothing is stored: no database, no files written, the image stays in memory and only goes
-to Ollama on `localhost`. The code refuses a non-local Ollama host or a `*-cloud` model.
+to local services on `localhost` (the optional Java reader and Ollama). The code refuses
+non-local reader or Ollama hosts and `*-cloud` models.
 
 ## Start the app
 
@@ -19,9 +20,11 @@ Everything runs on one laptop. Tested on an Apple M1 Max with 64 GB.
 ### 1. One-time setup (about 30 minutes, mostly model downloads)
 
 ```bash
-# Ollama: https://ollama.com/download, then the two local models (~19 GB in total)
-ollama pull gemma4:26b-a4b   # reads the booklet photos and answers free questions
-ollama pull bge-m3           # search in the official documents
+# Ollama: https://ollama.com/download, then the two local models (~9 GB in total)
+ollama pull gemma4:12b       # reads the booklet photos and answers free questions (~8 GB)
+ollama pull bge-m3           # search in the official documents (~1.2 GB)
+# Optional, bigger and measured more accurate (~19 GB, needs a 32 GB+ Mac):
+#   ollama pull gemma4:26b-a4b, then BOOKLET_JAVA_MODEL=gemma4:26b-a4b STEP1_MODEL=gemma4:26b-a4b ./run-demo.sh
 
 # Install uv once: https://docs.astral.sh/uv/getting-started/installation/
 # run-demo.sh creates a Python 3.12 .venv and installs missing requirements automatically.
@@ -66,8 +69,8 @@ The workspace also has a **Run demo** button that plays two fictional kiosk chec
 | Variable | Default | Use |
 |---|---|---|
 | `APP_PORT` | `8791` | Port of the app, e.g. `APP_PORT=8792 ./run-demo.sh` if 8791 is busy |
-| `BOOKLET_JAVA_MODEL` | `gemma4:26b-a4b` | Model that reads the photos |
-| `STEP1_MODEL` | `gemma4:26b-a4b` | Model for free questions (typical questions are answered by the rules in <1 s) |
+| `BOOKLET_JAVA_MODEL` | `gemma4:12b` | Model that reads the photos (`gemma4:26b-a4b` = bigger option) |
+| `STEP1_MODEL` | `gemma4:12b` | Model for free questions (`gemma4:26b-a4b` = bigger option) (typical questions are answered by the rules in <1 s) |
 | `STEP1_CRITIC` | `0` | `1` adds a second check of every answer (+10–15 s) |
 | `ASK_TIMEOUT` | `45` | Seconds before the assistant gives up and the UI keeps the rule-based answer |
 | `BOOKLET_MOCK` | off | `1` = pre-recorded answers for the sample images, no model needed |
@@ -75,7 +78,7 @@ The workspace also has a **Run demo** button that plays two fictional kiosk chec
 | `BOOKLET_KIOSK_VOICE_ID` | unset | Voice of the kiosk instructions |
 | `BOOKLET_KIOSK_OPERATOR_KEY` | unset | Required when the kiosks reach the server over the network |
 
-What goes to ElevenLabs: only fixed kiosk phrases and texts Dosi says in learning mode (general knowledge). No photo, no patient answers, no question typed by the pharmacist.
+What goes to ElevenLabs: only fixed kiosk phrases and generic learning-mode greeting/quiz/feedback text. Answers to typed questions use the browser's local speech. Demo mode disables ElevenLabs. No photo, patient answer, or typed question is sent.
 
 ### Tests
 
@@ -87,7 +90,7 @@ git checkout -- static/vv/data/team-data.js   # one test regenerates this file
 
 ### Measured accuracy
 
-Measured on the five data-pack booklets (68 rows, transcription checked by hand) with `tools/eval_booklets.py`. Reading one page per call with `gemma4:26b-a4b`:
+Measured on the five data-pack booklets (68 rows, transcription checked by hand) with `tools/eval_booklets.py`. Reading one page per call with `gemma4:26b-a4b` (the bigger option; the default `gemma4:12b` has not been re-measured with one page per call):
 
 - vaccine 93 %, date 93 %, batch 90 %;
 - 2 rows missed, one of them a blurred entry that should not be guessed;

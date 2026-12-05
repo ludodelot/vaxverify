@@ -1,0 +1,43 @@
+// Run with node --test tests/test_kiosk_flow.cjs. The kiosk copy must cover every screen and every reason in 4 languages.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const copy = JSON.parse(fs.readFileSync(path.join(__dirname, "../static/vv/data/kiosk-copy.json"), "utf8"));
+const langs = ["en", "de", "fr", "it"];
+const shape = (value) => (value && typeof value === "object" && !Array.isArray(value)
+  ? Object.fromEntries(Object.keys(value).sort().map((k) => [k, shape(value[k])])) : Array.isArray(value) ? value.length : "text");
+
+test("flow copy has the same keys in DE/FR/IT/EN and no empty text", () => {
+  for (const lang of langs) {
+    assert.deepEqual(shape(copy[lang].flow), shape(copy.en.flow), lang);
+    const walk = (v) => (typeof v === "string" ? assert.ok(v.trim(), lang) : Object.values(v).forEach(walk));
+    walk(copy[lang].flow);
+  }
+});
+
+test("every reason the check endpoint can return has a plain-language text", () => {
+  const { reason, topic } = copy.en.flow;
+  const server = ["no_booklet", "booklet_unknown", "follow_up_only", "canton_confirm", "age_check", "under_16", "not_listed", "below_cantonal_age"];
+  for (const code of server) assert.ok(reason[code], code);
+  for (const key of ["immuno", "pregnant", "postexp", "allergy", "acute", "autoimmune", "wound", "basic_dt", "active_shingles"]) assert.ok(topic[key], key);
+  assert.ok(reason.no_secure);
+});
+
+test("the landing states the purpose, three steps and the trust line", () => {
+  for (const lang of langs) {
+    const f = copy[lang].flow;
+    assert.equal(f.steps.length, 3);
+    assert.ok(f.landingTitle.length > 20 && f.trust.length > 20, lang);
+  }
+});
+
+test("the questions keep their order and keys (contract with app/kiosk.py)", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
+  const order = [...src.matchAll(/\["(allergy|acute)", intake/g)].map((m) => m[1]);
+  assert.deepEqual(order, ["allergy", "acute"]);
+  assert.match(src, /const safety = \["immuno", "pregnant"\];/);
+  assert.match(src, /chosen\.some\(\(vaccine\) => vaccine !== "dt"\)\) safety\.push\("postexp"\)/);
+  assert.match(src, /safety\.push\("basic_dt", "wound"\)/);
+  assert.match(src, /const postExposureMatters = activeVaccines\(\)\.some\(\(vaccine\) => vaccine !== "dt"\) && answers\.postexp === "yes"/);
+});

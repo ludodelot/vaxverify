@@ -4,35 +4,41 @@
   <meta charset="utf-8">
   <link rel="icon" href="/static/vv/assets/brand/vaxverify-icon-navy.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/static/vv/">
   <title>Pharmacy check-in · Vax Verify Switzerland</title>
-  <link rel="stylesheet" href="/static/vv/tokens.css?v=20261205">
+  <link rel="stylesheet" href="/static/vv/tokens.css?v=20261205font">
   <link rel="stylesheet" href="/static/vv/app.css?v=20261205">
-  <link rel="stylesheet" href="/static/vv/emerald-tokens.css?v=20261205">
+  <link rel="stylesheet" href="/static/vv/emerald-tokens.css?v=20261205font">
   <link rel="stylesheet" href="/static/vv/emerald.css?v=20261205">
-  <link rel="stylesheet" href="/static/vv/workspace.css?v=20261205j">
+  <link rel="stylesheet" href="/static/vv/workspace.css?v=20261205no">
+  <link rel="stylesheet" href="/static/vv/features/mascot.css?v=20261205b">
+  <link rel="stylesheet" href="/static/vv/kiosk.css?v=20261205no">
 </head>
 <body class="kiosk-body">
   <main id="kiosk-main">
     <header class="kiosk-brand">
-      <img src="/static/vv/assets/brand/vaxverify-icon-navy.svg" alt="" width="44" height="44">
+      <img class="kiosk-mark" src="/static/vv/assets/brand/vaxverify-mark.svg" alt="" width="40" height="40">
       <span class="kiosk-wordmark">Vax Verify<small>Switzerland</small></span>
       <span id="kiosk-brand-label">Pharmacy check-in</span>
     </header>
     <div id="kiosk-settings" class="kiosk-settings" hidden>
-      <label for="kiosk-language" class="sr-only" id="kiosk-language-label">Language</label>
-      <select id="kiosk-language" class="input">
-        <option value="en" lang="en">English</option>
-        <option value="de" lang="de">Deutsch</option>
-        <option value="fr" lang="fr">Français</option>
-        <option value="it" lang="it">Italiano</option>
-      </select>
+      <span id="kiosk-language-label" class="sr-only">Language</span>
+      <label class="kx-lang-picker"><select id="kiosk-language" aria-labelledby="kiosk-language-label">
+        <option value="de" lang="de" title="Deutsch">DE · Deutsch</option>
+        <option value="fr" lang="fr" title="Français">FR · Français</option>
+        <option value="it" lang="it" title="Italiano">IT · Italiano</option>
+        <option value="en" lang="en" title="English">EN · English</option>
+      </select></label>
       <button id="kiosk-listen" class="btn" type="button" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
         <span>Listen</span>
       </button>
       <p id="kiosk-audio-message" role="status"></p>
     </div>
-    <section id="kiosk-content" class="kiosk-card" aria-labelledby="kiosk-heading"></section>
+    <div class="kx-stage">
+      <aside id="kiosk-dosi" class="kx-dosi" aria-hidden="true"></aside>
+      <section id="kiosk-content" class="kiosk-card" aria-labelledby="kiosk-heading"></section>
+    </div>
   </main>
   <dialog id="term-help" class="sheet term-help-dialog" aria-labelledby="term-help-heading" aria-describedby="term-help-description">
     <form method="dialog" class="sheet-in"><h2 id="term-help-heading"></h2><p id="term-help-description"></p><div class="sheet-actions"><button class="btn btn-primary">Close</button></div></form>
@@ -42,13 +48,15 @@
   <script src="/static/vv/features/kiosk-shared.js?v=20261205e"></script>
   <script src="/static/vv/i18n.js?v=20261205"></script>
   <script src="/static/vv/features/i18n-x.js?v=20270104i"></script>
-  <script src="/static/vv/features/intake-i18n.js?v=20261205i"></script>
+  <script src="/static/vv/features/intake-i18n.js?v=20261205no"></script>
   <script src="/static/vv/scenario.js?v=20261205"></script>
   <script src="/static/vv/features/term-help.js?v=20261205j"></script>
   <script src="/static/vv/features/prescription.js?v=20261205i"></script>
   <script src="/static/vv/features/motion.js?v=20261205i"></script>
   <script src="/static/vv/features/tree-questions.js?v=20261205"></script>
   <script src="/static/vv/features/no-booklet.js?v=20261205"></script>
-  <script src="/static/vv/features/kiosk.js?v=20270104i"></script>
+  <script src="/static/vv/features/mascot.js?v=20261205hd"></script>
+  <script src="/static/vv/features/learning-chat.js?v=20261205b"></script>
+  <script src="/static/vv/features/kiosk.js?v=20261205no"></script>
 </body>
 </html>

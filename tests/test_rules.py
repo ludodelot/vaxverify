@@ -35,6 +35,10 @@ def test_dates():
     assert parse_date("8.11.23", t) == ("2023-11-08", "day")
     assert parse_date("6/2016", t) == ("2016-06-01", "month")
     assert parse_date("2011", t) == ("2011-01-01", "year")
+    assert parse_date("12/2026", t) == ("2026-12-01", "month")
+    assert parse_date("12/2027", t) == (None, None)
+    assert parse_date("2027", t) == (None, None)
+    assert parse_date("2026", t) == ("2026-01-01", "year")
     assert parse_date("1?.1?.25", t) == (None, None)
     assert parse_date("31.02.20", t) == (None, None)
 
@@ -52,8 +56,16 @@ def test_senior_sample_statuses():
     assert r["tbe"]["status"] == R.BOOSTER_DUE and r["tbe"]["next_due"] == "2026-03-12"  # 2016 + 10y
     assert r["zoster"]["status"] == R.CATCH_UP                # only 1 of 2 doses
     assert r["pneumococcal"]["status"] == R.CATCH_UP          # PCV13 only -> PCV20/21
-    # dT: dose at 51 -> 20y interval -> but milestone 65 (2023) comes first -> due
-    assert r["dt"]["status"] == R.BOOSTER_DUE and r["dt"]["next_due"] == "2023-04-12"
+    # dT: dose at 51 -> confirmed 20y interval; the old milestone override incorrectly made it due at 65.
+    assert r["dt"]["status"] == R.UP_TO_DATE and r["dt"]["next_due"] == "2029-05-14"
+
+
+def test_legacy_dt_uses_confirmed_interval_at_age_55_boundary():
+    p = R.Person(birth_date=d("1960-01-01"))
+    dose_at_54 = R.Dose(d("2014-12-31"), [V.D, V.T])
+    dose_at_55 = R.Dose(d("2015-01-01"), [V.D, V.T])
+    assert R.rule_dt([dose_at_54], p, REF).next_due == d("2034-12-31")
+    assert R.rule_dt([dose_at_55], p, REF).next_due == d("2025-01-01")
 
 
 def test_unknown_facts_give_info_missing_not_a_guess():
@@ -107,6 +119,15 @@ def test_samples_end_to_end_demo_mode_and_de_fr_identical():
         a = c.post("/api/evaluate", json=body).json()
         b = c.post("/api/evaluate", json=body).json()
         assert a == b and len(a["results"]) == len(R.CORE) == 8
+
+
+def test_evaluate_rejects_invalid_dates_as_validation_errors():
+    client = TestClient(app)
+    base = {"entries": [], "person": {"birth_date": "1958-04-12"}, "ref_date": "2026-12-06"}
+    assert client.post("/api/evaluate", json={**base, "person": {"birth_date": "not-a-date"}}).status_code == 422
+    assert client.post("/api/evaluate", json={**base, "ref_date": "2026-99-99"}).status_code == 422
+    entry = {"date": "not-a-date", "antigens": ["influenza"]}
+    assert client.post("/api/evaluate", json={**base, "entries": [entry]}).status_code == 422
 
 
 

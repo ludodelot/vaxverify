@@ -54,6 +54,24 @@ def test_fallback_to_python_when_java_down(monkeypatch):
     assert [e["page"] for e in body["entries"]] == [1, 2]
 
 
+def test_single_image_endpoint_rejects_corrupt_upload_with_415(monkeypatch):
+    monkeypatch.setattr(main, "MOCK", False)
+    res = TestClient(main.app).post(
+        "/api/extract", files={"file": ("broken.jpg", b"not an image", "image/jpeg")}
+    )
+    assert res.status_code == 415
+    assert "JPEG or PNG" in res.json()["detail"]
+
+
+def test_python_fallback_rejects_corrupt_upload_with_415(monkeypatch):
+    fake_java(monkeypatch, lambda req: (_ for _ in ()).throw(httpx.ConnectError("down", request=req)))
+    res = TestClient(main.app).post(
+        "/api/booklet", files=[("image", ("broken.jpg", b"not an image", "image/jpeg"))]
+    )
+    assert res.status_code == 415
+    assert "JPEG or PNG" in res.json()["detail"]
+
+
 @pytest.mark.parametrize("status", [413, 504])
 def test_java_errors_pass_through(monkeypatch, status):
     fake_java(monkeypatch, lambda req: httpx.Response(
@@ -62,6 +80,23 @@ def test_java_errors_pass_through(monkeypatch, status):
     res = TestClient(main.app).post("/api/booklet", files=FILES)
     assert res.status_code == status
     assert res.json() == {"detail": "boom", "title": "T"}
+
+
+@pytest.mark.parametrize("url", [
+    "https://example.com/api/booklet",
+    "http://127.0.0.1.evil.example/api/booklet",
+])
+def test_remote_java_service_is_rejected_before_upload(monkeypatch, url):
+    monkeypatch.setattr(main, "JAVA_URL", url)
+    res = TestClient(main.app).post("/api/booklet", files=FILES[:1])
+    assert res.status_code == 400
+    assert "BOOKLET_JAVA_URL must point to localhost" in res.json()["detail"]
+
+
+def test_java_health_does_not_probe_remote_hosts(monkeypatch):
+    monkeypatch.setattr(main, "JAVA_URL", "https://example.com/api/booklet")
+    monkeypatch.setattr(main.httpx, "get", lambda *a, **kw: pytest.fail("unexpected remote request"))
+    assert main._java_health() == {"up": False, "model": None}
 
 
 def test_mock_uses_samples(monkeypatch):
@@ -73,6 +108,16 @@ def test_mock_uses_samples(monkeypatch):
     body = res.json()
     assert body["model"].startswith("demo") and body["entries"]
     assert all(e["page"] == 1 for e in body["entries"])
+
+
+def test_booklet_upload_rejects_more_than_four_pages():
+    img = next(SAMPLES.glob("*.jpg"))
+    with img.open("rb") as f:
+        content = f.read()
+    files = [("image", (img.name, content, "image/jpeg")) for _ in range(5)]
+    res = TestClient(main.app).post("/api/booklet?mock=true", files=files)
+    assert res.status_code == 422
+    assert "between 1 and 4 photos" in res.json()["detail"]
 
 
 def test_unrecognised_vaccine_cannot_look_sure(monkeypatch):

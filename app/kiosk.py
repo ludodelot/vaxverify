@@ -16,10 +16,13 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator
 from starlette.concurrency import run_in_threadpool
 
+from . import kiosk_check
+
 Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"]
 Kiosk = Literal["A", "B"]
 Stage = Literal["waiting", "approved", "collected", "declined"]
 MAX_QUEUE = 200
+MAX_HISTORY = 200
 EXPIRATION = timedelta(hours=12)
 INTAKE_EXPIRATION = timedelta(minutes=30)
 MAX_INTAKE_BODY = 4096
@@ -128,6 +131,12 @@ def prune(at: datetime) -> None:
     for ticket in tickets.values():
         if at - ticket.joined_at >= INTAKE_EXPIRATION:
             ticket.intake = None
+    resolved = sorted(
+        (ticket for ticket in tickets.values() if ticket.status in {"collected", "declined"}),
+        key=lambda ticket: ticket.joined_at,
+    )
+    for ticket in resolved[:-MAX_HISTORY]:
+        del tickets[ticket.token]
 
 
 def purge_expired() -> None:
@@ -166,6 +175,25 @@ def operator(request: Request, x_vv_operator_key: str | None = Header(default=No
     raise HTTPException(403, "Staff access requires an operator key when used over the network.")
 
 
+class CheckRequest(BaseModel):
+    """Facts from the kiosk, used once and dropped: nothing here is stored, logged or tied to a ticket."""
+    model_config = ConfigDict(extra="forbid")
+    vaccines: list[Vaccine] = Field(min_length=1, max_length=8)
+    canton: str | None = Field(default=None, max_length=2)
+    birth_year: int | None = Field(default=None, ge=1900, le=2100)
+    answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
+    has_booklet: StrictBool | None = None
+
+
+@router.post("/check")
+def check(body: CheckRequest, request: Request) -> dict:
+    """Green / amber / red per vaccine before the ticket (rules in app/kiosk_check.py)."""
+    if body.birth_year is not None or any(answer is not None for answer in body.answers.values()):
+        secure_intake(request)  # health answers: same HTTPS rule as /prepare
+    return kiosk_check.check(body.vaccines, canton=body.canton, birth_year=body.birth_year,
+                             answers=body.answers, has_booklet=body.has_booklet)
+
+
 @router.post("/register", status_code=201)
 def register(body: Registration) -> dict:
     return register_ticket(body)
@@ -182,7 +210,8 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
                 if intake is not None:
                     ticket.intake = intake
                 return ticket.public()
-        if len(tickets) >= MAX_QUEUE:
+        active = sum(ticket.status in {"waiting", "approved"} for ticket in tickets.values())
+        if active >= MAX_QUEUE:
             raise HTTPException(429, "Queue is full. Please speak to pharmacy staff.")
         numbers = {ticket.number for ticket in tickets.values()}
         number = token_hex(3).upper()

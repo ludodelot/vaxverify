@@ -18,7 +18,7 @@
     unsure: { seq: R8, fps: 8, stay: true },
   };
   const STILL = { listening: "listening", careful: "careful", pointing: "pointing", sleepy: "sleepy", sleeping: "sleeping", curious: "curious" };
-  const V = "20261205c";
+  const V = "20261205hd";
   const sheet = (a) => `assets/mascot/anim/${a}.webp?v=${V}`;
   const still = (n) => `assets/mascot/dosi-${n}.webp?v=${V}`;
   const reduced = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
