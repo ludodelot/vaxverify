@@ -31,7 +31,7 @@ def test_ok_returns_result_with_string_keys_and_seconds(monkeypatch):
 
 def test_timeout_gives_unavailable(monkeypatch):
     monkeypatch.setenv("ASK_TIMEOUT", "0.2")
-    fake_step1(monkeypatch, lambda q, c: time.sleep(1))
+    fake_step1(monkeypatch, lambda q, c, lang=None: time.sleep(1))
     body = TestClient(main.app).post("/api/ask", json={"question": "Grippe?"}).json()
     assert body["unavailable"] is True and "timeout" in body["reason"]
 
@@ -105,7 +105,7 @@ def test_falls_back_to_model_then_cache(monkeypatch, fresh_cache):
     first = c.post("/api/ask", json={"question": q}).json()
     assert first["mode"] == "llm" and first["sources"] == {"1": {"title": "t"}}
     again = c.post("/api/ask", json={"question": "  welche nebenwirkungen hat die gürtelrose-impfung  "}).json()
-    assert again["mode"] == "cache" and again["short_answer"] == "Ja (Modell)" and calls == [q]
+    assert again["mode"] == "cache" and again["short_answer"] == "Ja (Modell)" and calls == [(q, "German")]
     other_canton = c.post("/api/ask", json={"question": q, "canton": "ZH"}).json()
     assert other_canton["mode"] == "llm" and len(calls) == 2  # canton is part of the key
 
@@ -145,3 +145,18 @@ def test_ui_language_is_used_for_model_and_cache(monkeypatch, fresh_cache):
     second = c.post("/api/ask", json={"question": q, "lang": "it", "deep": True}).json()
     assert second["mode"] == "llm"
     assert calls == [(q, "English"), (q, "Italian")]
+
+
+def test_italian_greeting_is_detected_as_italian():
+    sys.path.insert(0, MODEL_DIR)
+    step1 = pytest.importorskip("step1")
+    assert step1.detect_language("ciao dosi, oggi voglio imparare?") == "Italian"
+
+
+def test_api_explicit_language_overrides_detected_language(monkeypatch, fresh_cache):
+    calls = counting_step1(monkeypatch)
+    response = TestClient(main.app).post(
+        "/api/ask", json={"question": "ciao dosi, oggi voglio imparare?", "lang": "en", "deep": True}
+    )
+    assert response.json()["mode"] == "llm"
+    assert calls == [("ciao dosi, oggi voglio imparare?", "English")]
