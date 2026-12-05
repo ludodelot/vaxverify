@@ -293,6 +293,20 @@
   }
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-answer-no-all]")) return answerNoToAll();
+    if (event.target.closest('[data-fill-no="facts"]')) {
+      const S = state(), V = window.VV;
+      X.invalidateAssessment();
+      document.querySelectorAll("#view-facts [data-fact]").forEach((field) => {
+        S.facts[field.dataset.fact] = false;
+        field.checked = field.value === "false";
+      });
+      document.querySelectorAll("#view-facts [data-safety]").forEach((field) => {
+        S.safety[field.dataset.safety] = false;
+        field.checked = field.value === "false";
+      });
+      X.tree?.assess?.().then(() => V.render());
+      return;
+    }
     const open = event.target.closest("[data-manual-booklet]");
     if (open && state().phase !== "reading") openManualBooklet();
     event.target.closest("[data-manual-done]")?.closest("dialog").close();

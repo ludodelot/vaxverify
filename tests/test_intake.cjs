@@ -9,9 +9,25 @@ function fixture(pharmacy) {
   const storage = new Map(pharmacy ? [[key, JSON.stringify(pharmacy)]] : []);
   const listeners = {};
   const window = { VVX: {} };
+  const factsFields = [
+    { dataset: { fact: "chronic_condition" }, value: "true", checked: true },
+    { dataset: { fact: "chronic_condition" }, value: "false", checked: false },
+  ];
+  const safetyFields = [
+    { dataset: { safety: "immuno" }, value: "true", checked: true },
+    { dataset: { safety: "immuno" }, value: "false", checked: false },
+  ];
   const context = vm.createContext({
     window,
-    document: { addEventListener(type, listener) { (listeners[type] ??= []).push(listener); } },
+    document: {
+      addEventListener(type, listener) { (listeners[type] ??= []).push(listener); },
+      querySelectorAll(selector) {
+        if (selector === "#view-facts [data-fact]") return factsFields;
+        if (selector === "#view-facts [data-safety]") return safetyFields;
+        return [];
+      },
+      querySelector() { return { remove() {} }; },
+    },
     localStorage: {
       getItem: (key) => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
@@ -42,6 +58,7 @@ function fixture(pharmacy) {
     lang: "en",
     person: { birth: "1957-03-14", canton: "ZH", ref: "2026-12-05" },
     safety: { immuno: false, pregnant: false, postexp: false, basic_dt: false },
+    facts: { chronic_condition: true },
     extraSafety: { allergy: false, acute: false },
     // the decision tree's per-vaccine questions (features/tree-questions.js): at 69, flu only needs this gate
     treeFacts: { autoimmune: false },
@@ -59,6 +76,7 @@ function fixture(pharmacy) {
     ageOn: () => 69,
     SC: { results: [{ vaccine: "influenza", status: "booster_due" }] },
     T: (k) => k,
+    render() {},
     esc: (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;"),
     TT: (g, k) => k,
   };
@@ -68,11 +86,27 @@ function fixture(pharmacy) {
     X: window.VVX,
     browser: window,
     listeners,
+    factsFields,
+    safetyFields,
     prescription: window.VV_PRESCRIPTION,
     readProfile: () => JSON.parse(storage.get(key) || "null"),
     check: () => window.VVX.requestCheck("influenza"),
   };
 }
+test("the Facts bulk No button updates visible answers and invalidates assessment", () => {
+  const { S, listeners, factsFields, safetyFields } = fixture();
+  S.facts.chronic_condition = true;
+  S.results = { items: [] };
+  const button = { dataset: { fillNo: "facts" } };
+  const event = { target: { closest: (selector) => selector === '[data-fill-no="facts"]' ? button : null } };
+  for (const listener of listeners.click) listener(event);
+
+  assert.equal(S.facts.chronic_condition, false);
+  assert.equal(S.safety.immuno, false);
+  assert.deepEqual(factsFields.map((field) => field.checked), [false, true]);
+  assert.deepEqual(safetyFields.map((field) => field.checked), [false, true]);
+  assert.equal(S.assessmentDirty, true);
+});
 test("running the demo asks before replacing an active consultation", () => {
   const { S, V, browser, listeners } = fixture();
   S.demoFlow = false;
