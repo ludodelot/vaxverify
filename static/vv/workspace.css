@@ -716,3 +716,6 @@ dialog[open]::backdrop { animation: curtain-arrive 160ms ease both; }
   .topbar .stepper ol { flex: 1 1 auto; }
   .topbar .stepper .tab-kiosk { margin-top: auto; }
 }
+
+/* "No to all open questions" (counter) */
+.home-questions .answer-no-all { justify-self: start; width: max-content; min-height: 36px; margin: 2px 0 6px; padding-inline: 14px; font-size: .88rem; }
