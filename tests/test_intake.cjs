@@ -296,14 +296,26 @@ test("START Pharmacy replaces legacy and sample names while keeping saved pharma
 });
 
 
-test("product comparisons use the same columns and a source for each alphabetical row", () => {
+test("every vaccine has an alphabetical market list with an official source for each product", () => {
   const { X } = fixture();
-  const table = X.brandComparison("tbe");
-  assert.ok(table.indexOf("Encepur N") < table.indexOf("FSME-Immun CC"));
-  assert.match(table, /K23/);
-  assert.match(table, /Neudörfl/);
-  assert.equal([...table.matchAll(/>Product information<\/a>/g)].length, 2);
-  assert.doesNotMatch(X.brandComparison("influenza", 1), /<tbody>/);
+  const counts = { influenza: 12, covid19: 5, tbe: 4, zoster: 1, dt: 10, pneumococcal: 5, meningococcal: 3, rsv: 3 };
+  for (const [vaccine, count] of Object.entries(counts)) {
+    assert.equal(X.hasBrandComparison(vaccine), true);
+    const table = X.brandComparison(vaccine);
+    assert.equal([...table.matchAll(/Swissmedic product information ↗<\/a>/g)].length, count);
+    assert.equal([...table.matchAll(/<tr>\n\s*<th scope="row">/g)].length, count);
+    assert.doesNotMatch(table, /compendium\.ch/);
+    assert.match(table, /Swissmedic authorization/);
+    assert.match(table, /Market availability/);
+    assert.match(table, /To verify/);
+  }
+  const influenza = X.brandComparison("influenza");
+  assert.ok(influenza.indexOf("Celldemic") < influenza.indexOf("Efluelda Tetra"));
+  assert.ok(influenza.indexOf("Vaxigrip") < influenza.indexOf("VaxigripTetra"));
+  assert.match(X.brandComparison("rsv"), /Beyfortus and Enflonsia are RSV antibodies/);
+  const select = X.brandComparison("influenza", 1);
+  assert.equal([...select.matchAll(/<option value="/g)].length, 9);
+  assert.match(select, /Swissmedic product information/);
 });
 
 test("prescription information separates canton conditions from the coverage change", () => {
