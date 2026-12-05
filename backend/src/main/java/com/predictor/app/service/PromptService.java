@@ -1,10 +1,13 @@
 package com.predictor.app.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -47,15 +50,14 @@ public class PromptService {
                     .retrieve()
                     .body(OllamaResponse.class);
 
-            if (res == null) {
-
-                throw new RuntimeException("Empty response from model");
+            if (res == null || res.response() == null) {
+                throw new RestClientException("Empty response from model");   // -> 502
             }
             return res.response();
 
         } catch (IOException e) {
 
-            throw new RuntimeException("Could not read image", e);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read the uploaded image", e);
         }
 
 
