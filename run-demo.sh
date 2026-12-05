@@ -63,7 +63,18 @@ elif [ -n "$JAR" ] && [ -x "$JAVA_BIN" ]; then
   say "Starting Java reader on :$JAVA_PORT"
   "$JAVA_BIN" -jar "$JAR" --server.port="$JAVA_PORT" --server.address=127.0.0.1 --booklet.model="$READ_MODEL" >/tmp/booklet-java.log 2>&1 &
   PIDS+=($!)
-  for _ in $(seq 1 60); do curl -s -o /dev/null -m 1 "http://127.0.0.1:$JAVA_PORT/" && break; perl -e 'select(undef,undef,undef,0.5)'; done
+  JAVA_READY=0
+  for _ in $(seq 1 60); do
+    if curl -s -o /dev/null -m 1 "http://127.0.0.1:$JAVA_PORT/"; then
+      JAVA_READY=1
+      break
+    fi
+    perl -e 'select(undef,undef,undef,0.5)'
+  done
+  if [ "$JAVA_READY" -ne 1 ]; then
+    echo "Java reader did not become available within 30 seconds. Check /tmp/booklet-java.log."
+    exit 1
+  fi
 else
   echo "Java reader not built or no Java found. Run: (cd backend && ./mvnw package -DskipTests)"; exit 1
 fi
