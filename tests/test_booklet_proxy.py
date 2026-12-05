@@ -54,6 +54,24 @@ def test_fallback_to_python_when_java_down(monkeypatch):
     assert [e["page"] for e in body["entries"]] == [1, 2]
 
 
+def test_single_image_endpoint_rejects_corrupt_upload_with_415(monkeypatch):
+    monkeypatch.setattr(main, "MOCK", False)
+    res = TestClient(main.app).post(
+        "/api/extract", files={"file": ("broken.jpg", b"not an image", "image/jpeg")}
+    )
+    assert res.status_code == 415
+    assert "JPEG or PNG" in res.json()["detail"]
+
+
+def test_python_fallback_rejects_corrupt_upload_with_415(monkeypatch):
+    fake_java(monkeypatch, lambda req: (_ for _ in ()).throw(httpx.ConnectError("down", request=req)))
+    res = TestClient(main.app).post(
+        "/api/booklet", files=[("image", ("broken.jpg", b"not an image", "image/jpeg"))]
+    )
+    assert res.status_code == 415
+    assert "JPEG or PNG" in res.json()["detail"]
+
+
 @pytest.mark.parametrize("status", [413, 504])
 def test_java_errors_pass_through(monkeypatch, status):
     fake_java(monkeypatch, lambda req: httpx.Response(

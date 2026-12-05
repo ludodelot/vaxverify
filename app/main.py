@@ -160,6 +160,8 @@ async def extract(file: UploadFile = File(...), mock: bool = False):
         raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
     except json.JSONDecodeError:
         raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
+    except (Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
+        raise HTTPException(415, "Cannot read this image. Please send a JPEG or PNG photo.") from e
     finally:
         del raw
     res["seconds"] = round(time.time() - t0, 1)
@@ -405,6 +407,8 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
         raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
     except json.JSONDecodeError:
         raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
+    except (Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
+        raise HTTPException(415, "Cannot read this image. Please send a JPEG or PNG photo.") from e
     finally:
         del blobs
     res["seconds"] = round(time.time() - t0, 1)
