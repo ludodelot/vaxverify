@@ -41,12 +41,16 @@
       ["Approved by pharmacy staff", ticket.approved_at],
       ["Collected", ticket.collected_at],
     ].filter(([, value]) => value);
+    const qr = window.qrcode(0, "M");
+    qr.addData(`START Pharma ${ticket.demo ? "sample " : ""}queue number ${ticket.number}`);
+    qr.make();
     dialog.innerHTML = `<div class="ticket-paper">
       <header class="ticket-head"><div class="ticket-brand">${esc(pharmacy)}<span class="ticket-date">${esc(ticket.number)}</span></div>
       <h2 id="collection-receipt-heading">Collection receipt</h2></header>
       <div class="ticket-body"><p class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</p>
-      <h3>Requested items</h3><ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labels[vaccine])}</li>`).join("")}</ul>
+      <p class="receipt-kiosk">Kiosk ${esc(ticket.kiosk)}${ticket.demo ? " · Sample request" : ""}</p><h3>Requested items</h3><ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labels[vaccine])}</li>`).join("")}</ul>
       <dl class="receipt-times">${lines.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd><time datetime="${esc(value)}">${esc(stamp(value))}</time></dd></div>`).join("")}</dl>
+      <div class="collection-qr"><div aria-hidden="true">${qr.createSvgTag(3, 9)}</div><span>Queue number ${esc(ticket.number)}</span></div>
       <p class="collection-note">Collection record only. Payment and administration are handled at the counter.</p></div>
       </div><div class="summary-actions"><button type="button" class="btn" data-print-collection>Print receipt</button>
       <form method="dialog"><button class="btn btn-primary">Close</button></form></div>`;

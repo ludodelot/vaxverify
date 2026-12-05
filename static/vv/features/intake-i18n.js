@@ -2,7 +2,7 @@
 (() => {
   const E = {
     title: "Vaccination consultation",
-    demo: "Sample booklet",
+    demo: "Run demo",
     patient: "Patient details",
     birth: "Date of birth",
     canton: "Pharmacy canton",
@@ -87,7 +87,7 @@
   const labels = {
     de: {
       title: "Impfberatung",
-      demo: "Musterausweis",
+      demo: "Demo starten",
       patient: "Patientendaten",
       birth: "Geburtsdatum",
       canton: "Apothekenkanton",
@@ -113,7 +113,7 @@
     },
     fr: {
       title: "Consultation vaccinale",
-      demo: "Carnet exemple",
+      demo: "Lancer la démo",
       patient: "Données patient",
       birth: "Date de naissance",
       canton: "Canton de la pharmacie",
@@ -139,7 +139,7 @@
     },
     it: {
       title: "Consulenza vaccinale",
-      demo: "Libretto di esempio",
+      demo: "Avvia demo",
       patient: "Dati del paziente",
       birth: "Data di nascita",
       canton: "Cantone della farmacia",

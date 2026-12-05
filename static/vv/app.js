@@ -524,7 +524,12 @@ function renderResults() {
 
 // ---------------- assistant (grounded on the session's result; prototype answers are templates) ----------------
 function missingFacts() {
-  return SC.facts.filter((f) => S.facts[f.key] === null && (!S.results || S.results.items.some((it) => it.follow.includes(f.key) || it.factKeys.includes(f.key))));
+  const results = S.assessmentDirty ? null : S.results;
+  const requested = S.requestedVaccines || [];
+  return SC.facts.filter((fact) =>
+    S.facts[fact.key] === null &&
+    (!requested.length || fact.affects.some((vaccine) => requested.includes(vaccine))) &&
+    (!results || results.items.some((item) => item.follow.includes(fact.key) || item.factKeys.includes(fact.key))));
 }
 function triHtml(k, scope) {
   return `<span class="tri" role="radiogroup" aria-label="${esc(T("q_" + k))}">${[["yes", true], ["no", false], ["unknown", null]].map(([l, v]) =>
@@ -675,7 +680,7 @@ function resetAll() {
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
   S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
   S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null }; S.pages = []; S.page = 0; S.whatIf = null;
-  S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false;
+  S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false; $("#as-input").value = ""; X().resetQuestion?.(); X().stopQueueDemo?.();
   S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
 }
 function storeManualDose({ product, date, dose, batch }) {

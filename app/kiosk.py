@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"]
+Kiosk = Literal["A", "B"]
 Stage = Literal["waiting", "approved", "collected", "declined"]
 MAX_QUEUE = 200
 EXPIRATION = timedelta(hours=12)
@@ -31,6 +32,7 @@ class Registration(BaseModel):
     model_config = ConfigDict(extra="forbid")
     vaccines: list[Vaccine] = Field(min_length=1, max_length=8)
     registration_key: UUID
+    kiosk: Kiosk = "A"
 
     @field_validator("vaccines")
     @classmethod
@@ -55,6 +57,7 @@ class Ticket:
     number: str
     vaccines: list[Vaccine]
     joined_at: datetime
+    kiosk: Kiosk
     status: Stage = "waiting"
     reviewed_at: datetime | None = None
     approved_at: datetime | None = None
@@ -66,6 +69,7 @@ class Ticket:
             "number": self.number,
             "vaccines": self.vaccines,
             "joined_at": self.joined_at,
+            "kiosk": self.kiosk,
             "status": self.status,
             "approved_at": self.approved_at,
             "collected_at": self.collected_at,
@@ -116,7 +120,7 @@ def register(body: Registration) -> dict:
         number = token_hex(3).upper()
         while number in numbers:
             number = token_hex(3).upper()
-        ticket = Ticket(token_hex(16), body.registration_key, number, body.vaccines, joined_at)
+        ticket = Ticket(token_hex(16), body.registration_key, number, body.vaccines, joined_at, body.kiosk)
         tickets[ticket.token] = ticket
         return ticket.public()
 
@@ -147,11 +151,13 @@ def insights() -> dict:
         prune(at)
         counts = dict.fromkeys(("waiting", "approved", "collected", "declined"), 0)
         requested: dict[str, int] = {}
+        by_kiosk = dict.fromkeys(("A", "B"), 0)
         review_minutes: list[float] = []
         collection_minutes: list[float] = []
         waits: list[float] = []
         for ticket in tickets.values():
             counts[ticket.status] += 1
+            by_kiosk[ticket.kiosk] += 1
             for vaccine in ticket.vaccines:
                 requested[vaccine] = requested.get(vaccine, 0) + 1
             if ticket.status == "waiting":
@@ -163,6 +169,7 @@ def insights() -> dict:
         return {
             "counts": counts,
             "requested": requested,
+            "by_kiosk": by_kiosk,
             "oldest_wait": max(waits, default=None),
             "review_median": median(review_minutes) if review_minutes else None,
             "collection_median": median(collection_minutes) if collection_minutes else None,

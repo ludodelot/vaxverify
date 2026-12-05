@@ -212,7 +212,7 @@
         <div class="summary-actions">
           ${canConfirm ? `<button type="button" class="btn btn-primary" data-accept-booklet>${esc(t("confirmEntries"))}</button>` : ""}
           ${S.ownPhoto && S.phase !== "done" ? `<button type="button" class="btn btn-primary" data-scan-booklet>${esc(t("readBooklet"))}</button>` : ""}
-          ${!S.ownPhoto && S.phase !== "done" ? `<button type="button" class="btn btn-primary" data-intake-demo>${esc(t("scan"))}</button>` : ""}
+          ${S.photo && !S.ownPhoto && S.phase === "loaded" && !S.entries.length ? `<button type="button" class="btn btn-primary" data-intake-demo>${esc(t("scan"))}</button>` : ""}
           ${S.entries.length || S.ownPhoto ? `<button type="button" class="btn" data-intake-review>${esc(t(S.entries.length ? "openReview" : "manualEntry"))}</button>` : ""}
         </div>
       </div>`
@@ -230,8 +230,8 @@
         <h1 id="h-photo">${esc(t("title"))}</h1>
         <button class="btn-demo" type="button" data-intake-demo ${locked ? "disabled" : ""}>${icon("reading")}<span>${esc(t("demo"))}</span></button>
       </header>
-      <section id="pharmacy-queue" class="queue-panel" aria-labelledby="queue-title"></section>
       ${homeResult()}
+      <section id="pharmacy-queue" class="queue-panel" aria-labelledby="queue-title"></section>
       <div class="intake-grid${S.photo ? " has-photo" : ""}">
         <form class="intake-panel" id="intake-form">
           <h2>${esc(t("patient"))}</h2>
@@ -472,6 +472,7 @@
       "",
       `${PLACE_L[S.lang] || PLACE_L.en}:`,
       ...placeLines().map((l) => `  ${l}`),
+      ...(S.demoFlow ? [t("receiptDemo")] : []),
       "",
       `${t("visit")}: ${S.person.ref}`,
       `${t("birth")}: ${S.person.birth || "—"}`,
@@ -555,7 +556,7 @@
       document.body.append(d);
     }
     d.innerHTML = `<div class="ticket-paper"><header class="ticket-head"><div class="ticket-brand"><img src="assets/brand/vaxverify-mark-on-navy.svg" alt="" width="28" height="28"><span>VaxVerify</span><span class="ticket-date">${esc(V.fmtDate(S.person.ref, "day"))}</span></div><h2 id="receipt-title">${esc(t("receiptTitle"))}</h2><div class="ticket-meta"><div><span>${esc(t("birth"))}</span><strong>${esc(V.fmtDate(S.person.birth, "day") || "—")}</strong></div><div><span>${esc(t("canton"))}</span><strong>${esc(S.person.canton || "—")}</strong></div><div><span>${esc(copy.count)}</span><strong>${S.requestedVaccines.length}</strong></div></div></header>
-    <div class="ticket-body"><p class="ticket-disclaimer">${icon("info")}${esc(t("receiptHint"))}</p>
+    <div class="ticket-body"><p class="ticket-disclaimer">${icon("info")}${esc(t("receiptHint"))} ${S.demoFlow ? esc(t("receiptDemo")) : ""}</p>
     ${placeHtml()}
     ${planHtml()}
     ${S.requestedVaccines
@@ -576,7 +577,7 @@
       V = window.VV;
     const p = document.getElementById("pharmacy-profile");
     if (!p) return;
-    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><span class="pharmacy-mark" aria-hidden="true"></span></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><div class="pharmacy-location">${icon("canton")}<span class="pharmacy-canton-txt">${esc(V.CANTON_NAMES[S.pharmacyCanton]?.split(" / ")[0] || S.pharmacyCanton)}</span></div></div>`;
+    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><span class="pharmacy-mark" aria-hidden="true"></span></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><div class="pharmacy-location">${icon("canton")}<a href="#pharmacy" data-edit-canton class="pharmacy-canton-txt" aria-label="${esc(t("changeCanton"))}">${esc(V.CANTON_NAMES[S.pharmacyCanton]?.split(" / ")[0] || S.pharmacyCanton)}</a></div></div>`;
   };
   const oldInit = X.init;
   X.init = () => {
@@ -749,6 +750,12 @@
     document.querySelector("#home-result-title")?.focus();
   });
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-edit-canton]")) {
+      ev.preventDefault();
+      window.VV.setView("pharmacy", { focus: false });
+      document.getElementById("pharmacy-canton")?.focus();
+      return;
+    }
     if (ev.target.closest("#sidebar-toggle")) {
       document.documentElement.toggleAttribute("data-sidebar-collapsed");
       renderSidebarToggle();
@@ -769,6 +776,7 @@
       state();
       V.loadSample();
       S.demoFlow = true;
+      X.startQueueDemo?.();
       V.fillSample();
       if (!S.requestedVaccines.length) S.requestedVaccines = ["influenza"];
       S.phase = "reading";

@@ -1,0 +1,78 @@
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import kiosk
+from app.main import app
+
+
+@pytest.fixture
+def local(monkeypatch):
+    monkeypatch.setattr(kiosk, "tickets", {})
+    monkeypatch.delenv("BOOKLET_KIOSK_OPERATOR_KEY", raising=False)
+    return TestClient(app, client=("127.0.0.1", 4000))
+
+
+def test_two_kiosks_share_queue_and_collection_receipts(local, monkeypatch):
+    clock = datetime(2026, 12, 5, 8, tzinfo=timezone.utc)
+    monkeypatch.setattr(kiosk, "now", lambda: clock)
+    payload = {"vaccines": ["tbe", "dt", "tbe"], "kiosk": "B", "registration_key": uuid4().hex}
+    assert local.get("/kiosk?station=B").status_code == 200
+    first = local.post("/api/kiosk/register", json=payload)
+    assert first.status_code == 201
+    assert first.headers["cache-control"] == "no-store"
+    b = first.json()
+    assert b["vaccines"] == ["tbe", "dt"]
+    assert b["kiosk"] == "B"
+    assert local.post("/api/kiosk/register", json=payload).json() == b
+    a = local.post("/api/kiosk/register", json={
+        "vaccines": ["influenza"], "kiosk": "A", "registration_key": uuid4().hex,
+    }).json()
+    assert {item["number"] for item in local.get("/api/kiosk/queue").json()["tickets"]} == {a["number"], b["number"]}
+    assert a["number"] != a["ticket"]
+    assert a["status"] == "waiting"
+    lookup = {"ticket": b["ticket"]}
+    assert local.patch("/api/kiosk/queue", json={**lookup, "action": "collect"}).status_code == 409
+
+    clock += timedelta(minutes=6)
+    approve = {**lookup, "action": "approve"}
+    approved = local.patch("/api/kiosk/queue", json=approve).json()
+    assert approved["status"] == "approved"
+    assert approved["approved_at"]
+    assert local.patch("/api/kiosk/queue", json=approve).json() == approved
+    assert local.post("/api/kiosk/ticket", json=lookup).json() == approved
+
+    clock += timedelta(minutes=2)
+    collected = local.patch("/api/kiosk/queue", json={**lookup, "action": "collect"}).json()
+    assert collected["status"] == "collected"
+    assert collected["collected_at"]
+    metrics = local.get("/api/kiosk/insights").json()
+    assert metrics == {
+        "counts": {"waiting": 1, "approved": 0, "collected": 1, "declined": 0},
+        "requested": {"influenza": 1, "tbe": 1, "dt": 1},
+        "by_kiosk": {"A": 1, "B": 1},
+        "oldest_wait": 8,
+        "review_median": 6,
+        "collection_median": 2,
+    }
+
+    clock += kiosk.EXPIRATION
+    assert local.post("/api/kiosk/ticket", json=lookup).status_code == 404
+    assert local.get("/api/kiosk/queue").json()["tickets"] == []
+
+
+def test_kiosk_operator_access_on_shared_network(local, monkeypatch):
+    remote = TestClient(app, client=("192.0.2.4", 4000))
+    assert remote.get("/api/kiosk/queue").status_code == 403
+    assert remote.get("/api/kiosk/insights").status_code == 403
+    monkeypatch.setenv("BOOKLET_KIOSK_OPERATOR_KEY", "fixture-key")
+    assert local.get("/api/kiosk/queue").status_code == 401
+    assert remote.get("/api/kiosk/insights", headers={"X-VV-Operator-Key": "wrong"}).status_code == 401
+    headers = {"X-VV-Operator-Key": "fixture-key"}
+    assert remote.get("/api/kiosk/queue", headers=headers).status_code == 200
+    assert remote.get("/api/kiosk/insights", headers=headers).status_code == 200
+    assert remote.post("/api/kiosk/register", json={
+        "vaccines": ["tbe"], "kiosk": "C", "registration_key": uuid4().hex,
+    }).status_code == 422

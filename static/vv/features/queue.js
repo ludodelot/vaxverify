@@ -12,6 +12,33 @@
   let snapshot = "";
   let started = false;
   let relativeTimeOffset = 0;
+  let demoTickets = null;
+  let demoTimers = [];
+  const shownTickets = () => demoTickets ?? tickets;
+  const isDemo = () => demoTickets !== null;
+
+  X.stopQueueDemo = () => {
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+    demoTickets = null;
+  };
+  X.startQueueDemo = () => {
+    X.stopQueueDemo();
+    demoTickets = [];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const arrivals = [
+      { kiosk: "A", number: "A-021", vaccines: ["influenza"], status: "waiting" },
+      { kiosk: "B", number: "B-014", vaccines: ["tbe", "dt"], status: "approved" },
+    ];
+    demoTimers = arrivals.map((arrival, index) => setTimeout(() => {
+      const joined_at = new Date(Date.now() + relativeTimeOffset).toISOString();
+      demoTickets.push({
+        ...arrival, demo: true, ticket: arrival.number, joined_at,
+        approved_at: arrival.status === "approved" ? joined_at : null,
+      });
+      render();
+    }, reduced ? index * 250 : 750 + index * 1250));
+  };
 
   const slot = () => document.querySelector("#pharmacy-queue");
   const homeVisible = () => window.VV?.S.view === "photo" && Boolean(slot());
@@ -39,7 +66,7 @@
   function row(ticket) {
     const key = esc(ticket.ticket);
     return `<li class="queue-row">
-      <div><span class="queue-code">${esc(ticket.number)}</span><span class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</span></div>
+      <div><span class="queue-code">${esc(ticket.number)} <small>Kiosk ${esc(ticket.kiosk)}</small></span><span class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</span></div>
       <div class="queue-request"><strong>${ticket.vaccines.map((vaccine) => esc(labels[vaccine])).join(" · ")}</strong>
         <div class="queue-times">${timeline(ticket)}</div></div>
       <div class="queue-actions">
@@ -52,7 +79,9 @@
   function render(force = false) {
     const root = slot();
     if (!root) return;
-    const key = JSON.stringify([connection, accessError, tickets]);
+    const source = shownTickets();
+    const mode = isDemo() ? "online" : connection;
+    const key = JSON.stringify([mode, isDemo(), accessError, source]);
     if (!force && key === snapshot && root.childElementCount) return;
     if (!force && root.querySelector("#queue-key:focus")) return;
     const expanded = root.querySelector(".queue-history")?.open;
@@ -60,22 +89,25 @@
     const focusAttribute = root.contains(active) && [...active.attributes].find(({ name }) => name.startsWith("data-queue-"));
     const focusSelector = focusAttribute ? `[${focusAttribute.name}="${CSS.escape(focusAttribute.value)}"]` : null;
     snapshot = key;
-    const waiting = tickets.filter((ticket) => ticket.status === "waiting");
-    const ready = tickets.filter((ticket) => ticket.status === "approved");
-    const closed = tickets.filter((ticket) => ["collected", "declined"].includes(ticket.status)).slice(-6).reverse();
+    const waiting = source.filter((ticket) => ticket.status === "waiting");
+    const ready = source.filter((ticket) => ticket.status === "approved");
+    const closed = source.filter((ticket) => ["collected", "declined"].includes(ticket.status)).slice(-6).reverse();
     const open = [...waiting, ...ready];
     root.innerHTML = `<header class="queue-heading"><div>
-        <h2 id="queue-title" tabindex="-1">Clients waiting <span class="queue-count">${connection === "online" ? waiting.length : "—"}</span></h2>
+        <h2 id="queue-title" tabindex="-1">Clients waiting <span class="queue-count">${mode === "online" ? waiting.length : "—"}</span></h2>
         ${ready.length ? `<p>${ready.length} ready for collection</p>` : ""}
-      </div><a class="btn" href="/kiosk" target="_blank" rel="noopener">Open kiosk</a></header>
-      ${connection === "auth" ? `<form id="queue-access"><label for="queue-key">Staff access key</label><div>
+      </div>${isDemo() ? '<span class="queue-sample">Sample queue</span>' : `<div class="queue-kiosks">
+        <a class="btn" href="/kiosk?station=A" target="_blank" rel="noopener" aria-label="Open kiosk A">Kiosk A</a>
+        <a class="btn" href="/kiosk?station=B" target="_blank" rel="noopener" aria-label="Open kiosk B">Kiosk B</a>
+      </div>`}</header>
+      ${mode === "auth" ? `<form id="queue-access"><label for="queue-key">Staff access key</label><div>
         <input id="queue-key" class="input" type="password" required autocomplete="off"><button class="btn btn-primary">Unlock queue</button>
       </div>${accessError ? `<p role="alert">${esc(accessError)}</p>` : ""}</form>` : ""}
-      ${connection === "denied" ? "<p>Configure a staff access key to open the queue from another device.</p>" : ""}
-      ${connection === "offline" ? "<p role='status'>Queue unavailable. Reconnecting…</p>" : ""}
-      ${connection === "loading" ? "<p role='status'>Connecting to the queue…</p>" : ""}
-      ${connection === "online" ? (open.length ? `<ul class="queue-list">${open.map(row).join("")}</ul>` : "<p>No clients waiting.</p>") : ""}
-      ${connection === "online" && closed.length ? `<details class="queue-history" ${expanded ? "open" : ""}><summary>Recent requests</summary><ul class="queue-list">${closed.map(row).join("")}</ul></details>` : ""}`;
+      ${mode === "denied" ? "<p>Configure a staff access key to open the queue from another device.</p>" : ""}
+      ${mode === "offline" ? "<p role='status'>Queue unavailable. Reconnecting…</p>" : ""}
+      ${mode === "loading" ? "<p role='status'>Connecting to the queue…</p>" : ""}
+      ${mode === "online" ? (open.length ? `<ul class="queue-list">${open.map(row).join("")}</ul>` : "<p>No clients waiting.</p>") : ""}
+      ${mode === "online" && closed.length ? `<details class="queue-history" ${expanded ? "open" : ""}><summary>Recent requests</summary><ul class="queue-list">${closed.map(row).join("")}</ul></details>` : ""}`;
     if (focusSelector) (root.querySelector(focusSelector) || root.querySelector("#queue-title"))?.focus({ preventScroll: true });
     else if (active?.id === "queue-key") (root.querySelector("#queue-key") || root.querySelector("#queue-title"))?.focus({ preventScroll: true });
   }
@@ -147,10 +179,20 @@
     const trigger = event.target.closest("[data-queue-review],[data-queue-collect],[data-queue-receipt],[data-queue-change]");
     if (!trigger) return;
     const { queueReview, queueCollect, queueReceipt, queueChange, token } = trigger.dataset;
-    const ticket = tickets.find((item) => item.ticket === (queueReview || queueCollect || queueReceipt || token));
+    const ticket = shownTickets().find((item) => item.ticket === (queueReview || queueCollect || queueReceipt || token));
     if (!ticket) return;
     if (queueReview) return staffDialog(ticket, trigger);
     if (queueReceipt) return receipt(document.querySelector("#collection-receipt"), ticket, X.profileName());
+    if (ticket.demo) {
+      const at = new Date(Date.now() + relativeTimeOffset).toISOString();
+      ticket.status = { approve: "approved", decline: "declined" }[queueChange] || "collected";
+      if (ticket.status === "approved") ticket.approved_at = at;
+      if (ticket.status === "collected") ticket.collected_at = at;
+      trigger.closest("dialog")?.close();
+      render(true);
+      window.VV.announce(status[ticket.status]);
+      return;
+    }
     if (updateInFlight) return;
     updateInFlight = true;
     request++;

@@ -3,6 +3,8 @@
   const { call, labels, esc, status, receipt } = window.VV_KIOSK;
   const content = document.querySelector("#kiosk-content");
   const dialog = document.querySelector("#collection-receipt");
+  const kiosk = new URLSearchParams(location.search).get("station") === "B" ? "B" : "A";
+  document.querySelector("#kiosk-brand-label").textContent = `Pharmacy check-in · Kiosk ${kiosk}`;
   let ticket;
   let poll;
   let idle;
@@ -48,7 +50,7 @@
       const updated = await call("ticket", { method: "POST", body: { ticket: token }, signal: AbortSignal.timeout(4000) });
       if (ticket?.ticket === token && updated.status !== ticket.status) {
         ticket = updated;
-        showTicket();
+        showTicket(content.contains(document.activeElement));
       }
     } catch (error) {
       if (error.status === 404 && ticket?.ticket === token) registration(true);
@@ -70,7 +72,7 @@
     try {
       // Use random bytes via Web Crypto so private-LAN HTTP kiosk screens can also check in.
       requestKey ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-      ticket = await call("register", { method: "POST", body: { vaccines, registration_key: requestKey }, signal: AbortSignal.timeout(8000) });
+      ticket = await call("register", { method: "POST", body: { vaccines, registration_key: requestKey, kiosk }, signal: AbortSignal.timeout(8000) });
       showTicket(true);
       armIdle();
       poll = setInterval(() => void refresh(), 4000);
@@ -88,5 +90,6 @@
     if (event.target.closest("[data-kiosk-done]")) registration(true);
     if (event.target.closest("[data-kiosk-receipt]")) receipt(dialog, ticket);
   });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) void refresh(); });
   registration();
 })();
