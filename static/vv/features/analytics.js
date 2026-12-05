@@ -255,14 +255,16 @@
     if (!body) return;
     if (view.demo) { body.innerHTML = '<p class="analytics-empty">Sample data is not saved.</p>'; return; }
     try {
-      completedChecks = await (await fetch("/api/analytics", { cache: "no-store" })).json();
+      const response = await fetch("/api/analytics", { cache: "no-store" });
+      if (!response.ok) throw new Error(`Analytics request failed (${response.status}).`);
+      completedChecks = await response.json();
       if (V().S.view !== "analytics") return;
       const byVaccine = Object.entries(completedChecks.by_vaccine || {}).sort((a, b) => b[1] - a[1]);
       body.innerHTML = completedChecks.total
         ? `<p><strong>${show(completedChecks.total)}</strong> vaccine results recorded</p><ul class="vaccine-mix">${byVaccine.map(([v, n]) => `<li><div><span>${e(label(v))}</span><strong>${show(n)}</strong></div><meter min="0" max="${byVaccine[0][1]}" value="${n}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>`
         : '<p class="analytics-empty">No completed checks recorded yet.</p>';
     } catch {
-      if (V().S.view === "analytics") body.innerHTML = '<p class="analytics-empty">Completed check totals unavailable.</p>';
+      if (V().S.view === "analytics") body.innerHTML = `<p class="analytics-empty">${e(V().T("analytics_checks_unavailable"))}</p><button type="button" class="btn" data-retry-completed-checks>${e(V().T("analytics_checks_retry"))}</button>`;
     }
   }
 
@@ -350,7 +352,7 @@
         <div class="analytics-section-head"><h2>Kiosk activity</h2><div>${view.demo ? '<span class="queue-sample">Sample data</span>' : '<span class="analytics-source">Last 12 hours</span> <button class="btn" type="button" data-refresh-operations>Refresh</button>'}</div></div>
         <div id="analytics-operations-body">${operationsHtml(view.demo ? sampleOperations : operations)}</div>
       </section>
-      <section class="card analytics-card"><h2>Completed checks</h2><div id="analytics-checks-body"><p class="analytics-empty">Loading completed check totals…</p></div></section>
+      <section class="card analytics-card"><h2>Completed checks</h2><div id="analytics-checks-body"><p class="analytics-empty">${e(V().T("analytics_checks_loading"))}</p></div></section>
       <section class="card analytics-card demand-card" id="demand-planning"><h2>Demand planning</h2>
         <div class="analytics-filters"><label>Planning month<input class="input" type="month" data-dashboard="month" value="${e(view.month)}"></label>
           <label>Vaccine<select class="input" data-dashboard="planVaccine">${vaccineOptions(view.planVaccine)}</select></label></div>
@@ -496,6 +498,12 @@
 
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-refresh-operations]")) void refreshOperations();
+    if (event.target.closest("[data-retry-completed-checks]")) {
+      const body = document.getElementById("analytics-checks-body");
+      if (body) body.innerHTML = `<p class="analytics-empty">${e(V().T("analytics_checks_loading"))}</p>`;
+      void refreshCompletedChecks();
+      return;
+    }
     const stock = event.target.closest("[data-stock-vaccine]");
     if (stock) {
       view.planVaccine = stock.dataset.stockVaccine;
