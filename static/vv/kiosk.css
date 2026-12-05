@@ -156,3 +156,52 @@ body.kiosk-body {
   .kx-foot { align-items: flex-start; }
   .kiosk-body .kiosk-card .kx-landing h1 { max-width: 24ch; }
 }
+
+/* ---- Same clean look as the counter (5 Dec, Alberto): one font, 1 px lines, glass cards,
+   forest/mint accents, dropdown language picker, Dosi without a halo. ---- */
+.kiosk-body .kiosk-mark { width: 2.4rem; height: 2.4rem; }
+.kiosk-body .kiosk-wordmark { font-weight: 500; letter-spacing: -.01em; }
+.kiosk-body .kiosk-wordmark small { color: var(--color-muted); font-weight: 400; }
+
+/* language: dropdown like the counter (no segmented buttons) */
+.kx-lang-picker { position: relative; display: inline-flex; }
+.kx-lang-picker::after { content: ""; position: absolute; right: 1.1rem; top: 50%; width: .55rem; height: .55rem; border: solid var(--color-ink); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.kx-lang-picker select { appearance: none; -webkit-appearance: none; min-height: 3.1rem; padding: 0 2.8rem 0 1.2rem; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink); font: 500 1rem/1 var(--font-body); letter-spacing: .02em; cursor: pointer; }
+.kx-lang-picker select:disabled { opacity: .5; cursor: default; }
+.kiosk-body #kiosk-listen { border: 1px solid var(--color-line); background: var(--color-surface); font-weight: 500; }
+
+/* Dosi stands on the page, no circle behind him */
+.kx-dosi { background: none; box-shadow: none; border-radius: 0; overflow: visible; aspect-ratio: auto; width: auto; }
+.kx-dosi .dosi { margin-bottom: 0; }
+
+/* cards: same glass panel as the counter */
+.kiosk-body .kiosk-card:not([data-stage="welcome"]) { background: var(--color-glass); backdrop-filter: blur(20px); border: 1px solid var(--color-white); border-radius: var(--radius-panel); box-shadow: 0 12px 32px var(--color-shadow); }
+
+/* choices: 1 px lines, mint when chosen */
+.kx-tile, .kx-answer, .kx-key, .kx-year span { border-width: 1px; border-radius: 1rem; }
+.kx-tile { min-height: 4.4rem; font-weight: 500; }
+.kx-tile:hover, .kx-answer:hover, .kx-key:hover { border-color: var(--color-sage); }
+.kx-check { border-width: 1.5px; border-radius: .5rem; width: 1.7rem; height: 1.7rem; }
+.kx-tile[aria-pressed="true"] { border-color: var(--color-forest); background: var(--color-mint); }
+.kx-tile[aria-pressed="true"] .kx-check { background: var(--color-forest); border-color: var(--color-forest); }
+.kx-answer { font-size: 1.3rem; font-weight: 500; min-height: 5rem; }
+.kx-answer[aria-pressed="true"] { background: var(--color-forest); border-color: var(--color-forest); }
+.kx-year span.on { border-color: var(--color-forest); box-shadow: 0 0 0 1px var(--color-forest); }
+.kx-result { border-width: 1px; }
+.kx-summary { border-width: 1px; }
+.kx-why { border-radius: 1rem; }
+
+/* progress: thin line */
+.kx-progress { height: .4rem; margin-bottom: 1.6rem; }
+.kx-progress span { background: var(--color-forest); }
+
+/* landscape laptop: keep the whole step on one screen */
+@media (min-aspect-ratio: 5/4) and (min-width: 900px) {
+  .kiosk-body .kiosk-card { gap: .9rem; }
+  .kx-tiles, .kx-answers { gap: .7rem; }
+  .kx-tile { min-height: 3.8rem; padding: .7rem 1.1rem; }
+  .kx-answer { min-height: 4.2rem; }
+  .kx-key { min-height: 3.3rem; font-size: 1.6rem; }
+  .kx-pad { gap: .55rem; }
+  .kx-year span { height: 3.9rem; font-size: 2.3rem; }
+}
