@@ -33,6 +33,26 @@ class Dose:
     documented: bool = True      # False: copied or patient-reported
 
 
+def tbe_dose3_min_interval(doses: list[Dose]) -> tuple[int, bool]:
+    """Return the minimum month interval after dose 2 and whether both products agree.
+
+    BAG/EKIF schedules: Encepur = 9 months; FSME-Immun = 5 months. Unknown or
+    mixed product histories use the conservative Encepur minimum until reviewed.
+    """
+    products = []
+    for dose in doses[:2]:
+        name = "".join(char for char in (dose.name or "").casefold() if char.isalnum())
+        if "encepur" in name:
+            products.append("encepur")
+        elif "fsmeimmun" in name:
+            products.append("fsme_immun")
+        else:
+            products.append(None)
+    if len(products) == 2 and products[0] is not None and products[0] == products[1]:
+        return (9 if products[0] == "encepur" else 5), True
+    return 9, False
+
+
 @dataclass
 class Person:
     birth_date: date
@@ -197,8 +217,11 @@ def rule_tbe(doses, p: Person, ref: date) -> Result:
         r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[0].date, 1))
         r.step("tbe_dose2", prev=ds[0].date, due=r.next_due); r.citations.append("tbe_series")
     elif len(ds) == 2:
-        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[1].date, 5))
-        r.step("tbe_dose3", prev=ds[1].date, due=r.next_due); r.notes.append("tbe_dose3_product"); r.citations.append("tbe_series")
+        interval, product_known = tbe_dose3_min_interval(ds)
+        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[-1].date, interval))
+        r.step("tbe_dose3", prev=ds[-1].date, due=r.next_due, interval_months=interval)
+        if not product_known: r.notes.append("tbe_dose3_product")
+        r.citations.append("tbe_series")
     else:
         nd = add_years(ds[-1].date, 10)
         r.next_due = nd

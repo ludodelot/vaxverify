@@ -96,8 +96,8 @@
         {"if": "doses exist", "then": "do not re-ask exposure; confirm with one tap"},
         {"doses": 0, "then": "due_now", "plan": "dose2 = dose1 + 1 month (accelerated 14 d); dose3 per product"},
         {"doses": 1, "then": "catch_up", "due": "dose1 + 1 month"},
-        {"doses": 2, "then": "catch_up + CONFIRM", "due": "6-12 months after dose 1 (product-specific)", "open_question": "Q10"},
-        {"doses": ">=3", "then": "booster", "due": "last + 10 years", "overdue": "1 dose, no restart (Q10)", "src": "D01 p.22 TBE-04"}
+        {"doses": 2, "then": "catch_up", "due": "dose 3: Encepur 9 months after dose 2; FSME-Immun 5 months after dose 2; unknown/mixed product defaults to 9 months after dose 2 and CONFIRM", "src": "tbe_series"},
+        {"doses": ">=3", "then": "booster", "due": "last + 10 years", "overdue": "1 dose, no restart", "src": "D01 p.22 TBE-04"}
       ],
       "okp_2027": {"pharmacy": ["16+ living in / visiting risk area"], "self_pay": ["occupational only"], "src": "D02 4.11 p.14"}
     },
@@ -170,7 +170,8 @@
 
   "team_decisions": {
     "NE_pneumococcal_meningococcal": "Follow the pharmaSuisse overview dated 11.11.2026 (Allowed), per the mentor decision in issue #23, despite the 05.09.2023 cantonal order not listing these vaccines.",
-    "pneumococcal_kidney_stage": "Q11 ruling 05.12.2026: CKD stage 3 is covered with pharmacist confirmation; stage 4+ is recommended and covered."
+    "pneumococcal_kidney_stage": "Q11 ruling 05.12.2026: CKD stage 3 is covered with pharmacist confirmation; stage 4+ is recommended and covered.",
+    "tbe_dose3_product_interval": "BAG/EKIF product schedule: Encepur 9 months and FSME-Immun 5 months after dose 2. Unknown or mixed products use the conservative 9-month minimum and require pharmacist confirmation (BAG-Bulletin 33/24, table 1)."
   },
   "open_questions": {
     "Q2": "Insurance answers: 2026 law or 2027 rules (default 2027 + banner)",
@@ -179,7 +180,6 @@
     "Q7": "Cantonal 'healthy persons' vs chronic-illness target groups",
     "Q8": "No booklet + flu/COVID: patient's word enough?",
     "Q9": "GR follow-up only for single-dose vaccines",
-    "Q10": "TBE dose 3 interval per product; overdue booster 1 dose",
     "Q12": "RSV Table 3 risk judged at the counter?",
     "Q13": "Does a prescription lift cantonal exclusions outside AR/ZH?",
     "Q14": "Allergy/fever rules not in rule sheet",
