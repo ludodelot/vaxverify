@@ -61,7 +61,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
             MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         return respond(problem(HttpStatus.CONTENT_TOO_LARGE, "Image too large",
-                "The image is larger than 10 MB. Please send a smaller or more compressed photo."));
+                "Upload too large: at most 10 MB per photo and 40 MB in total. Please send smaller or more compressed photos."));
     }
 
     // ---------- the local model (Ollama) failed ----------
