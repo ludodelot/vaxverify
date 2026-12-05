@@ -3,7 +3,7 @@
 const X = {
 de: {
   settings: "Einstellungen", pharmacy_settings: "Apothekeneinstellungen",
-  tab_ask: "Schnellfrage", tab_more: "Mehr", menu_ops: "Regelpaket", menu_quality: "Qualität", menu_demo: "Beispielfälle", presenter: "Präsentationsmodus",
+  tab_ask: "Schnellfrage", tab_more: "Mehr", menu_ops: "Regelpaket", menu_quality: "Qualität", menu_demo: "Beispielfälle", demo_full: "Kompletter Produktrundgang · 55 Sek.", presenter: "Präsentationsmodus",
   pharmacy: "Apotheke", pharmacy_canton: "Kanton der Apotheke", pharmacist_ok: "Apotheker:in mit Impfberechtigung (FPH / eidg. Diplom ab 2022)",
   next_person: "Nächste Person", new_session: "Neue Sitzung gestartet.", idle_warn: "Keine Aktivität – Sitzung wird in {s} s gelöscht.", idle_keep: "Weiterarbeiten", idle_cleared: "Sitzung wegen Inaktivität gelöscht.",
   undo: "Rückgängig", toast_confirmed: "Zeile {row} geprüft", toast_excluded: "Zeile {row} nicht gezählt",
@@ -50,7 +50,7 @@ de: {
 },
 fr: {
   settings: "Paramètres", pharmacy_settings: "Paramètres de la pharmacie",
-  tab_ask: "Question rapide", tab_more: "Plus", menu_ops: "Paquet de règles", menu_quality: "Qualité", menu_demo: "Cas d'exemple", presenter: "Mode présentation",
+  tab_ask: "Question rapide", tab_more: "Plus", menu_ops: "Paquet de règles", menu_quality: "Qualité", menu_demo: "Cas d'exemple", demo_full: "Visite complète du produit · 55 s", presenter: "Mode présentation",
   pharmacy: "Pharmacie", pharmacy_canton: "Canton de la pharmacie", pharmacist_ok: "Pharmacien·ne habilité·e à vacciner (FPH / diplôme fédéral dès 2022)",
   next_person: "Personne suivante", new_session: "Nouvelle session démarrée.", idle_warn: "Aucune activité – la session sera effacée dans {s} s.", idle_keep: "Continuer", idle_cleared: "Session effacée pour inactivité.",
   undo: "Annuler", toast_confirmed: "Ligne {row} vérifiée", toast_excluded: "Ligne {row} non comptée",
@@ -97,7 +97,7 @@ fr: {
 },
 it: {
   settings: "Impostazioni", pharmacy_settings: "Impostazioni della farmacia",
-  tab_ask: "Domanda rapida", tab_more: "Altro", menu_ops: "Pacchetto regole", menu_quality: "Qualità", menu_demo: "Casi di esempio", presenter: "Modalità presentazione",
+  tab_ask: "Domanda rapida", tab_more: "Altro", menu_ops: "Pacchetto regole", menu_quality: "Qualità", menu_demo: "Casi di esempio", demo_full: "Percorso completo del prodotto · 55 s", presenter: "Modalità presentazione",
   pharmacy: "Farmacia", pharmacy_canton: "Cantone della farmacia", pharmacist_ok: "Farmacista abilitato/a a vaccinare (FPH / diploma federale dal 2022)",
   next_person: "Persona successiva", new_session: "Nuova sessione avviata.", idle_warn: "Nessuna attività – la sessione verrà cancellata tra {s} s.", idle_keep: "Continua", idle_cleared: "Sessione cancellata per inattività.",
   undo: "Annulla", toast_confirmed: "Riga {row} verificata", toast_excluded: "Riga {row} non contata",
@@ -144,7 +144,7 @@ it: {
 },
 en: {
   settings: "Settings", pharmacy_settings: "Pharmacy settings",
-  tab_ask: "Quick question", tab_more: "More", menu_ops: "Rule pack", menu_quality: "Quality", menu_demo: "Sample cases", presenter: "Presenter mode",
+  tab_ask: "Quick question", tab_more: "More", menu_ops: "Rule pack", menu_quality: "Quality", menu_demo: "Sample cases", demo_full: "Full product walkthrough · 55 sec", presenter: "Presenter mode",
   pharmacy: "Pharmacy", pharmacy_canton: "Pharmacy canton", pharmacist_ok: "Pharmacist entitled to vaccinate (FPH / federal diploma from 2022)",
   next_person: "Next person", new_session: "New session started.", idle_warn: "No activity – the session will be cleared in {s} s.", idle_keep: "Keep working", idle_cleared: "Session cleared after inactivity.",
   undo: "Undo", toast_confirmed: "Row {row} checked", toast_excluded: "Row {row} not counted",

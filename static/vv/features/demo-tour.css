@@ -1,0 +1,62 @@
+.vv-tour[open] {
+  position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0,1fr) auto;
+  width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0;
+  padding: 0; border: 0; overflow: hidden; background: var(--color-surface, #fff);
+}
+.vv-tour::backdrop { background: #132a24; }
+.vv-tour-stage, .vv-tour-mask { position: relative; overflow: hidden; }
+.vv-tour-stage iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.vv-tour-mask { position: absolute; inset: 0; pointer-events: none; }
+.vv-tour-spot {
+  position: absolute; border-radius: 10px; box-shadow: 0 0 0 150vmax rgb(8 25 22 / 69%);
+  outline: 2px solid #9fdfc0; transition: all .31s cubic-bezier(.2,.7,.2,1);
+}
+.vv-tour-card {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 14px max(24px, 4vw) max(15px, env(safe-area-inset-bottom)); color: #163a2d; background: #f7faf7;
+}
+.vv-tour-count { color: #4c6c5b; font-variant-numeric: tabular-nums; font-weight: 600; }
+.vv-tour-card h2 { margin: 2px 0; font-size: clamp(18px, 2vw, 25px); line-height: 1.2; }
+.vv-tour-card p { margin: 0; color: #476153; line-height: 1.4; }
+.vv-tour-progress { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #cfdfd3; }
+.vv-tour-progress span { display: block; height: 100%; background: #187052; transform-origin: left; }
+.vv-tour-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vv-tour-controls button { min-height: 38px; padding: 5px 12px; border: 1px solid #b7cbbd; border-radius: 8px; background: white; color: #294538; font: inherit; cursor: pointer; }
+.vv-tour-controls .vv-tour-next { background: #17573e; color: white; }
+.vv-tour-controls button:disabled { opacity: .45; }
+.vv-tour-controls button:focus-visible { outline: 3px solid #1776af; outline-offset: 2px; }
+[data-tour-step] #btn-ask { visibility: hidden; }
+[data-tour-step="booklet"] .booklet-module { width: 100%; max-width: none; }
+[data-tour-step="booklet"] #drop { position: relative; height: min(68vh, 520px); overflow: hidden; padding: 0; }
+[data-tour-step="booklet"] #drop img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+[data-tour-step="booklet"] #drop::after { content: ""; position: absolute; inset: 0 0 auto; height: 12%; border-bottom: 2px solid #72d9a8; background: linear-gradient(transparent,#89ebbc45); animation: tour-read 3.6s ease-in-out infinite alternate; }
+@keyframes tour-read { to { top: 86%; } }
+[data-tour-step="ask"] .lc-thread { max-height: none; height: auto; overflow: visible; }
+[data-tour-step="ask"] .lc-msg { overflow-wrap: anywhere; }
+[data-tour-step="ask"] .lc-deep, [data-tour-step="ask"] .lc-actions, [data-tour-step="ask"] .lc-score, [data-tour-step="ask"] .lc-voice { display: none; }
+[data-tour-step="ask"] .lc-points blockquote { margin-block: 5px; }
+[data-tour-paused] *, [data-tour-paused] *::after { animation-play-state: paused !important; }
+@media (max-width: 760px) {
+  .vv-tour-card { display: grid; gap: 7px; padding: 10px 12px max(9px, env(safe-area-inset-bottom)); }
+  .vv-tour-card p, .vv-tour-controls { font-size: .85rem; }
+  .vv-tour-controls button { padding-inline: 8px; min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-tour-spot { transition: none; }
+  [data-tour-step] *, [data-tour-step] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+[data-tour-step="consult"] .tour-context { display: grid; gap: 8px; }
+[data-tour-step="consult"] .tour-context .intake-field:has(#start-vaccine) { display: none; }
+[data-tour-step] #software-update-notice { display: none; }
+[data-tour-step="booklet"] .intake-grid.has-photo { grid-template-columns: minmax(200px,.55fr) minmax(0,1.45fr); }
+[data-tour-step="booklet"] #drop { background: #203c32; }
+@media (max-width: 760px) {
+  [data-tour-step="booklet"] .intake-grid.has-photo { display: flex; flex-direction: column; }
+  [data-tour-step="booklet"] .intake-right { width: 100%; }
+  [data-tour-step="booklet"] #drop { height: auto; aspect-ratio: 1.36; }
+}
+
+.vv-tour-stop { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; }
+.vv-tour-stop + .vv-tour-stop::before { content: "→"; margin-right: 3px; color: #587567; }
+.vv-tour[data-step="done"] .vv-tour-end { display: none; }

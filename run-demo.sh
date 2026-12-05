@@ -13,11 +13,26 @@ JAVA_PORT="${JAVA_PORT:-8080}"
 # reading: gemma4:26b-a4b, one page per call (measured on B1-B5: 93 % vaccine, 93 % date, 90 % batch)
 READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:26b-a4b}"
 ASK_MODEL="${STEP1_MODEL:-gemma4:26b-a4b}"
-# chromadb needs Python <= 3.13; prefer a 3.12 venv if one exists
-for c in "${BOOKLET_PY:-}" "$HOME/Dev/booklet-venv/bin/python" ".venv/bin/python"; do
-  [ -n "$c" ] && [ -x "$c" ] && PY="$c" && break
-done
-[ -n "${PY:-}" ] || { echo "No Python venv found. Create one: uv venv --python 3.12 && uv pip install -r requirements.txt"; exit 1; }
+# chromadb needs Python <= 3.13. Set up a local Python 3.12 environment on first run.
+if [ -n "${BOOKLET_PY:-}" ]; then
+  [ -x "$BOOKLET_PY" ] || { echo "BOOKLET_PY is not executable: $BOOKLET_PY"; exit 1; }
+  PY="$BOOKLET_PY"
+elif [ -x ".venv/bin/python" ]; then
+  PY=".venv/bin/python"
+elif [ -x "$HOME/Dev/booklet-venv/bin/python" ]; then
+  PY="$HOME/Dev/booklet-venv/bin/python"
+else
+  command -v uv >/dev/null 2>&1 || { echo "Install uv first: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
+  uv python install 3.12 || { echo "Could not install Python 3.12 with uv"; exit 1; }
+  uv venv --python 3.12 .venv || { echo "Could not create the .venv environment"; exit 1; }
+  PY=".venv/bin/python"
+fi
+
+# uv is idempotent: this installs only missing or incompatible requirements and is quick
+# once the environment is ready. It also fixes the common first-run 'No module named uvicorn'.
+command -v uv >/dev/null 2>&1 || { echo "Install uv first: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
+printf '\033[1m%s\033[0m\n' "Checking Python dependencies…"
+uv pip install --python "$PY" -r requirements.txt || { echo "Could not install Python requirements"; exit 1; }
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }

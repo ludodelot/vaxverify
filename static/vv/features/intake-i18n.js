@@ -3,6 +3,7 @@
   const E = {
     title: "Vaccination consultation",
     demo: "Run demo",
+    tour55: "Full product walkthrough · 55 sec",
     patient: "Patient details",
     birth: "Date of birth",
     canton: "Pharmacy canton",
@@ -88,6 +89,7 @@
     de: {
       title: "Impfberatung",
       demo: "Demo starten",
+      tour55: "Kompletter Produktrundgang · 55 Sek.",
       patient: "Patientendaten",
       birth: "Geburtsdatum",
       canton: "Apothekenkanton",
@@ -114,6 +116,7 @@
     fr: {
       title: "Consultation vaccinale",
       demo: "Lancer la démo",
+      tour55: "Visite complète du produit · 55 s",
       patient: "Données patient",
       birth: "Date de naissance",
       canton: "Canton de la pharmacie",
@@ -140,6 +143,7 @@
     it: {
       title: "Consulenza vaccinale",
       demo: "Avvia demo",
+      tour55: "Percorso completo del prodotto · 55 s",
       patient: "Dati del paziente",
       birth: "Data di nascita",
       canton: "Cantone della farmacia",

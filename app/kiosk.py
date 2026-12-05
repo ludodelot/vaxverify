@@ -177,6 +177,10 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
         prune(joined_at)
         for ticket in tickets.values():
             if ticket.registration_key == body.registration_key:
+                # A retry can arrive as /prepare after an earlier /register response was lost.
+                # Keep the same ticket, but attach the private details that were omitted before.
+                if intake is not None:
+                    ticket.intake = intake
                 return ticket.public()
         if len(tickets) >= MAX_QUEUE:
             raise HTTPException(429, "Queue is full. Please speak to pharmacy staff.")

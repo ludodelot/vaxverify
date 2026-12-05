@@ -10,6 +10,7 @@ const PV_STATUS = {
   catch: { de: "Nachholen empfohlen", fr: "À rattraper", it: "Da recuperare", en: "Worth catching up" },
   refer: { de: "Bitte Ärztin/Arzt fragen", fr: "Demandez à votre médecin", it: "Chieda al medico", en: "Ask your doctor" },
   missing: { de: "Nachweis mitbringen", fr: "Apportez une preuve", it: "Porti un certificato", en: "Bring proof if you have it" },
+  none: { de: "Derzeit keine Impfung nötig", fr: "Aucune action pour l’instant", it: "Nessuna azione per ora", en: "No action needed now" },
 };
 const PV_SIDE = { de: "Mögliche Nebenwirkungen", fr: "Effets secondaires possibles", it: "Possibili effetti collaterali", en: "Possible side effects" };
 function splitText(txt) {
@@ -22,7 +23,10 @@ function splitText(txt) {
 }
 function patientHtml() {
   const { S, esc, T } = window.VV; const P = window.TEAM.patient;
-  const L = window.VVX.tree.all().filter((x) => x.tree && ["due", "catch", "refer", "missing"].includes(x.verdict));
+  const requested = S.demoFlow ? (S.requestedVaccines || []) : [];
+  const L = window.VVX.tree.all()
+    .filter((x) => x.tree && (requested.length ? requested.includes(x.v) : ["due", "catch", "refer", "missing"].includes(x.verdict)))
+    .map((x) => requested.includes(x.v) && x.verdict === "ok" ? { ...x, verdict: "none" } : x);
   const t = (k) => window.I18N[plang][k] ?? T(k);
   return `<div class="pv" lang="${plang}">
     <header class="pv-head"><img src="assets/brand/vaxverify-mark.svg" alt="" width="40" height="40"><h2 id="pv-h">${esc(t("patient_title"))}</h2>

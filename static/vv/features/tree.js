@@ -221,6 +221,12 @@ const PATIENT = {
 
 VVX.tree = {
   assess, result, all, why, hypothetical,
+  loadTrainingCase(fixture) {
+    if (!window.VV_TOUR_FRAME) return;
+    const key = JSON.stringify(request());
+    if (key !== JSON.stringify(fixture.request)) throw new Error("B1 fixture does not match the consultation");
+    answer = { key, data: fixture.response };
+  },
   rules: (v) => (result(v)?.rules || []).map(ruleOf).filter(Boolean),
   patientStatus: (L, lang) => PATIENT[L.tree?.outcome]?.[lang] || null,
   // outcome and reason in words

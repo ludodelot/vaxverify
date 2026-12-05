@@ -354,6 +354,8 @@ main:focus { outline: none; }
 .person .field { align-content: start; }
 .person .hint { font-size: 13px; color: var(--br-color-ink-3); }
 .q-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.facts-question-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.home-questions-actions { display: flex; justify-content: flex-end; margin: 8px 0 2px; }
 .q { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--br-color-line); }
 .q:first-child { border-top: 0; }
 .q legend { padding: 0; font-weight: 500; font-size: 15px; }

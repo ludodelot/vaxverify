@@ -231,6 +231,7 @@ main {
   letter-spacing: -0.045em;
   line-height: 1.2;
 }
+.intake-header-actions { display: flex; align-items: center; gap: 7px; flex: none; }
 .btn-demo {
   display: grid;
   place-items: center;

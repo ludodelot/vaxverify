@@ -168,6 +168,7 @@
     }).join("");
     return `<fieldset class="home-questions">
       <legend>${esc(t("consultationQuestions"))}</legend>
+      <div class="home-questions-actions"><button type="button" class="btn btn-s" data-fill-no="intake">${esc(window.VV.T("fill_no"))}</button></div>
       ${questions
         .map(
           ([label, attribute, key, value]) => `<label class="home-question">
@@ -247,6 +248,34 @@
   });
 
   document.addEventListener("click", (event) => {
+    const fillNo = event.target.closest("[data-fill-no]");
+    if (fillNo) {
+      const V = window.VV;
+      const S = state();
+      X.invalidateAssessment();
+      if (fillNo.dataset.fillNo === "intake") {
+        document.querySelectorAll("#intake-form [data-home-safety], #intake-form [data-home-fact], #intake-form [data-extra-safety], #intake-form [data-tree-fact], #intake-form [data-prescription-answer]").forEach((field) => {
+          field.value = "false";
+          if (field.dataset.homeSafety) S.safety[field.dataset.homeSafety] = false;
+          if (field.dataset.homeFact) S.facts[field.dataset.homeFact] = false;
+          if (field.dataset.extraSafety) S.extraSafety[field.dataset.extraSafety] = false;
+          if (field.dataset.treeFact) {
+            S.treeFacts ||= {};
+            S.treeFacts[field.dataset.treeFact] = field.dataset.treeFact === "kidney_stage" ? "none" : false;
+            if (field.dataset.treeFact === "kidney_stage") field.value = "none";
+          }
+          if (field.hasAttribute("data-prescription-answer")) S.prescription = false;
+        });
+        refreshPrescriptionPanel();
+        X.tree?.assess?.().then(() => V.render());
+      } else {
+        document.querySelectorAll("#view-facts [data-fact]").forEach((field) => { S.facts[field.dataset.fact] = false; field.checked = field.value === "false"; });
+        document.querySelectorAll("#view-facts [data-safety]").forEach((field) => { S.safety[field.dataset.safety] = false; field.checked = field.value === "false"; });
+        document.querySelectorAll("#view-facts [data-extra-safety]").forEach((field) => { S.extraSafety[field.dataset.extraSafety] = false; field.value = "false"; });
+        X.tree?.assess?.().then(() => V.render());
+      }
+      return;
+    }
     const open = event.target.closest("[data-manual-booklet]");
     if (open && state().phase !== "reading") openManualBooklet();
     event.target.closest("[data-manual-done]")?.closest("dialog").close();
@@ -292,10 +321,10 @@
 
     const drop = S.photo
       ? `<div class="booklet-drop loaded" id="drop" ${demoReading ? `data-demo-stage="${demoStep}" style="--demo-duration:${demoLength}ms;--demo-elapsed:${Math.round(performance.now() - demoStarted)}ms"` : ""}>
-          <img src="${esc(S.photo)}" alt="${esc(S.ownPhoto ? S.photoName : t("sample"))}">
+          <img src="${esc(S.photo)}" alt="${esc(S.ownPhoto || S.demoFlow ? S.photoName : t("sample"))}">
           ${demoReading ? `<span class="demo-frame" aria-hidden="true"><span class="scan-beam"></span></span>${demoScanControls()}` : reading ? `<span class="scan-beam" aria-hidden="true"></span><div class="scan-message" role="status">${esc(t("readingBooklet"))}<button type="button" class="btn btn-s" data-cancel-intake-demo>${esc(T("cancel"))}</button></div>` : ""}
         </div>
-        <div class="photo-caption"><span>${esc(S.ownPhoto ? S.photoName : t("sample"))}</span></div>
+        <div class="photo-caption"><span>${esc(S.ownPhoto || S.demoFlow ? S.photoName : t("sample"))}</span></div>
         ${S.pages.length > 1 ? `<ol class="page-thumbs" aria-label="${esc(T("pages"))}">${S.pages.map((page, index) => `<li><button type="button" data-page="${index}" aria-pressed="${index === S.page}" aria-label="${esc(T("page_n", { n: index + 1 }))}"><img src="${esc(page.url)}" alt=""><span>${index + 1}</span></button></li>`).join("")}</ol>` : ""}
         ${
           !reading
@@ -351,7 +380,10 @@
     view.innerHTML = `<div class="intake">
       <header class="intake-header">
         <h1 id="h-photo">${esc(t("title"))}</h1>
-        <button class="btn-demo" type="button" data-intake-demo title="${esc(t("demo"))}" aria-label="${esc(t("demo"))}" ${locked ? "disabled" : ""}>${icon("reading")}</button>
+        <div class="intake-header-actions">
+          <button class="btn-demo tour-eye" type="button" data-full-tour title="${esc(t("tour55"))}" aria-label="${esc(t("tour55"))}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2"/><path d="M6.8 10.5s1.4-2.2 3.7-2.2 3.7 2.2 3.7 2.2-1.4 2.2-3.7 2.2-3.7-2.2-3.7-2.2Z"/><circle cx="10.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/></svg></button>
+          <button class="btn-demo" type="button" data-intake-demo title="${esc(t("demo"))}" aria-label="${esc(t("demo"))}" ${locked ? "disabled" : ""}>${icon("reading")}</button>
+        </div>
       </header>
       ${homeResult()}
       <div id="software-update-notice"></div>

@@ -18,7 +18,7 @@
     plans: {},
   };
   try {
-    const previous = JSON.parse(localStorage.getItem(storageKey));
+    const previous = !window.VV_TOUR_FRAME && JSON.parse(localStorage.getItem(storageKey));
     if (previous?.profile && previous.totals && previous.plans) {
       saved = previous;
       if (["START Pharma", "Fictional QA Pharmacy"].includes(saved.profile.name)) {
@@ -47,6 +47,10 @@
     month: currentMonth,
     planVaccine: "influenza",
     demo: false,
+  };
+  X.setAnalyticsSample = (enabled) => {
+    if (enabled === undefined) return view.demo;
+    view.demo = Boolean(enabled); chartKey = "";
   };
   let live = "";
   let operations;

@@ -428,7 +428,7 @@ function renderFacts() {
         </div>
         ${X().safetyCard ? X().safetyCard() : ""}
         <div class="card">
-          <h2>${esc(T("questions"))}</h2>
+          <div class="facts-question-head"><h2>${esc(T("questions"))}</h2><button class="btn btn-s" type="button" data-fill-no="facts">${esc(T("fill_no"))}</button></div>
           <ul class="q-list">${SC.facts.map((f) => `<li class="q"><fieldset><legend>${esc(T("q_" + f.key))}</legend>
             <span class="affects">${esc(T("affects"))}: ${esc(f.affects.map((a) => TT("v", a)).join(", "))}</span>
             <span class="tri">${[["yes", true], ["no", false], ["unknown", null]].map(([l, val]) => `<label><input type="radio" name="fact-${f.key}" value="${val}" data-fact="${f.key}" ${S.facts[f.key] === val ? "checked" : ""}><span>${esc(T(l))}</span></label>`).join("")}</span></fieldset></li>`).join("")}</ul>

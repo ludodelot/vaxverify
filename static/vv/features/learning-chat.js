@@ -145,7 +145,7 @@
   // ---- State -------------------------------------------------------------------------
   const KEY_SCORE = "vv.learning.score.v1", KEY_VOICE = "vv.learning.voice.v1";
   const store = {
-    get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
+    get(k) { try { return window.VV_TOUR_FRAME ? null : window.localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { window.localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
   };
   const chat = { thread: [], score: { streak: 0, right: 0, total: 0 }, voice: store.get(KEY_VOICE) === "1", mode: null, root: null, topic: null, seen: new Set(), mood: "idle", moodTimer: null, ctl: null, timer: null, secs: 0, started: false };
@@ -288,7 +288,7 @@
     for (const p of parts) { if ((out + " " + p).length > 700) break; out = out ? `${out} ${p}` : p; }
     return out || String(d.short_answer || "").slice(0, 700);
   }
-  function ask(question, deep = false) { // deep: skip the instant rules answer ("Explain more")
+  function ask(question, deep = false, prepared = null) { // deep: skip the instant rules answer ("Explain more")
     abortAsk();
     X.speak?.stop();
     if (!deep) chat.thread.push({ k: "user", text: question });
@@ -297,7 +297,7 @@
     const ctl = (chat.ctl = new AbortController()), t0 = Date.now();
     chat.secs = 0;
     setMood("thinking");
-    chat.timer = setInterval(() => { chat.secs = Math.round((Date.now() - t0) / 1000); const s = document.getElementById("lc-secs"); if (s) s.textContent = chat.secs; }, 1000);
+    if (!prepared) chat.timer = setInterval(() => { chat.secs = Math.round((Date.now() - t0) / 1000); const s = document.getElementById("lc-secs"); if (s) s.textContent = chat.secs; }, 1000);
     renderThread();
     const finish = (status, data) => {
       if (chat.ctl !== ctl) return;
@@ -306,9 +306,11 @@
       renderThread();
       if (status === "off") { setMood("unsure"); say(t("offline"), { talk: false }); return; }
       const after = data.not_in_sources ? "unsure" : data.refer_to_doctor ? "careful" : "idle";
+      if (prepared) { setMood(after); return; }
       say(spokenAnswer(data), { then: () => setMood(after) });
       if (!data.short_answer) setMood(after);
     };
+    if (prepared) return () => finish("done", prepared);
     fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ question: question.slice(0, 1000), canton: null, deep }) })
       .then((r) => (r.ok ? r.json() : { unavailable: true }))
       .then((d) => (d && !d.unavailable ? finish("done", d) : finish("off", null)))
@@ -350,5 +352,11 @@
     } else setMood(chat.ctl ? "thinking" : chat.mood === "talking" ? "idle" : chat.mood);
   }
 
-  X.learningChat = { mount, makeQuiz, similarity, SIMILAR, messages: M };
+  // Replay the paired, rules-generated training exchange in the normal chat thread.
+  function beginReplay(sample) {
+    if (!window.VV_TOUR_FRAME) return;
+    chat.thread = [];
+    return ask(sample.question, false, sample.answer);
+  }
+  X.learningChat = { mount, beginReplay, makeQuiz, similarity, SIMILAR, messages: M };
 })();

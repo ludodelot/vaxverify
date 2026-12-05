@@ -16,16 +16,15 @@ to Ollama on `localhost`. The code refuses a non-local Ollama host or a `*-cloud
 
 Everything runs on one laptop. Tested on an Apple M1 Max with 64 GB.
 
-### 1. One-time setup (about 30 minutes, mostly downloads)
+### 1. One-time setup (about 30 minutes, mostly model downloads)
 
 ```bash
 # Ollama: https://ollama.com/download, then the two local models (~19 GB in total)
 ollama pull gemma4:26b-a4b   # reads the booklet photos and answers free questions
 ollama pull bge-m3           # search in the official documents
 
-# Python 3.12 (chromadb does not install on Python 3.14+)
-uv venv --python 3.12 .venv && uv pip install -r requirements.txt
-#   without uv: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# Install uv once: https://docs.astral.sh/uv/getting-started/installation/
+# run-demo.sh creates a Python 3.12 .venv and installs missing requirements automatically.
 
 # Official documents for the assistant's search (from the GSK data pack, not in the repo)
 mkdir -p model/data && cp /path/to/GSK_Data_Pack/01_Official_documents/*.pdf model/data/
@@ -40,6 +39,10 @@ brew install openjdk@21
 ```bash
 ./run-demo.sh
 ```
+
+On the first run, the launcher creates `.venv` with Python 3.12 (if needed) and syncs
+`requirements.txt`, including Uvicorn. Later runs check for missing or incompatible packages
+and install only what is needed. You can still point `BOOKLET_PY` at an existing environment.
 
 The script checks Ollama and the models and preloads them, so the first answer is not slow. It also:
 

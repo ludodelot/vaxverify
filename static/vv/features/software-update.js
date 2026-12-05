@@ -61,7 +61,7 @@
 
   X.mountUpdates = () => {
     render();
-    void check();
+    if (!window.VV_TOUR_FRAME) void check();
   };
 
   document.addEventListener("click", async (event) => {

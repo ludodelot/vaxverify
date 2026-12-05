@@ -27,11 +27,12 @@ const idleSec = +new URLSearchParams(location.search).get("idle") || 600;
 let idleT = null, warnT = null;
 const armIdle = () => {
   clearTimeout(idleT); clearTimeout(warnT);
+  if (document.querySelector(".vv-tour[open]")) return;
   const { S } = window.VV || {}; if (!S || (!S.entries.length && !S.photo && !S.patientNotes && !S.person.birth && !S.requestedVaccines?.length)) return;
   warnT = setTimeout(() => VVX.toast(window.VV.T("idle_warn", { s: Math.min(30, idleSec) }), null, Math.min(30, idleSec) * 1000), Math.max(0, idleSec - 30) * 1000);
   idleT = setTimeout(() => { window.VV.resetAll(); window.VV.setView("photo"); VVX.toast(window.VV.T("idle_cleared")); }, idleSec * 1000);
 };
-["pointerdown", "keydown", "wheel", "input", "change"].forEach((e) => document.addEventListener(e, armIdle, { passive: true }));
+["pointerdown", "keydown", "wheel", "input", "change", "vv-tour-visibility"].forEach((e) => document.addEventListener(e, armIdle, { passive: true }));
 
 VVX.init = () => {
   const { $, openDialog, T, esc } = window.VV;
@@ -42,7 +43,8 @@ VVX.init = () => {
       ["demo_3", `?view=ask&q=${encodeURIComponent(T("ex1"))}`], ["demo_4", "?sc=partial&prep=confirmed&facts=sample&immuno=1&results=1&view=results"],
     ];
     $("#demo-list").innerHTML = cases.map(([k, q]) => `<a class="row-btn" href="${base}${q}&lang=${window.VV.S.lang}">${esc(T(k))}</a>`).join("")
-      + `<button type="button" class="row-btn" data-presenter>${esc(T("demo_5"))}</button>`;
+      + `<button type="button" class="row-btn" data-presenter>${esc(T("demo_5"))}</button>`
+      + `<button type="button" class="row-btn demo-tour-launch" data-full-tour><span>${esc(T("demo_full"))}</span></button>`;
     openDialog("#dlg-demo");
   });
   document.addEventListener("click", (ev) => {

@@ -1,0 +1,572 @@
+{
+  "request": {
+    "ref_date": "2027-01-04",
+    "entries": [
+      {
+        "date": "1992-06-16",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis",
+          "polio"
+        ],
+        "product_name": "DiTePer + Polio",
+        "raw_text": "DiTePer + Polio",
+        "date_precision": "day",
+        "documented": true
+      },
+      {
+        "date": "1992-08-20",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis",
+          "polio"
+        ],
+        "product_name": "DiTePer + Polio",
+        "raw_text": "DiTePer + Polio",
+        "date_precision": "day",
+        "documented": true
+      },
+      {
+        "date": "1992-10-22",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis",
+          "polio"
+        ],
+        "product_name": "DiTePer + Polio",
+        "raw_text": "DiTePer + Polio",
+        "date_precision": "day",
+        "documented": true
+      },
+      {
+        "date": "1993-01-05",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis",
+          "polio"
+        ],
+        "product_name": "DTP-Polio",
+        "raw_text": "DTP-Polio",
+        "date_precision": "day",
+        "documented": true
+      },
+      {
+        "date": "1997-09-12",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis",
+          "polio"
+        ],
+        "product_name": "DTPa-eIPV",
+        "raw_text": "DTPa-eIPV",
+        "date_precision": "day",
+        "documented": true
+      },
+      {
+        "date": "2006-10-03",
+        "antigens": [
+          "diphtheria",
+          "tetanus"
+        ],
+        "product_name": "dT",
+        "raw_text": "dT",
+        "date_precision": "day",
+        "documented": true
+      },
+      {
+        "date": "2017-05-22",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis"
+        ],
+        "product_name": "Boostrix dTpa",
+        "raw_text": "Boostrix dTpa",
+        "date_precision": "day",
+        "documented": true
+      }
+    ],
+    "person": {
+      "birth_date": "1992-03-14",
+      "canton": "ZH",
+      "immunodeficiency": false,
+      "pregnant": false,
+      "basic_dt_needed": false,
+      "case_contact": false,
+      "wound_today": false,
+      "severe_vaccine_allergy": false,
+      "fever_today": false,
+      "tick_exposure": false,
+      "care_contact": false,
+      "covid_infection": false,
+      "autoimmune": false,
+      "infant_contact_under_6m": false,
+      "risk": {
+        "influenza": false,
+        "covid19": false,
+        "tbe": false,
+        "zoster": false,
+        "dt": false,
+        "pneumococcal": false,
+        "meningococcal": false,
+        "rsv": false
+      }
+    }
+  },
+  "response": {
+    "ref_date": "2027-01-04",
+    "age": 34,
+    "canton": "ZH",
+    "out_of_scope": null,
+    "insurance_banner": null,
+    "results": [
+      {
+        "vaccine": "influenza",
+        "outcome": "NOT_NOW",
+        "reason": "no_group_on_request_self_pay",
+        "ask": [],
+        "rules": [
+          "FLU-07",
+          "GEN-02",
+          "FLU-09",
+          "FLU-10"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "not_indicated",
+            "reason": "no_group_on_request_self_pay",
+            "next_due": null,
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": null,
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": "self_pay"
+          }
+        },
+        "doses_found": []
+      },
+      {
+        "vaccine": "covid19",
+        "outcome": "NOT_NOW",
+        "reason": "under_65_no_risk",
+        "ask": [],
+        "rules": [
+          "COV-03",
+          "COV-04",
+          "GEN-02",
+          "COV-07"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "not_indicated",
+            "reason": "under_65_no_risk",
+            "next_due": null,
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": null,
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": null
+          }
+        },
+        "doses_found": []
+      },
+      {
+        "vaccine": "tbe",
+        "outcome": "NOT_NOW",
+        "reason": "no_exposure",
+        "ask": [],
+        "rules": [
+          "TBE-01",
+          "TBE-02",
+          "GEN-02",
+          "TBE-05"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "not_indicated",
+            "reason": "no_exposure",
+            "next_due": null,
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": null,
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": null
+          }
+        },
+        "doses_found": []
+      },
+      {
+        "vaccine": "zoster",
+        "outcome": "NOT_NOW",
+        "reason": "under_65",
+        "ask": [],
+        "rules": [
+          "HZ-01",
+          "GEN-02",
+          "HZ-06"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "not_indicated",
+            "reason": "under_65",
+            "next_due": null,
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": null,
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": null
+          }
+        },
+        "doses_found": []
+      },
+      {
+        "vaccine": "dt",
+        "outcome": "GO",
+        "reason": "booster_from_last_dose",
+        "ask": [],
+        "rules": [
+          "DT-02",
+          "DT-03",
+          "DT-08",
+          "GEN-02",
+          "DT-10",
+          "DT-11"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "up_to_date",
+            "reason": "booster_from_last_dose",
+            "next_due": "2037-05-22",
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": null,
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": "okp"
+          }
+        },
+        "doses_found": [
+          {
+            "date": "1992-06-16",
+            "name": "DiTePer + Polio",
+            "precision": "day",
+            "documented": true
+          },
+          {
+            "date": "1992-08-20",
+            "name": "DiTePer + Polio",
+            "precision": "day",
+            "documented": true
+          },
+          {
+            "date": "1992-10-22",
+            "name": "DiTePer + Polio",
+            "precision": "day",
+            "documented": true
+          },
+          {
+            "date": "1993-01-05",
+            "name": "DTP-Polio",
+            "precision": "day",
+            "documented": true
+          },
+          {
+            "date": "1997-09-12",
+            "name": "DTPa-eIPV",
+            "precision": "day",
+            "documented": true
+          },
+          {
+            "date": "2006-10-03",
+            "name": "dT",
+            "precision": "day",
+            "documented": true
+          },
+          {
+            "date": "2017-05-22",
+            "name": "Boostrix dTpa",
+            "precision": "day",
+            "documented": true
+          }
+        ]
+      },
+      {
+        "vaccine": "pneumococcal",
+        "outcome": "ASK",
+        "reason": "kidney_stage",
+        "ask": [
+          "kidney_stage"
+        ],
+        "rules": [
+          "GEN-02",
+          "PN-05",
+          "PN-06"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "info_missing",
+            "reason": "need_facts",
+            "next_due": null,
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": null,
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": null
+          }
+        },
+        "doses_found": []
+      },
+      {
+        "vaccine": "meningococcal",
+        "outcome": "NOT_NOW",
+        "reason": "age_20_plus",
+        "ask": [],
+        "rules": [
+          "MEN-02",
+          "GEN-02",
+          "MEN-05"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "not_indicated",
+            "reason": "age_20_plus",
+            "next_due": null,
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": null
+          }
+        },
+        "doses_found": []
+      },
+      {
+        "vaccine": "rsv",
+        "outcome": "NOT_NOW",
+        "reason": "no_risk",
+        "ask": [],
+        "rules": [
+          "RSV-01",
+          "GEN-02",
+          "RSV-04"
+        ],
+        "action_due": false,
+        "layers": {
+          "gates": [],
+          "medical": {
+            "status": "not_indicated",
+            "reason": "no_risk",
+            "next_due": null,
+            "confirm": []
+          },
+          "canton": {
+            "status": "allowed",
+            "outcome": null,
+            "reason": null,
+            "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+            "products": null,
+            "source": {
+              "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+              "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+              "date": "22.09.2026"
+            }
+          },
+          "insurance": {
+            "cover": "self_pay"
+          }
+        },
+        "doses_found": []
+      }
+    ],
+    "skipped_entries": []
+  },
+  "dosi": {
+    "de": {
+      "question": "Darf die Apotheke in Zürich eine 34-jährige Person gegen Tetanus impfen?",
+      "answer": {
+        "mode": "rules",
+        "short_answer": "Tetanus/Diphtherie/Keuchhusten (dT/dTpa): Apotheke im Kanton ZH darf impfen (ab 16 Jahren).",
+        "points": [
+          {
+            "text": "",
+            "quote": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons).",
+            "quote_source": "1"
+          }
+        ],
+        "sources": {
+          "1": {
+            "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3) [Cantonal table, START/GSK data pack (frozen 02.12.2026), row ZH|Diphtheria-tetanus-pertussis booster (± polio)]",
+            "date": "22.09.2026",
+            "version": "",
+            "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+            "text": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons)."
+          }
+        }
+      }
+    },
+    "en": {
+      "question": "Can a Zurich pharmacy vaccinate a 34-year-old against tetanus?",
+      "answer": {
+        "mode": "rules",
+        "short_answer": "Tetanus/diphtheria/pertussis (dT/dTpa): A pharmacy in canton ZH may vaccinate (from age 16).",
+        "points": [
+          {
+            "text": "",
+            "quote": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons).",
+            "quote_source": "1"
+          }
+        ],
+        "sources": {
+          "1": {
+            "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3) [Cantonal table, START/GSK data pack (frozen 02.12.2026), row ZH|Diphtheria-tetanus-pertussis booster (± polio)]",
+            "date": "22.09.2026",
+            "version": "",
+            "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+            "text": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons)."
+          }
+        }
+      }
+    },
+    "fr": {
+      "question": "À Zurich, la pharmacie peut-elle vacciner une personne de 34 ans contre le tétanos ?",
+      "answer": {
+        "mode": "rules",
+        "short_answer": "Tétanos/diphtérie/coqueluche (dT/dTpa) : La pharmacie du canton ZH peut vacciner (dès 16 ans).",
+        "points": [
+          {
+            "text": "",
+            "quote": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons).",
+            "quote_source": "1"
+          }
+        ],
+        "sources": {
+          "1": {
+            "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3) [Cantonal table, START/GSK data pack (frozen 02.12.2026), row ZH|Diphtheria-tetanus-pertussis booster (± polio)]",
+            "date": "22.09.2026",
+            "version": "",
+            "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+            "text": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons)."
+          }
+        }
+      }
+    },
+    "it": {
+      "question": "A Zurigo, la farmacia può vaccinare una persona di 34 anni contro la difterite?",
+      "answer": {
+        "mode": "rules",
+        "short_answer": "Tetano/difterite/pertosse (dT/dTpa): La farmacia nel cantone ZH può vaccinare (dai 16 anni).",
+        "points": [
+          {
+            "text": "",
+            "quote": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons).",
+            "quote_source": "1"
+          }
+        ],
+        "sources": {
+          "1": {
+            "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3) [Cantonal table, START/GSK data pack (frozen 02.12.2026), row ZH|Diphtheria-tetanus-pertussis booster (± polio)]",
+            "date": "22.09.2026",
+            "version": "",
+            "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+            "text": "Kanton ZH (Zürich), Diphtheria-tetanus-pertussis booster (± polio): pharmacist may vaccinate = Allowed; minimum age 16; prescription needed: No, if the canton's general conditions are met (see Cantons)."
+          }
+        }
+      }
+    }
+  }
+}
