@@ -2,6 +2,7 @@
 (() => {
 const X = {
 de: {
+  skip_main: "Zum Hauptinhalt springen",
   settings: "Einstellungen", pharmacy_settings: "Apothekeneinstellungen", analytics_checks_loading: "Abgeschlossene Impfchecks werden geladen…", analytics_checks_unavailable: "Abgeschlossene Impfchecks nicht verfügbar.", analytics_checks_retry: "Erneut versuchen",
   tab_ask: "Schnellfrage", tab_more: "Mehr", menu_ops: "Regelpaket", menu_quality: "Qualität", menu_demo: "Beispielfälle", demo_full: "Kompletter Produktrundgang, 55 Sek.", presenter: "Präsentationsmodus",
   pharmacy: "Apotheke", pharmacy_canton: "Kanton der Apotheke", pharmacist_ok: "Apotheker:in mit Impfberechtigung (FPH / eidg. Diplom ab 2022)",
@@ -49,6 +50,7 @@ de: {
   layers_note: "Kanton aus echter Tabelle des Teams; medizinischer Status und OKP sind Demo.",
 },
 fr: {
+  skip_main: "Aller au contenu principal",
   settings: "Paramètres", pharmacy_settings: "Paramètres de la pharmacie", analytics_checks_loading: "Chargement des totaux des vérifications terminées…", analytics_checks_unavailable: "Totaux des vérifications terminées indisponibles.", analytics_checks_retry: "Réessayer",
   tab_ask: "Question rapide", tab_more: "Plus", menu_ops: "Paquet de règles", menu_quality: "Qualité", menu_demo: "Cas d'exemple", demo_full: "Visite complète du produit, 55 s", presenter: "Mode présentation",
   pharmacy: "Pharmacie", pharmacy_canton: "Canton de la pharmacie", pharmacist_ok: "Personnel de pharmacie autorisé à vacciner (FPH / diplôme fédéral dès 2022)",
@@ -96,6 +98,7 @@ fr: {
   layers_note: "Canton issu du tableau réel de l'équipe ; statut médical et AOS sont en démo.",
 },
 it: {
+  skip_main: "Vai al contenuto principale",
   settings: "Impostazioni", pharmacy_settings: "Impostazioni della farmacia", analytics_checks_loading: "Caricamento dei totali dei controlli completati…", analytics_checks_unavailable: "Totali dei controlli completati non disponibili.", analytics_checks_retry: "Riprova",
   tab_ask: "Domanda rapida", tab_more: "Altro", menu_ops: "Pacchetto regole", menu_quality: "Qualità", menu_demo: "Casi di esempio", demo_full: "Percorso completo del prodotto, 55 s", presenter: "Modalità presentazione",
   pharmacy: "Farmacia", pharmacy_canton: "Cantone della farmacia", pharmacist_ok: "Farmacista abilitato/a a vaccinare (FPH / diploma federale dal 2022)",
@@ -143,6 +146,7 @@ it: {
   layers_note: "Cantone dalla tabella reale del team; stato medico e AOMS sono demo.",
 },
 en: {
+  skip_main: "Skip to main content",
   settings: "Settings", pharmacy_settings: "Pharmacy settings", analytics_checks_loading: "Loading completed check totals…", analytics_checks_unavailable: "Completed check totals unavailable.", analytics_checks_retry: "Retry",
   tab_ask: "Quick question", tab_more: "More", menu_ops: "Rule pack", menu_quality: "Quality", menu_demo: "Sample cases", demo_full: "Full product walkthrough, 55 sec", presenter: "Presenter mode",
   pharmacy: "Pharmacy", pharmacy_canton: "Pharmacy canton", pharmacist_ok: "Pharmacist entitled to vaccinate (FPH / federal diploma from 2022)",
