@@ -10,7 +10,8 @@ for the 6 core vaccines (flu, COVID-19, TBE/FSME, shingles, dT/dTpa, pneumococca
 "Show calculation" and the exact cited passage (DE + FR, document, version, page, link, date).
 
 Nothing is stored: no database, no files written, the image stays in memory and only goes
-to Ollama on `localhost`. The code refuses a non-local Ollama host or a `*-cloud` model.
+to local services on `localhost` (the optional Java reader and Ollama). The code refuses
+non-local reader or Ollama hosts and `*-cloud` models.
 
 ## Start the app
 

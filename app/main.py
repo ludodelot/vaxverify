@@ -15,6 +15,7 @@ import time
 from collections import OrderedDict
 from contextlib import asynccontextmanager, suppress
 from datetime import date
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal
 
@@ -109,12 +110,28 @@ def health():
 
 def _java_health() -> dict:
     """Java has no health endpoint: any HTTP answer from its base URL (even 404/405) means up."""
+    if not _is_local_url(JAVA_URL):
+        return {"up": False, "model": None}
     u = urlsplit(JAVA_URL)
     try:
         httpx.get(f"{u.scheme}://{u.netloc}/", timeout=1)
         return {"up": True, "model": None}
     except httpx.HTTPError:
         return {"up": False, "model": None}
+
+
+def _is_local_url(url: str) -> bool:
+    """Only allow services that cannot send booklet images off this device."""
+    try:
+        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    if host == "localhost":
+        return True
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 @app.get("/api/sources")
@@ -339,6 +356,10 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
             res = {"model": "demo (pre-recorded answer)", "pages": len(blobs), "entries": entries,
                    "unreadable_notes": " ".join(notes) or None, "backend": "demo"}
         else:
+            if not _is_local_url(JAVA_URL):
+                raise X.PrivacyError(
+                    "BOOKLET_JAVA_URL must point to localhost or a loopback IP; nothing may leave the device."
+                )
             res = None
             try:
                 # one photo per call: gemma4 reads only the first photo when given several
