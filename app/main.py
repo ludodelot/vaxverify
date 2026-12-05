@@ -181,6 +181,7 @@ except Exception:  # noqa: BLE001
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     canton: str | None = None
+    lang: Literal["de", "fr", "it", "en"] | None = None
     deep: bool = False  # True = skip the instant rules answer and ask the language model ("Explain more")
 
 
@@ -232,7 +233,8 @@ async def ask(body: AskIn, deep: bool = False):
     try:
         if fast_answer is None:
             raise ImportError("app.fast_answer not available")
-        lang = fast_answer.step1.detect_language(body.question)
+        lang = ({"de": "German", "fr": "French", "it": "Italian", "en": "English"}.get(body.lang)
+                if body.lang else fast_answer.step1.detect_language(body.question))
         if not deep:
             fast = fast_answer.answer_fast(body.question, body.canton, lang)
             if fast is not None:
@@ -251,7 +253,7 @@ async def ask(body: AskIn, deep: bool = False):
         check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
 
         def run() -> dict:
-            out = _stringify_keys(step1.ask(body.question, body.canton))
+            out = _stringify_keys(step1.ask(body.question, body.canton, lang=lang))
             out["mode"] = "llm"
             if not str(out.get("warning", "")).startswith("model failed"):  # never cache a failure
                 _cache_put(key, dict(out))  # also when the request already timed out: the next ask is instant
