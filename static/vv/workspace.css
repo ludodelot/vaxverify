@@ -662,3 +662,21 @@ dialog[open]::backdrop { animation: curtain-arrive 160ms ease both; }
   .term-help { min-width: 44px; min-height: 44px; }
   .learning-section-group:has(.term-help) summary { min-height: 54px; padding-inline-end: 51px; }
 }
+
+/* No booklet with the patient: advice shared by kiosk and counter */
+.no-booklet h1, .no-booklet h2 { margin: 0 0 8px; }
+.no-booklet h3 { margin: 18px 0 4px; font-size: 1rem; }
+.no-booklet p { margin: 0 0 6px; }
+.no-booklet-intro { font-weight: 500; }
+.no-booklet-steps { margin: 4px 0 10px; padding-inline-start: 1.3em; display: grid; gap: 6px; }
+.no-booklet-tip { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--color-forest, #1f4d3d) 8%, transparent); }
+.no-booklet-source { font-size: .85rem; opacity: .8; }
+.no-booklet-source a { color: inherit; }
+.kiosk-card .no-booklet { margin: 12px 0 16px; }
+.kiosk-lost-booklet { margin-top: 14px; }
+.kiosk-booklet-question { margin: 12px 0; }
+.no-booklet-link { display: block; margin: 10px auto 0; color: inherit; font-size: .9rem; }
+.no-booklet-dialog { max-width: 620px; }
+.no-booklet-dialog .sheet-in { max-height: 80vh; overflow: auto; }
+.no-booklet-lang { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: .85rem; margin-bottom: 6px; }
+.no-booklet-lang .input { width: auto; }

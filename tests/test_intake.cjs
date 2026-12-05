@@ -24,6 +24,7 @@ function fixture(pharmacy) {
     "data/team-data.js",
     "features/intake-i18n.js",
     "vendor/qrcode-generator.js",
+    "features/tree-questions.js",
     "features/results-x.js",
     "features/booklet.js",
     "features/intake.js",
@@ -41,6 +42,8 @@ function fixture(pharmacy) {
     person: { birth: "1957-03-14", canton: "ZH", ref: "2026-12-05" },
     safety: { immuno: false, pregnant: false, postexp: false, basic_dt: false },
     extraSafety: { allergy: false, acute: false },
+    // the decision tree's per-vaccine questions (features/tree-questions.js): at 69, flu only needs this gate
+    treeFacts: { autoimmune: false },
     entries: [
       { review: "confirmed", date: "2022-10-19", antigens: ["influenza"] },
     ],
@@ -247,4 +250,10 @@ test("prescription information separates canton conditions from the coverage cha
   assert.match(after.cantonNote, /when cantonal conditions are met/);
   assert.match(after.coverageNote, /some pharmacy vaccinations can be reimbursed/);
   assert.equal(prescription.details("en", "2027-01-01", "VD", true).cantonSource, "");
+});
+
+test("an unanswered decision-tree question for the vaccine still needs information", () => {
+  const { S, check } = fixture();
+  S.treeFacts = {};
+  assert.equal(check().kind, "missing");
 });

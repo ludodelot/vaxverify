@@ -89,9 +89,34 @@
     return ["immuno", "pregnant", "postexp", ...(vaccine === "dt" ? ["basic_dt", "wound"] : [])];
   }
 
+  // Ask about a prescription only when it can change the answer: a safety gate that a doctor's
+  // order can lift (pregnancy, immunodeficiency, autoimmune), post-exposure, a missing basic dT series,
+  // under 16, no vaccination record, or the engine says the canton or basic insurance needs a doctor.
+  function prescriptionNeeded() {
+    const S = state();
+    if (S.prescription === true) return true;
+    if (["pregnant", "immuno", "postexp", "basic_dt"].some((key) => S.safety[key] === true)) return true;
+    if (S.treeFacts?.autoimmune === true || S.treeFacts?.record === "none") return true;
+    const age = S.person.birth ? window.VV.ageOn(S.person.birth, S.person.ref) : null;
+    if (age != null && age < 16) return true;
+    return S.requestedVaccines.some((v) => {
+      const r = window.VVX.tree?.result(v);
+      return Boolean(r) && (r.layers.insurance.cover === "doctor_order" || ["not_listed", "follow_up_only"].includes(r.layers.canton.reason));
+    });
+  }
+
+  function refreshPrescriptionPanel() {
+    const form = document.querySelector("#intake-form");
+    if (!form) return;
+    const html = prescriptionPanel(true);
+    const panel = form.querySelector(".prescription-info");
+    if (panel) panel.outerHTML = html;
+    else if (html) form.querySelector("#select-vaccine-note")?.insertAdjacentHTML("beforebegin", html);
+  }
+
   function prescriptionPanel(editable = false) {
     const S = state();
-    if (!S.requestedVaccines.length) return "";
+    if (!S.requestedVaccines.length || !prescriptionNeeded()) return "";
     const rx = window.VV_PRESCRIPTION?.details(S.lang, S.person.ref, S.pharmacyCanton, S.safety.pregnant);
     if (!rx) return "";
     return `<section class="prescription-info" aria-label="${esc(rx.title)}">
@@ -111,9 +136,10 @@
     if (!S.requestedVaccines.length) return "";
     const { SC, T } = window.VV;
     const safety = [...new Set(S.requestedVaccines.flatMap(safetyKeys))];
-    const facts = SC.facts.filter((fact) =>
-      fact.affects.some((vaccine) => S.requestedVaccines.includes(vaccine)),
-    );
+    // per-vaccine questions from the decision tree (features/tree-questions.js)
+    const age = S.person.birth ? window.VV.ageOn(S.person.birth, S.person.ref) : null;
+    const doses = (v) => S.entries.some((e) => e.review !== "excluded" && (e.antigens || []).includes(v));
+    const treeQuestions = window.VV_TREE_Q.forVaccines(S.requestedVaccines, { age, doses, facts: S.treeFacts || {} });
     const questions = [
       ...safety.map((key) => [
         T("s_" + key),
@@ -127,13 +153,19 @@
         key,
         S.extraSafety[key],
       ]),
-      ...facts.map(({ key }) => [
-        T("q_" + key),
-        "home-fact",
-        key,
-        S.facts[key],
-      ]),
     ];
+    const TQ = window.VV_TREE_Q;
+    const treeRows = treeQuestions.map((q) => {
+      const value = S.treeFacts?.[q.fact];
+      const options = q.options === "kidney"
+        ? [["", t("unknown")], ["none", TQ.label("kidney_none", S.lang)], ["3", TQ.label("kidney_3", S.lang)], ["4", TQ.label("kidney_4", S.lang)]]
+        : [["", t("unknown")], ["false", t("no")], ["true", t("yes")]];
+      return `<label class="home-question">
+        <span>${esc(TQ.label(q.id, S.lang))}</span>
+        <select class="input" data-tree-fact="${q.fact}">${options.map(([val, text]) =>
+          `<option value="${val}" ${String(value ?? "") === val ? "selected" : ""}>${esc(text)}</option>`).join("")}</select>
+      </label>`;
+    }).join("");
     return `<fieldset class="home-questions">
       <legend>${esc(t("consultationQuestions"))}</legend>
       ${questions
@@ -155,6 +187,7 @@
       </label>`,
         )
         .join("")}
+      ${treeRows}
       <label class="notes-reviewed" ${S.patientNotes ? "" : "hidden"}><input type="checkbox" data-notes-reviewed ${S.notesReviewed ? "checked" : ""} ${S.patientNotes ? "" : "disabled"}>${esc(t("notesReviewed"))}</label>
     </fieldset>`;
   }
@@ -219,6 +252,28 @@
     event.target.closest("[data-manual-done]")?.closest("dialog").close();
   });
 
+  // No booklet with the patient: show the advice, in the patient's language, to hand over at the counter.
+  function openNoBooklet(lang) {
+    const dialog = document.querySelector("#no-booklet-dialog");
+    const nb = window.VV_NO_BOOKLET;
+    const names = { de: "Deutsch", fr: "Français", it: "Italiano", en: "English" };
+    dialog.innerHTML = `<div class="sheet-in">
+      <label class="no-booklet-lang">${esc(nb.text(lang).language)}
+        <select class="input" data-no-booklet-lang>${Object.entries(names).map(([code, name]) => `<option value="${code}" ${code === lang ? "selected" : ""}>${name}</option>`).join("")}</select>
+      </label>
+      ${nb.html(lang, "h2", 'id="no-booklet-heading"')}
+      <div class="sheet-actions"><button type="button" class="btn btn-primary" data-no-booklet-close>${esc(nb.text(lang).close)}</button></div>
+    </div>`;
+    if (!dialog.open) dialog.showModal();
+  }
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-no-booklet]")) openNoBooklet(state().lang);
+    if (event.target.closest("[data-no-booklet-close]")) document.querySelector("#no-booklet-dialog").close();
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target.matches("[data-no-booklet-lang]")) openNoBooklet(event.target.value);
+  });
+
   X.bookletText = t;
 
   function bookletPanel() {
@@ -256,7 +311,8 @@
           <img src="assets/booklet-neutral.svg" alt="" width="64" height="72">
           <div class="upload-actions">${file(t("upload"), "add", "", "multiple")}${camera}${manualButton()}</div>
           <small>${esc(t("drop"))}</small>
-        </div>`;
+        </div>
+        <button type="button" class="link-btn no-booklet-link" data-no-booklet>${esc(window.VV_NO_BOOKLET.text(S.lang).counterLink)}</button>`;
 
     const check = canConfirm
       ? `<ul class="scan-entries">${pending.map((entry) => `<li><span>${esc(entry.product_name || entry.raw_text)}</span><time datetime="${esc(entry.date)}">${esc(window.VV.fmtDate(entry.date, "day"))}</time></li>`).join("")}</ul>`
@@ -369,11 +425,11 @@
     ];
     const safetyBlock = safetyValues.some((value) => value === true);
     const safetyKnown = safetyValues.every((value) => value === false);
-    const vaccineFacts = (V.SC.facts || []).filter((fact) =>
-      fact.affects.includes(v),
-    );
+    const age = S.person.birth ? V.ageOn(S.person.birth, S.person.ref) : null;
+    const doses = (x) => S.entries.some((e) => e.review !== "excluded" && (e.antigens || []).includes(x));
+    const vaccineFacts = window.VV_TREE_Q.forVaccines([v], { age, doses, facts: S.treeFacts || {} });
     const factsKnown = vaccineFacts.every(
-      (fact) => typeof S.facts?.[fact.key] === "boolean",
+      (q) => S.treeFacts?.[q.fact] != null,
     );
     const historyKnown =
       S.entries.some(
@@ -772,6 +828,7 @@
     const k = q.dataset.intake;
     if (k === "birth") {
       S.person.birth = q.validity.valid ? q.value : "";
+      refreshPrescriptionPanel();
       return;
     }
     if (k === "canton") {
@@ -789,10 +846,7 @@
     if (q.dataset.homeSafety) {
       S.safety[q.dataset.homeSafety] = JSON.parse(q.value);
       X.invalidateAssessment();
-      if (q.dataset.homeSafety === "pregnant") {
-        const panel = document.querySelector("#intake-form .prescription-info");
-        if (panel) panel.outerHTML = prescriptionPanel(true);
-      }
+      refreshPrescriptionPanel();
       return;
     }
     if (q.dataset.homeFact) {

@@ -26,6 +26,9 @@ MAX_INTAKE_BODY = 4096
 Question = Literal[
     "immuno", "pregnant", "basic_dt", "wound", "postexp", "allergy", "acute",
     "chronic_condition", "close_contact_risk", "tick_exposure", "covid_infection_6m", "prescription",
+    # per-vaccine questions from the decision tree (static/vv/features/tree-questions.js)
+    "autoimmune", "infant_contact", "risk_influenza", "care_contact", "risk_covid19", "covid_infection",
+    "active_shingles", "risk_pneumococcal", "risk_meningococcal", "travel", "risk_rsv",
 ]
 
 

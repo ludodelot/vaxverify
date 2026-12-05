@@ -33,6 +33,9 @@
   let answers = {};
   let busy = false;
   let visit = 0;
+  let hasBooklet = "";
+  let ticketNeedsPrescription = false;
+  const noBooklet = () => window.VV_NO_BOOKLET.text(languagePicker.value);
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" }).format(new Date());
   const REFERENCE_DATE = "2027-01-04"; // rules in force: same date as the counter (rules.json reference_date)
   const intake = (key) => window.VV_INTAKE_I18N[languagePicker.value]?.[key] || window.VV_INTAKE_I18N.en[key];
@@ -61,7 +64,7 @@
   }
 
   async function readInstructions() {
-    if (!voice || document.hidden) return;
+    if (!voice || document.hidden || stage === "lost") return;
     const request = ++audioRequest;
     voiceMessage.textContent = "";
     audio.src = `/api/kiosk/audio/${languagePicker.value}/${stage}`;
@@ -90,20 +93,56 @@
         `<label><input type="checkbox" name="vaccine" value="${key}" ${chosen.includes(key) ? "checked" : ""}><span>${esc(value)}</span></label>`,
       ).join("")}</div></fieldset>
       <p id="kiosk-error" role="alert" hidden></p>
-      <button class="btn btn-primary" type="submit">${esc(copy.continue)}</button></form>`;
+      <button class="btn btn-primary" type="submit">${esc(copy.continue)}</button></form>
+      <button class="btn kiosk-lost-booklet" type="button" data-kiosk-lost>${esc(noBooklet().button)}</button>`;
+  }
+
+  function renderLost() {
+    content.innerHTML = `${window.VV_NO_BOOKLET.html(languagePicker.value, "h1", 'id="kiosk-heading" tabindex="-1"')}
+      <div class="kiosk-actions"><button class="btn btn-primary" type="button" data-kiosk-lost-back>${esc(copy.back)}</button></div>`;
+    animateStage();
+  }
+
+  function bookletQuestion() {
+    const nb = noBooklet();
+    return `<fieldset class="kiosk-question kiosk-booklet-question">
+        <legend>${esc(nb.question)}</legend>
+        <div class="kiosk-answers">${[["yes", nb.yes], ["no", nb.no]].map(([answer, label]) =>
+          `<label class="kiosk-answer"><input class="sr-only" type="radio" name="has_booklet" value="${answer}" ${hasBooklet === answer ? "checked" : ""}><span>${esc(label)}</span></label>`,
+        ).join("")}</div>
+      </fieldset>
+      ${hasBooklet === "no" ? window.VV_NO_BOOKLET.html(languagePicker.value, "h2") : `<p class="kiosk-counter-note"><img src="/static/vv/assets/booklet-neutral.svg" alt="" width="26" height="30"> ${esc(copy.scanAtCounter)}</p>`}`;
   }
 
   function questions() {
     const safety = ["immuno", "pregnant", "postexp"];
     if (selected.includes("dt")) safety.push("basic_dt", "wound");
-    const relevant = window.SCENARIO.facts.filter(({ affects }) => affects.some((vaccine) => selected.includes(vaccine)));
+    // the selected vaccines' questions from the decision tree; yes/no ones only (the counter asks the rest)
+    const age = ageNow();
+    const facts = Object.fromEntries(Object.entries(answers).map(([key, value]) => [window.VV_TREE_Q.byKiosk(key)?.fact || key, value === "yes" ? true : value === "no" ? false : null]));
+    const tree = window.VV_TREE_Q.forVaccines(selected, { age, facts }).filter((q) => q.kiosk);
     return [
       ["allergy", intake("allergy")], ["acute", intake("acute")],
       ...safety.map((key) => [key, t("s_" + key)]),
-      ...relevant.map(({ key }) => [key, t("q_" + key)]),
-      ["prescription", window.VV_PRESCRIPTION.text(languagePicker.value).question],
+      ...tree.map((q) => [q.kiosk, window.VV_TREE_Q.label(q.id, languagePicker.value)]),
+      ...(prescriptionNeeded() ? [["prescription", window.VV_PRESCRIPTION.text(languagePicker.value).question]] : []),
     ];
   }
+
+  // Ask about a prescription only when an answer means it can matter (same triggers as the counter).
+  const PRESCRIPTION_TRIGGERS = ["immuno", "pregnant", "postexp", "basic_dt"];
+  function prescriptionNeeded() {
+    if (answers.prescription === "yes" || PRESCRIPTION_TRIGGERS.some((key) => answers[key] === "yes")) return true;
+    const age = ageNow();
+    return age != null && age < 16;
+  }
+  function ageNow() {
+    if (!birth) return null;
+    const [y, m, d] = birth.split("-").map(Number);
+    const [ry, rm, rd] = REFERENCE_DATE.split("-").map(Number);
+    return ry - y - (rm < m || (rm === m && rd < d) ? 1 : 0);
+  }
+  const questionSet = () => questions().map(([key]) => key).join();
 
   function renderPreparation() {
     const rx = window.VV_PRESCRIPTION.details(languagePicker.value, REFERENCE_DATE);
@@ -120,10 +159,10 @@
     <p class="kiosk-privacy">${esc(copy.privacy)}</p>` : `<p class="kiosk-privacy">${esc(copy.secureNotice)}</p>`;
     content.innerHTML = `${step(2)}<h1 id="kiosk-heading" tabindex="-1">${esc(copy.prepare)}</h1>
       <p class="kiosk-selection">${selected.map((vaccine) => esc(copy.vaccines[vaccine])).join(" · ")}</p>
-      <p class="kiosk-counter-note"><img src="/static/vv/assets/booklet-neutral.svg" alt="" width="26" height="30"> ${esc(copy.scanAtCounter)}</p>
-      <section class="prescription-info" aria-label="${esc(rx.title)}">
+      ${bookletQuestion()}
+      ${prescriptionNeeded() ? `<section class="prescription-info" aria-label="${esc(rx.title)}">
         <div class="term-label"><strong>${esc(rx.title)}</strong> ${window.VV_TERMS.button("prescription", languagePicker.value)}</div><p>${esc(rx.bring)}</p><p>${esc(rx.coverageNote)}</p>
-      </section>
+      </section>` : ""}
       <form id="kiosk-prepare">${fields}
         <p id="kiosk-error" role="alert" hidden></p>
         <div class="kiosk-actions"><button class="btn" type="button" data-kiosk-back>${esc(copy.back)}</button>
@@ -145,6 +184,7 @@
     selected = [];
     birth = "";
     answers = {};
+    hasBooklet = "";
     busy = false;
     languagePicker.disabled = false;
     setVoice(false);
@@ -160,7 +200,7 @@
     content.innerHTML = `<h1 id="kiosk-heading" tabindex="-1">${esc(copy.number)}</h1>
       <output class="kiosk-number">${esc(ticket.number)}</output>
       <p role="status" class="collection-status" data-status="${esc(ticket.status)}">${esc(copy.status[ticket.status])}</p>
-      <p>${esc(copy.next)}</p><p>${esc(rx.bring)}</p>
+      <p>${esc(copy.next)}</p>${ticketNeedsPrescription ? `<p>${esc(rx.bring)}</p>` : ""}
       <div class="kiosk-actions">${ticket.approved_at ? `<button type="button" class="btn" data-kiosk-receipt>${esc(copy.viewReceipt)}</button>` : ""}
       <button type="button" class="btn btn-primary" data-kiosk-done>${esc(copy.done)}</button></div>`;
     animateStage();
@@ -190,8 +230,24 @@
   }
 
   content.addEventListener("input", ({ target }) => {
-    if (target.name === "birth") birth = target.value;
-    if (target.dataset.answer) answers[target.dataset.answer] = target.value;
+    if (target.name === "birth") {
+      const before = prescriptionNeeded() + questionSet();
+      birth = target.value;
+      if (before !== prescriptionNeeded() + questionSet()) renderPreparation(), content.querySelector('input[name="birth"]')?.focus();
+    }
+    if (target.dataset.answer) {
+      const before = prescriptionNeeded() + questionSet();
+      answers[target.dataset.answer] = target.value;
+      if (before !== prescriptionNeeded() + questionSet()) {
+        renderPreparation();
+        content.querySelector(`input[name="${target.name}"][value="${target.value}"]`)?.focus();
+      }
+    }
+    if (target.name === "has_booklet") {
+      hasBooklet = target.value;
+      renderPreparation();
+      content.querySelector(`input[name="has_booklet"][value="${hasBooklet}"]`)?.focus();
+    }
   });
   content.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -229,6 +285,7 @@
       });
       if (visit !== activeVisit) return;
       ticket = result;
+      ticketNeedsPrescription = prescriptionNeeded();
       stage = "ticket";
       selected = [];
       birth = "";
@@ -255,6 +312,7 @@
     setLanguage();
     if (ticket) showTicket();
     else if (stage === "prepare") renderPreparation();
+    else if (stage === "lost") renderLost();
     else showForm(chosen);
     armIdle();
     void readInstructions();
@@ -274,6 +332,19 @@
       animateStage();
       focusHeading();
       void readInstructions();
+    }
+    if (event.target.closest("[data-kiosk-lost]")) {
+      selected = [...content.querySelectorAll('input[name="vaccine"]:checked')].map((input) => input.value);
+      stopAudio();
+      stage = "lost";
+      renderLost();
+      focusHeading();
+    }
+    if (event.target.closest("[data-kiosk-lost-back]")) {
+      stage = "start";
+      showForm(selected);
+      animateStage();
+      focusHeading();
     }
     if (event.target.closest("[data-kiosk-done],[data-kiosk-cancel]")) registration(true);
     if (event.target.closest("[data-kiosk-receipt]")) {

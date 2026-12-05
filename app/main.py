@@ -200,6 +200,7 @@ class FactsIn(BaseModel):
     covid_infection_date: date | None = None
     record: Literal["booklet", "will_bring", "none"] = "booklet"
     prescription_for: Vaccine | None = None
+    kidney_stage: Literal["none", "3", "4"] | None = None
     risk: dict[Vaccine, bool | Literal["immune"] | None] = {}
 
 

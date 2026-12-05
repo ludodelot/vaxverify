@@ -236,6 +236,9 @@
         for (const group of [S.safety, S.extraSafety, S.facts]) {
           if (Object.hasOwn(group, key)) group[key] = value;
         }
+        // per-vaccine tree questions go to the engine under their fact name
+        const q = window.VV_TREE_Q?.byKiosk(key);
+        if (q && typeof value === "boolean") (S.treeFacts ||= {})[q.fact] = value;
       }
       V.setView("photo");
       V.announce("Kiosk request loaded.");

@@ -62,6 +62,44 @@ def test_q1_default_is_20_years():
     assert run(dt3("2010-06-01"))["dt"]["layers"]["medical"]["next_due"] == "2030-06-01"
 
 
+def test_q1_ruling_dt_booster_by_age_at_last_dose():
+    # team ruling 05.12.2026: last dose at 25-54 -> +20 y, at 55-64 -> +10 y, 65+ -> +10 y
+    born = "1960-01-01"
+    assert run(dt3("2010-06-01"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2030-06-01"  # 50 -> 70
+    assert run(dt3("2016-06-01"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2026-06-01"  # 56 -> 66
+    assert run(dt3("2014-12-31"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2034-12-31"  # 54 -> +20
+    assert run(dt3("2026-01-02"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2036-01-02"  # 66 -> +10
+
+
+def test_q11_ruling_pneumococcal_kidney_stage():
+    adult = dict(risk={**dict.fromkeys(T.CORE, False), "pneumococcal": None})
+    asked = run([], facts("1980-01-01", **adult))["pneumococcal"]
+    assert asked["outcome"] == "ASK" and asked["ask"] == ["risk.pneumococcal", "kidney_stage"]
+    no_risk = dict(risk=dict.fromkeys(T.CORE, False))
+    assert run([], facts("1980-01-01", **no_risk))["pneumococcal"]["ask"] == ["kidney_stage"]
+    assert run([], facts("1980-01-01", kidney_stage="none", **no_risk))["pneumococcal"]["outcome"] == "NOT_NOW"
+    s3 = run([], facts("1980-01-01", kidney_stage="3", **no_risk))["pneumococcal"]
+    assert s3["outcome"] == "CONFIRM" and s3["reason"] == "Q11_kidney_stage_3" and s3["layers"]["insurance"]["cover"] == "okp"
+    s4 = run([], facts("1980-01-01", kidney_stage="4", **no_risk))["pneumococcal"]
+    assert s4["outcome"] == "GO" and s4["action_due"] and s4["layers"]["insurance"]["cover"] == "okp"
+    # not asked from 65: age alone is the indication
+    assert run([], facts("1950-01-01", **no_risk))["pneumococcal"]["outcome"] == "GO"
+
+
+def test_pneumococcal_extra_dose_65_paid_only_for_2023_2025_dose():
+    old = run([dose("2020-03-01", V.PCV13)], facts("1950-01-01"))["pneumococcal"]
+    assert old["outcome"] == "GO" and old["layers"]["insurance"]["cover"] == "self_pay"
+    recent = run([dose("2024-03-01", V.PCV13)], facts("1950-01-01"))["pneumococcal"]
+    assert recent["outcome"] == "GO" and recent["layers"]["insurance"]["cover"] == "okp"
+
+
+def test_wound_and_case_contact_are_separate():
+    wound = run(dt3("2020-01-01"), facts(wound_today=True))
+    assert wound["dt"]["outcome"] == "CONFIRM" and wound["dt"]["reason"] == "G6b" and wound["influenza"]["outcome"] != "DOCTOR"
+    contact = run(dt3("2020-01-01"), facts(case_contact=True))
+    assert all(r["outcome"] == "DOCTOR" for r in contact.values())
+
+
 @pytest.mark.parametrize("gate", ["pregnant", "immunodeficiency", "severe_vaccine_allergy", "case_contact"])
 def test_doctor_gates_cover_all_vaccines(gate):
     assert {r["outcome"] for r in run(p=facts(**{gate: True})).values()} == {"DOCTOR"}

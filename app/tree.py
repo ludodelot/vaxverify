@@ -59,6 +59,7 @@ class Facts:
     covid_infection_date: date | None = None
     record: str = "booklet"                     # booklet | will_bring | none
     prescription_for: str | None = None
+    kidney_stage: str | None = None             # chronic kidney disease: "none" | "3" (GFR < 60) | "4" (GFR < 30 or worse)
     # per vaccine "has a listed condition": True / False / "immune" / missing = unknown
     risk: dict = field(default_factory=dict)
 
@@ -166,7 +167,9 @@ def _dt(ds, p: Facts, age: int, ref: date) -> Medical:
     if age_last < 16:
         nd = add_years(p.birth_date, 25)
     else:
-        nd = add_years(last, 20 if 25 <= age_last < 65 else 10)   # Q1 default: +20 y before 65
+        # Q1, team ruling 05.12.2026 (Alberto, with mentors): last dose at 25-54 -> +20 y; at 55+ -> +10 y,
+        # so the next booster never falls after 65 untouched (50 -> 70, 56 -> 66). D01 p.15 read literally differs.
+        nd = add_years(last, 20 if 25 <= age_last < 55 else 10)
     m = _due(nd, ref, "booster_from_last_dose", confirm=confirm)
     if m.status != "due_now" and p.infant_contact_under_6m:
         pertussis = [d for d in ds if V.P in d.antigens]
@@ -180,13 +183,28 @@ def _pneumococcal(ds, p: Facts, age: int, ref: date) -> Medical:
     risk = p.risk.get("pneumococcal")
     if risk == "immune":
         return _refer("immune_risk")
+    kidney_confirm = []
     if age < 65:
-        if risk is None:
-            return _ask("risk.pneumococcal")
+        # Q11, team ruling 05.12.2026: chronic kidney disease stage 4+ (GFR < 30) is recommended and covered;
+        # stage 3 (GFR < 60) is covered by D02 p.11 but D01 recommends from stage 4, so the pharmacist confirms.
+        kidney = p.kidney_stage if age >= 18 else None
+        if risk is None and kidney not in ("3", "4"):
+            return _ask("risk.pneumococcal", *(["kidney_stage"] if age >= 18 and kidney is None else []))
         if not risk:
-            return Medical("not_indicated", "under_65_no_risk")
+            if age >= 18 and kidney is None:
+                return _ask("kidney_stage")
+            if kidney not in ("3", "4"):
+                return Medical("not_indicated", "under_65_no_risk")
+            if kidney == "3":
+                kidney_confirm = ["Q11_kidney_stage_3"]
         if age < 18:
             return _refer("age_16_17_with_risk")
+    m = _pneumo_history(ds, p, age, ref)
+    m.confirm = m.confirm + kidney_confirm
+    return m
+
+
+def _pneumo_history(ds, p: Facts, age: int, ref: date) -> Medical:
     high = [d for d in ds if V.PCV20 in d.antigens or V.PCV21 in d.antigens]
     if high:
         if age >= 65 and age_on(p.birth_date, high[-1].date) < 65:
@@ -322,9 +340,10 @@ def _insurance(v: str, p: Facts, age: int, medical: Medical, ds: list[Dose]) -> 
         if older and not EXTRA_DOSE_WINDOW[0] <= older[-1].date <= EXTRA_DOSE_WINDOW[1]:
             return "self_pay"
     risk = p.risk.get(v)
+    kidney = v == "pneumococcal" and 18 <= age < 65 and p.kidney_stage in ("3", "4")   # Q11: stage 3 covered (D02 p.11)
     covered = {
         "influenza": age >= 65 or bool(risk), "covid19": age >= 65 or bool(risk), "tbe": True,
-        "zoster": age >= 65, "dt": True, "pneumococcal": age >= 65 or bool(risk), "meningococcal": 16 <= age <= 19,
+        "zoster": age >= 65, "dt": True, "pneumococcal": age >= 65 or bool(risk) or kidney, "meningococcal": 16 <= age <= 19,
     }[v]
     return "okp" if covered else "self_pay"
 
