@@ -120,6 +120,7 @@ function computeResults() {
   const order = { booster_due: 0, catch_up: 0, info_missing: 1, up_to_date: 2, not_indicated: 3 };
   S.results.items.sort((a, b) => order[a.status] - order[b.status]);
   if (!S.resSel || !S.results.items.some((i) => i.vaccine === S.resSel)) S.resSel = S.results.items[0].vaccine;
+  X().tree?.assess();
 }
 const isStale = (item) => demoResult(SC.results.find((r) => r.vaccine === item.vaccine)).sig !== item.sig;
 
@@ -707,7 +708,7 @@ function resetAll() {
   S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
   S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null }; S.pages = []; S.page = 0; S.whatIf = null;
   S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false; $("#as-input").value = ""; X().resetQuestion?.(); X().stopQueueDemo?.();
-  S.kioskReference = null; S.prescription = null; S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
+  S.kioskReference = null; S.prescription = null; S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.treeFacts = {}; X().tree?.reset(); S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
 }
 function storeManualDose({ product, date, dose, batch }) {
   const name = product.trim();

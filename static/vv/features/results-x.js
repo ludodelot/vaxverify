@@ -68,6 +68,7 @@ function cell(layer, L) {
 }
 function nextStep(L) {
   const { T, TT } = window.VV;
+  if (!window.VV.S.whatIf && VVX.tree) return VVX.tree.next(L);
   if (L.verdict === "refer") return T("g_refer");
   if (L.verdict === "missing") { const it = window.VV.S.results?.items.find((i) => i.vaccine === L.v); if (L.safety.k === "ask") return T("safety_title"); if (it?.follow_up_text) return T(it.follow_up_text); if (it?.follow?.length) return it.follow.map((k) => T("q_" + k)).join(" "); return T("act_info_missing"); }
   return T("act_" + L.med);
@@ -128,10 +129,10 @@ function evidence(L) {
     <ol class="ev-chain">
       <li><span class="ev-step">${esc(T("ev_entries"))}</span>${entries.length ? entries.map((e) => `<div class="ev-entry"><button type="button" class="row-chip" data-goto="${e.row}">${esc(T("to_row", { row: e.row }))}</button><span class="data">${esc(fmtDate(e.date, e.date_precision) || "–")}</span> ${esc(e.product_name || "")}${cropHtml(e)}</div>`).join("") : `<p class="muted">${esc(T("none_found"))}</p>`}</li>
       ${L.safety.k !== "ok" ? `<li><span class="ev-step">${esc(T("l_safety"))}</span>${safetyRules.map((r) => ruleCard(r)).join("")}</li>` : ""}
-      <li><span class="ev-step">${esc(T("l_medical"))} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r1)}</li>
+      <li><span class="ev-step">${esc(T("l_medical"))}</span>${ruleCard(r1)}</li>
       <li><span class="ev-step">${esc(T("l_canton"))} ${window.VV_TERMS?.button("canton", S.lang) || ""}</span>${ruleCard(r2)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}${VVX.srcLink?.("D04") || ""}</p>
         ${L.canton.conflicts.map((c) => `<div class="conflict"><span class="cf-h">${window.VV.ic("warning", "ic ic-s")}${esc(T("conflict"))} ${esc(c.id)}</span><p>${esc(c.what)}</p><p><strong>${esc(T("conflict_rule"))}:</strong> ${esc(c.engine)}</p></div>`).join("")}</li>
-      <li><span class="ev-step">${esc(T("l_okp"))} ${window.VV_TERMS?.button("insurance", S.lang) || ""} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r3)}</li>
+      <li><span class="ev-step">${esc(T("l_okp"))} ${window.VV_TERMS?.button("insurance", S.lang) || ""}</span>${ruleCard(r3)}</li>
     </ol></details>`;
 }
 
@@ -167,7 +168,7 @@ function calcPanel(L, it, ctx) {
 // ---------- what-if ----------
 function whatIfPanel(base) {
   const { S, T, esc, CANTONS, CANTON_NAMES, TT } = window.VV;
-  const w = S.whatIf || {}, alt = window.VVX.VACCINES.map((v) => layers(v, ctxWhatIf()));
+  const w = S.whatIf || {}, alt = window.VVX.VACCINES.map((v) => VVX.layers(v, ctxWhatIf()));
   const changes = alt.filter((L, n) => L.verdict !== base[n].verdict);
   const c = ctxNow();
   return `<section class="whatif card" aria-labelledby="wi-h">
@@ -201,7 +202,8 @@ VVX.whatIfPrefill = (s) => { const [canton, age] = s.split(","); window.VV.S.wha
 // ---------- page ----------
 VVX.renderResults = (v) => {
   const { S, T, TT, esc, ic, cantonBadge, fmtDate } = window.VV;
-  const ctx = ctxNow(); const all = VVX.VACCINES.map((x) => layers(x, ctx));
+  VVX.tree?.assess();
+  const ctx = ctxNow(); const all = VVX.VACCINES.map((x) => VVX.layers(x, ctx));
   S.layersNow = all;
   const order = ["discuss", "refer", "missing", "none"];
   const groups = order.map((g) => [g, all.filter((L) => GROUP[L.verdict] === g)]).filter(([, l]) => l.length);
@@ -214,9 +216,9 @@ VVX.renderResults = (v) => {
   const detail = `<div class="detail rx-detail" id="res-detail" aria-labelledby="det-h">
       <div class="rx-dh">${VVX.agTag(sel.v)}${stampV(sel.verdict, fmtDate(S.person.ref, "day"))}</div>
       <h2 id="det-h" class="sr-only">${esc(TT("v", sel.v))}</h2>
-      <dl class="rx-layers">${["safety", "medical", "canton", "okp"].map((k) => `<div><dt>${esc(T("l_" + k))}${k === "medical" || k === "okp" ? ` <span class="sim-tag">${esc(T("demo"))}</span>` : ""}</dt><dd>${cell(k, sel)}</dd></div>`).join("")}</dl>
+      <dl class="rx-layers">${["safety", "medical", "canton", "okp"].map((k) => `<div><dt>${esc(T("l_" + k))}${(k === "medical" || k === "okp") && !sel.tree ? ` <span class="sim-tag">${esc(T("demo"))}</span>` : ""}</dt><dd>${cell(k, sel)}</dd></div>`).join("")}</dl>
       <dl class="kv"><dt>${esc(T("next_step"))}</dt><dd><strong>${esc(nextStep(sel))}</strong></dd>
-        ${it?.next_due && !["refer", "missing"].includes(sel.verdict) ? `<dt>${esc(T("next_due"))}</dt><dd><span class="ex-val">${esc(fmtDate(it.next_due, "day"))}</span> <span class="sim-tag">${esc(T("example_value"))}</span></dd>` : ""}</dl>
+        ${it?.next_due && !["refer", "missing"].includes(sel.verdict) ? `<dt>${esc(T("next_due"))}</dt><dd><span class="ex-val">${esc(fmtDate(it.next_due, "day"))}</span> ${sel.tree ? "" : `<span class="sim-tag">${esc(T("example_value"))}</span>`}</dd>` : ""}</dl>
       ${sel.canton.note || sel.canton.k === "follow_up" ? `<p class="canton-note">${ic("info", "ic ic-s")}${esc([sel.canton.k === "follow_up" ? T("c_follow") : "", sel.canton.note || ""].filter(Boolean).join(" · "))}</p>` : ""}
       ${sel.canton.conflicts.length ? `<p class="conflict-chip">${ic("warning", "ic ic-s")}${esc(T("conflict"))}: ${sel.canton.conflicts.map((c) => esc(c.id)).join(", ")}</p>` : ""}
       ${calcPanel(sel, it, ctx)}
@@ -232,7 +234,7 @@ VVX.renderResults = (v) => {
         <button type="button" class="btn" data-handoff="doc">${ic("calculation", "ic ic-s")}${esc(T("doc_btn"))}</button>
         <button type="button" class="btn btn-ghost" data-act="ask-open">${ic("ask", "ic ic-s")}${esc(T("as_open"))}</button>
       </div></div>
-    <p class="rx-note"><span class="sim-tag">${esc(T("demo"))}</span> ${esc(T("layers_note"))}</p>
+    ${S.whatIf ? `<p class="rx-note"><span class="sim-tag">${esc(T("demo"))}</span> ${esc(T("layers_note"))}</p>` : VVX.tree?.questions() || ""}
     <div class="rx-summary">${order.map((g) => `<span class="rs rs-${g}"><strong>${counts[g]}</strong> ${esc(T("g_" + g))}</span>`).join("")}</div>
     <div class="rx-grid">
       <div class="rx-main">
