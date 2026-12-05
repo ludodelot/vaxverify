@@ -92,7 +92,7 @@
   function prescriptionPanel(editable = false) {
     const S = state();
     if (!S.requestedVaccines.length) return "";
-    const rx = window.VV_PRESCRIPTION?.details(S.lang, S.demoFlow ? S.person.ref : undefined, S.pharmacyCanton, S.safety.pregnant);
+    const rx = window.VV_PRESCRIPTION?.details(S.lang, S.person.ref, S.pharmacyCanton, S.safety.pregnant);
     if (!rx) return "";
     return `<section class="prescription-info" aria-label="${esc(rx.title)}">
       <div class="term-label"><h3>${esc(rx.title)}</h3> ${window.VV_TERMS?.button("prescription", S.lang) || ""}</div>
@@ -444,7 +444,7 @@
     return `<section class="home-result" aria-labelledby="home-result-title"><h2 id="home-result-title" tabindex="-1">${esc(t("homeResult"))}</h2><div class="home-result-vaccines">${S.requestedVaccines
       .map((v) => {
         const r = X.requestCheck(v);
-        return `<article class="home-vaccine is-${r.kind}"><div><h3>${esc(window.VV.TT("v", v))}</h3><p>${icon(r.kind === "candidate" || r.kind === "notNeeded" ? "state-confirmed" : r.kind === "refer" ? "warning" : "state-unknown")}<strong>${esc(t(r.kind === "candidate" ? "homeEligible" : r.kind))}</strong></p></div><span>${esc(r.kind === "candidate" ? t("homeConfirm") : r.kind === "notNeeded" && r.L.tree ? X.tree.next(r.L) : r.next)}</span></article>`;
+        return `<article class="home-vaccine is-${r.kind}"><div><h3>${esc(window.VV.TT("v", v))}</h3><p>${icon(r.kind === "candidate" || r.kind === "notNeeded" ? "state-confirmed" : r.kind === "refer" ? "warning" : "state-unknown")}<strong>${esc(t(r.kind === "candidate" ? "homeEligible" : r.kind))}</strong></p></div><span>${esc(r.kind === "candidate" ? t("homeConfirm") : r.L.tree ? X.tree.next(r.L) : r.next)}</span></article>`;
       })
       .join(
         "",
