@@ -40,6 +40,38 @@ def _collection(create: bool = False):
     return client.get_collection(COLLECTION)
 
 
+def index_ready() -> bool:
+    """Return whether the persisted collection matches the available chunk files and is queryable."""
+    expected = 0
+    try:
+        for path in CHUNKS_FILES:
+            if not path.exists():
+                continue
+            with path.open(encoding="utf-8") as f:
+                for line in f:
+                    if line.strip():
+                        json.loads(line)
+                        expected += 1
+    except (OSError, json.JSONDecodeError):
+        return False
+    if expected == 0:
+        return False
+
+    try:
+        collection = _collection()
+        if collection.count() != expected:
+            return False
+        sample = collection.get(limit=1, include=["embeddings"])
+        ids = sample.get("ids") or []
+        embeddings = sample.get("embeddings")
+        if not ids or embeddings is None or len(embeddings) == 0:
+            return False
+        result = collection.query(query_embeddings=[list(embeddings[0])], n_results=1)
+        return bool(result.get("ids") and result["ids"][0])
+    except Exception:
+        return False
+
+
 def build(batch_size: int = 16) -> None:
     chunks = []
     for path in CHUNKS_FILES:
@@ -100,6 +132,8 @@ def format_context(chunks: list[dict]) -> str:
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "build":
         build()
+    elif len(sys.argv) >= 2 and sys.argv[1] == "check":
+        sys.exit(0 if index_ready() else 1)
     elif len(sys.argv) >= 3 and sys.argv[1] == "ask":
         q = " ".join(sys.argv[2:])
         t0 = time.time()

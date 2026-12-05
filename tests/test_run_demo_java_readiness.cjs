@@ -28,7 +28,7 @@ fs.mkdirSync(path.join(fixture, 'model', 'chroma_db'), { recursive: true });
 fs.mkdirSync(path.join(fixture, 'backend', 'target'), { recursive: true });
 fs.writeFileSync(path.join(fixture, 'backend', 'target', 'app-test.jar'), 'fixture');
 
-writeExecutable(python, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$PYTHON_LOG"\nexit 0\n');
+writeExecutable(python, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$PYTHON_LOG"\ncase "$*" in *"rag.py check"*) exit 1 ;; esac\nexit 0\n');
 writeExecutable(path.join(bin, 'uv'), '#!/bin/sh\nexit 0\n');
 writeExecutable(path.join(bin, 'ollama'), '#!/bin/sh\nif [ "$1" = list ]; then printf "NAME\\ngemma4:12b\\nbge-m3\\n"; fi\n');
 writeExecutable(path.join(bin, 'lsof'), '#!/bin/sh\nexit 1\n');
@@ -58,6 +58,8 @@ assert.match(result.stdout, /Java reader did not become available within 30 seco
 assert.match(result.stdout, /Check \/tmp\/booklet-java\.log/);
 assert.doesNotMatch(result.stdout, /Starting web app|Ready:/, 'web startup must not continue after Java startup fails');
 assert.equal(fs.readFileSync(javaLog, 'utf8'), 'started\n', 'the fixture Java executable should be invoked');
-assert.equal(fs.existsSync(pythonLog), false, 'the Python web app must not be launched');
+const pythonCommands = fs.readFileSync(pythonLog, 'utf8');
+assert.match(pythonCommands, /rag\.py check/, 'the launcher should validate the source index before starting services');
+assert.doesNotMatch(pythonCommands, /-m uvicorn/, 'the Python web app must not be launched when Java is unavailable');
 assert.equal(fs.readFileSync(curlLog, 'utf8').includes('127.0.0.1:8791'), false, 'the launcher must not probe the web app port');
 fs.rmSync(fixture, { recursive: true, force: true });

@@ -57,7 +57,10 @@ curl -s -m 60 http://127.0.0.1:11434/api/embed -d '{"model":"bge-m3","input":"Im
 wait
 
 # 2. RAG index
-[ -d model/chroma_db ] || { say "Building the source index…"; (cd model && "$PY" prepare.py && "$PY" matrix_to_chunks.py && "$PY" rag.py build) || echo "!! RAG build failed: the assistant will answer from rules only"; }
+if ! (cd model && "$PY" rag.py check >/dev/null 2>&1); then
+  say "Building the source index…"
+  (cd model && "$PY" prepare.py && "$PY" matrix_to_chunks.py && "$PY" rag.py build) || echo "!! RAG build failed: the assistant will answer from rules only"
+fi
 
 # 3. Java reader (required: it is the only booklet reader)
 JAR=$(ls backend/target/app-*.jar 2>/dev/null | head -1)

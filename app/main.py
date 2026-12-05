@@ -188,14 +188,33 @@ def health():
     tags = []
     try:
         check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:12b"), OLLAMA_HOST)
-        tags = [m.get("name", "") for m in httpx.get(f"{OLLAMA_HOST}/api/tags", timeout=2).json().get("models", [])]
+        response = httpx.get(f"{OLLAMA_HOST}/api/tags", timeout=2)
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("models"), list):
+            raise ValueError("Ollama returned an invalid model list")
+        tags = [m["name"] for m in payload["models"]
+                if isinstance(m, dict) and isinstance(m.get("name"), str)]
         info["ollama"] = True
     except Exception:
         pass
     info["java"] = _java_health()
-    info["rag"] = {"ready": (ROOT / "model" / "chroma_db").is_dir()
-                   and any(n == "bge-m3" or n.startswith("bge-m3:") for n in tags)}
+    has_embed_model = any(n == "bge-m3" or n.startswith("bge-m3:") for n in tags)
+    info["rag"] = {"ready": bool(info["ollama"] and has_embed_model and _rag_index_ready())}
     return info
+
+
+def _rag_index_ready() -> bool:
+    """Check that the local vector collection is present, complete, and queryable."""
+    model_dir = str(ROOT / "model")
+    if model_dir not in sys.path:
+        sys.path.insert(0, model_dir)
+    try:
+        import rag
+
+        return bool(rag.index_ready())
+    except Exception:
+        return False
 
 
 def _java_health() -> dict:

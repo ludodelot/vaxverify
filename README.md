@@ -190,7 +190,7 @@ ollama pull bge-m3
 ./run-demo.sh
 ```
 
-The launcher starts the Java reader on port 8080 and the workspace on port 8791. It warms the models and attempts to build the source index if it is missing. Open [the workspace](http://127.0.0.1:8791/) or check [API health](http://127.0.0.1:8791/api/health). Press Ctrl+C to stop the services started by the launcher.
+The launcher starts the Java reader on port 8080 and the workspace on port 8791. It warms the models and builds the source index if it is missing, incomplete, or cannot be queried. Open [the workspace](http://127.0.0.1:8791/) or check [API health](http://127.0.0.1:8791/api/health). Press Ctrl+C to stop the services started by the launcher.
 
 </details>
 
