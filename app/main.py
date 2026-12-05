@@ -22,7 +22,7 @@ import httpx
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from pydantic import BaseModel, ConfigDict, Field
@@ -44,6 +44,16 @@ SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8")
 MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
 JAVA_URL = os.environ.get("BOOKLET_JAVA_URL", "http://127.0.0.1:8080/api/booklet")
+
+# iPhone photos arrive as HEIC/HEIF. Neither the browser (except Safari) nor the Java reader
+# (ImageIO) can decode them: Pillow can, once the HEIF plugin is registered.
+try:
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
+    HEIF = True
+except ImportError:  # pragma: no cover - optional until `pip install -r requirements.txt`
+    HEIF = False
 
 class WorkspaceStaticFiles(StaticFiles):
     async def get_response(self, path, scope):
@@ -299,18 +309,22 @@ def _split_spread(raw: bytes, content_type: str) -> list[tuple[bytes, str]]:
 
     Measured on the five booklets of the data pack: gemma4 reads far more rows when it sees one page
     at a time (a whole double page made it skip tables, especially next to the personal-data page).
-    Anything that is not a clear landscape photo is sent unchanged."""
+    A landscape *frame* is not enough: a webcam (4:3 / 16:9) photo of one portrait page is landscape
+    too, and cutting it in half split every row into a name half and a date half (duplicate rows,
+    cut-off dates). So the decision is taken on the paper itself (see _paper_box): split only when
+    the paper is landscape, i.e. an open double page. A single page in a wide frame is cropped to
+    the page instead. Anything that is not a clear landscape photo is sent unchanged."""
     try:
         img = Image.open(io.BytesIO(raw))
         img.load()
-    except Exception:  # noqa: BLE001 - e.g. HEIC: let the reader answer with its own clear error
+    except Exception:  # noqa: BLE001 - broken file: let the reader answer with its own clear error
         return [(raw, content_type)]
     # Phone cameras store the pixels sideways plus an EXIF "Orientation" tag. The browser shows the
     # photo upright, but the Java reader (ImageIO) ignores the tag: the model got the page lying on
     # its side, and an upright portrait page even looked "landscape" and was cut across its rows.
-    rotated = img.getexif().get(0x0112, 1) != 1
-    if rotated:
-        img = ImageOps.exif_transpose(img)
+    # HEIC/HEIF (iPhone) is always re-encoded: ImageIO cannot read it.
+    reencode = img.getexif().get(0x0112, 1) != 1 or img.format not in ("JPEG", "MPO", "PNG", "WEBP")
+    img = ImageOps.exif_transpose(img)
 
     def jpeg(im) -> bytes:
         buf = io.BytesIO()
@@ -319,8 +333,53 @@ def _split_spread(raw: bytes, content_type: str) -> list[tuple[bytes, str]]:
 
     w, h = img.size
     if not SPLIT_SPREADS or w < h * 1.15:
-        return [(jpeg(img), "image/jpeg")] if rotated else [(raw, content_type)]
+        return [(jpeg(img), "image/jpeg")] if reencode else [(raw, content_type)]
+    paper = _paper_box(img)  # None: no clear paper/desk contrast -> keep the frame-shape rule
+    if paper is not None:
+        x0, y0, x1, y1 = paper
+        if (x1 - x0) < (y1 - y0) * 1.15:  # one portrait page in a wide frame: crop, never split
+            mx, my = int(w * 0.03), int(h * 0.03)
+            return [(jpeg(img.crop((max(0, x0 - mx), max(0, y0 - my), min(w, x1 + mx), min(h, y1 + my)))), "image/jpeg")]
+    # the gutter of an open booklet sits at the frame centre (the paper box is often cut by the frame)
     return [(jpeg(img.crop(box)), "image/jpeg") for box in ((0, 0, int(w * 0.52), h), (int(w * 0.48), 0, w, h))]
+
+
+def _paper_box(img: Image.Image) -> tuple[int, int, int, int] | None:
+    """Bounding box of the bright paper on a darker desk, or None when there is no clear contrast.
+
+    Otsu threshold on a 256 px greyscale thumbnail; the box is the span of columns that are mostly
+    paper, then the rows that are mostly paper inside those columns. Bright surroundings (white
+    table, scanner, full-bleed scan) give None, and the caller keeps the old frame-shape rule."""
+    w, h = img.size
+    s = 256 / max(w, h)
+    bw, bh = max(1, round(w * s)), max(1, round(h * s))
+    g = img.convert("L").resize((bw, bh))
+    hist = g.histogram()
+    total, sum_all = bw * bh, sum(i * c for i, c in enumerate(hist))
+    best, t, w_bg, sum_bg = -1.0, 127, 0, 0
+    for i, c in enumerate(hist):
+        w_bg += c
+        sum_bg += i * c
+        if w_bg == 0 or w_bg == total:
+            continue
+        m_bg, m_fg = sum_bg / w_bg, (sum_all - sum_bg) / (total - w_bg)
+        between = w_bg * (total - w_bg) * (m_bg - m_fg) ** 2
+        if between > best:
+            best, t = between, i
+    px = g.point(lambda v: 1 if v > t else 0).tobytes()
+    grid = [px[r * bw:(r + 1) * bw] for r in range(bh)]
+    m = max(2, min(bw, bh) // 25)
+    edge = [v for row in grid[:m] + grid[-m:] for v in row] + [v for row in grid for v in row[:m] + row[-m:]]
+    if sum(edge) > len(edge) / 2:
+        return None
+    cols = [x for x in range(bw) if sum(row[x] for row in grid) > 0.3 * bh]
+    if len(cols) < 0.15 * bw:
+        return None
+    c0, c1 = cols[0], cols[-1] + 1
+    rows = [y for y in range(bh) if sum(grid[y][c0:c1]) > 0.3 * (c1 - c0)]
+    if len(rows) < 0.15 * bh:
+        return None
+    return int(c0 / s), int(rows[0] / s), min(w, int(c1 / s)), min(h, int((rows[-1] + 1) / s))
 
 
 def _dedupe(entries: list[dict]) -> list[dict]:
@@ -368,6 +427,27 @@ async def _read_with_java(blobs: list[tuple[str, bytes, str]], promptText: str |
         raise HTTPException(504, "The booklet reader took too long. Retake the photo or enter rows by hand.")
     return {"model": models[0] if models else None, "pages": len(blobs), "entries": _dedupe(entries),
             "unreadable_notes": " ".join(notes) or None, "backend": "java"}
+
+
+@app.post("/api/image/jpeg")
+async def image_to_jpeg(image: UploadFile = File(...)):
+    """iPhone HEIC/HEIF -> upright JPEG, in memory, so every browser can show and send the photo.
+
+    Chrome and Firefox cannot decode HEIC at all; the booklet screen calls this for such files."""
+    raw = await image.read()
+    if len(raw) > 25 * 1024 * 1024:
+        raise HTTPException(413, "Photo too large.")
+    try:
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw)))
+        img.thumbnail((4096, 4096))
+        buf = io.BytesIO()
+        img.convert("RGB").save(buf, "JPEG", quality=92)
+    except Exception as exc:  # noqa: BLE001
+        hint = "" if HEIF else " (HEIC support missing: pip install pillow-heif)"
+        raise HTTPException(415, f"Photo could not be decoded{hint}.") from exc
+    finally:
+        del raw
+    return Response(buf.getvalue(), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/booklet")

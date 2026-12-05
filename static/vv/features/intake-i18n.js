@@ -406,7 +406,7 @@
     openReview: "Open review",
     manualEntry: "Enter booklet manually",
     removePage: "Remove page",
-    invalidPhoto: "Use a readable JPG, PNG or WebP image up to 12 MB.",
+    invalidPhoto: "Use a readable JPG, PNG, WebP or HEIC image up to 12 MB.",
     scannerUnavailable:
       "Local scanner unavailable. You can enter doses manually.",
     scanEmpty:
@@ -438,7 +438,7 @@
     manualEntry: "Impfdosen erfassen",
     removePage: "Seite entfernen",
     invalidPhoto:
-      "Bitte ein lesbares JPG-, PNG- oder WebP-Bild bis 12 MB verwenden.",
+      "Bitte ein lesbares JPG-, PNG-, WebP- oder HEIC-Bild bis 12 MB verwenden.",
     scannerUnavailable:
       "Der lokale Scanner ist nicht verfügbar. Impfdosen können manuell erfasst werden.",
     scanEmpty:
@@ -471,7 +471,7 @@
     manualEntry: "Saisir les doses",
     removePage: "Retirer la page",
     invalidPhoto:
-      "Utilisez une image JPG, PNG ou WebP lisible de 12 Mo maximum.",
+      "Utilisez une image JPG, PNG, WebP ou HEIC lisible de 12 Mo maximum.",
     scannerUnavailable:
       "Le lecteur local est indisponible. Vous pouvez saisir les doses manuellement.",
     scanEmpty:
@@ -503,7 +503,7 @@
     openReview: "Apri la verifica",
     manualEntry: "Inserisci le dosi",
     removePage: "Rimuovi pagina",
-    invalidPhoto: "Usa un’immagine JPG, PNG o WebP leggibile fino a 12 MB.",
+    invalidPhoto: "Usa un’immagine JPG, PNG, WebP o HEIC leggibile fino a 12 MB.",
     scannerUnavailable:
       "Il lettore locale non è disponibile. Puoi inserire le dosi manualmente.",
     scanEmpty:

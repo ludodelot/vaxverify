@@ -137,3 +137,17 @@ def test_nonlocal_java_url_is_refused(monkeypatch):
     monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kw: pytest.fail("unexpected network call"))
     res = TestClient(main.app).post("/api/booklet", files=FILES)
     assert res.status_code == 400 and "localhost" in res.json()["detail"]
+
+
+def test_heic_upload_is_converted_to_jpeg_for_the_browser():
+    import io as _io
+    import pytest as _pytest
+    from PIL import Image as _Image
+    _pytest.importorskip("pillow_heif")
+    buf = _io.BytesIO()
+    _Image.new("RGB", (900, 1400), "white").save(buf, "HEIF")
+    r = TestClient(main.app).post("/api/image/jpeg", files={"image": ("IMG_0001.HEIC", buf.getvalue(), "image/heic")})
+    assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+    assert _Image.open(_io.BytesIO(r.content)).size == (900, 1400)
+    bad = TestClient(main.app).post("/api/image/jpeg", files={"image": ("x.heic", b"nope", "image/heic")})
+    assert bad.status_code == 415

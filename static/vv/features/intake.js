@@ -312,7 +312,7 @@
     const needsReview =
       Boolean(S.notes) || pending.some(window.VVX.requiresPhotoReview);
     const canConfirm = !needsReview && pending.length > 0;
-    const accept = "image/jpeg,image/png,image/webp";
+    const accept = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
     const camera = `<button type="button" class="btn btn-secondary" data-booklet-camera>${esc(t("camera"))}</button>`;
     const file = (label, mode, css = "", attributes = "") =>
       `<label class="btn ${css}" data-booklet-upload>${esc(label)}<input type="file" accept="${accept}" class="sr-only" data-booklet-file="${mode}" ${attributes}></label>`;

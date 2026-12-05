@@ -127,7 +127,7 @@
         <img class="camera-view" alt="${esc(text("cameraPage"))}" hidden>
         <div class="sheet-actions">
           <button class="btn" type="button" data-camera-close autofocus>${esc(closeLabel())}</button>
-          <label class="btn camera-file">${esc(text("cameraFile"))}<input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+          <label class="btn camera-file">${esc(text("cameraFile"))}<input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" capture="environment"></label>
           <button class="btn" type="button" data-camera-retake hidden>${esc(text("cameraRetake"))}</button>
           <button class="btn btn-primary" type="button" data-camera-capture disabled>${esc(text("cameraCapture"))}</button>
           <button class="btn btn-primary" type="button" data-camera-use hidden>${esc(text("cameraUse"))}</button>
