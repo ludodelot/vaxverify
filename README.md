@@ -78,7 +78,7 @@ The workspace also has a **Run demo** button that plays two fictional kiosk chec
 | `BOOKLET_KIOSK_VOICE_ID` | unset | Voice of the kiosk instructions |
 | `BOOKLET_KIOSK_OPERATOR_KEY` | unset | Required when the kiosks reach the server over the network |
 
-What goes to ElevenLabs: only fixed kiosk phrases and generic learning-mode greeting/quiz/feedback text. Answers to typed questions use the browser's local speech. Demo mode disables ElevenLabs. No photo, patient answer, or typed question is sent.
+When server credentials are configured, ElevenLabs can synthesize the fixed kiosk instructions and the pre-approved learning-mode greeting, quiz and feedback phrases, including in demo mode. Answers to typed questions use the browser's local speech. No photo, patient answer, or typed question is sent to ElevenLabs; without credentials the app falls back to the browser's voice.
 
 ### Tests
 

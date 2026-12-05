@@ -47,7 +47,7 @@ On the consultation page, **Take photo** opens the camera on localhost or HTTPS.
 
 The kiosk starts silent. **Listen** reads instructions in the selected language. It turns off on **Done**, after inactivity and on navigation away. The kiosk still shows the full instructions and works without audio.
 
-To enable ElevenLabs, set `ELEVENLABS_API_KEY` and `BOOKLET_KIOSK_VOICE_ID` on the server before starting FastAPI. Only fixed instruction phrases are sent to ElevenLabs. The service generates each language and screen clip on first use and reuses it in memory. The photo, chosen vaccines and queue number are never sent to the speech service.
+To enable kiosk audio, set `ELEVENLABS_API_KEY` and `BOOKLET_KIOSK_VOICE_ID` on the server before starting FastAPI. Only fixed instruction phrases are sent to ElevenLabs. The service generates each language and screen clip on first use and reuses it in memory. The photo, chosen vaccines and queue number are never sent to the speech service. Learning-mode audio uses `/api/voice` and the `BOOKLET_VOICE_ID` setting (falling back to the kiosk voice ID); it sends only exact, pre-approved phrases from the local catalog. Demo mode does not disable either voice endpoint. Without the relevant credentials, the browser uses its own speech voice.
 
 ## Software updates
 
@@ -89,7 +89,7 @@ Learning mode (`#learning`) is a conversation with Dosi, a 3D mint capsule masco
 
 The speaker button is off by default (opt-in, `localStorage` key `vv.learning.voice.v1`).
 
-- Sent to ElevenLabs via `POST /api/voice {text (1-700), lang}`: only generic learning-mode greetings, quiz questions and feedback. Answers to typed questions use the browser's local speech and never go to ElevenLabs.
-- Never sent: the question typed by the pharmacist, assistant answers to those questions, patient data, or booklet content. Demo mode disables ElevenLabs voice endpoints.
+- Sent to ElevenLabs via `POST /api/voice {text (1-700), lang}`: only exact generic learning-mode greetings, quiz questions and feedback from the local phrase catalog. Fixed kiosk instruction phrases use `/api/kiosk/audio`. Answers to typed questions use the browser's local speech and never go to ElevenLabs.
+- Never sent: the question typed by the pharmacist, assistant answers to those questions, patient data, or booklet content. Demo mode does not disable the voice endpoints; approved phrases can still use ElevenLabs when the server credentials are configured.
 - Server (`app/voice.py`): model `eleven_multilingual_v2`, mp3. Variables: `ELEVENLABS_API_KEY` and `BOOKLET_VOICE_ID` (falls back to `BOOKLET_KIOSK_VOICE_ID`). Without them the endpoint returns 503. In-memory LRU cache (64 entries, keyed by language and text, nothing on disk); after an ElevenLabs failure it answers 503 for 30 s; the text is never logged.
 - Fallback: on 503 or any error the browser uses `speechSynthesis` with a voice of the UI language (and skips `/api/voice` for 30 s).
