@@ -351,7 +351,7 @@
     view.innerHTML = `<div class="intake">
       <header class="intake-header">
         <h1 id="h-photo">${esc(t("title"))}</h1>
-        <button class="btn-demo" type="button" data-intake-demo ${locked ? "disabled" : ""}>${icon("reading")}<span>${esc(t("demo"))}</span></button>
+        <button class="btn-demo" type="button" data-intake-demo title="${esc(t("demo"))}" aria-label="${esc(t("demo"))}" ${locked ? "disabled" : ""}>${icon("reading")}</button>
       </header>
       ${homeResult()}
       <div id="software-update-notice"></div>
@@ -517,18 +517,12 @@
     v.querySelector(".page")?.prepend(section);
   };
   X.learningLabel = () => t("learning");
-  X.learning = (view) => {
+  function learningLibrary() {
     const V = window.VV;
     const rules = window.TEAM.rules.filter((rule) => rule.vaccine === topic || rule.vaccine === "all");
     const topicName = V.TT("v", topic);
     const layers = ["l_safety", "l_medical", "l_canton", "l_okp"];
-    view.innerHTML = `<div class="page learning-page">
-      <header class="learning-header"><h1 id="h-learning">${esc(t("learningTitle"))}</h1>
-        <label for="learning-topic">${esc(t("topic"))}
-          <select class="input" id="learning-topic">${X.VACCINES.map((id) => `<option value="${id}" ${id === topic ? "selected" : ""}>${esc(V.TT("v", id))}</option>`).join("")}</select>
-        </label>
-      </header>
-      <div class="learning-library">
+    return `<div class="learning-library">
         <div class="learning-rules">
           <h2>${esc(topicName)}</h2>
           ${layers.map((key, layer) => {
@@ -551,8 +545,19 @@
           <details open><summary>${esc(t("lesson"))}</summary><p>${esc(t("lessonText"))}</p></details>
           ${X.hasBrandComparison?.(topic) ? `<details><summary>${esc(X.compareCaption())}</summary>${X.brandComparison(topic)}</details>` : ""}
         </aside>
-      </div>
+      </div>`;
+  }
+  X.learning = (view) => {
+    const V = window.VV;
+    view.innerHTML = `<div class="page learning-page">
+      <header class="learning-header"><h1 id="h-learning">${esc(t("learningTitle"))}</h1>
+        <label for="learning-topic">${esc(t("topic"))}
+          <select class="input" id="learning-topic">${X.VACCINES.map((id) => `<option value="${id}" ${id === topic ? "selected" : ""}>${esc(V.TT("v", id))}</option>`).join("")}</select>
+        </label>
+      </header>
+      <div class="learning-layout"><div class="learning-chat-slot" id="learning-chat-slot"></div>${learningLibrary()}</div>
     </div>`;
+    X.learningChat?.mount(view.querySelector("#learning-chat-slot"), topic);
   };
   function followUpPlan() {
     const S = state();

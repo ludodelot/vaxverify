@@ -1,0 +1,60 @@
+/* Dosi: 3D mascot, one WebP per expression plus 8-frame sprite sheets (static/vv/assets/mascot, see tools/cut_strips.py).
+   The PNGs keep their baked floor shadow, so Dosi sits on a stage of the grid background (#F0F6F4). */
+.dosi { --dosi-w: 150px; position: relative; display: block; width: var(--dosi-w); aspect-ratio: 350 / 420; }
+.dosi-body { position: absolute; inset: 0; transform-origin: 50% 96%; }
+/* stills and sprite frames share one canvas, scale and ground line, so state changes do not jump */
+.dosi img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 140ms linear; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.dosi img.on { opacity: 1; }
+.dosi-anim { position: absolute; inset: 0; opacity: 0; transition: opacity 140ms linear; background-repeat: no-repeat; background-size: calc(var(--dosi-w) * 8) 100%; background-position: 0 0; }
+.dosi[data-mode="anim"] .dosi-anim { opacity: 1; }
+.dosi[data-mode="anim"] img { opacity: 0; }
+
+.dosi[data-mode="still"] .dosi-body { animation: dosi-breathe 4.2s ease-in-out infinite; }
+.dosi[data-state="sleeping"] .dosi-body { animation-duration: 5.4s; }
+
+@keyframes dosi-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.02); } }
+@media (prefers-reduced-motion: reduce) { .dosi, .dosi * { animation: none !important; transition: none !important; } }
+
+/* Floating chat button: Dosi on a stage-coloured disc (the jump may pop out of the disc) */
+.chat-launcher.has-dosi { background: #F0F6F4; border-color: #A8D8C4; }
+.chat-launcher .dosi { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); --dosi-w: 52px; pointer-events: none; }
+.as-title .dosi { --dosi-w: 44px; flex: none; margin: -6px 0 -10px; }
+
+/* ---- Learning chat layout ---- */
+.learning-page { max-width: 1180px; }
+.learning-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.learning-layout .learning-library { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.learning-chat { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface); }
+.lc-stage { display: flex; gap: 14px; align-items: flex-end; }
+.lc-mascot { flex: none; display: grid; place-items: end center; padding: 10px 14px 4px; background: #F0F6F4; border-radius: 22px; } /* stage: same colour as the Dosi grid background, also in dark mode */
+.lc-meta { display: grid; gap: 6px; min-width: 0; padding-bottom: 14px; }
+.lc-meta h2 { margin: 0; font-size: 1.2rem; }
+.lc-score { margin: 0; font-size: 13px; color: var(--color-muted); }
+.lc-voice { display: inline-flex; align-items: center; gap: 6px; width: max-content; padding: 6px 12px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 13px; cursor: pointer; }
+.lc-voice[aria-pressed="true"] { background: var(--color-mint); border-color: var(--color-sage); color: var(--color-forest); }
+.lc-voice[aria-pressed="false"] .lc-waves { display: none; }
+.lc-thread { display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: hidden; gap: 10px; align-content: start; max-height: 52vh; min-height: 120px; overflow-y: auto; padding: 4px 2px; }
+.lc-msg { max-width: 94%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.lc-msg p { margin: 0; }
+.lc-bot { background: var(--br-color-surface-sunken, oklch(93% 0.016 160)); border-bottom-left-radius: 5px; justify-self: start; }
+.lc-me { background: var(--color-forest); color: var(--color-white); border-bottom-right-radius: 5px; justify-self: end; }
+.lc-opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 9px; }
+.lc-opt { white-space: normal; width: 100%; min-width: 0; text-align: left; padding: 9px 12px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+.lc-opt:hover:not(:disabled) { border-color: var(--color-sage); background: var(--br-color-surface-hover, oklch(96% 0.02 160)); }
+.lc-opt:focus-visible, .lc-voice:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.lc-opt.is-right { border-color: #2E9B5F; background: oklch(94% 0.05 155); }
+.lc-opt.is-wrong { border-color: var(--color-warning); background: var(--color-warning-bg); }
+.lc-opt.is-dim { opacity: .6; }
+.lc-feedback { margin-top: 10px; display: grid; gap: 8px; }
+.lc-rule { padding: 9px 11px; border-left: 3px solid var(--color-sage); background: var(--color-surface); border-radius: 8px; }
+.lc-rule p { margin: 4px 0; }
+.lc-msg blockquote { margin: 6px 0 0; padding-left: 9px; border-left: 2px solid var(--color-line); color: var(--color-muted); font-size: 13px; }
+.lc-msg blockquote footer, .lc-src, .lc-fine { font-size: 12px; color: var(--color-muted); margin-top: 4px; }
+.lc-points { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+.lc-note { margin-top: 9px; padding: 8px 11px; border-radius: 10px; background: var(--color-warning-bg); color: var(--color-warning); }
+.lc-note p { margin: 3px 0 0; }
+.lc-actions, .lc-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.lc-form[hidden] { display: none; }
+.lc-form .input { flex: 1 1 200px; min-width: 0; }
+.lc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 860px) { .learning-layout { grid-template-columns: minmax(0, 1fr); } .lc-thread { max-height: none; } }
