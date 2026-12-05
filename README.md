@@ -9,9 +9,10 @@ pharmacist reviews/corrects every uncertain row → **explicit coded rules** giv
 for the 6 core vaccines (flu, COVID-19, TBE/FSME, shingles, dT/dTpa, pneumococcal) with
 "Show calculation" and the exact cited passage (DE + FR, document, version, page, link, date).
 
-Nothing is stored: no database, no files written, the image stays in memory and only goes
-to local services on `localhost` (the optional Java reader and Ollama). The code refuses
-non-local reader or Ollama hosts and `*-cloud` models.
+Patient records and images are not persisted: there is no patient database, and images stay in memory
+and only go to local services on `localhost` (the optional Java reader and Ollama). The app stores
+non-identifying aggregate analytics in `data/analytics-summary.json`; an existing `data/analytics.csv`
+is kept as a read-only archive. The code refuses non-local reader or Ollama hosts and `*-cloud` models.
 
 ## Start the app
 

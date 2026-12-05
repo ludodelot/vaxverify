@@ -18,6 +18,8 @@ __pycache__/
 # model/matrix_to_chunks.py and model/rag.py build)
 model/data/
 data/analytics.csv
+data/analytics-summary.json
+data/analytics-summary.tmp
 model/*.jsonl
 model/chunks_preview.md
 model/chroma_db/

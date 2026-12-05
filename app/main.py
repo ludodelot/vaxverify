@@ -1,6 +1,6 @@
 """Booklet reader - local web app. Run: uvicorn app.main:app --port 8000
 
-Nothing is stored: no database, no files written, images handled in memory only.
+Patient data and images stay in memory; only non-identifying aggregate analytics are persisted.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
 from . import extract as X
 from . import rules as R
 from . import tree as T
-from .analytics import router as analytics_router
+from .analytics import MAX_ANALYTICS_BODY_BYTES, router as analytics_router
 from .kiosk import purge_expired
 from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
@@ -63,6 +63,8 @@ class UploadBodyLimitMiddleware:
             return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
         if path == "/api/booklet":
             return MAX_BOOKLET_BYTES + MAX_MULTIPART_OVERHEAD
+        if path == "/api/analytics":
+            return MAX_ANALYTICS_BODY_BYTES
         return None
 
     async def __call__(self, scope, receive, send):
@@ -103,7 +105,7 @@ class UploadBodyLimitMiddleware:
 
     @staticmethod
     async def _reject(send):
-        body = b'{"detail":"Upload request exceeds the allowed size limit."}'
+        body = b'{"detail":"Request exceeds the allowed body size limit."}'
         await send({"type": "http.response.start", "status": 413,
                     "headers": [(b"content-type", b"application/json"),
                                 (b"content-length", str(len(body)).encode())]})

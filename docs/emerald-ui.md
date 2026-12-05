@@ -24,6 +24,7 @@ The neutral booklet illustration uses no Swiss cross or coat of arms, and UI con
 ## Pharmacy analytics
 
 Open **Settings** from the sidebar to edit the pharmacy profile and canton. Pharmacy contact details, counts by vaccine and month, and stock plans are kept in this browser. Patient photos, notes and assessment details stay in the consultation session.
+Completed-check reporting stores only aggregate counts by vaccine and outcome in `data/analytics-summary.json`. Existing `data/analytics.csv` data is imported without modifying that archive; new reports do not append event-level rows.
 
 Analytics compares matching months year over year and shows the mix of recorded vaccinations. Enter a monthly total from pharmacy records, including an explicit zero when applicable. The stock planner uses previous months and the same month last year when records exist. Its target uses the higher of estimated demand and staff-confirmed follow-ups. Add a stock buffer and subtract on-hand and incoming doses to estimate the stock gap. The three-month table helps compare vaccines. Enter expected follow-up doses as a monthly aggregate. The pilot card shows recent check-ins from A and B, median time to review and collection rate. Collection is an operational event. Staff record administration separately. Sample charts and check-ins use fictional data.
 
