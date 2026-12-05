@@ -23,9 +23,9 @@ import httpx
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 
 from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
@@ -40,11 +40,12 @@ from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
 from .software_update import router as update_router
 from .voice import router as voice_router
-from .vaccines import match_vaccine
+from .vaccines import catalog, match_vaccine
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8"))
 MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
 JAVA_URL = os.environ.get("BOOKLET_JAVA_URL", "http://127.0.0.1:8080/api/booklet")
 MAX_IMAGE_BYTES = 16 * 1024 * 1024
 MAX_BOOKLET_BYTES = 48 * 1024 * 1024
@@ -65,7 +66,7 @@ class UploadBodyLimitMiddleware:
             return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
         if path == "/api/booklet":
             return MAX_BOOKLET_BYTES + MAX_MULTIPART_OVERHEAD
-        if path == "/api/booklet/scan":
+        if path in {"/api/booklet/scan", "/api/image/jpeg"}:
             return MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD
         if path == "/api/analytics":
             return MAX_ANALYTICS_BODY_BYTES
@@ -121,6 +122,16 @@ class UploadBodyLimitMiddleware:
 class UploadBodyTooLarge(Exception):
     pass
 
+# iPhone photos arrive as HEIC/HEIF. Neither the browser (except Safari) nor the Java reader
+# (ImageIO) can decode them: Pillow can, once the HEIF plugin is registered.
+try:
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
+    HEIF = True
+except ImportError:  # pragma: no cover - optional until `pip install -r requirements.txt`
+    HEIF = False
+
 class WorkspaceStaticFiles(StaticFiles):
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
@@ -172,19 +183,15 @@ def legacy_index():
 
 @app.get("/api/health")
 def health():
-    info = {"model": X.MODEL, "mock": MOCK, "ollama": False, "model_installed": False}
+    """The booklet is read only by the Java service; Ollama here is needed for the assistant search."""
+    info = {"mock": MOCK, "ollama": False}
+    tags = []
     try:
-        X._check_local()
-        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"), X.OLLAMA_HOST)
-        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
-        tags = httpx.get(f"{X.OLLAMA_HOST}/api/tags", timeout=2).json()
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:12b"), OLLAMA_HOST)
+        tags = [m.get("name", "") for m in httpx.get(f"{OLLAMA_HOST}/api/tags", timeout=2).json().get("models", [])]
         info["ollama"] = True
-        info["model_installed"] = any(m["name"] == X.MODEL or m["name"].startswith(X.MODEL + ":")
-                                      for m in tags.get("models", []))
-        info["_tags"] = [m.get("name", "") for m in tags.get("models", [])]
     except Exception:
         pass
-    tags = info.pop("_tags", [])
     info["java"] = _java_health()
     info["rag"] = {"ready": (ROOT / "model" / "chroma_db").is_dir()
                    and any(n == "bge-m3" or n.startswith("bge-m3:") for n in tags)}
@@ -210,6 +217,12 @@ def _is_local_url(url: str) -> bool:
 @app.get("/api/sources")
 def sources():
     return SOURCES
+
+
+@app.get("/api/vaccines")
+def vaccines_catalog():
+    """Names the review screen offers in its "Vaccine, as written" picker (app/vaccines.py)."""
+    return {"items": catalog()}
 
 
 @app.get("/api/match")
@@ -242,6 +255,7 @@ async def _read_image_upload(file: UploadFile, max_bytes: int | None = None) -> 
 
 @app.post("/api/extract")
 async def extract(file: UploadFile = File(...), mock: bool = False):
+    """One photo (legacy UI at /legacy). Read by the Java service, like /api/booklet."""
     raw = await _read_image_upload(file)
     t0 = time.time()
     try:
@@ -254,15 +268,10 @@ async def extract(file: UploadFile = File(...), mock: bool = False):
             res = {"model": "demo (pre-recorded answer)", "entries": X.postprocess(data),
                    "unreadable_notes": data.get("unreadable_notes")}
         else:
-            res = X.extract(raw)
-    except X.PrivacyError as e:
-        raise HTTPException(400, str(e))
-    except httpx.HTTPError as e:
-        raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
-    except json.JSONDecodeError:
-        raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
-    except (Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
-        raise HTTPException(415, "Cannot read this image. Please send a JPEG or PNG photo.") from e
+            res = await _read_with_java([(file.filename or "", raw, file.content_type or "image/jpeg")])
+            if isinstance(res, JSONResponse):
+                return res
+            res = {k: res[k] for k in ("model", "entries", "unreadable_notes")}
     finally:
         del raw
     res["seconds"] = round(time.time() - t0, 1)
@@ -351,7 +360,7 @@ async def ask(body: AskIn, deep: bool = False):
     try:
         import step1  # lazy: chromadb / ollama are heavy and optional
 
-        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:12b"))
 
         def run() -> dict:
             out = _stringify_keys(step1.ask(body.question, body.canton, lang=lang))
@@ -409,23 +418,77 @@ def _split_spread(raw: bytes, content_type: str) -> list[tuple[bytes, str]]:
 
     Measured on the five booklets of the data pack: gemma4 reads far more rows when it sees one page
     at a time (a whole double page made it skip tables, especially next to the personal-data page).
-    Anything that is not a clear landscape photo is sent unchanged."""
-    if not SPLIT_SPREADS:
-        return [(raw, content_type)]
+    A landscape *frame* is not enough: a webcam (4:3 / 16:9) photo of one portrait page is landscape
+    too, and cutting it in half split every row into a name half and a date half (duplicate rows,
+    cut-off dates). So the decision is taken on the paper itself (see _paper_box): split only when
+    the paper is landscape, i.e. an open double page. A single page in a wide frame is cropped to
+    the page instead. Anything that is not a clear landscape photo is sent unchanged."""
     try:
         img = Image.open(io.BytesIO(raw))
         img.load()
-    except Exception:  # noqa: BLE001 - e.g. HEIC: let the reader answer with its own clear error
+    except Exception:  # noqa: BLE001 - broken file: let the reader answer with its own clear error
         return [(raw, content_type)]
-    w, h = img.size
-    if w < h * 1.15:
-        return [(raw, content_type)]
-    halves = []
-    for box in ((0, 0, int(w * 0.52), h), (int(w * 0.48), 0, w, h)):
+    # Phone cameras store the pixels sideways plus an EXIF "Orientation" tag. The browser shows the
+    # photo upright, but the Java reader (ImageIO) ignores the tag: the model got the page lying on
+    # its side, and an upright portrait page even looked "landscape" and was cut across its rows.
+    # HEIC/HEIF (iPhone) is always re-encoded: ImageIO cannot read it.
+    reencode = img.getexif().get(0x0112, 1) != 1 or img.format not in ("JPEG", "MPO", "PNG", "WEBP")
+    img = ImageOps.exif_transpose(img)
+
+    def jpeg(im) -> bytes:
         buf = io.BytesIO()
-        img.crop(box).convert("RGB").save(buf, "JPEG", quality=92)
-        halves.append((buf.getvalue(), "image/jpeg"))
-    return halves
+        im.convert("RGB").save(buf, "JPEG", quality=92)
+        return buf.getvalue()
+
+    w, h = img.size
+    if not SPLIT_SPREADS or w < h * 1.15:
+        return [(jpeg(img), "image/jpeg")] if reencode else [(raw, content_type)]
+    paper = _paper_box(img)  # None: no clear paper/desk contrast -> keep the frame-shape rule
+    if paper is not None:
+        x0, y0, x1, y1 = paper
+        if (x1 - x0) < (y1 - y0) * 1.15:  # one portrait page in a wide frame: crop, never split
+            mx, my = int(w * 0.03), int(h * 0.03)
+            return [(jpeg(img.crop((max(0, x0 - mx), max(0, y0 - my), min(w, x1 + mx), min(h, y1 + my)))), "image/jpeg")]
+    # the gutter of an open booklet sits at the frame centre (the paper box is often cut by the frame)
+    return [(jpeg(img.crop(box)), "image/jpeg") for box in ((0, 0, int(w * 0.52), h), (int(w * 0.48), 0, w, h))]
+
+
+def _paper_box(img: Image.Image) -> tuple[int, int, int, int] | None:
+    """Bounding box of the bright paper on a darker desk, or None when there is no clear contrast.
+
+    Otsu threshold on a 256 px greyscale thumbnail; the box is the span of columns that are mostly
+    paper, then the rows that are mostly paper inside those columns. Bright surroundings (white
+    table, scanner, full-bleed scan) give None, and the caller keeps the old frame-shape rule."""
+    w, h = img.size
+    s = 256 / max(w, h)
+    bw, bh = max(1, round(w * s)), max(1, round(h * s))
+    g = img.convert("L").resize((bw, bh))
+    hist = g.histogram()
+    total, sum_all = bw * bh, sum(i * c for i, c in enumerate(hist))
+    best, t, w_bg, sum_bg = -1.0, 127, 0, 0
+    for i, c in enumerate(hist):
+        w_bg += c
+        sum_bg += i * c
+        if w_bg == 0 or w_bg == total:
+            continue
+        m_bg, m_fg = sum_bg / w_bg, (sum_all - sum_bg) / (total - w_bg)
+        between = w_bg * (total - w_bg) * (m_bg - m_fg) ** 2
+        if between > best:
+            best, t = between, i
+    px = g.point(lambda v: 1 if v > t else 0).tobytes()
+    grid = [px[r * bw:(r + 1) * bw] for r in range(bh)]
+    m = max(2, min(bw, bh) // 25)
+    edge = [v for row in grid[:m] + grid[-m:] for v in row] + [v for row in grid for v in row[:m] + row[-m:]]
+    if sum(edge) > len(edge) / 2:
+        return None
+    cols = [x for x in range(bw) if sum(row[x] for row in grid) > 0.3 * bh]
+    if len(cols) < 0.15 * bw:
+        return None
+    c0, c1 = cols[0], cols[-1] + 1
+    rows = [y for y in range(bh) if sum(grid[y][c0:c1]) > 0.3 * (c1 - c0)]
+    if len(rows) < 0.15 * bh:
+        return None
+    return int(c0 / s), int(rows[0] / s), min(w, int(c1 / s)), min(h, int((rows[-1] + 1) / s))
 
 
 def _dedupe(entries: list[dict]) -> list[dict]:
@@ -440,10 +503,64 @@ def _dedupe(entries: list[dict]) -> list[dict]:
     return out
 
 
+async def _read_with_java(blobs: list[tuple[str, bytes, str]], promptText: str | None = None):
+    """Send each page to the Java reader (one photo per call: gemma4 reads only the first of several).
+
+    Returns the merged result, or a JSONResponse with the Java error. Java down -> 503: there is no
+    second reader, the pharmacist can still enter the rows by hand."""
+    if not _is_local_url(JAVA_URL):
+        raise HTTPException(400, "BOOKLET_JAVA_URL must point to localhost or a loopback IP; nothing may leave the device.")
+    data = {"promptText": promptText} if promptText else None
+    entries, notes, models = [], [], []
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=3)) as client:
+            for page, (n, b, ct) in enumerate(blobs, 1):
+                for part, pct in _split_spread(b, ct):
+                    r = await client.post(JAVA_URL, files=[("image", (n or "page.jpg", part, pct))], data=data)
+                    if r.status_code >= 400:
+                        try:
+                            prob = r.json()
+                        except ValueError:
+                            prob = {}
+                        return JSONResponse({"detail": prob.get("detail") or r.text[:300],
+                                             "title": prob.get("title")}, status_code=r.status_code)
+                    one = r.json()
+                    models.append(one.get("model"))
+                    entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
+                    if one.get("unreadable_notes"):
+                        notes.append(one["unreadable_notes"])
+    except (httpx.ConnectError, httpx.ConnectTimeout):
+        raise HTTPException(503, f"Booklet reader (Java service) not reachable at {JAVA_URL}. "
+                                 "Start it (./run-demo.sh) or enter the rows by hand.")
+    except httpx.TimeoutException:
+        raise HTTPException(504, "The booklet reader took too long. Retake the photo or enter rows by hand.")
+    return {"model": models[0] if models else None, "pages": len(blobs), "entries": _dedupe(entries),
+            "unreadable_notes": " ".join(notes) or None, "backend": "java"}
+
+
+@app.post("/api/image/jpeg")
+async def image_to_jpeg(image: UploadFile = File(...)):
+    """iPhone HEIC/HEIF -> upright JPEG, in memory, so every browser can show and send the photo.
+
+    Chrome and Firefox cannot decode HEIC at all; the booklet screen calls this for such files."""
+    raw = await _read_image_upload(image)
+    try:
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw)))
+        img.thumbnail((4096, 4096))
+        buf = io.BytesIO()
+        img.convert("RGB").save(buf, "JPEG", quality=92)
+    except Exception as exc:  # noqa: BLE001
+        hint = "" if HEIF else " (HEIC support missing: pip install pillow-heif)"
+        raise HTTPException(415, f"Photo could not be decoded{hint}.") from exc
+    finally:
+        del raw
+    return Response(buf.getvalue(), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
 @app.post("/api/booklet")
 async def booklet(images: list[UploadFile] = File(..., alias="image"),
                   promptText: str | None = Form(None), mock: bool = False):
-    """Whole booklet (1-4 photos): Java service first, local Python/Ollama as fallback."""
+    """Whole booklet (1-4 photos), read by the Java service (gemma4:12b). No second reader."""
     if not 1 <= len(images) <= 4:
         raise HTTPException(422, "A booklet upload must contain between 1 and 4 photos.")
     blobs = []
@@ -452,7 +569,7 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
         remaining_bytes = MAX_BOOKLET_BYTES - total_bytes
         raw = await _read_image_upload(image, min(MAX_IMAGE_BYTES, remaining_bytes))
         total_bytes += len(raw)
-        blobs.append((image.filename or "", raw, image.content_type or "image/jpeg"))
+        blobs.append((image.filename or "", raw, image.content_type or "image/jpeg"))  # memory only
     t0 = time.time()
     try:
         if MOCK or mock:
@@ -468,56 +585,9 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
             res = {"model": "demo (pre-recorded answer)", "pages": len(blobs), "entries": entries,
                    "unreadable_notes": " ".join(notes) or None, "backend": "demo"}
         else:
-            if not _is_local_url(JAVA_URL):
-                raise X.PrivacyError(
-                    "BOOKLET_JAVA_URL must point to localhost or a loopback IP; nothing may leave the device."
-                )
-            res = None
-            try:
-                # one photo per call: gemma4 reads only the first photo when given several
-                data = {"promptText": promptText} if promptText else None
-                entries, notes, models = [], [], []
-                async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=3)) as client:
-                    for page, (n, b, ct) in enumerate(blobs, 1):
-                        for part, pct in _split_spread(b, ct):
-                            r = await client.post(JAVA_URL, files=[("image", (n or "page.jpg", part, pct))], data=data)
-                            if r.status_code >= 400:
-                                try:
-                                    prob = r.json()
-                                except ValueError:
-                                    prob = {}
-                                return JSONResponse({"detail": prob.get("detail") or r.text[:300],
-                                                     "title": prob.get("title")}, status_code=r.status_code)
-                            one = r.json()
-                            models.append(one.get("model"))
-                            entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
-                            if one.get("unreadable_notes"):
-                                notes.append(one["unreadable_notes"])
-                entries = _dedupe(entries)
-                res = {"model": models[0] if models else None, "pages": len(blobs), "entries": entries,
-                       "unreadable_notes": " ".join(notes) or None, "backend": "java"}
-            except (httpx.ConnectError, httpx.ConnectTimeout):
-                res = None
-            if res is None:
-                entries, notes, model = [], [], X.MODEL
-                for page, (_, raw, ct) in enumerate(blobs, 1):
-                    for part, _ in _split_spread(raw, ct):
-                        one = await asyncio.to_thread(X.extract, part)
-                        model = one.get("model", model)
-                        entries += [{**e, "page": page} for e in one["entries"]]
-                        if one.get("unreadable_notes"):
-                            notes.append(one["unreadable_notes"])
-                entries = _dedupe(entries)
-                res = {"model": model, "pages": len(blobs), "entries": entries,
-                       "unreadable_notes": " ".join(notes) or None, "backend": "python"}
-    except X.PrivacyError as e:
-        raise HTTPException(400, str(e))
-    except httpx.HTTPError as e:
-        raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
-    except json.JSONDecodeError:
-        raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
-    except (Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as e:
-        raise HTTPException(415, "Cannot read this image. Please send a JPEG or PNG photo.") from e
+            res = await _read_with_java(blobs, promptText)
+            if isinstance(res, JSONResponse):
+                return res
     finally:
         del blobs
     res["seconds"] = round(time.time() - t0, 1)

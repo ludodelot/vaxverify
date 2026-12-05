@@ -10,9 +10,7 @@ cd "$(dirname "$0")"
 
 APP_PORT="${APP_PORT:-8791}"
 JAVA_PORT="${JAVA_PORT:-8080}"
-# Default: gemma4:12b (~8 GB) for reading and questions, the model used before PR 31; runs on the whole team's laptops.
-# Bigger option, measured on B1-B5 (93 % vaccine, 93 % date, 90 % batch), needs ~19 GB:
-#   BOOKLET_JAVA_MODEL=gemma4:26b-a4b STEP1_MODEL=gemma4:26b-a4b ./run-demo.sh
+# reading and free questions: gemma4:12b (the team model; Java default in backend/.../application.properties)
 READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:12b}"
 ASK_MODEL="${STEP1_MODEL:-gemma4:12b}"
 # chromadb needs Python <= 3.13. Set up a local Python 3.12 environment on first run.
@@ -56,7 +54,7 @@ wait
 # 2. RAG index
 [ -d model/chroma_db ] || { say "Building the source index…"; (cd model && "$PY" prepare.py && "$PY" matrix_to_chunks.py && "$PY" rag.py build) || echo "!! RAG build failed: the assistant will answer from rules only"; }
 
-# 3. Java reader (optional: the app falls back to the Python reader)
+# 3. Java reader (required: it is the only booklet reader)
 JAR=$(ls backend/target/app-*.jar 2>/dev/null | head -1)
 JAVA_BIN="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}/bin/java"
 if port_busy "$JAVA_PORT"; then
@@ -67,13 +65,13 @@ elif [ -n "$JAR" ] && [ -x "$JAVA_BIN" ]; then
   PIDS+=($!)
   for _ in $(seq 1 60); do curl -s -o /dev/null -m 1 "http://127.0.0.1:$JAVA_PORT/" && break; perl -e 'select(undef,undef,undef,0.5)'; done
 else
-  echo "!! Java reader not built (cd backend && ./mvnw package -DskipTests) - using the Python reader"
+  echo "Java reader not built or no Java found. Run: (cd backend && ./mvnw package -DskipTests)"; exit 1
 fi
 
 # 4. Web app
 port_busy "$APP_PORT" && { echo "Port $APP_PORT is busy. Use APP_PORT=… ./run-demo.sh"; exit 1; }
 say "Starting web app on :$APP_PORT"
-BOOKLET_JAVA_URL="http://127.0.0.1:$JAVA_PORT/api/booklet" STEP1_MODEL="$ASK_MODEL" BOOKLET_MODEL="$READ_MODEL" \
+BOOKLET_JAVA_URL="http://127.0.0.1:$JAVA_PORT/api/booklet" STEP1_MODEL="$ASK_MODEL" \
   "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$APP_PORT" &
 APP_PID=$!
 PIDS+=($APP_PID)

@@ -25,7 +25,8 @@ NAMES: dict[str, list[str]] = {
     "Adacel": [D, T, P], "Adacel Polio": [D, T, P, POLIO], "Boostrix": [D, T, P],
     "Boostrix Polio": [D, T, P, POLIO], "Ditanrix": [D, T], "Hexyon": [D, T, P, POLIO, HIB, HEPB],
     "Infanrix": [D, T, P], "Infanrix hexa": [D, T, P, POLIO, HIB, HEPB], "Infanrix IPV": [D, T, P, POLIO],
-    "Infanrix IPV Hib": [D, T, P, POLIO, HIB], "Pentavac": [D, T, P, POLIO, HIB], "Revaxis": [D, T, POLIO],
+    "Infanrix IPV Hib": [D, T, P, POLIO, HIB], "Pentavac": [D, T, P, POLIO, HIB], "Repevax": [D, T, P, POLIO],
+    "Revaxis": [D, T, POLIO],
     "Td-pur": [D, T], "Tetanol": [T], "Tetravac": [D, T, P, POLIO], "Vaxelis": [D, T, P, POLIO, HIB, HEPB],
     "dT": [D, T], "Td": [D, T], "DT": [D, T], "dTpa": [D, T, P], "Tdap": [D, T, P], "dTp": [D, T, P],
     "dTpa-IPV": [D, T, P, POLIO], "DTPa": [D, T, P], "DTPa-IPV": [D, T, P, POLIO],
@@ -33,6 +34,8 @@ NAMES: dict[str, list[str]] = {
     "dT-IPV": [D, T, POLIO], "Tetanus": [T], "Tetanos": [T], "Tetano": [T], "Starrkrampf": [T],
     # older Swiss handwritten abbreviations ("DiTePer + Polio", "DTP-Polio", "DiTe Polio")
     "DiTe": [D, T], "DiTePer": [D, T, P], "DiTePol": [D, T, POLIO], "DiTePerPol": [D, T, P, POLIO],
+    "DiTePer + Polio": [D, T, P, POLIO], "DiTe + Polio": [D, T, POLIO],
+    "DTPa-HBV-IPV-Hib": [D, T, P, POLIO, HIB, HEPB], "Infanrix DTPa-IPV": [D, T, P, POLIO],
     "DTP": [D, T, P], "DTC": [D, T, P],
     "Diphtherie": [D], "Diphterie": [D], "Diphtheria": [D], "Difterite": [D],
     "Pertussis": [P], "Keuchhusten": [P], "Coqueluche": [P], "Polio": [POLIO], "IPV": [POLIO],
@@ -76,6 +79,29 @@ NAMES: dict[str, list[str]] = {
     "Herpes Zoster": [ZOSTER_RZV], "Gurtelrose": [ZOSTER_RZV], "Zona": [ZOSTER_RZV],
 }
 
+# Review screen picker: the Swiss booklet shorthand and common brands first (in this order), then
+# every other name above. Every label is a key of NAMES, so picking one maps exactly like the reader.
+CATALOG_FIRST = [
+    "DiTePer + Polio", "DiTePer", "DiTe", "DiTe + Polio", "DT", "dT", "dTpa", "dTpa-IPV", "dT-IPV",
+    "DTPa-IPV", "DTPa-IPV-Hib", "DTPa-HBV-IPV-Hib", "IPV", "Polio",
+    "Boostrix", "Boostrix Polio", "Revaxis", "Repevax", "Td-pur", "Infanrix hexa", "Infanrix DTPa-IPV",
+    "Priorix", "Priorix-Tetra", "M-M-RVaxPro", "ProQuad", "Varilrix", "FSME-Immun", "Encepur",
+    "Engerix-B", "Twinrix", "Havrix", "Comirnaty", "Spikevax", "Shingrix", "Abrysvo",
+    "Prevenar 13", "Prevenar 20", "Vaxneuvance", "Pneumovax 23", "Menveo", "Bexsero", "Gardasil 9",
+]
+
+
+def catalog() -> list[dict]:
+    """[{label, antigens, common}] for the review picker; one entry per spelling."""
+    seen, out = set(), []
+    for label in CATALOG_FIRST + sorted(NAMES, key=str.lower):
+        if label in seen:
+            continue
+        seen.add(label)
+        out.append({"label": label, "antigens": NAMES[label], "common": label in CATALOG_FIRST})
+    return out
+
+
 # Section headings on booklet pages often name the disease, e.g. "Tetanus / Diphtherie"
 SECTION_HINTS: dict[str, list[str]] = {k: v for k, v in NAMES.items() if not any(c.isdigit() for c in k)}
 
@@ -86,6 +112,20 @@ def _norm(s: str) -> str:
 
 
 _INDEX = {_norm(k): (k, v) for k, v in NAMES.items()}
+
+# Short codes (Td, dTp, Tdap, DTPa, MMR, Hib...) change meaning with one letter: "Td-pur" has no
+# pertussis, "Tdap" has. So a short code only counts as a whole word of the text (never inside a
+# longer, misread word like "Td-apli"), and it is never the target of a fuzzy guess.
+SHORT_CODE = 5
+
+
+def _word_bounds(text: str) -> set[int]:
+    """Positions in _norm(text) where a word starts or ends (words = runs of letters/digits)."""
+    bounds, pos = {0}, 0
+    for word in re.split(r"[^a-z0-9]+", unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()):
+        pos += len(word)
+        bounds.add(pos)
+    return bounds
 
 
 def match_vaccine(text: str, section: str | None = None) -> dict:
@@ -99,20 +139,28 @@ def match_vaccine(text: str, section: str | None = None) -> dict:
         return {"canonical": k, "antigens": v, "score": 1.0}
     # known names contained in the text, e.g. "Boostrix Ch.-B. AC37B..." or "DiTePer + Polio":
     # take the longest first, then every other name that does not overlap it, and join their antigens
-    contained = sorted((key for key in _INDEX if len(key) >= 3 and key in n), key=len, reverse=True)
+    bounds = _word_bounds(text)
+
+    def whole_words(key: str, start: int) -> bool:
+        return len(key) > SHORT_CODE or (start in bounds and start + len(key) in bounds)
+
+    contained = sorted((key for key in _INDEX if len(key) >= 3 and key in n
+                        and any(whole_words(key, m.start()) for m in re.finditer(re.escape(key), n))),
+                       key=len, reverse=True)
     if contained:
         taken: list[tuple[int, int]] = []
         antigens: list[str] = []
         for key in contained:
             for start in (m.start() for m in re.finditer(re.escape(key), n)):
                 span = (start, start + len(key))
-                if any(span[0] < b and a < span[1] for a, b in taken):
+                if not whole_words(key, start) or any(span[0] < b and a < span[1] for a, b in taken):
                     continue
                 taken.append(span)
                 antigens += [x for x in _INDEX[key][1] if x not in antigens]
                 break
         return {"canonical": _INDEX[contained[0]][0], "antigens": antigens, "score": 0.9}
-    close = difflib.get_close_matches(n, _INDEX.keys(), n=1, cutoff=0.75) if n else []
+    # fuzzy only towards full names: a typo in "Boostrix" is still Boostrix, but "Td-apli" is not "Tdap"
+    close = difflib.get_close_matches(n, [k for k in _INDEX if len(k) > SHORT_CODE], n=1, cutoff=0.75) if n else []
     if close:
         k, v = _INDEX[close[0]]
         ratio = difflib.SequenceMatcher(None, n, close[0]).ratio()

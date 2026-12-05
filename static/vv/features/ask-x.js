@@ -7,8 +7,12 @@ const NAMES = { NE: /neuch[aâ]tel|neuenburg|\bNE\b/i, ZH: /z[uü]rich|\bZH\b/i,
   SH: /schaffhausen|\bSH\b/i, AR: /ausserrhoden|\bAR\b/i, AI: /innerrhoden|\bAI\b/i, NW: /nidwalden|\bNW\b/i, OW: /obwalden|\bOW\b/i, UR: /\buri\b|\bUR\b/i };
 const VAC = { pneumococcal: /pneumo/i, zoster: /zoster|g[uü]rtel|zona|shingles|fuoco/i, influenza: /grip|influ|\bflu\b/i, covid19: /covid/i, tbe: /fsme|\btbe\b|zeck|tique|zecc/i,
   dt: /tetan|t[ée]tanos|diphth|dipht|difter|pertuss|coquel|\bdtpa?\b/i, meningococcal: /mening/i, rsv: /\brsv\b|\bvrs\b/i };
+// Canton codes only in capitals and as whole words ("Einträge" must not become GE: \b treats "ä" as a border);
+// full names stay case-insensitive.
+const CODE_RE = Object.fromEntries(Object.keys(NAMES).map((k) => [k, new RegExp(`(?:^|[^\\p{L}])${k}(?:$|[^\\p{L}])`, "u")]));
+const NAME_RE = Object.fromEntries(Object.entries(NAMES).map(([k, r]) => [k, new RegExp(r.source.replace(`|\\b${k}\\b`, ""), "i")]));
 VVX.parseQuestion = (q) => {
-  const canton = Object.keys(NAMES).find((k) => NAMES[k].test(q)) || "";
+  const canton = Object.keys(NAMES).find((k) => NAME_RE[k].test(q) || CODE_RE[k].test(q)) || "";
   const am = q.match(/(\d{1,3})\s*(?:-?\s*j[aä]hrig|\s*jahre?|\s*j\.|\s*ans?\b|\s*anni\b|\s*years?\b|-year|\s*y\b)/i) || q.match(/(?:mit|à|a|at)\s+(\d{2,3})\b/i)
     || q.match(/\b(?:patient(?:in|e)?|person|personne|persona|paziente)(?:\s+de)?\s*,?\s+(\d{1,3})\b/i); // "Patient 55", "patiente de 55"
   // every vaccine named in the question ("Grippe und Gürtelrose" -> both); `vaccine` stays the first one
@@ -53,7 +57,12 @@ function llmView() {
   if (llm.status === "idle") return "";
   if (llm.status === "loading") return `<section class="ans neu llm" aria-busy="true"><h3>${esc(T("llm_h"))}</h3><p class="muted">${esc(T("llm_wait"))} <span id="ask-llm-secs">${llm.secs}</span> s</p></section>`;
   if (llm.status === "off") return `<p class="ev-src llm-off">${esc(T("llm_off"))}</p>`;
-  const d = llm.data, rules = d.mode === "rules", link = (s) => (s && /^https?:/.test(s.url || "") ? `, <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : "");
+  return VVX.officialAnswerHtml(llm.data);
+}
+// One answer from POST /api/ask as HTML (quotes, source, doctor / not-in-sources notes). Shared with the chat panel.
+VVX.officialAnswerHtml = (d, { deepButton = true } = {}) => {
+  const { T, esc } = window.VV;
+  const rules = d.mode === "rules", link = (s) => (s && /^https?:/.test(s.url || "") ? `, <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : "");
   const pts = (d.points || []).map((pt) => {
     const qs = pt.quotes?.length ? pt.quotes : pt.quote ? [{ quote: pt.quote, source: pt.quote_source }] : [];
     return `<li><p>${esc(pt.text)}</p>${qs.map((q) => { const s = (d.sources || {})[q.source];
@@ -64,8 +73,8 @@ function llmView() {
     ${d.not_in_sources ? `<div class="conflict"><span class="cf-h">${esc(T("llm_none"))}</span><p>${esc(d.not_in_sources)}</p></div>` : ""}
     ${(d.questions || []).map((q) => `<p>? ${esc(q)}</p>`).join("")}
     ${(d.dropped_points || []).length ? `<p class="ev-src">${d.dropped_points.length} ${esc(T("llm_dropped"))}</p>` : ""}
-    ${rules ? `<button type="button" class="btn llm-deep" data-llm-deep>${esc(modeT("deep"))}</button>` : ""}</section>`;
-}
+    ${rules && deepButton ? `<button type="button" class="btn llm-deep" data-llm-deep>${esc(modeT("deep"))}</button>` : ""}</section>`;
+};
 VVX.resetQuestion = () => { llmStop(); llm = { status: "idle", data: null, secs: 0 }; state = { q: "", p: null }; };
 VVX.askPrefill = (q) => { state = { q, p: VVX.parseQuestion(q) }; llmAsk(); window.VV.render(); };
 function answer(p) {

@@ -1,7 +1,7 @@
 """Generate FICTIONAL booklet photos + their ground truth (samples/*.expected.json).
 
 The ground truth doubles as the pre-recorded answer for demo mode and as the
-answer key for tools/eval.py. All people, doctors and batch numbers are invented.
+answer key for tools/eval_booklets.py. All people, doctors and batch numbers are invented.
 Run: python tools/generate_samples.py
 """
 import json

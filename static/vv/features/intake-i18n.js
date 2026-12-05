@@ -405,13 +405,16 @@
     consultationQuestions: "Questions for the selected vaccines",
     showAssessment: "Show assessment",
     readingBooklet: "Reading booklet…",
+    scanDone: "{rows} entries read in {s} s.",
+    scanCheck: "{n} to check: open Review.",
+    scanAllClear: "All readable: confirm them below.",
     reviewRequired: "Some entries need verification. Open Review to continue.",
     confirmEntries: "Confirm these entries",
     readBooklet: "Read booklet",
     openReview: "Open review",
     manualEntry: "Enter booklet manually",
     removePage: "Remove page",
-    invalidPhoto: "Use a readable JPG, PNG or WebP image up to 12 MB.",
+    invalidPhoto: "Use a readable JPG, PNG, WebP or HEIC image up to 12 MB.",
     scannerUnavailable:
       "Local scanner unavailable. You can enter doses manually.",
     scanEmpty:
@@ -433,6 +436,9 @@
     consultationQuestions: "Fragen zu den ausgewählten Impfungen",
     showAssessment: "Beurteilung anzeigen",
     readingBooklet: "Impfausweis wird gelesen…",
+    scanDone: "{rows} Einträge in {s} s gelesen.",
+    scanCheck: "{n} zu prüfen: Prüfung öffnen.",
+    scanAllClear: "Alles lesbar: unten bestätigen.",
     reviewRequired: "Einträge müssen geprüft werden. Öffnen Sie die Prüfung.",
     confirmEntries: "Einträge bestätigen",
     readBooklet: "Ausweis lesen",
@@ -440,7 +446,7 @@
     manualEntry: "Impfdosen erfassen",
     removePage: "Seite entfernen",
     invalidPhoto:
-      "Bitte ein lesbares JPG-, PNG- oder WebP-Bild bis 12 MB verwenden.",
+      "Bitte ein lesbares JPG-, PNG-, WebP- oder HEIC-Bild bis 12 MB verwenden.",
     scannerUnavailable:
       "Der lokale Scanner ist nicht verfügbar. Impfdosen können manuell erfasst werden.",
     scanEmpty:
@@ -462,6 +468,9 @@
     consultationQuestions: "Questions pour les vaccins sélectionnés",
     showAssessment: "Voir l’évaluation",
     readingBooklet: "Lecture du carnet…",
+    scanDone: "{rows} entrées lues en {s} s.",
+    scanCheck: "{n} à vérifier : ouvrez la vérification.",
+    scanAllClear: "Tout est lisible : confirmez ci-dessous.",
     reviewRequired:
       "Certaines doses sont à vérifier. Ouvrez la page de vérification.",
     confirmEntries: "Confirmer les entrées",
@@ -470,7 +479,7 @@
     manualEntry: "Saisir les doses",
     removePage: "Retirer la page",
     invalidPhoto:
-      "Utilisez une image JPG, PNG ou WebP lisible de 12 Mo maximum.",
+      "Utilisez une image JPG, PNG, WebP ou HEIC lisible de 12 Mo maximum.",
     scannerUnavailable:
       "Le lecteur local est indisponible. Vous pouvez saisir les doses manuellement.",
     scanEmpty:
@@ -492,6 +501,9 @@
     consultationQuestions: "Domande sui vaccini selezionati",
     showAssessment: "Mostra valutazione",
     readingBooklet: "Lettura del libretto…",
+    scanDone: "{rows} voci lette in {s} s.",
+    scanCheck: "{n} da verificare: apri la verifica.",
+    scanAllClear: "Tutto leggibile: conferma qui sotto.",
     reviewRequired:
       "Alcune voci richiedono verifica. Apri la verifica per continuare.",
     confirmEntries: "Conferma le voci",
@@ -499,7 +511,7 @@
     openReview: "Apri la verifica",
     manualEntry: "Inserisci le dosi",
     removePage: "Rimuovi pagina",
-    invalidPhoto: "Usa un’immagine JPG, PNG o WebP leggibile fino a 12 MB.",
+    invalidPhoto: "Usa un’immagine JPG, PNG, WebP o HEIC leggibile fino a 12 MB.",
     scannerUnavailable:
       "Il lettore locale non è disponibile. Puoi inserire le dosi manualmente.",
     scanEmpty:

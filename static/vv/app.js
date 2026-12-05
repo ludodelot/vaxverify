@@ -75,25 +75,10 @@ const openEntries = () => S.entries.filter((e) => e.review === "open");
 const stIcon = { pending: "state-pending", plain: "state-pending", corrected: "state-corrected", confirmed: "state-confirmed", excluded: "state-unknown" };
 const stLabel = (st) => T({ pending: "st_pending", plain: "st_plain", corrected: "st_corrected", confirmed: "st_confirmed", excluded: "st_excluded" }[st]);
 
-function parseDateInput(txt) {
-  const t = (txt || "").trim().replace(/\s/g, "");
-  if (!t) return { ok: false, empty: true };
-  let m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
-  const yy = (y) => { y = +y; return y < 100 ? (y <= +REF_TODAY.slice(2, 4) ? 2000 + y : 1900 + y) : y; };
-  const valid = (y, mo, d) => { const dt = new Date(Date.UTC(y, mo - 1, d)); return dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d && `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` <= REF_TODAY; };
-  if (m) { const y = yy(m[3]), mo = +m[2], d = +m[1]; if (valid(y, mo, d)) return { ok: true, iso: `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`, prec: "day" }; return { ok: false }; }
-  m = t.match(/^(\d{1,2})[./-](\d{4})$/);
-  if (m && +m[1] >= 1 && +m[1] <= 12) return { ok: true, iso: `${m[2]}-${String(+m[1]).padStart(2, "0")}-01`, prec: "month" };
-  m = t.match(/^(19|20)\d{2}$/);
-  if (m) return { ok: true, iso: `${t}-01-01`, prec: "year" };
-  return { ok: false };
-}
-function matchVaccine(txt) {
-  const k = (txt || "").trim().toLowerCase();
-  if (SC.dictionary[k]) return { canonical: SC.dictionary[k][0], antigens: SC.dictionary[k][1] };
-  const hit = Object.keys(SC.dictionary).filter((d) => d.length >= 4 && k.includes(d)).sort((a, b) => b.length - a.length)[0];
-  return hit ? { canonical: SC.dictionary[hit][0], antigens: SC.dictionary[hit][1] } : { canonical: null, antigens: [] };
-}
+// date parser: features/swiss-date.js (same rules as app/extract.py parse_date)
+const parseDateInput = (txt) => X().parseDateInput(txt, REF_TODAY);
+// matcher: features/vaccine-match.js (same rules as app/vaccines.py)
+const matchVaccine = (txt) => X().matchVaccine(txt, SC.dictionary);
 
 // ---------------- results (DEMO table, not a calculation) ----------------
 function ageOn(birth, ref) {
@@ -235,7 +220,11 @@ function fitScale() {
   return Math.max(0.05, Math.min((r.width - 24) / bw, (r.height - 80) / bh));
 }
 function fit(animate = true) {
-  const r = vp().getBoundingClientRect(); const s = fitScale();
+  const r = vp().getBoundingClientRect();
+  // stage hidden or not laid out yet (narrow layout, view switch): a 0 px box would shrink the photo to
+  // 5 % at negative offsets, i.e. the preview "disappears"; keep the last transform and refit later
+  if (r.width < 48 || r.height < 96) return;
+  const s = fitScale();
   S.vt.s = s; S.vt.x = (r.width - 1600 * s) / 2; S.vt.y = (r.height - 64 - 1100 * s) / 2 + 8; applyVT(animate);
 }
 function zoomAt(f, cx, cy, animate = true) {
@@ -275,7 +264,7 @@ function renderOverlay() {
 function renderStageChrome() {
   const chip = $("#stage-chip");
   chip.innerHTML = S.photo ? `${ic("image", "ic ic-s")}<span>${esc(S.ownPhoto ? S.photoName : T("photo_label"))}</span>` : `${ic("info", "ic ic-s")}<span>${esc(T("no_photo"))}</span>`;
-  $("#photo").hidden = !S.photo; if (S.photo) { $("#photo").src = S.photo; $("#photo").alt = S.ownPhoto ? S.photoName : T("photo_alt"); }
+  $("#photo").hidden = !S.photo; if (S.photo && $("#photo").getAttribute("src") !== S.photo) { $("#photo").onload = () => { if (S.view === "review") fit(false); }; } if (S.photo) { $("#photo").src = S.photo; $("#photo").alt = S.ownPhoto ? S.photoName : T("photo_alt"); }
   $("#stage-tools").hidden = !S.photo;
   const loc = $("#stage-locate"); const e = S.entries[S.sel];
   if (S.ownPhoto && S.pages.length > 1) {
@@ -323,10 +312,16 @@ function entryHtml(e, i) {
       ${X().reviewExtras ? X().reviewExtras(e, i) : ""}
       <div class="compare">
         <div class="field"><label for="f-vac-${e.row}">${esc(T("field_vaccine"))}<span class="written-val">${isEdited(e) && o.raw_text && o.raw_text !== e.raw_text ? `«${esc(o.raw_text)}»` : ""}</span></label>
-          <input class="input data ${o.raw_text !== e.raw_text ? "changed" : ""}" id="f-vac-${e.row}" data-k="raw_text" data-i="${i}" data-fk="vac-${e.row}" value="${esc(e.raw_text || "")}" autocomplete="off" spellcheck="false">
+          <div class="vac-combo" data-combo>
+            <input class="input data ${o.raw_text !== e.raw_text ? "changed" : ""}" id="f-vac-${e.row}" data-k="raw_text" data-i="${i}" data-fk="vac-${e.row}" value="${esc(e.raw_text || "")}" autocomplete="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vac-list-${e.row}" data-combo-input>
+            <button type="button" class="vac-combo-btn vac-combo-clear" data-combo-clear tabindex="-1" aria-label="${esc(X().comboText?.("clear") || "Clear")}" title="${esc(X().comboText?.("clear") || "Clear")}" ${e.raw_text ? "" : "hidden"}>×</button>
+            <button type="button" class="vac-combo-btn vac-combo-toggle" data-combo-toggle tabindex="-1" aria-label="${esc(X().comboText?.("show") || "Show vaccine list")}" title="${esc(X().comboText?.("show") || "Show vaccine list")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <ul class="vac-combo-list" id="vac-list-${e.row}" role="listbox" aria-label="${esc(T("field_vaccine"))}" hidden></ul>
+          </div>
           ${!e.antigens.length || isEdited(e) ? `<div class="recog" aria-live="polite">${e.antigens.length ? e.antigens.map((a) => `<span class="tag">${esc(TT("ag", a))}</span>`).join("") : `<span class="tag bad">${esc(T("not_recognised"))}</span>`}</div>` : ""}</div>
         <div class="field"><label for="f-date-${e.row}">${esc(T("field_date"))}<span class="written-val">${e.date_text && o.date !== e.date ? `«${esc(e.date_text)}»` : ""}</span></label>
-          <input class="input data ${o.date !== e.date ? "changed" : ""}" id="f-date-${e.row}" data-k="date" data-i="${i}" data-fk="date-${e.row}" value="${esc(dateVal)}" placeholder="${esc(T("field_date_ph"))}" inputmode="numeric" autocomplete="off" ${e._dateErr ? `aria-invalid="true" aria-describedby="err-${e.row}"` : ""} ${e.date_precision === null && !e._dateText ? "" : ""}>
+          <input class="input data ${o.date !== e.date ? "changed" : ""}" id="f-date-${e.row}" data-k="date" data-i="${i}" data-fk="date-${e.row}" value="${esc(dateVal)}" placeholder="${esc(T("field_date_ph"))}" inputmode="text" autocomplete="off" spellcheck="false" ${e._dateErr ? `aria-invalid="true" aria-describedby="err-${e.row}"` : ""} ${e.date_precision === null && !e._dateText ? "" : ""}>
           ${e._dateErr ? `<p class="err-text" id="err-${e.row}">${ic("warning", "ic ic-s")}${esc(T("field_date_err"))}</p>` : ""}
         </div>
       </div>
@@ -552,6 +547,10 @@ function botHtml(m) {
     case "brand": return X().brandComparison(m.vaccine, m.id);
     case "hello": return `<p>${esc(T("as_hello"))}</p>`;
     case "unknown": return `<p>${esc(T("as_a_unknown"))}</p>`;
+    case "api":
+      if (m.status === "loading") return `<p class="muted" aria-busy="true">${esc(T("llm_wait"))}</p>`;
+      if (m.status === "off" || !X().officialAnswerHtml) return `<p class="ev-src llm-off">${esc(T("llm_off"))}</p>`;
+      return X().officialAnswerHtml(m.data, { deepButton: false });
     case "need_results": return `<p>${esc(T("as_need_results"))}</p>`;
     case "answered": return `<p>${esc(T("as_answered", { q: T("q_" + m.fact), a: T(m.val === null ? "unknown" : m.val ? "yes" : "no") }))}</p>`;
     case "missing": {
@@ -617,6 +616,21 @@ function intent(txt) {
   if (/eintr|zeile|entrée|ligne|voci|riga|entr|row/.test(t)) return ["rows"];
   return ["unknown"];
 }
+// General questions (may the pharmacy, who pays, together, side effects, a canton or an age named) and
+// anything the consultation intents do not cover go to POST /api/ask: rules first, then the local model.
+const GENERAL_Q = /darf|d[uü]rfen|erlaubt|puis|peut|autoris|posso|pu[oò]|\bmay\b|\bcan\b|allowed|zahlt|bezahlt|kosten|okp|lamal|kvg|rembours|pris en charge|paga|cover|pays|zusammen|gleichzeitig|ensemble|m[eê]me jour|insieme|together|nebenwirk|effets? (?:secondaires|ind[eé]sirables)|effetti|side effect|empfohlen|recommand|raccomand|recommended|schwanger|enceinte|incinta|pregnan|abstand|intervalle|intervallo|interval/i;
+function askApi(text, canton) {
+  const msg = { role: "bot", kind: "api", status: "loading", data: null };
+  S.chat.push({ role: "user", text }, msg);
+  renderAssistant();
+  window.VV_MOTION?.enter($("#as-log").lastElementChild, "message");
+  fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: text.slice(0, 1000), canton: canton || null }) })
+    .then((r) => (r.ok ? r.json() : { unavailable: true }))
+    .then((d) => { msg.status = d.unavailable ? "off" : "done"; msg.data = d; })
+    .catch(() => { msg.status = "off"; })
+    .finally(() => { if (S.chat.includes(msg)) { renderAssistant(); announce(T("llm_h")); } });
+}
 function openAssistant(open = !S.asOpen) {
   S.asOpen = open; renderChrome(); renderAssistant();
   if (open) $("#as-input").focus(); else $("#btn-ask").focus();
@@ -627,7 +641,8 @@ $("#as-sugg").addEventListener("click", (ev) => { const b = ev.target.closest("[
 $("#as-form").addEventListener("submit", (ev) => {
   ev.preventDefault(); const v = $("#as-input").value.trim(); if (!v) return; $("#as-input").value = "";
   const [q, vaccine] = intent(v);
-  if (q === "unknown") { S.chat.push({ role: "user", text: v }, { role: "bot", kind: "unknown" }); renderAssistant(); }
+  const p = X().parseQuestion?.(v) || {};
+  if (q === "unknown" || GENERAL_Q.test(v) || p.canton || p.age != null) askApi(v, p.canton || S.pharmacyCanton);
   else ask(q, vaccine, v);
 });
 $("#assistant").addEventListener("change", (ev) => {
@@ -708,7 +723,7 @@ function resetAll() {
   $("#as-log").replaceChildren();
   clearInterval(S.readTimer);
   X().cancelBookletWork?.();
-  S.photoMessage = "";
+  S.photoMessage = ""; S.photoDetail = "";
   S.scannerConnection = "";
   S.pages.forEach(p => { if (p.url?.startsWith("blob:")) URL.revokeObjectURL(p.url); });
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
@@ -830,9 +845,7 @@ document.addEventListener("change", (ev) => {
   if (t.id === "opt-transparency") { document.documentElement.dataset.transparency = t.checked ? "reduced" : "full"; return; }
   const k = t.dataset.k; if (!k) return; const i = +t.dataset.i, e = S.entries[i]; if (!e) return;
   if (k === "raw_text") {
-    e.raw_text = t.value; const m = matchVaccine(t.value);
-    e.product_name = m.canonical; e.antigens = m.antigens;
-    e.flags = e.flags.filter((f) => !f.startsWith("vaccine_")); if (!m.antigens.length) e.flags.push("vaccine_not_recognised");
+    X().applyVaccineText(e, t.value, SC.dictionary);
   } else if (k === "date") {
     const p = parseDateInput(t.value);
     if (p.empty) { e._dateErr = false; delete e._dateText; e.date = null; e.date_precision = null; }
@@ -920,7 +933,7 @@ function prepConfirmed() {
 }
 window.__proto = { S };
 window.VV = { S, SC, SIM, T, TT, esc, ic, $, $$, fmtDate, ageOn, render, renderChrome, setView, select, announce, openDialog, entryState, isEdited, stLabel, openEntries,
-  computeResults, clone, storeManualDose, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
+  computeResults, clone, storeManualDose, matchVaccine, parseDateInput, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
 X().init?.();
 const P = new URLSearchParams(location.search);
 if (["en", "de", "fr", "it"].includes(P.get("lang"))) S.lang = P.get("lang");

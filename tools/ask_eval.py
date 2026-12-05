@@ -1,6 +1,6 @@
 """Measure the counter assistant (model/step1.py) on ~10 questions, each in German and French.
 
-Usage:  STEP1_MODEL=gemma4:26b-a4b ~/Dev/booklet-venv/bin/python tools/ask_eval.py [--json PATH] [--only N]
+Usage:  STEP1_MODEL=gemma4:12b .venv/bin/python tools/ask_eval.py [--json PATH] [--only N]
 
 Per answer: seconds, points with a verified quote, points dropped by the quote filter, refer_to_doctor,
 not_in_sources, titles of the cited sources. Per DE/FR pair: do both cite the same sources?

@@ -306,3 +306,24 @@ def test_tbe_dose3_uses_product_specific_minimum_from_dose_two():
     assert unknown["layers"]["medical"]["next_due"] == "2026-12-01"
     assert unknown["outcome"] == "CONFIRM" and unknown["reason"] == "tbe_product_unclear"
     assert not unknown["action_due"]
+
+# ---- QA regressions: stated risk facts override the standard age (HZ-05) and G2 names RSV in pregnancy ----
+def test_zoster_immunodeficiency_at_55_is_an_indication_not_under_65():
+    r = run(p=facts(birth="1971-06-01", immunodeficiency=True))["zoster"]
+    assert r["outcome"] == "DOCTOR" and r["reason"] == "G3"
+    assert r["layers"]["medical"]["reason"] == "immunodeficiency"   # was "under_65" (= not indicated)
+    assert "HZ-05" in r["rules"] and "HZ-01" not in r["rules"]
+    assert r["layers"]["insurance"]["cover"] == "doctor_order"      # HZ-06: OKP pays the risk group, on a doctor's order
+
+
+def test_zoster_without_immunodeficiency_at_55_stays_not_indicated():
+    r = run(p=facts(birth="1971-06-01"))["zoster"]
+    assert r["layers"]["medical"]["reason"] == "under_65"
+
+
+def test_rsv_in_pregnancy_names_weeks_32_36_instead_of_asking_risk():
+    r = run(p=facts(birth="1996-06-01", pregnant=True))["rsv"]
+    assert r["outcome"] == "DOCTOR" and r["reason"] == "G2"
+    assert r["layers"]["medical"]["reason"] == "pregnancy_32_36"    # was info_missing / ask risk.rsv
+    assert "RSV-04" in r["rules"]
+    assert r["layers"]["insurance"]["cover"] == "doctor_order"      # RSV-04: paid in weeks 32-36, ordered by a doctor

@@ -68,6 +68,7 @@ const REASONS = {
   under_18: ["Not indicated under 18", "Unter 18 nicht angezeigt", "Non indiqué avant 18 ans", "Non indicato sotto i 18 anni"],
   table_3_risk: ["Risk condition from Table 3", "Risiko gemäss Tabelle 3", "Risque selon le tableau 3", "Rischio secondo la tabella 3"],
   no_risk: ["No listed risk", "Kein aufgeführtes Risiko", "Aucun risque listé", "Nessun rischio elencato"],
+  pregnancy_32_36: ["Recommended in pregnancy, weeks 32+0–36+0 (birth Oct–Mar)", "In der Schwangerschaft empfohlen, SSW 32+0–36+0 (Geburt Okt.–März)", "Recommandé pendant la grossesse, semaines 32+0–36+0 (naissance oct.–mars)", "Raccomandato in gravidanza, settimane 32+0–36+0 (parto ott.–mar.)"],
   not_listed: ["Not on the cantonal list", "Nicht auf der Kantonsliste", "Absent de la liste cantonale", "Non nella lista cantonale"],
   below_cantonal_age: ["Below the cantonal minimum age", "Unter dem kantonalen Mindestalter", "Sous l'âge minimal cantonal", "Sotto l'età minima cantonale"],
   follow_up_only: ["Canton allows follow-up doses only", "Kanton erlaubt nur Folgedosen", "Le canton n'autorise que les doses de suite", "Il cantone consente solo dosi successive"],

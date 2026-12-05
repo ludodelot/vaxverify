@@ -26,7 +26,7 @@
         const response = await fetch("/api/health", { signal: probe.signal, cache: "no-store" });
         if (response.ok) {
           const health = await response.json();
-          ready = Boolean(health.java?.up) || (!health.mock && health.model_installed);
+          ready = Boolean(health.java?.up);
         }
       }
     } catch {
@@ -74,6 +74,7 @@
     S.demoFlow = false;
     S.notes = null;
     S.model = null;
+    S.scanSummary = null;
   }
 
   X.cancelBookletScan = () => {
@@ -88,6 +89,40 @@
     X.closeBookletCamera?.();
   };
 
+  const isHeic = (file) => /^image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+
+  // iPhone photos (HEIC/HEIF) -> JPEG before preview and upload: only Safari can draw HEIC, and the
+  // Java reader cannot read it at all. Safari converts in the browser; every other browser asks the
+  // local server (pillow-heif). Returns null when the photo cannot be decoded.
+  async function heicToJpeg(file) {
+    const name = file.name.replace(/\.hei[cf]$/i, "") + ".jpg";
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      canvas.getContext("2d").drawImage(image, 0, 0);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      if (blob) return new File([blob], name, { type: "image/jpeg" });
+    } catch {
+      // not decodable here: let the local server convert it
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    try {
+      const body = new FormData();
+      body.append("image", file);
+      const response = await fetch("/api/image/jpeg", { method: "POST", body });
+      if (!response.ok) return null;
+      return new File([await response.blob()], name, { type: "image/jpeg" });
+    } catch {
+      return null;
+    }
+  }
+
   async function addPhotos(files, replace = false) {
     const { S, render } = app();
     if (!files.length || S.phase === "reading") return;
@@ -95,7 +130,11 @@
     const supported = /\.(jpe?g|png|webp)$/i;
     const pages = [];
     let rejected = false;
-    for (const file of files) {
+    for (let file of files) {
+      if (isHeic(file) && file.size > 0 && file.size <= 25 * 1024 * 1024) {
+        file = (await heicToJpeg(file)) || file;
+        if (upload !== pendingUpload) return;
+      }
       if (
         (!/^image\/(jpeg|png|webp)$/.test(file.type) &&
           (file.type || !supported.test(file.name))) ||
@@ -121,6 +160,7 @@
       return;
     }
     S.photoMessage = rejected ? "invalidPhoto" : "";
+    S.photoDetail = "";
     if (pages.length) {
       const first = S.pages[0]?.demo ? 0 : replace ? S.page : S.pages.length;
       invalidatePages();
@@ -141,6 +181,7 @@
     invalidatePages();
     dispose(S.pages.splice(S.page, 1)[0]);
     S.photoMessage = "";
+    S.photoDetail = "";
     if (S.pages.length) {
       X.selectBookletPage(Math.min(S.page, S.pages.length - 1));
       S.phase = "loaded";
@@ -157,14 +198,19 @@
   };
 
   X.scanBooklet = async () => {
-    const { S, render, clone } = app();
+    const { S, render, clone, setView } = app();
     if (pendingScan || !S.pages.length || !S.pages.every((p) => p.file)) return;
     const controller = new AbortController();
     pendingScan = controller;
     const { signal } = controller;
-    const timeout = setTimeout(() => controller.abort("timeout"), 200000);
+    // the server reads each page (a spread = 2 halves) in its own model call, up to 180 s each:
+    // a fixed 200 s for the whole booklet aborted multi-page scans the server was still finishing
+    const timeout = setTimeout(() => controller.abort("timeout"), 30000 + S.pages.length * 2 * 180000);
     S.phase = "reading";
     S.photoMessage = "";
+    S.photoDetail = "";
+    S.scanSummary = null;
+    let done = false;
     render();
     try {
       if (!loopback()) {
@@ -173,7 +219,7 @@
       const health = await fetch("/api/health", { signal }).then((response) =>
         response.json(),
       );
-      if (!health.java?.up && (health.mock || !health.model_installed))
+      if (!health.java?.up)
         throw new Error("scannerUnavailable");
       const entries = S.entries.filter((entry) => entry._manual && entry.bookletPage == null);
       const originals = S.original;
@@ -188,11 +234,15 @@
         signal,
       });
       if (!response.ok) {
-        throw new Error(
+        // keep the server's own reason (Java / model / proxy) instead of a bare "could not read"
+        const problem = await response.json().catch(() => ({}));
+        const error = new Error(
           { 413: "scanTooLarge", 504: "scanTimeout", 503: "scannerUnavailable" }[
             response.status
           ] || "scanFailed",
         );
+        error.detail = `HTTP ${response.status}${problem.detail ? `: ${problem.detail}` : ""}`;
+        throw error;
       }
       const result = await response.json();
       if (
@@ -200,7 +250,9 @@
         typeof result.model !== "string" ||
         result.model.startsWith("demo")
       )
-        throw new Error("scanFailed");
+        throw Object.assign(new Error("scanFailed"), {
+          detail: result.model?.startsWith?.("demo") ? "server runs in demo mode (BOOKLET_MOCK=1)" : "unexpected answer from /api/booklet",
+        });
       for (const entry of result.entries) {
         const known = Number.isInteger(entry.page) && entry.page >= 1;
         const flags = Array.isArray(entry.flags) ? entry.flags : [];
@@ -220,10 +272,24 @@
         entries.map((entry) => [entry.row, entry._manual ? originals[entry.row] : clone(entry)]),
       );
       S.notes = notes.join(" ");
+      S.model = result.model;
+      S.seconds = result.seconds;
+      const scanned = entries.slice(manualCount);
+      S.scanSummary = {
+        rows: scanned.length,
+        check: scanned.filter(X.requiresPhotoReview).length,
+        seconds: result.seconds,
+      };
       S.sel = 0;
       S.results = null;
       S.layersNow = null;
       S.phase = "done";
+      done = true;
+      try {
+        app().announce?.(X.scanSummaryText?.() || "");
+      } catch (problem) {
+        console.warn("scan summary announcement failed:", problem);
+      }
     } catch (caught) {
       let error = caught;
       if (signal.aborted && signal.reason !== "timeout") return;
@@ -233,12 +299,36 @@
       )
         ? error.message
         : "scanFailed";
+      S.photoDetail = error.detail || (S.photoMessage === "scanFailed" ? String(error.message || error) : "");
+      console.error("booklet scan failed:", S.photoMessage, S.photoDetail, error);
       S.phase = "loaded";
     } finally {
       clearTimeout(timeout);
       if (pendingScan === controller) {
         pendingScan = null;
-        render();
+        // never leave the screen on "Reading booklet...": whatever happened above, this scan
+        // ends in "done" (rows read) or "loaded" (with the reason shown)
+        if (S.phase === "reading") {
+          S.phase = "loaded";
+          S.photoMessage ||= "scanFailed";
+          S.photoDetail ||= "scan ended without a result";
+        }
+        try {
+          render();
+          if (done && S.view === "photo") setView("review");
+        } catch (problem) {
+          console.error("booklet scan: screen update failed", problem);
+          S.view = "photo";
+          if (!done) {
+            S.photoMessage = "scanFailed";
+            S.photoDetail = String(problem?.message || problem);
+          }
+          try {
+            render();
+          } catch (again) {
+            console.error("booklet scan: render failed again", again);
+          }
+        }
       }
     }
   };

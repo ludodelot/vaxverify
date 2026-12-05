@@ -470,7 +470,7 @@ main {
   height: 2px;
   background: var(--color-mint);
   box-shadow: 0 0 24px 8px var(--color-glow);
-  animation: emerald-scan 1.4s var(--ease-in-out) 3;
+  animation: emerald-scan 1.4s var(--ease-in-out) infinite;
 }
 .scan-message {
   position: absolute;
@@ -2623,4 +2623,10 @@ html[data-sidebar-collapsed] .pharmacy-profile .pharmacy-name {
   .review .ledger-foot {
     position: static;
   }
+}
+
+.home-questions .all-no-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
 }

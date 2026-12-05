@@ -328,6 +328,14 @@
   });
 
   X.bookletText = t;
+  X.scanSummaryText = () => {
+    const sum = state().scanSummary;
+    if (!sum) return "";
+    const fill = (k, v) => t(k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "");
+    return `${fill("scanDone", { rows: sum.rows, s: sum.seconds ?? "–" })} ${
+      sum.check ? fill("scanCheck", { n: sum.check }) : state().notes ? t("reviewRequired") : t("scanAllClear")
+    }`;
+  };
 
   function bookletPanel() {
     const S = state();
@@ -338,7 +346,7 @@
     const needsReview =
       Boolean(S.notes) || pending.some(window.VVX.requiresPhotoReview);
     const canConfirm = !needsReview && pending.length > 0;
-    const accept = "image/jpeg,image/png,image/webp";
+    const accept = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
     const camera = `<button type="button" class="btn btn-secondary" data-booklet-camera>${esc(t("camera"))}</button>`;
     const file = (label, mode, css = "", attributes = "") =>
       `<label class="btn ${css}" data-booklet-upload>${esc(label)}<input type="file" accept="${accept}" class="sr-only" data-booklet-file="${mode}" ${attributes}></label>`;
@@ -379,7 +387,8 @@
         ${S.photo && !reading ? `<div class="booklet-manual-action">${manualButton()}</div>` : ""}
         ${S.entries.some((entry) => entry._manual && entry.review === "confirmed") ? `<ul class="scan-entries manual-booklet-list">${S.entries.filter((entry) => entry._manual && entry.review === "confirmed").map((entry) => `<li><span>${esc(entry.product_name)}</span><time datetime="${esc(entry.date)}">${esc(window.VV.fmtDate(entry.date, entry.date_precision))}</time></li>`).join("")}</ul>` : ""}
       </section>
-      ${S.photoMessage ? `<p class="inline-note" role="alert">${esc(t(S.photoMessage))}</p>` : ""}
+      ${S.scanSummary && !reading && S.phase === "done" ? `<p class="inline-note scan-summary" role="status">${esc(X.scanSummaryText())}</p>` : ""}
+      ${S.photoMessage ? `<p class="inline-note" role="alert">${esc(t(S.photoMessage))}${S.photoDetail ? `<br><small class="scan-error-detail">${esc(S.photoDetail)}</small>` : ""}</p>` : ""}
       ${
         showReview && !reading
           ? `<div class="booklet-check">
@@ -389,7 +398,7 @@
           ${canConfirm ? `<button type="button" class="btn btn-primary" data-accept-booklet>${esc(t("confirmEntries"))}</button>` : ""}
           ${S.ownPhoto && S.phase !== "done" ? `<button type="button" class="btn btn-primary" data-scan-booklet>${esc(t("readBooklet"))}</button>` : ""}
           ${S.photo && !S.ownPhoto && S.phase === "loaded" && !S.entries.length ? `<button type="button" class="btn btn-primary" data-intake-demo>${esc(t("scan"))}</button>` : ""}
-          ${S.entries.length || S.ownPhoto ? `<button type="button" class="btn" data-intake-review>${esc(t(S.entries.length ? "openReview" : "manualEntry"))}</button>` : ""}
+          ${S.entries.length ? `<button type="button" class="btn" data-intake-review>${esc(t("openReview"))}</button>` : ""}
         </div>
       </div>`
           : ""
@@ -1035,8 +1044,10 @@
       return;
     }
     if (b.hasAttribute("data-intake-review")) {
+      // never invent a blank "Row 1 / no date / not recognised" entry: with nothing read yet,
+      // the pharmacist enters doses in the manual dialog (product + date are validated there)
       if (S.entries.length) V.setView("review");
-      else V.addManualEntry();
+      else openManualBooklet();
       return;
     }
     if (b.hasAttribute("data-scan-booklet")) {

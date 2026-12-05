@@ -49,7 +49,10 @@ public class PromptService {
             - page: number of the photo the row is on (1 = first photo).
             - vaccine_text: product or disease name as written (sticker or handwriting).
             - section: the page/column heading the row sits under, if any.
-            - date_text: the date exactly as written (e.g. "12.03.19", "3/2021", "2015").
+            - date_text: the date as written (e.g. "12.03.19", "3/2021", "2015"). Stamped or handwritten
+              dates often spell the month in German, French or Italian, e.g. "02. JUNI 1996", "14. JULI 2001",
+              "03. FEB. 1997", "11. NOV. 1996", "12. JUIN 2005", "08. LUG. 2010". Read these too and give them
+              as DD.MM.YYYY ("02.06.1996", "14.07.2001", "03.02.1997"); never leave such a date out or mark it unreadable.
             - dose_text: dose number if written (e.g. "1", "2.", "Booster", "Rappel").
             - batch_text: batch/lot number if written.
             - confidence_*: your confidence 0.0-1.0 that you read that field correctly.

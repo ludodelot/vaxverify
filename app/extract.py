@@ -1,86 +1,68 @@
-"""Read a booklet photo with a LOCAL vision model (Ollama) and return entries.
+"""Shared booklet-entry format: Swiss date parsing and post-processing of a reader's JSON.
 
-Privacy: the image only lives in memory, is sent to Ollama on localhost and
-is never written to disk. Remote/cloud Ollama hosts and '-cloud' models are refused.
+The booklet photos are read only by the Java service (backend/, gemma4:12b via local Ollama);
+app/main.py forwards uploads there. This module has no model of its own: it turns raw rows
+(from the Java service or the demo samples) into the shared entry format and can only LOWER confidence.
 """
 from __future__ import annotations
 
-import base64
-import io
-import json
-import os
 import re
+import unicodedata
 from datetime import date
-from urllib.parse import urlparse
-
-import httpx
-from PIL import Image, ImageOps
 
 from .vaccines import match_vaccine
 
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
-MODEL = os.environ.get("BOOKLET_MODEL", "qwen3-vl:8b")
-MAX_SIDE = int(os.environ.get("BOOKLET_MAX_SIDE", "1600"))  # smaller = faster, less accurate
 LOW_CONFIDENCE = 0.75
-
-PROMPT = """You are reading ONE photo of a Swiss vaccination booklet (Impfausweis / carnet de vaccination /
-libretto delle vaccinazioni) or an international certificate. Entries are often handwritten, stamped,
-or a small vaccine sticker with product name and batch number (Lot / Ch.-B. / Ch.-Nr.).
-Pages are often organised by disease with a heading (e.g. "Tetanus / Diphtherie", "Grippe", "FSME").
-
-Transcribe EVERY vaccination row you can see, exactly as written. Do not guess or correct:
-- If a field is unreadable, use null and give it low confidence.
-- vaccine_text: product or disease name as written (sticker or handwriting).
-- section: the page/column heading the row sits under, if any.
-- date_text: the date exactly as written (e.g. "12.03.19", "3/2021", "2015").
-- dose_text: dose number if written (e.g. "1", "2.", "Booster", "Rappel").
-- batch_text: batch/lot number if written.
-- confidence_*: your confidence 0.0-1.0 that you read that field correctly.
-Return only JSON matching the schema."""
-
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "entries": {"type": "array", "items": {"type": "object", "properties": {
-            "row": {"type": "integer"},
-            "section": {"type": ["string", "null"]},
-            "vaccine_text": {"type": ["string", "null"]},
-            "date_text": {"type": ["string", "null"]},
-            "dose_text": {"type": ["string", "null"]},
-            "batch_text": {"type": ["string", "null"]},
-            "confidence_vaccine": {"type": "number"},
-            "confidence_date": {"type": "number"},
-            "confidence_dose": {"type": "number"},
-            "confidence_batch": {"type": "number"},
-        }, "required": ["vaccine_text", "date_text", "confidence_vaccine", "confidence_date"]}},
-        "unreadable_notes": {"type": ["string", "null"]},
-    },
-    "required": ["entries"],
-}
-
-
-class PrivacyError(RuntimeError):
-    pass
-
-
-def _check_local():
-    host = urlparse(OLLAMA_HOST).hostname or ""
-    if host not in ("127.0.0.1", "localhost", "::1"):
-        raise PrivacyError(f"OLLAMA_HOST_URL must be localhost, got {host!r}: nothing may leave the device.")
-    if "cloud" in MODEL.lower():
-        raise PrivacyError(f"Model {MODEL!r} looks like an Ollama cloud model; use a local one.")
-
-
-def prepare_image(raw: bytes) -> str:
-    """Fix phone rotation, downscale for speed, return base64 JPEG (in memory)."""
-    img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
-    img.thumbnail((MAX_SIDE, MAX_SIDE))
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=90)
-    return base64.b64encode(buf.getvalue()).decode()
 
 
 # ---------- date parsing (Swiss formats) ----------
+# Month names as stamped/written in DE/FR/IT (and EN) booklets, accents folded, lowercase.
+# An abbreviation is any prefix of >= 3 letters that points to ONE month ("Juni", "JUN.", "Juil",
+# "Lug"); "Jui" (juin/juillet) stays unreadable. Same table in SwissDateParser.java and app.js.
+MONTH_NAMES = {
+    1: ["januar", "janvier", "gennaio", "january", "janv"],
+    2: ["februar", "fevrier", "febbraio", "february", "fevr"],
+    3: ["marz", "maerz", "mars", "marzo", "march"],
+    4: ["april", "avril", "aprile"],
+    5: ["mai", "maggio", "may"],
+    6: ["juni", "juin", "giugno", "june"],
+    7: ["juli", "juillet", "luglio", "july"],
+    8: ["august", "aout", "agosto"],
+    9: ["september", "septembre", "settembre", "sept"],
+    10: ["oktober", "octobre", "ottobre", "october"],
+    11: ["november", "novembre"],
+    12: ["dezember", "decembre", "dicembre", "december"],
+}
+
+
+def _fold(s: str) -> str:
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+
+
+def month_number(word: str) -> int | None:
+    w = _fold(word).strip(". ")
+    if len(w) < 3 or not w.isalpha():
+        return None
+    hits = {n for n, names in MONTH_NAMES.items() for name in names if name.startswith(w)}
+    return hits.pop() if len(hits) == 1 else None
+
+
+_NAMED = re.compile(r"(?:(\d{1,2})\s*[./-]?\s*)?([^\W\d_]+)\.?\s*[./-]?\s*(\d{4}|\d{2})")
+
+
+def normalize_month_names(text: str | None) -> str | None:
+    """'02. JUNI 1996' -> '02.06.1996', 'Juli 98' -> '07.98'; anything else is returned unchanged."""
+    if not text:
+        return text
+    m = _NAMED.fullmatch(text.strip())
+    if not m:
+        return text
+    mo = month_number(m[2])
+    if not mo:
+        return text
+    return f"{int(m[1]):02d}.{mo:02d}.{m[3]}" if m[1] else f"{mo:02d}.{m[3]}"
+
+
 def parse_date(text: str | None, today: date | None = None) -> tuple[str | None, str | None]:
     """'12.03.19' -> ('2019-03-12','day'); '3/2021' -> ('2021-03-01','month'); '2015' -> ('2015-01-01','year').
     Year-only/month-only dates are set to the EARLIEST possible day (conservative: a booster
@@ -88,7 +70,7 @@ def parse_date(text: str | None, today: date | None = None) -> tuple[str | None,
     if not text:
         return None, None
     today = today or date.today()
-    t = text.strip().replace(" ", "")
+    t = normalize_month_names(text).strip().replace(" ", "")
     def yy(y: str) -> int:
         y = int(y)
         if y < 100:
@@ -151,21 +133,3 @@ def postprocess(model_json: dict, today: date | None = None) -> list[dict]:
             "flags": flags,
         })
     return out
-
-
-def extract(raw_image: bytes, timeout: float = 120.0) -> dict:
-    _check_local()
-    payload = {
-        "model": MODEL,
-        "messages": [{"role": "user", "content": PROMPT, "images": [prepare_image(raw_image)]}],
-        "format": SCHEMA,
-        "stream": False,
-        "options": {"temperature": 0, "num_ctx": 8192},
-        "keep_alive": "30m",
-    }
-    r = httpx.post(f"{OLLAMA_HOST}/api/chat", json=payload, timeout=timeout)
-    r.raise_for_status()
-    content = r.json()["message"]["content"]
-    content = re.sub(r"<think>.*?</think>", "", content, flags=re.S).strip()
-    data = json.loads(content)
-    return {"model": MODEL, "entries": postprocess(data), "unreadable_notes": data.get("unreadable_notes")}

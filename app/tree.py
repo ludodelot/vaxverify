@@ -147,7 +147,8 @@ def _tbe(ds, p: Facts, age: int, ref: date) -> Medical:
 def _zoster(ds, p: Facts, age: int, ref: date, live=()) -> Medical:
     if p.active_shingles:
         return Medical("not_now", "active_shingles")
-    if p.risk.get("zoster") == "immune":
+    # HZ-05: immunodeficiency is an indication BELOW 65 (from 50; from 18 if severe): never "not indicated"
+    if p.risk.get("zoster") == "immune" or (p.immunodeficiency and age >= 18):
         return _refer("immunodeficiency")
     if age < 65:
         return Medical("not_indicated", "under_65")
@@ -250,6 +251,11 @@ def _meningococcal(ds, p: Facts, age: int, ref: date) -> Medical:
 
 
 def _rsv(ds, p: Facts, age: int, ref: date) -> Medical:
+    # rules.json rsv step 1 (before "any RSV dose"), G2 "still name what is recommended": maternal RSV
+    # vaccination in weeks 32+0-36+0 (birth Oct-Mar), given on a doctor's order (GEN-05); asking for RSV
+    # risk factors would hide that indication
+    if p.pregnant:
+        return _refer("pregnancy_32_36")
     if ds:
         return Medical("up_to_date", "single_dose_done")
     if age >= 75:
@@ -383,7 +389,7 @@ RULES_BY_REASON = {
     "meningococcal": {"medical_risk": ["MEN-03"], "travel_or_occupational": ["MEN-03"], "age_20_plus": ["MEN-02"],
                       "complete": ["MEN-01"], "menb_dose_2": ["MEN-04"], "adolescent_catch_up": ["MEN-01", "MEN-02"]},
     "rsv": {"single_dose_done": ["RSV-02"], "age_75": ["RSV-01"], "under_18": ["RSV-01"], "table_3_risk": ["RSV-01"],
-            "no_risk": ["RSV-01"]},
+            "no_risk": ["RSV-01"], "pregnancy_32_36": ["RSV-04"]},
 }
 GATE_RULES = {"G2": ["GEN-05"], "G3": ["GEN-03"], "G4": ["CAN-06"], "G6a": ["GEN-07"], "G6b": ["DT-12", "GEN-07"],
               "G7": ["GEN-04"]}

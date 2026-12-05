@@ -1,4 +1,4 @@
-"""POST /api/booklet: Java proxy with enrichment, Python fallback, upload limits, and demo mode."""
+"""POST /api/booklet and /api/extract: Java-only reader with enrichment, error passthrough, upload limits, demo mode."""
 from io import BytesIO
 
 import httpx
@@ -6,7 +6,6 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app import extract as X
 from app import main
 
 SAMPLES = main.ROOT / "samples"
@@ -49,19 +48,25 @@ def test_java_entries_are_enriched(monkeypatch):
     assert e["raw_text"] == "Boostrix"
 
 
-def test_fallback_to_python_when_java_down(monkeypatch):
+def test_java_down_is_503_and_no_other_reader(monkeypatch):
     def handler(req):
         raise httpx.ConnectError("down", request=req)
     fake_java(monkeypatch, handler)
-    seen = []
+    res = TestClient(main.app).post("/api/booklet", files=FILES)
+    assert res.status_code == 503 and "Java" in res.json()["detail"]
+    assert not hasattr(main.X, "extract")  # the Python/Ollama reader is gone
 
-    def fake_extract(raw):
-        seen.append(raw)
-        return {"model": "py", "entries": [dict(JAVA_ENTRY, page=None)], "unreadable_notes": None}
-    monkeypatch.setattr(X, "extract", fake_extract)
-    body = TestClient(main.app).post("/api/booklet", files=FILES).json()
-    assert body["backend"] == "python" and seen == [FILES[0][1][1], FILES[1][1][1]]
-    assert [e["page"] for e in body["entries"]] == [1, 2]
+
+def test_legacy_extract_goes_to_java(monkeypatch):
+    seen = []
+    def handler(req):
+        seen.append(1)
+        return httpx.Response(200, json={"model": "gemma4:12b", "entries": [JAVA_ENTRY], "unreadable_notes": None})
+    fake_java(monkeypatch, handler)
+    res = TestClient(main.app).post("/api/extract", files={"file": ("a.jpg", jpeg("red"), "image/jpeg")})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert seen == [1] and body["model"] == "gemma4:12b" and "pertussis" in body["entries"][0]["antigens"]
 
 
 def test_single_image_endpoint_rejects_corrupt_upload_with_415(monkeypatch):
@@ -73,7 +78,7 @@ def test_single_image_endpoint_rejects_corrupt_upload_with_415(monkeypatch):
     assert "JPEG or PNG" in res.json()["detail"]
 
 
-def test_python_fallback_rejects_corrupt_upload_with_415(monkeypatch):
+def test_booklet_rejects_corrupt_upload_with_415(monkeypatch):
     fake_java(monkeypatch, lambda req: (_ for _ in ()).throw(httpx.ConnectError("down", request=req)))
     res = TestClient(main.app).post(
         "/api/booklet", files=[("image", ("broken.jpg", b"not an image", "image/jpeg"))]
@@ -131,7 +136,7 @@ def test_booklet_upload_rejects_more_than_four_pages():
 
 
 def test_upload_endpoints_reject_invalid_image_data_before_model_or_java(monkeypatch):
-    monkeypatch.setattr(X, "extract", lambda *a, **k: pytest.fail("model must not receive invalid image"))
+    fake_java(monkeypatch, lambda req: pytest.fail("the reader must not receive an invalid image"))
     c = TestClient(main.app)
     single = c.post("/api/extract", files={"file": ("bad.jpg", b"not an image", "image/jpeg")})
     booklet = c.post("/api/booklet", files=[("image", ("bad.jpg", b"not an image", "image/jpeg"))])
@@ -239,3 +244,25 @@ def test_gutter_duplicates_are_removed():
             {"page": 1, "date_text": "12.9.97", "raw_text": "mmr "},
             {"page": 2, "date_text": "12.9.97", "raw_text": "MMR"}]
     assert len(M._dedupe(rows)) == 2
+
+
+def test_nonlocal_java_url_is_refused(monkeypatch):
+    monkeypatch.setattr(main, "MOCK", False)
+    monkeypatch.setattr(main, "JAVA_URL", "https://java.example/api/booklet")
+    monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kw: pytest.fail("unexpected network call"))
+    res = TestClient(main.app).post("/api/booklet", files=FILES)
+    assert res.status_code == 400 and "localhost" in res.json()["detail"]
+
+
+def test_heic_upload_is_converted_to_jpeg_for_the_browser():
+    import io as _io
+    import pytest as _pytest
+    from PIL import Image as _Image
+    _pytest.importorskip("pillow_heif")
+    buf = _io.BytesIO()
+    _Image.new("RGB", (900, 1400), "white").save(buf, "HEIF")
+    r = TestClient(main.app).post("/api/image/jpeg", files={"image": ("IMG_0001.HEIC", buf.getvalue(), "image/heic")})
+    assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+    assert _Image.open(_io.BytesIO(r.content)).size == (900, 1400)
+    bad = TestClient(main.app).post("/api/image/jpeg", files={"image": ("x.heic", b"nope", "image/heic")})
+    assert bad.status_code == 415

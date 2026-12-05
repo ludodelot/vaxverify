@@ -32,7 +32,7 @@ def test_cloud_model_is_rejected_even_on_loopback():
 
 
 def test_health_never_probes_nonlocal_ollama_hosts(monkeypatch):
-    monkeypatch.setattr(main.X, "OLLAMA_HOST", "https://ollama.example")
+    monkeypatch.setattr(main, "OLLAMA_HOST", "https://ollama.example")
     monkeypatch.setattr(main, "JAVA_URL", "https://java.example/api/booklet")
     monkeypatch.setattr(main.httpx, "get", lambda *a, **kw: pytest.fail("unexpected network probe"))
     assert main.health()["ollama"] is False

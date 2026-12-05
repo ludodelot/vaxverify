@@ -1,14 +1,13 @@
-"""Measure the booklet readers on hand-checked photos (accuracy per field + time).
+"""Measure the booklet reader (Java service, gemma4:12b) on hand-checked photos (accuracy per field + time).
 
 Usage:
-  python tools/eval_booklets.py <folder> [--python MODEL ...] [--java URL]
+  python tools/eval_booklets.py <folder> [--java URL] [--json [PATH]]
 
 <folder> holds <name>.jpg + <name>.expected.json (same format as samples/*.expected.json).
 Keep the organisers' booklets and their expected files OUTSIDE the repo: the data pack is internal.
 
---python MODEL  reads each photo with app/extract.py and that Ollama model (repeatable)
 --json PATH     merge aggregate totals into PATH (quality.json) under the key 'reader'
---java URL      reads each photo with the Java service, e.g. http://127.0.0.1:8080/api/booklet
+--java URL      the Java service (default http://127.0.0.1:8080/api/booklet)
 """
 import argparse
 import json
@@ -105,8 +104,7 @@ def run(name: str, reader, files: list[Path]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path)
-    ap.add_argument("--python", action="append", default=[], metavar="MODEL")
-    ap.add_argument("--java", metavar="URL")
+    ap.add_argument("--java", metavar="URL", default="http://127.0.0.1:8080/api/booklet")
     ap.add_argument("--json", type=Path, metavar="PATH", nargs="?", const=QUALITY_JSON,
                     help="merge the totals under the key 'reader' of this quality.json")
     a = ap.parse_args()
@@ -114,15 +112,8 @@ def main() -> None:
     if not files:
         sys.exit(f"No <name>.jpg + <name>.expected.json pairs in {a.folder}")
     results = []
-    for m in a.python:
-        def read_py(img, m=m):
-            X.MODEL = m
-            return X.extract(img.read_bytes())["entries"]
-        res = run(f"python · {m}", read_py, files)
-        results.append({**res, "model": m, "settings": {"max_side": X.MAX_SIDE, "temperature": 0, "num_ctx": 8192}})
-    if a.java:
-        res = run(f"java · {a.java}", lambda img: java_read(a.java, img), files)
-        results.append({**res, "model": "java service", "settings": {}})
+    res = run(f"java · {a.java}", lambda img: java_read(a.java, img), files)
+    results.append({**res, "model": "java service (gemma4:12b)", "settings": {}})
     if a.json and results:
         merge_quality("reader", {"date": date.today().isoformat(), "readers": results}, a.json)
         print(f"written to {a.json}")

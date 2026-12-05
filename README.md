@@ -22,10 +22,8 @@ Everything runs on one laptop. Tested on an Apple M1 Max with 64 GB.
 
 ```bash
 # Ollama: https://ollama.com/download, then the two local models (~9 GB in total)
-ollama pull gemma4:12b       # reads the booklet photos and answers free questions (~8 GB)
-ollama pull bge-m3           # search in the official documents (~1.2 GB)
-# Optional, bigger and measured more accurate (~19 GB, needs a 32 GB+ Mac):
-#   ollama pull gemma4:26b-a4b, then BOOKLET_JAVA_MODEL=gemma4:26b-a4b STEP1_MODEL=gemma4:26b-a4b ./run-demo.sh
+ollama pull gemma4:12b       # reads the booklet photos (Java service) and answers free questions
+ollama pull bge-m3           # search in the official documents
 
 # Install uv once: https://docs.astral.sh/uv/getting-started/installation/
 # run-demo.sh creates a Python 3.12 .venv and installs missing requirements automatically.
@@ -33,7 +31,7 @@ ollama pull bge-m3           # search in the official documents (~1.2 GB)
 # Official documents for the assistant's search (from the GSK data pack, not in the repo)
 mkdir -p model/data && cp /path/to/GSK_Data_Pack/01_Official_documents/*.pdf model/data/
 
-# Optional: Artem's Java reader service (the app falls back to the Python reader without it)
+# Artem's Java reader service: the only booklet reader (gemma4:12b)
 brew install openjdk@21
 (cd backend && ./mvnw -q package -DskipTests)
 ```
@@ -70,8 +68,8 @@ The workspace also has a **Run demo** button that plays two fictional kiosk chec
 | Variable | Default | Use |
 |---|---|---|
 | `APP_PORT` | `8791` | Port of the app, e.g. `APP_PORT=8792 ./run-demo.sh` if 8791 is busy |
-| `BOOKLET_JAVA_MODEL` | `gemma4:12b` | Model that reads the photos (`gemma4:26b-a4b` = bigger option) |
-| `STEP1_MODEL` | `gemma4:12b` | Model for free questions (`gemma4:26b-a4b` = bigger option) (typical questions are answered by the rules in <1 s) |
+| `BOOKLET_JAVA_MODEL` | `gemma4:12b` | Model that reads the photos |
+| `STEP1_MODEL` | `gemma4:12b` | Model for free questions (typical questions are answered by the rules in <1 s) |
 | `STEP1_CRITIC` | `0` | `1` adds a second check of every answer (+10–15 s) |
 | `ASK_TIMEOUT` | `45` | Seconds before the assistant gives up and the UI keeps the rule-based answer |
 | `BOOKLET_MOCK` | off | `1` = pre-recorded answers for the sample images, no model needed |
@@ -91,17 +89,14 @@ git checkout -- static/vv/data/team-data.js   # one test regenerates this file
 
 ### Measured accuracy
 
-Measured on the five data-pack booklets (68 rows, transcription checked by hand) with `tools/eval_booklets.py`. Reading one page per call with `gemma4:26b-a4b` (the bigger option; the default `gemma4:12b` has not been re-measured with one page per call):
+The team model is `gemma4:12b`. Earlier numbers were measured on `gemma4:26b-a4b` and do not apply; re-measure before quoting any figure:
 
-- vaccine 93 %, date 93 %, batch 90 %;
-- 2 rows missed, one of them a blurred entry that should not be guessed;
-- about 25 s per photo.
+```bash
+.venv/bin/python tools/eval_booklets.py <booklet folder> --json                                            # reader (Java, gemma4:12b)
+STEP1_MODEL=gemma4:12b .venv/bin/python tools/ask_eval.py                                                  # counter assistant
+```
 
-Counter assistant, 14 questions asked in German and in French (28 answers, `tools/ask_eval.py`):
-
-- typical questions (may the pharmacy, who pays, is it recommended, together?) are answered by the rules in code: 22 of 22 in under 0.1 s, every point with a word-for-word quote, identical in DE and FR;
-- free questions go to `gemma4:26b-a4b` with the quote filter: median 11.7 s, at most 15.5 s;
-- in total 93 % of the answers have a verified quote. The rest are answers that honestly say "not in the sources" (side effects are in the product information, which is not in the data pack).
+Model-independent: typical questions (may the pharmacy, who pays, is it recommended, together?) are answered by the rules in code, without a model, with a word-for-word quote and identical in DE and FR.
 
 "Explain more" asks the model for any question. Results also show on the Quality page.
 
@@ -109,7 +104,7 @@ Counter assistant, 14 questions asked in German and in French (28 answers, `tool
 
 | Step | File | Notes |
 |---|---|---|
-| Read photo | `app/extract.py` | Ollama `/api/chat` with JSON schema, temperature 0, image downscaled to 1600 px. Model gives a confidence per field; we lower it if the date doesn't parse or the name isn't in the dictionary. Unreadable → `null` + flag, never a guess. |
+| Read photo | `backend/` (Java, `PromptService`) | Local Ollama `gemma4:12b`, one page per call (`app/main.py` forwards uploads to `:8080/api/booklet`). Model gives a confidence per field; `app/extract.py` lowers it if the date doesn't parse or the name isn't in the dictionary. Unreadable → `null` + flag, never a guess. There is no second reader: Java down → 503, rows can be entered by hand. |
 | Brand → antigen | `app/vaccines.py` | One neutral table (brands, abbreviations, DE/FR/IT/EN disease names), fuzzy matching, falls back to the page heading ("Grippe"). Add names here. |
 | Review | `static/app.js` | Orange rows must be confirmed or fixed before status can be computed. |
 | Status rules | `app/rules.py` | Pure Python, no LLM. `evaluate(doses, person, ref_date)`. Statuses: `up_to_date`, `booster_due`, `catch_up`, `info_missing`, `not_indicated`. Unknown facts → `info_missing` + the question to ask. |
@@ -119,27 +114,24 @@ Counter assistant, 14 questions asked in German and in French (28 answers, `tool
 `{row, page_ref, raw_text, product_name, antigens[], date (ISO or null), date_precision, dose, batch, confidence 0-1, field_confidence{}, flags[]}`.
 If the team's shared engine owns the status logic, call it instead of `rules.evaluate` in `app/main.py` (`/api/evaluate`).
 
-## Choosing the model
+## The reading model
 
-Tesseract (classic OCR) is fast but poor on handwriting and stamps, so the reader uses a
-vision-language model. Measure on your laptops and on the organisers' fictional scans:
+The booklet is read only by the Java service with `gemma4:12b` (`backend/src/main/resources/application.properties`).
+To measure it on hand-checked scans (keep the data-pack photos outside the repo):
 
 ```bash
-ollama pull qwen2.5vl:7b gemma3:12b
-python tools/eval.py qwen3-vl:8b qwen2.5vl:7b gemma3:12b
+.venv/bin/python tools/eval_booklets.py <folder with name.jpg + name.expected.json> --json
 ```
-For each organiser scan, add `samples/<same-name>.expected.json` (copy the format of the
-generated ones) so the script can score it. Pick the best accuracy that stays < 30 s.
 
 ## Before the demo – TODO
 
 - [ ] **Sources (Alberto):** open each PDF/page in `app/sources.json`, check every quote word for word,
       replace the ones marked `de_is_summary`/`fr_is_summary` with the exact wording, then set
       `verified_by_human: true`. Swap in the organisers' frozen documents (2 Dec 2026) and their version/date.
-- [ ] Run `tools/eval.py` on the organisers' scans; tune `PROMPT` in `app/extract.py` if a column is often missed.
+- [ ] Run `tools/eval_booklets.py` on the organisers' scans; tune `PROMPT` in `backend/.../PromptService.java` if a column is often missed.
 - [ ] Have the rules checked against the official plan by the mentors (edge cases: dT milestones 25/45/65, TBE dose-3 interval per product, pneumococcal after PCV15).
 - [ ] Cantonal permission + insurance rules: not in this part – plug in the shared cantonal table.
-- [ ] Pre-load the model before judging (`ollama run qwen3-vl:8b ""`), keep demo mode as a fallback.
+- [ ] Pre-load the model before judging (`ollama run gemma4:12b ""`), keep demo mode as a fallback.
 
 ## Known limits (say them in the pitch – "honest limits")
 
