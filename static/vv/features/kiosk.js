@@ -22,6 +22,9 @@
   }
 
   let voice = false;
+  let kioskAudio = null;
+  let kioskAudioUrl = "";
+  let speechToken = 0;
   let copy = translations.en;
   let ticket;
   let poll;
@@ -85,12 +88,28 @@
     dosiHost.innerHTML = window.VVX.mascot.html("hello", { size: 300, label: "Dosi" });
   }
 
-  // ---- voice: only the text on the screen (data-speak), never the patient's answers ----
-  function speakText() {
-    return [...content.querySelectorAll("[data-speak]")].map((node) => node.textContent.trim()).filter(Boolean).join(". ");
+  // Kiosk voice uses fixed cues only. Never derive spoken or uploaded text from screen content.
+  function cueForStage() {
+    if (stage === "welcome") return "start";
+    if (stage === "ticket") return "ticket";
+    if (["result", "noticket", "lost", "error", "checking"].includes(stage)) return null;
+    return "prepare";
+  }
+  function cueText(cue) {
+    if (cue === "start") return `${copy.choose}. ${copy.continue}.`;
+    if (cue === "ticket") return copy.next;
+    return copy.prepareAudio;
   }
   function stopAudio() {
-    window.VVX?.speak?.stop?.();
+    speechToken++;
+    if (kioskAudio) {
+      kioskAudio.pause();
+      kioskAudio.src = "";
+      kioskAudio = null;
+    }
+    if (kioskAudioUrl) URL.revokeObjectURL(kioskAudioUrl);
+    kioskAudioUrl = "";
+    try { window.speechSynthesis?.cancel(); } catch { /* no browser speech support */ }
     setDosi(baseState, false);
   }
   function setVoice(enabled) {
@@ -100,13 +119,32 @@
     if (!enabled) stopAudio();
   }
   function readInstructions() {
-    if (!voice || document.hidden || !window.VVX?.speak) return;
-    const text = speakText();
-    if (!text) return;
-    window.VVX.speak(text, languagePicker.value, {
-      onStart: () => setDosi("talking", false),
-      onEnd: () => setDosi(baseState, false),
-    });
+    if (!voice || document.hidden) return;
+    stopAudio();
+    const token = speechToken;
+    const cue = cueForStage();
+    if (!cue) return;
+    const fallback = () => {
+      if (token !== speechToken || !voice || document.hidden) return;
+      voiceMessage.textContent = copy.audioError;
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
+      const utterance = new SpeechSynthesisUtterance(cueText(cue));
+      utterance.lang = { en: "en-GB", de: "de-CH", fr: "fr-CH", it: "it-CH" }[languagePicker.value] || "en-GB";
+      utterance.onstart = () => { if (token === speechToken) setDosi("talking", false); };
+      utterance.onend = () => { if (token === speechToken) setDosi(baseState, false); };
+      window.speechSynthesis.speak(utterance);
+    };
+    fetch(`/api/kiosk/audio/${encodeURIComponent(languagePicker.value)}/${cue}`, { cache: "no-store" })
+      .then((response) => { if (!response.ok) throw new Error("Kiosk audio unavailable"); return response.blob(); })
+      .then((blob) => {
+        if (token !== speechToken || !voice || document.hidden) return;
+        kioskAudioUrl = URL.createObjectURL(blob);
+        kioskAudio = new Audio(kioskAudioUrl);
+        kioskAudio.onplaying = () => { if (token === speechToken) setDosi("talking", false); };
+        kioskAudio.onended = () => { if (token === speechToken) setDosi(baseState, false); };
+        return kioskAudio.play().catch(fallback);
+      })
+      .catch(fallback);
   }
 
   function setLanguage() {

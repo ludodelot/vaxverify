@@ -49,6 +49,18 @@ test("question screens show an accessible progress bar and a clear heading", () 
   assert.match(src, /role="progressbar" aria-valuemin="1" aria-valuemax=/);
 });
 
+test("kiosk Listen requests fixed cues and never derives speech from patient screen content", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
+  assert.match(src, /fetch\(`\/api\/kiosk\/audio\/\$\{encodeURIComponent\(languagePicker\.value\)\}\/\$\{cue\}`/);
+  assert.match(src, /if \(stage === "welcome"\) return "start";/);
+  assert.match(src, /if \(stage === "ticket"\) return "ticket";/);
+  assert.match(src, /return "prepare";/);
+  assert.match(src, /if \(\["result", "noticket", "lost", "error", "checking"\]\.includes\(stage\)\) return null;/);
+  assert.match(src, /new SpeechSynthesisUtterance\(cueText\(cue\)\)/);
+  assert.doesNotMatch(src, /querySelectorAll\("\[data-speak\]"\)/);
+  assert.doesNotMatch(src, /VVX\?\.speak\?\.\(/);
+});
+
 test("the questions keep their order and keys (contract with app/kiosk.py)", () => {
   const src = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
   const order = [...src.matchAll(/\["(allergy|acute)", intake/g)].map((m) => m[1]);
