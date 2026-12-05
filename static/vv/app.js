@@ -149,7 +149,7 @@ function renderChrome() {
   const open = openEntries().length, has = S.entries.length > 0;
   const steps = [["photo", "step_photo", true], ["review", "step_review", has], ["facts", "step_facts", has || S.manualIntake], ["results", "step_results", !!S.results]];
   $("#steps").innerHTML = steps.map(([v, k, en], i) => `<li><a href="#${v}" aria-label="${esc(T(k))}" ${S.view === v ? 'aria-current="step"' : ""} ${en ? "" : 'aria-disabled="true" tabindex="-1"'}>
-    <span class="num">${i + 1}</span><span class="step-copy"><span class="lbl">${esc(T(k))}</span><small>${esc(T("step_desc_" + v))}</small></span>${v === "review" && has && open ? `<span class="badge" aria-label="${esc(T("open_n", { n: open }))}">${open}</span>` : ""}${S.view === v ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`).join("")
+    <span class="num">${i + 1}</span><span class="lbl">${esc(T(k))}</span>${v === "review" && has && open ? `<span class="badge" aria-label="${esc(T("open_n", { n: open }))}">${open}</span>` : ""}${S.view === v ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`).join("")
     + `<li class="tab-ask"><a href="#ask" aria-label="${esc(T("tab_ask"))}" ${S.view === "ask" ? 'aria-current="step"' : ""}>${ic("ask", "ic ic-s")}<span class="lbl">${esc(T("tab_ask"))}</span>${S.view === "ask" ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`;
   const np = $("#btn-next"); if (np) np.hidden = false;
   const langSelect = $("#ui-language"); if (langSelect) langSelect.value = S.lang;
@@ -813,7 +813,6 @@ $$("dialog").forEach((d) => d.addEventListener("close", () => {
   lastOpener?.focus?.();
 }));
 $("#btn-menu").addEventListener("click", () => { $("#opt-transparency").checked = document.documentElement.dataset.transparency === "reduced"; openDialog("#dlg-menu"); });
-$("#btn-proto").addEventListener("click", () => openDialog("#dlg-proto"));
 $("#btn-proto-menu").addEventListener("click", () => openDialog("#dlg-proto"));
 $("#btn-kbd").addEventListener("click", () => openDialog("#dlg-kbd"));
 $("#btn-clear").addEventListener("click", () => { $("#dlg-clear").returnValue = ""; openDialog("#dlg-clear"); });

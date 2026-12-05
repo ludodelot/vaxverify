@@ -1,53 +1,32 @@
 // Local consultation copy. English is the default interface language.
 (() => {
   const E = {
-    title: "A clearer path to vaccination.",
-    intro:
-      "Start with the patient. Bring their vaccination history into focus.",
+    title: "Vaccination consultation",
     demo: "Watch demo",
-    patient: "Patient & vaccination",
-    patientHint:
-      "Add what you know. We’ll ask for anything the booklet can’t tell us.",
+    patient: "Patient details",
     birth: "Date of birth",
     canton: "Pharmacy canton",
     chooseCanton: "Select canton",
     vaccine: "Requested vaccines",
     chooseVaccine: "Choose a vaccine…",
     notes: "Additional patient details",
-    notesPh:
-      "Allergies, medicines, medical conditions, travel plans or a question from the patient…",
     notesHint:
       "Notes support the pharmacist’s review; they don’t automatically answer safety questions.",
     continue: "Continue with forms",
-    formHint: "No booklet? You can still start a consultation.",
     booklet: "Vaccination booklet",
-    local: "On this device",
-    bookletHint:
-      "Upload a clear photo. Review every entry before the assessment.",
-    drop: "Bring the booklet into focus",
-    formats: "JPG, PNG or another image · multiple pages supported",
+    drop: "Or drop photos here",
     upload: "Upload photo",
     camera: "Take photo",
     scan: "Run demo scan",
     manual: "Review photo",
     replace: "Replace",
     reading: "Reading the sample booklet…",
-    readingHint: "Demo scan · fictional patient · review follows",
     sample: "Fictional sample booklet",
     demoNote:
       "Demo data illustrates the workflow. Medical and coverage results are examples, not a clinical clearance.",
-    ownNote:
-      "Photo ready. This UI does not extract real booklets yet. Enter and verify the entries manually using your photo.",
-    flow: "From history to next steps",
-    flowHint:
-      "Check the record, fill the gaps and leave with a clear consultation summary.",
-    record: "Record",
-    review: "Review",
-    plan: "Next steps",
+    ownNote: "Enter doses manually from the photo.",
     privacy: "Session only. Clear everything with Next patient.",
     extra: "Complete the safety picture",
-    extraHint:
-      "A booklet doesn’t contain every answer. Ask the patient directly.",
     allergy: "Previous severe reaction to a vaccine or an ingredient?",
     acute: "Acute illness or fever that needs a pharmacist’s review?",
     unknown: "Not yet confirmed",
@@ -56,8 +35,6 @@
     notesReviewed:
       "I have reviewed these notes with the patient and reflected relevant details in the safety questions.",
     requested: "Requested vaccination review",
-    requestedHint:
-      "Each requirement is checked separately. Final decisions remain with the pharmacist.",
     emptyRequest: "Select the vaccines the patient wants to discuss.",
     history: "Vaccination history",
     safety: "Safety questions",
@@ -88,9 +65,7 @@
     learning: "Learning mode",
     learningHint:
       "Understand the reasoning behind a quick question, with the team’s source material.",
-    learningTitle: "Go beyond the answer.",
-    learningIntro:
-      "Explore the four checks: safety, medical indication, cantonal permission and coverage. Draft rules still need professional validation.",
+    learningTitle: "Vaccine rules",
     topic: "Explore a vaccine",
     noRules: "No source material for this topic.",
     source: "Source",
@@ -112,10 +87,9 @@
   };
   const labels = {
     de: {
-      title: "Ein klarer Weg zur Impfung.",
-      intro: "Beim Menschen beginnen. Die Impfgeschichte im Blick.",
+      title: "Impfberatung",
       demo: "Demo ansehen",
-      patient: "Person & Impfung",
+      patient: "Patientendaten",
       birth: "Geburtsdatum",
       canton: "Apothekenkanton",
       vaccine: "Gewünschte Impfungen",
@@ -139,10 +113,9 @@
       ask: "Schnellfrage",
     },
     fr: {
-      title: "Un parcours vaccinal plus clair.",
-      intro: "Partir du patient. Éclairer son historique vaccinal.",
+      title: "Consultation vaccinale",
       demo: "Voir la démo",
-      patient: "Patient et vaccination",
+      patient: "Données patient",
       birth: "Date de naissance",
       canton: "Canton de la pharmacie",
       vaccine: "Vaccins souhaités",
@@ -166,10 +139,9 @@
       ask: "Question rapide",
     },
     it: {
-      title: "Un percorso vaccinale più chiaro.",
-      intro: "Partire dal paziente. Chiarire la sua storia vaccinale.",
+      title: "Consulenza vaccinale",
       demo: "Guarda la demo",
-      patient: "Paziente e vaccinazione",
+      patient: "Dati del paziente",
       birth: "Data di nascita",
       canton: "Cantone della farmacia",
       vaccine: "Vaccini richiesti",
@@ -194,43 +166,23 @@
     },
   };
   Object.assign(labels.de, {
-    patientHint:
-      "Vorhandene Angaben erfassen. Fehlendes wird gezielt nachgefragt.",
     chooseCanton: "Kanton auswählen",
-    notesPh: "Allergien, Medikamente, Erkrankungen, Reisepläne oder Fragen…",
     notesHint:
       "Notizen unterstützen die Prüfung, beantworten Sicherheitsfragen aber nicht automatisch.",
-    formHint: "Auch ohne Impfausweis ist eine Beratung möglich.",
-    local: "Auf diesem Gerät",
-    bookletHint:
-      "Ein scharfes Foto hochladen. Jeden Eintrag vor der Beurteilung prüfen.",
-    drop: "Den Impfausweis im Blick",
-    formats: "JPG, PNG oder anderes Bild · mehrere Seiten möglich",
+    drop: "Oder Fotos hier ablegen",
     scan: "Demo-Scan starten",
     replace: "Ersetzen",
     reading: "Beispielausweis wird gelesen…",
-    readingHint: "Demo · fiktive Person · danach Einträge prüfen",
     sample: "Fiktiver Beispielausweis",
     demoNote:
       "Demo mit Beispieldaten. Medizinische und Versicherungsresultate sind keine klinische Freigabe.",
-    ownNote:
-      "Foto bereit. Diese Oberfläche liest echte Ausweise noch nicht automatisch. Einträge anhand des Fotos manuell erfassen und prüfen.",
-    flow: "Von der Vorgeschichte zum nächsten Schritt",
-    flowHint:
-      "Einträge prüfen, Lücken ergänzen und eine klare Zusammenfassung mitgeben.",
-    record: "Ausweis",
-    review: "Prüfung",
-    plan: "Nächste Schritte",
+    ownNote: "Impfdosen anhand des Fotos manuell erfassen.",
     privacy:
       "Nur in dieser Sitzung. Mit «Nächste Person» alle Angaben löschen.",
-    extraHint:
-      "Ein Impfausweis enthält nicht alle Antworten. Direkt bei der Person nachfragen.",
     allergy: "Frühere schwere Reaktion auf einen Impfstoff oder Inhaltsstoff?",
     acute: "Akute Erkrankung oder Fieber, das fachlich abgeklärt werden muss?",
     notesReviewed:
       "Ich habe diese Notizen mit der Person geprüft und relevante Angaben in den Sicherheitsfragen berücksichtigt.",
-    requestedHint:
-      "Voraussetzungen einzeln prüfen. Die abschliessende Entscheidung liegt bei der Fachperson.",
     emptyRequest: "Gewünschte Impfungen für die Beratung auswählen.",
     history: "Impfgeschichte",
     safety: "Sicherheitsfragen",
@@ -257,9 +209,7 @@
     download: "Als .txt herunterladen",
     learningHint:
       "Hintergründe einer Schnellfrage anhand der Teamquellen verstehen.",
-    learningTitle: "Die Antwort verstehen.",
-    learningIntro:
-      "Vier Ebenen: Sicherheit, medizinische Indikation, kantonale Befugnis und Kostenübernahme. Entwurfsregeln müssen fachlich validiert werden.",
+    learningTitle: "Impfregeln",
     topic: "Impfung erkunden",
     noRules: "Keine Quelle zu diesem Thema vorhanden.",
     source: "Quelle",
@@ -279,45 +229,24 @@
     readingCancel: "Demo abbrechen",
   });
   Object.assign(labels.fr, {
-    patientHint:
-      "Saisir les informations connues. Les données manquantes seront demandées.",
     chooseCanton: "Choisir le canton",
-    notesPh:
-      "Allergies, médicaments, maladies, projets de voyage ou questions…",
     notesHint:
       "Les notes aident à la vérification sans répondre automatiquement aux questions de sécurité.",
-    formHint: "Une consultation est possible même sans carnet.",
-    local: "Sur cet appareil",
-    bookletHint:
-      "Importer une photo nette. Vérifier chaque entrée avant l’évaluation.",
-    drop: "Le carnet en toute clarté",
-    formats: "JPG, PNG ou autre image · plusieurs pages possibles",
+    drop: "Ou déposer les photos ici",
     scan: "Lancer la démo",
     replace: "Remplacer",
     reading: "Lecture du carnet d’exemple…",
-    readingHint: "Démo · patient fictif · vérification ensuite",
     sample: "Carnet d’exemple fictif",
     demoNote:
       "Données de démonstration. Les résultats médicaux et de couverture ne constituent pas une autorisation clinique.",
-    ownNote:
-      "Photo prête. Cette interface ne lit pas encore les vrais carnets automatiquement. Saisir et vérifier les entrées à partir de la photo.",
-    flow: "De l’historique aux prochaines étapes",
-    flowHint:
-      "Vérifier le carnet, compléter les informations et remettre un résumé clair.",
-    record: "Carnet",
-    review: "Vérification",
-    plan: "Étapes suivantes",
+    ownNote: "Saisir les doses manuellement à partir de la photo.",
     privacy:
       "Cette session uniquement. « Patient suivant » efface les données.",
-    extraHint:
-      "Le carnet ne contient pas toutes les réponses. Interroger directement le patient.",
     allergy: "Réaction grave antérieure à un vaccin ou à un composant ?",
     acute:
       "Maladie aiguë ou fièvre nécessitant une vérification professionnelle ?",
     notesReviewed:
       "J’ai vérifié ces notes avec le patient et intégré les éléments pertinents aux questions de sécurité.",
-    requestedHint:
-      "Vérifier chaque condition séparément. La décision finale revient au pharmacien.",
     emptyRequest: "Choisir les vaccins que le patient souhaite discuter.",
     history: "Historique vaccinal",
     safety: "Questions de sécurité",
@@ -343,9 +272,7 @@
     download: "Télécharger le .txt",
     learningHint:
       "Comprendre le raisonnement d’une question rapide à partir des sources de l’équipe.",
-    learningTitle: "Comprendre la réponse.",
-    learningIntro:
-      "Quatre vérifications : sécurité, indication médicale, autorisation cantonale et couverture. Les règles provisoires nécessitent une validation professionnelle.",
+    learningTitle: "Règles de vaccination",
     topic: "Explorer un vaccin",
     noRules: "Aucune source disponible sur ce thème.",
     source: "Source",
@@ -366,43 +293,23 @@
     readingCancel: "Annuler la démo",
   });
   Object.assign(labels.it, {
-    patientHint:
-      "Inserire i dati disponibili. Quelli mancanti verranno richiesti.",
     chooseCanton: "Scegli il cantone",
-    notesPh: "Allergie, farmaci, patologie, viaggi previsti o domande…",
     notesHint:
       "Le note aiutano la verifica, ma non rispondono automaticamente alle domande di sicurezza.",
-    formHint: "La consulenza è possibile anche senza libretto.",
-    local: "Su questo dispositivo",
-    bookletHint:
-      "Caricare una foto nitida. Verificare ogni voce prima della valutazione.",
-    drop: "Il libretto in primo piano",
-    formats: "JPG, PNG o altra immagine · più pagine supportate",
+    drop: "Oppure trascina qui le foto",
     scan: "Avvia la demo",
     replace: "Sostituisci",
     reading: "Lettura del libretto di esempio…",
-    readingHint: "Demo · paziente fittizio · segue la verifica",
     sample: "Libretto di esempio fittizio",
     demoNote:
       "Dati dimostrativi. I risultati medici e di copertura non costituiscono un’autorizzazione clinica.",
-    ownNote:
-      "Foto pronta. Questa interfaccia non legge ancora i libretti reali automaticamente. Inserire e verificare le voci dalla foto.",
-    flow: "Dalla storia ai prossimi passi",
-    flowHint:
-      "Verificare le voci, completare i dati e consegnare un riepilogo chiaro.",
-    record: "Libretto",
-    review: "Verifica",
-    plan: "Prossimi passi",
+    ownNote: "Inserire le dosi manualmente dalla foto.",
     privacy:
       "Solo in questa sessione. «Prossimo paziente» cancella tutti i dati.",
-    extraHint:
-      "Il libretto non contiene tutte le risposte. Chiedere direttamente al paziente.",
     allergy: "Precedente reazione grave a un vaccino o a un ingrediente?",
     acute: "Malattia acuta o febbre che richiede una verifica professionale?",
     notesReviewed:
       "Ho verificato queste note con il paziente e riportato gli elementi rilevanti nelle domande di sicurezza.",
-    requestedHint:
-      "Verificare ogni requisito separatamente. La decisione finale spetta al farmacista.",
     emptyRequest: "Scegliere i vaccini che il paziente desidera discutere.",
     history: "Storia vaccinale",
     safety: "Domande di sicurezza",
@@ -429,9 +336,7 @@
     download: "Scarica .txt",
     learningHint:
       "Comprendere il ragionamento di una domanda rapida tramite le fonti del team.",
-    learningTitle: "Comprendere la risposta.",
-    learningIntro:
-      "Quattro verifiche: sicurezza, indicazione medica, autorizzazione cantonale e copertura. Le regole provvisorie richiedono validazione professionale.",
+    learningTitle: "Regole di vaccinazione",
     topic: "Esplora un vaccino",
     noRules: "Nessuna fonte disponibile per questo tema.",
     source: "Fonte",
@@ -453,8 +358,7 @@
   });
 
   Object.assign(E, {
-    homeResult: "Your vaccination review is ready.",
-    homeResultHint: "The outcome for the vaccines you requested, at a glance.",
+    homeResult: "Vaccination assessment",
     homeEligible: "Eligible in this demo",
     homeConfirm:
       "Pharmacist confirmation and product-specific checks are required before administration.",
@@ -462,8 +366,7 @@
     fullAssessment: "View full assessment",
   });
   Object.assign(labels.de, {
-    homeResult: "Ihre Impfprüfung ist bereit.",
-    homeResultHint: "Ergebnis der gewünschten Impfungen auf einen Blick.",
+    homeResult: "Impfbeurteilung",
     homeEligible: "Im Demo-Fall impffähig",
     homeConfirm:
       "Vor Verabreichung sind fachliche Bestätigung und produktspezifische Prüfungen nötig.",
@@ -471,8 +374,7 @@
     fullAssessment: "Vollständige Beurteilung",
   });
   Object.assign(labels.fr, {
-    homeResult: "Votre évaluation vaccinale est prête.",
-    homeResultHint: "Les résultats des vaccins souhaités en un coup d’œil.",
+    homeResult: "Évaluation vaccinale",
     homeEligible: "Éligible dans cette démo",
     homeConfirm:
       "Confirmation du pharmacien et vérifications propres au produit nécessaires avant administration.",
@@ -480,8 +382,7 @@
     fullAssessment: "Voir l’évaluation complète",
   });
   Object.assign(labels.it, {
-    homeResult: "La verifica vaccinale è pronta.",
-    homeResultHint: "Il risultato dei vaccini richiesti a colpo d’occhio.",
+    homeResult: "Valutazione vaccinale",
     homeEligible: "Idoneo in questa demo",
     homeConfirm:
       "Prima della somministrazione servono conferma del farmacista e verifiche specifiche del prodotto.",
