@@ -30,8 +30,8 @@ test("no API answer never shows a vaccine as due", () => {
 
 test("every safety answer of the intake form reaches the API", () => {
   const intake = fs.readFileSync("static/vv/features/core-x.js", "utf8");
-  const keys = [...intake.matchAll(/\["(\w+)", "s_\w+", "GEN-\d+"\]/g)].map((m) => m[1]);
-  assert.strictEqual(keys.length, 4);
+  const keys = [...intake.matchAll(/\["(\w+)", "s_\w+", "(?:GEN|DT)-\d+"\]/g)].map((m) => m[1]);
+  assert.strictEqual(keys.length, 5);
   for (const k of keys) assert.ok(js.includes(`S.safety.${k}`), k);
 });
 

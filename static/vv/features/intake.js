@@ -86,7 +86,7 @@
       </div>`;
   }
   function safetyKeys(vaccine) {
-    return ["immuno", "pregnant", vaccine === "dt" ? "basic_dt" : "postexp"];
+    return ["immuno", "pregnant", "postexp", ...(vaccine === "dt" ? ["basic_dt", "wound"] : [])];
   }
 
   function prescriptionPanel(editable = false) {
