@@ -898,12 +898,19 @@ main {
     padding: var(--space-lg) var(--space-md);
   }
   .intake-header {
-    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     gap: var(--space-sm);
     margin-bottom: var(--space-md);
   }
   .intake-header h1 {
     font-size: 23px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .intake-header-actions {
+    justify-self: end;
   }
   .intake-fields {
     grid-template-columns: minmax(0, 1fr);
@@ -2629,4 +2636,8 @@ html[data-sidebar-collapsed] .pharmacy-profile .pharmacy-name {
   display: flex;
   justify-content: flex-end;
   margin: 0 0 8px;
+}
+@media (max-width: 380px) {
+  .intake-cta { justify-content: flex-start; }
+  .intake-cta .btn { width: calc(100% - 70px); }
 }

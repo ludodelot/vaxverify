@@ -255,3 +255,14 @@ body.kiosk-body {
   line-height: 1.2;
 }
 .kx-stage[data-stage="question"] .kx-why::before { content: none; }
+
+@media (max-width: 560px) {
+  .kiosk-body #kiosk-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+  .kiosk-body .kiosk-brand { flex-wrap: wrap; width: 100%; }
+  .kiosk-body #kiosk-brand-label { margin-inline-start: auto; }
+  .kiosk-body .kiosk-settings:not([hidden]) { justify-content: flex-start; }
+}

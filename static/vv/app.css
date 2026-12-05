@@ -677,3 +677,15 @@ h1, .sheet-h, .detail h2, .tips h2 { font-family: var(--br-font-family-booklet);
   .tips ol { grid-template-columns: 1fr; }
   .capture h1, .page-h h1 { font-size: 24px; }
 }
+@media (max-width: 380px) {
+  .sec-cols { display: none; }
+  .entry-main {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+  }
+  .entry .st-ic { grid-column: 1; grid-row: 1 / span 2; }
+  .entry .c-date { grid-column: 2; grid-row: 1; }
+  .entry .c-vac { grid-column: 2; grid-row: 2; }
+  .entry .stamp { grid-column: 3; grid-row: 1 / span 2; min-width: 0; }
+}
