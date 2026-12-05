@@ -30,6 +30,8 @@ public class PromptController {
         if (text.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "promptText is empty");
 
 
+        service.applyModel( image , text);
+
         return "";
     }
 
