@@ -719,3 +719,11 @@ dialog[open]::backdrop { animation: curtain-arrive 160ms ease both; }
 
 /* "No to all open questions" (counter) */
 .home-questions .answer-no-all { justify-self: start; width: max-content; min-height: 36px; margin: 2px 0 6px; padding-inline: 14px; font-size: .88rem; }
+/* Kiosk request dialog: X in the corner, one main action, nothing cut off */
+#queue-review-dialog { width: min(460px, calc(100vw - 32px)); overflow: visible; }
+#queue-review-dialog .sheet-in { position: relative; padding-top: 22px; overflow-wrap: anywhere; }
+#queue-review-dialog h2 { margin: 0; padding-inline-end: 44px; }
+#queue-review-dialog .sheet-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-muted, #5b6470); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background .15s ease, color .15s ease; }
+#queue-review-dialog .sheet-x:hover, #queue-review-dialog .sheet-x:focus-visible { background: rgba(0,0,0,.06); color: var(--br-color-ink, #141518); }
+#queue-review-dialog .sheet-actions { justify-content: stretch; }
+#queue-review-dialog .sheet-actions .btn { flex: 1; min-height: 44px; white-space: normal; }

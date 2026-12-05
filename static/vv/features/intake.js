@@ -86,7 +86,8 @@
       </div>`;
   }
   function safetyKeys(vaccine) {
-    return ["immuno", "pregnant", "postexp", ...(vaccine === "dt" ? ["basic_dt", "wound"] : [])];
+    // dT: tetanus prophylaxis after an injury is allowed (GEN-07), so dT asks about the wound, not post-exposure.
+    return ["immuno", "pregnant", ...(vaccine === "dt" ? ["basic_dt", "wound"] : ["postexp"])];
   }
 
   // Ask about a prescription only when it can change the answer: a safety gate that a doctor's
@@ -95,7 +96,8 @@
   function prescriptionNeeded() {
     const S = state();
     if (S.prescription === true) return true;
-    if (["pregnant", "immuno", "postexp", "basic_dt"].some((key) => S.safety[key] === true)) return true;
+    if (["pregnant", "immuno", "basic_dt"].some((key) => S.safety[key] === true)) return true;
+    if (S.safety.postexp === true && S.requestedVaccines.some((v) => v !== "dt")) return true;
     if (S.treeFacts?.autoimmune === true || S.treeFacts?.record === "none") return true;
     const age = S.person.birth ? window.VV.ageOn(S.person.birth, S.person.ref) : null;
     if (age != null && age < 16) return true;
@@ -104,6 +106,9 @@
       return Boolean(r) && (r.layers.insurance.cover === "doctor_order" || ["not_listed", "follow_up_only"].includes(r.layers.canton.reason));
     });
   }
+
+  X.intakeSafetyKeys = safetyKeys;
+  X.prescriptionNeeded = prescriptionNeeded;
 
   function refreshPrescriptionPanel() {
     const form = document.querySelector("#intake-form");
@@ -381,13 +386,16 @@
       <header class="intake-header">
         <h1 id="h-photo">${esc(t("title"))}</h1>
         <div class="intake-header-actions">
+          <div class="queue-float">
+            <button type="button" id="queue-bubble" class="queue-bubble" aria-expanded="false" aria-controls="pharmacy-queue" aria-label="Clients waiting" title="Clients waiting">${window.VV.ic("person", "ic")}<span class="queue-bubble-count" data-queue-bubble-count>0</span></button>
+            <section id="pharmacy-queue" class="queue-panel queue-popover" aria-labelledby="queue-title" hidden></section>
+          </div>
           <button class="btn-demo tour-eye" type="button" data-full-tour title="${esc(t("tour55"))}" aria-label="${esc(t("tour55"))}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2"/><path d="M6.8 10.5s1.4-2.2 3.7-2.2 3.7 2.2 3.7 2.2-1.4 2.2-3.7 2.2-3.7-2.2-3.7-2.2Z"/><circle cx="10.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/></svg></button>
           <button class="btn-demo" type="button" data-intake-demo title="${esc(t("demo"))}" aria-label="${esc(t("demo"))}" ${locked ? "disabled" : ""}>${icon("reading")}</button>
         </div>
       </header>
       ${homeResult()}
       <div id="software-update-notice"></div>
-      <section id="pharmacy-queue" class="queue-panel" aria-labelledby="queue-title"></section>
       <div class="intake-grid${S.photo ? " has-photo" : ""}">
         <form class="intake-panel" id="intake-form">
           <h2>${esc(t("patient"))}</h2>

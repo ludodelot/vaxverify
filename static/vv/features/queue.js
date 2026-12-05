@@ -118,6 +118,7 @@
     btn.setAttribute("aria-expanded", String(open));
     if (open) { btn.classList.remove("is-new"); panel.querySelector("#queue-title")?.focus({ preventScroll: true }); }
   }
+  X.setQueueOpen = setQueueOpen;
   document.addEventListener("click", (event) => {
     const btn = event.target.closest?.("#queue-bubble");
     if (btn) { setQueueOpen(slot()?.hidden ?? false); return; }
@@ -224,16 +225,14 @@
     const S = window.VV.S;
     const active = S.kioskReference || S.requestedVaccines?.length || S.person.birth || S.photo || S.patientNotes;
     dialog.innerHTML = `<form method="dialog" class="sheet-in">
-      <h2 id="queue-review-heading">Review request ${esc(ticket.number)}</h2>
+      <button class="sheet-x" value="cancel" aria-label="Close" title="Close"><span aria-hidden="true">×</span></button>
+      <h2 id="queue-review-heading">Request ${esc(ticket.number)}</h2>
       <ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labels[vaccine])}</li>`).join("")}</ul>
-      <p>Review the request at the counter before confirming collection.</p>
       ${ticket.has_details ? '<p>Patient details are ready to load.</p>' : ""}
-      ${!ticket.demo && active ? '<p class="muted">Opening this request replaces the current consultation.</p>' : ""}
+      ${active ? '<p class="muted">Opening this request replaces the current consultation.</p>' : ""}
       <p id="queue-review-error" role="alert" hidden></p>
       <div class="sheet-actions">
-        <button class="btn" value="cancel" autofocus>Close</button>
-        ${!ticket.demo ? `<button class="btn btn-primary" type="button" data-queue-load="${esc(ticket.ticket)}">Open consultation</button>` : ""}
-        <button class="btn ${ticket.demo ? "btn-primary" : ""}" type="button" data-queue-change="approve" data-token="${esc(ticket.ticket)}">Approve collection</button>
+        <button class="btn btn-primary" type="button" data-queue-load="${esc(ticket.ticket)}" autofocus>Open consultation</button>
       </div></form>`;
     dialog.returnValue = "";
     dialog.showModal();
@@ -242,6 +241,28 @@
       if (trigger.isConnected) trigger.focus();
       else document.querySelector("#queue-title")?.focus({ preventScroll: true });
     }, { once: true });
+  }
+
+  // Opening the consultation is the staff review: the ticket leaves "waiting"
+  // and shows as ready, so the queue row offers "Mark collected" afterwards.
+  async function markTaken(ticket) {
+    if (ticket.status !== "waiting") return;
+    if (ticket.demo) {
+      ticket.status = "approved";
+      ticket.approved_at = new Date(Date.now() + relativeTimeOffset).toISOString();
+      render(true);
+      return;
+    }
+    try {
+      const changed = await call("queue", {
+        method: "PATCH", key: operatorKey, signal: AbortSignal.timeout(5000),
+        body: { ticket: ticket.ticket, action: "approve" },
+      });
+      tickets = tickets.map((item) => item.ticket === changed.ticket ? changed : item);
+      render(true);
+    } catch (error) {
+      X.toast?.(error.message || "The queue could not be updated.");
+    }
   }
 
   async function openConsultation(ticket, trigger) {
@@ -256,6 +277,7 @@
         : null;
       if (!dialog.open || !trigger.isConnected) return;
       dialog.close("loaded");
+      void markTaken(ticket);
       V.resetAll();
       const S = V.S;
       S.requestedVaccines = [...ticket.vaccines];
