@@ -40,6 +40,15 @@ test("kiosk results use a compact grid that fits short landscape displays", () =
   assert.match(fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8"), /const shown = reasons\.slice\(0, 1\);/);
 });
 
+test("question screens show an accessible progress bar and a clear heading", () => {
+  const css = fs.readFileSync(path.join(__dirname, "../static/vv/kiosk.css"), "utf8");
+  const src = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
+  assert.match(css, /\.kx-stage\[data-stage="question"\] \.kx-progress\s*\{\s*height:\s*\.55rem/);
+  assert.match(css, /\.kx-stage\[data-stage="question"\] \.kiosk-card\s*>\s*h1\s*\{[^}]*font-weight:\s*600/);
+  assert.match(css, /\.kx-stage\[data-stage="question"\] \.kx-why::before\s*\{\s*content:\s*none/);
+  assert.match(src, /role="progressbar" aria-valuemin="1" aria-valuemax=/);
+});
+
 test("the questions keep their order and keys (contract with app/kiosk.py)", () => {
   const src = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
   const order = [...src.matchAll(/\["(allergy|acute)", intake/g)].map((m) => m[1]);
