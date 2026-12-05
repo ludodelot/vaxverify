@@ -7,7 +7,7 @@ const { test } = require("node:test");
 const scanScript = readFileSync(path.join(__dirname, "../static/vv/features/booklet-scan.js"), "utf8");
 const camScript = readFileSync(path.join(__dirname, "../static/vv/features/booklet-camera.js"), "utf8");
 
-function fixture(getUserMedia, fetchImpl) {
+function fixture(getUserMedia, fetchImpl, { remaining = 4 } = {}) {
   const focused = [];
   const files = [];
   function node(selector) {
@@ -48,7 +48,7 @@ function fixture(getUserMedia, fetchImpl) {
     addBookletPhotos: async (chosen) => { files.push(...chosen); },
   };
   const window = {
-    ...node("window"), VVX: X, VV: { T: (x) => x, esc: (x) => x, S: { view: "photo", pages: [] } },
+    ...node("window"), VVX: X, VV: { T: (x) => x, esc: (x) => x, S: { view: "photo", pages: Array.from({ length: Math.max(0, 4 - remaining) }, (_, i) => ({ demo: false, name: `page-${i + 1}` })) } },
   };
   const ctx = {
     document,
@@ -98,6 +98,31 @@ test("manual capture adds a page while keeping stream open until Done", async ()
   assert.equal(stopped, 1);
   assert.equal(f.files[0].type, "image/jpeg");
   assert.equal(f.dialog.open, false);
+});
+
+test("camera does not start when four booklet pages are already present", async () => {
+  let requests = 0;
+  const f = fixture(async () => { requests++; return {}; }, undefined, { remaining: 0 });
+  f.open();
+  await flush();
+  assert.equal(requests, 0);
+  assert.equal(f.select(".camera-stage").hidden, true);
+  assert.equal(f.select("[data-camera-capture]").hidden, true);
+  assert.equal(f.select(".camera-message").textContent, "scanMaxPages");
+  f.click("[data-camera-close]");
+});
+
+test("manual shutter does not accept a frame rejected by the local quality check", async () => {
+  const stream = { getTracks: () => [{ stop() {}, addEventListener() {} }], getVideoTracks: () => [] };
+  const f = fixture(async () => stream, async () => ({ ok: true, json: async () => ({ ok: false, reason: "blurry" }) }));
+  f.open();
+  await flush();
+  f.click("[data-camera-capture]");
+  await flush();
+  assert.equal(f.select(".camera-message").textContent, "scanBlurry");
+  assert.equal(f.select("[data-camera-done]").hidden, true);
+  assert.equal(f.select("[data-camera-capture]").disabled, false);
+  f.click("[data-camera-close]");
 });
 
 test("camera rejection leaves a clear fallback and late permission does not reopen a closed camera", async () => {

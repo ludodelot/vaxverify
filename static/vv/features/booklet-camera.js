@@ -192,7 +192,7 @@
       if (session !== current) return;
       current.busy = false;
 
-      if (!cleaned.ok && auto) {
+      if (!cleaned.ok) {
         const key = { dark: "scanDark", glare: "scanGlare", blurry: "scanBlurry" }[cleaned.reason] || "scanBlurry";
         if (current.guide) current.guide.dataset.state = "search";
         message.textContent = text(key);
@@ -276,7 +276,7 @@
 
     function open(trigger) {
       if (session || !canOpen()) return;
-      const limit = Math.max(1, maxPages());
+      const limit = Math.max(0, Math.min(4, Number(maxPages()) || 0));
       dialog.innerHTML = `<div class="sheet-in camera-sheet">
         <h2 id="booklet-camera-heading">${esc(text("camera"))}</h2>
         <p class="camera-message" role="status"></p>
@@ -307,7 +307,13 @@
         done: dialog.querySelector("[data-camera-done]"),
       };
       dialog.showModal();
-      void start(session);
+      if (!limit) {
+        session.stage.hidden = true;
+        session.capture.hidden = true;
+        session.message.textContent = text("scanMaxPages");
+      } else {
+        void start(session);
+      }
     }
 
     document.addEventListener("click", (event) => {
