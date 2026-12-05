@@ -38,7 +38,7 @@ const S = {
   svcOff: false, notes: null, model: null, seconds: null, readT0: 0, readTimer: null, holdReading: false,
   vt: { s: 1, x: 0, y: 0, rot: 0 },
   chat: [{ role: "bot", kind: "hello" }], asOpen: false,
-  safety: { immuno: null, pregnant: null, postexp: null, basic_dt: null }, pharmacyCanton: "ZH", pharmacistOk: true, pages: [], page: 0, whatIf: null,
+  safety: { immuno: null, pregnant: null, postexp: null, basic_dt: null, wound: null }, pharmacyCanton: "ZH", pharmacistOk: true, pages: [], page: 0, whatIf: null,
 };
 const VIEWS = ["photo", "review", "facts", "results", "ask", "learning", "analytics", "pharmacy", "ops", "quality"];
 const X = () => window.VVX || {};
@@ -708,7 +708,7 @@ function resetAll() {
   S.pages.forEach(p => { if (p.url?.startsWith("blob:")) URL.revokeObjectURL(p.url); });
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
   S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
-  S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null }; S.pages = []; S.page = 0; S.whatIf = null;
+  S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null, wound: null }; S.pages = []; S.page = 0; S.whatIf = null;
   S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false; $("#as-input").value = ""; X().resetQuestion?.(); X().stopQueueDemo?.();
   S.kioskReference = null; S.prescription = null; S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.treeFacts = {}; X().tree?.reset(); S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
 }

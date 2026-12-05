@@ -57,7 +57,7 @@ VVX.init = () => {
 // Safety gate card (layer 0) for the facts step. Rule IDs from the team's rule sheet.
 (() => {
 const VVX = window.VVX;
-const Q = [["immuno", "s_immuno", "GEN-03"], ["pregnant", "s_pregnant", "GEN-05"], ["postexp", "s_postexp", "GEN-07"], ["basic_dt", "s_basic_dt", "GEN-08"]];
+const Q = [["immuno", "s_immuno", "GEN-03"], ["pregnant", "s_pregnant", "GEN-05"], ["postexp", "s_postexp", "GEN-07"], ["wound", "s_wound", "DT-12"], ["basic_dt", "s_basic_dt", "GEN-08"]];
 VVX.safetyCard = () => {
   const { S, T, esc, ic } = window.VV;
   return `<section class="card safety" aria-labelledby="sf-h"><h2 id="sf-h">${ic("warning", "ic ic-s")} ${esc(T("safety_title"))}</h2><p class="muted sf-hint">${esc(T("safety_hint"))}</p>

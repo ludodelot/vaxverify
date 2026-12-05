@@ -174,3 +174,9 @@ def test_flu_season_across_new_year():
 
 def test_intake_basic_dt_answer_refers():
     assert run(dt3("2020-01-01"), facts(basic_dt_needed=True), JAN)["dt"]["outcome"] == "DOCTOR"
+
+
+def test_tbe_dose_3_counts_from_dose_1():
+    ds = [dose("2026-06-01", V.TBE), dose("2026-07-01", V.TBE)]
+    m = run(ds, facts("1990-01-01", tick_exposure=True), JAN)["tbe"]["layers"]["medical"]
+    assert m["next_due"] == "2026-12-01"

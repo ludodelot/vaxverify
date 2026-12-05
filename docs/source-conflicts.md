@@ -28,7 +28,6 @@ flowchart TD
   B --> B3["AR, TG, UR: general wording on RSV (CC-04)"]
   B --> B4["Vaccination plan and cantonal table are 2026 editions"]
 
-  C --> C1["TBE dose 3: app uses 6 months after dose 2, tree says 6-12 after dose 1"]
   C --> C2["Season start: 1 Sep in new engine, 1 Aug in old rules (Q6)"]
   C --> C3["Kidney stage not asked"]
   C --> C4["Reason-to-rule-ID mapping done by hand, unreviewed"]
@@ -41,7 +40,7 @@ flowchart TD
   A1 & A2 & A3 & A4 --> M["Ask mentors"]
   A5 --> T["Decided: follow pharmaSuisse (allowed). Verify with the canton"]
   B1 & B2 & B3 & B4 --> V["Check the current official text"]
-  C1 & C2 & C3 & C4 --> F["Fix or confirm in a small PR with a test"]
+  C2 & C3 & C4 --> F["Fix or confirm in a small PR with a test"]
   D1 & D2 & D3 & D4 --> N["Build or test next"]
   M & T & V --> F
 ```
@@ -83,7 +82,7 @@ flowchart TD
 
 ## Not a source conflict, but our own deviation
 
-- **TBE dose 3:** the tree says 6-12 months after dose 1; the app dates it 6 months after dose 2 and marks it CONFIRM. We propose to follow the tree.
+- **TBE dose 3:** no deviation. The app dates it 6 months after dose 1, within the tree's 6-12 months, and marks it CONFIRM (product-specific).
 - **Season start:** `app/tree.py` uses 1 September (rule sheet), `app/rules.py` 1 August (Q6).
 - **2027:** only the payment document (D02) is a 2027 edition. The vaccination plan and cantonal table are 2026.
 

@@ -38,7 +38,7 @@ Without `ref_date` the API uses `reference_date` from `rules.json` (2027-01-04),
 - Unknown allergy, fever, autoimmune, case contact and wound are asked too (the tree only says this for pregnancy and immunodeficiency).
 - A doctor gate beats the tetanus-wound confirmation (the dT diagram shows the wound first).
 - A medical referral (for example dT basic series missing) is returned without asking further questions.
-- TBE dose 3 is dated 6 months after dose 2 and marked for confirmation; the tree says 6-12 months after dose 1.
+- TBE dose 3 is dated 6 months after dose 1 (the tree says 6-12 months) and marked for confirmation.
 - Meningococcal doses without a serogroup are asked about.
 
 ## Not covered yet
