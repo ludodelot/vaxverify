@@ -89,6 +89,40 @@ test("decision-tree calculations show their source, interval, canton, and insura
   }
 });
 
+test("imprecise dose dates show elapsed time as a range", () => {
+  const monthsBetween = (a, b) => {
+    const x = new Date(`${a}T00:00:00Z`);
+    const y = new Date(`${b}T00:00:00Z`);
+    return (y.getUTCFullYear() - x.getUTCFullYear()) * 12 + (y.getUTCMonth() - x.getUTCMonth()) - (y.getUTCDate() < x.getUTCDate() ? 1 : 0);
+  };
+  const window = {
+    VVX: { calcMonthsBetween: monthsBetween, srcLink: () => "" },
+    TEAM: { rules: [] },
+    VV: {
+      S: { lang: "en", person: { ref: "2026-06-01", birth: "1992-09-08", canton: "ZH" } },
+      esc: (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;"),
+      fmtDate: (value) => value || "–",
+      ageOn: () => 33,
+      ic: () => "",
+    },
+  };
+  const context = vm.createContext({ window, document: { addEventListener() {} } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/tree.js"), "utf8"), context);
+  window.VVX.tree.rules = () => [];
+  const vaccine = {
+    v: "tbe",
+    canton: { k: "allowed" },
+    tree: {
+      doses_found: [{ date: "2016-01-01", precision: "year", name: "Encepur N" }],
+      layers: { medical: { next_due: "2026-12-31" }, insurance: { cover: "okp" } },
+      reason: "tbe_booster_date_imprecise", outcome: "CONFIRM", action_due: false,
+    },
+  };
+  const panel = window.VVX.tree.calc(vaccine);
+  assert.match(panel, /113–125 months \(range based on an imprecise date\)/);
+  assert.doesNotMatch(panel, />125 months</);
+});
+
 test("what-if age controls and URL prefill cannot create an under-16 hypothetical", () => {
   const listeners = {};
   const state = {
