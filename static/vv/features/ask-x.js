@@ -34,7 +34,7 @@ function answer(p) {
 }
 function answerOne(p) {
   const { T, TT, esc, CANTON_NAMES } = window.VV; const TEAM = window.TEAM;
-  const L = VVX.layers(p.vaccine, { canton: p.canton, age: p.age, safety: { immuno: false, pregnant: false, postexp: false, basic_dt: false } });
+  const L = (VVX.demoLayers || VVX.layers)(p.vaccine, { canton: p.canton, age: p.age, safety: { immuno: false, pregnant: false, postexp: false, basic_dt: false } });
   let html = "";
   if (p.topics.includes("permit")) {
     const ok = L.canton.k === "allowed" || L.canton.k === "follow_up";
