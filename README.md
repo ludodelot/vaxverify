@@ -11,7 +11,7 @@
 
 A Swiss pharmacy consultation prototype built for the **GSK case** at **START Hack League Zürich 2026**, an event by **START Global** in partnership with **ETH Entrepreneur Club**. [Official event · 4–6 December 2026](https://app.hackleague.org/events/start-hack-league-zurich-2026)
 
-[**Watch the 45-second video**](docs/readme/jury-walkthrough.mp4) · [**60-second tour**](#60-second-jury-tour) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
+[**Watch the 45-second video**](docs/readme/jury-walkthrough.mp4) · [**Pitch film and slides**](#pitch-materials) · [**60-second tour**](#60-second-jury-tour) · [**What GSK asked for**](#what-gsk-asked-for) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
 
 ## 60-second jury tour
 
@@ -25,6 +25,14 @@ With the [demo running](#run-the-demo), open the [pharmacy workspace](http://127
 
 [Watch the walkthrough](#see-the-demo-in-action)
 
+## Pitch materials
+
+| Material | What it is |
+| --- | --- |
+| [Pitch film](pitch_video/vax-verify-film.mp4) | 2:46 product film with voice-over and [subtitles](pitch_video/vax-verify-film.srt). Anna, 69, from kiosk to printed summary. |
+| [Slide deck](pitch_slides/index.html) | Seven HTML slides around the film, plus an appendix for the jury (press **A**): what GSK asked for, sources, patient data, architecture, ElevenLabs, accuracy, roadmap 2027 and the hackathon timeline. Open in Chrome, no server needed. |
+| [Q&A notes](pitch_slides/jury-questions.md) | Short answers to the questions we expect from the jury. |
+
 ## The challenge
 
 A vaccination booklet tells the pharmacist what someone received. A consultation also needs to establish what may be due, what the pharmacy can administer in its canton, and whether basic insurance covers it. Vax Verify brings the booklet, staff review, and the supporting sources into a single workspace.
@@ -34,6 +42,22 @@ A vaccination booklet tells the pharmacist what someone received. A consultation
 - **A pharmacy workflow** connecting kiosk check-in, staff review, and a printable patient summary.
 - **A local booklet reader** that turns photos into structured entries for staff to verify.
 - **A rule-based assessment** with separate safety, medical, cantonal, and insurance layers and references back to the bundled rules.
+
+## What GSK asked for
+
+From the GSK case presentation (slides 12–14) and the data-pack README.
+
+| GSK asked for | In Vax Verify | Status |
+| --- | --- | --- |
+| Scan a booklet; say so when an entry can’t be read | Local reader with a confidence per row; unsure rows are flagged for staff | Built |
+| Status for the 8 mandatory vaccines | Safety, medical, cantonal and insurance layers for each vaccine | Built |
+| Counter questions | Kiosk intake before the counter; assistant answers from numbered sources | Built |
+| Plain-language explanation for the patient | DE, FR, IT, EN, read aloud, printed summary | Built |
+| Exact sources | Every result names its rule ID, document and page | Built |
+| Canton and schedule rules explicit, not left to the model | Deterministic decision engine with rule IDs | Built |
+| Change one fact, switch to French | What-if shows only what changes; same decision in every language | Built |
+| 26 cantons | All 26 covered; 6 rely on the pharmaSuisse overview only and are shown as “confirm” | Partly |
+| Test results | Reader tested on the five data-pack booklets; assistant on 20 questions ([Validation](#validation)) | Tested |
 
 ## Key features
 
@@ -160,13 +184,15 @@ PYTHON
 
 ## Validation
 
-These checks cover prototype behavior with fixtures. Reader accuracy requires hand-checked scans and a recorded model version.
+These checks cover prototype behavior with fixtures, plus one small assistant test. They are a direction, not a benchmark. Reader accuracy requires hand-checked scans and a recorded model version.
 
 | Check | Result | Reproduce |
 | --- | --- | --- |
 | Decision rules and kiosk behavior | 59 tests passed | `BOOKLET_MOCK=1 .venv/bin/python -m pytest -q tests/test_tree.py tests/test_kiosk.py` |
 | Worked example through the decision API | All three responses matched the table above | [Run the three API checks](#reproduce-the-results) |
 | Booklet photo checks | Six passed and one failed. A synthetic glare spot covering 1% of the photo was accepted. | `BOOKLET_MOCK=1 .venv/bin/python -m pytest -q tests/test_booklet_scan_api.py` |
+| Counter assistant, 20 test questions (facts, FR, IT, EN, Swiss German, false premise, not in the documents, medical advice, prompt injection) | 12 correct, 4 partly right, 4 missed. 32 quotes verified word for word; 5 non-matching quotes hidden. Median 26 s per answer. One run on 5 December 2026 with `gemma4:12b`, graded by the team. | `tests/test_edgecases_model.py` · [results](results_20261205_1703.csv) |
+| Booklet reader on the five data-pack booklets | 68 rows checked by hand: vaccine 93 %, date 93 %, batch 90 %; 2 rows missed, one a blurred entry flagged instead of guessed; about 25 s per photo. Measured with `gemma4:26b-a4b` (the demo defaults to `gemma4:12b`). | [Evaluation harness](tools/eval_booklets.py), booklets kept outside the repo |
 
 ## Tech stack
 
@@ -190,7 +216,7 @@ ollama pull bge-m3
 ./run-demo.sh
 ```
 
-The launcher starts the Java reader on port 8080 and the workspace on port 8791. It warms the models and attempts to build the source index if it is missing. Open [the workspace](http://127.0.0.1:8791/) or check [API health](http://127.0.0.1:8791/api/health). Press Ctrl+C to stop the services started by the launcher.
+The launcher starts the Java reader on port 8080 and the workspace on port 8791. It warms the models and builds the source index if it is missing, incomplete, or cannot be queried. Open [the workspace](http://127.0.0.1:8791/) or check [API health](http://127.0.0.1:8791/api/health). Press Ctrl+C to stop the services started by the launcher.
 
 </details>
 
