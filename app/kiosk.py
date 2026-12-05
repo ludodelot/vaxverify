@@ -206,7 +206,7 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
         for ticket in tickets.values():
             if ticket.registration_key == body.registration_key:
                 # A retry can provide private intake after the first ticket response was lost.
-                if intake is not None:
+                if intake is not None and joined_at < ticket.joined_at + INTAKE_EXPIRATION:
                     ticket.intake = intake
                 return ticket.public()
         active = sum(ticket.status in {"waiting", "approved"} for ticket in tickets.values())
