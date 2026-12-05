@@ -22,7 +22,7 @@ Pattern for anything beyond the build: **what it does today → what isn't prove
 The reading runs on the laptop while the patient is still at the kiosk. The 30 s is the pharmacist's time at the counter, and we haven't measured it yet. The pilot would measure it.
 
 **“What's your accuracy?”**
-We don't quote one: there's no reviewed test set behind it yet. We'd report exact-field match on human-labelled fictional booklets, with the denominator.
+On the five GSK booklets, 68 rows checked by hand: vaccine and date right in about 93 % of rows, 2 rows missed (one blurred, flagged instead of guessed), about 25 s per photo. Measured with Gemma 4 26B; the demo runs 12B. The counter assistant: 20 tricky questions, no confidently wrong answer left after Saturday's fixes. Our own small test set, so it's a direction, not a benchmark.
 
 **“Why use AI at all?”**
 For two jobs: reading handwriting and answering free-form questions. The status always comes from fixed rules, never from the model.

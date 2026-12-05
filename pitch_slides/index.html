@@ -214,6 +214,304 @@ svg.ln{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visibl
 #fa .gl path:not(.grey){stroke:var(--g1)}
 #fa .ln path.grey{stroke-dasharray:none;stroke:#e3e3e8}
 #fa .nd.hu .tg{color:#0F1E3D}
+
+/* ---------- appendix ---------- */
+.ap .head{position:absolute;left:120px;top:96px}
+.ap h2{font-size:64px;font-weight:700;letter-spacing:-.045em;line-height:1.02}
+.ap code{font:600 15px ui-monospace,Menlo,monospace;color:var(--sub);background:#fff;padding:2px 7px;border-radius:6px}
+.ap h5{font-size:16px;font-weight:750;letter-spacing:.07em;color:var(--g0);margin-bottom:18px}
+.ap .small{font-size:18px;color:var(--sub);line-height:1.4;margin-top:16px}
+.ap .foot{position:absolute;left:120px;bottom:52px;font-size:18px;color:var(--src)}
+.ap .foot b{color:var(--ink)}
+.back{position:absolute;left:120px;bottom:52px;font-size:17px;font-weight:600;color:var(--src);cursor:pointer;display:none}
+.aidx{position:absolute;left:120px;right:120px;top:260px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.aidx a{display:grid;grid-template-columns:76px 1fr;align-items:baseline;padding:30px 34px;border-radius:22px;background:var(--soft);font-size:36px;font-weight:700;letter-spacing:-.03em;cursor:pointer;transition:background .2s,transform .2s}
+.aidx a:hover{background:#e9f5ee;transform:translateY(-2px)}
+.aidx a b{font-size:22px;color:var(--g1);letter-spacing:.02em}
+.aidx a span{grid-column:2;font-size:21px;font-weight:450;color:var(--sub);letter-spacing:0;margin-top:6px}
+.arch{position:absolute;left:120px;top:220px;width:1680px;height:660px}
+.zone{position:absolute;left:0;top:0;width:1260px;height:660px;border:2px dashed #cfd6d2;border-radius:30px}
+.zl{position:absolute;left:28px;top:-13px;background:#fff;padding:0 12px;font-size:15px;font-weight:750;letter-spacing:.08em;color:var(--g0)}
+.bx,.out{position:absolute;border-radius:20px;background:var(--soft);padding:22px 24px}
+.bx h4,.out h4{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.bx p,.out p{font-size:18px;color:var(--sub);line-height:1.38;margin-bottom:8px}
+.bx p b{color:var(--ink)}
+.bx ul{list-style:none;margin-top:12px;display:grid;gap:10px}
+.bx li{font-size:17px;color:var(--sub)}
+.bx.strong{background:#fff;outline:2.5px solid var(--ink)}
+.bx.ru{background:#e7f5ed}.bx.ai{background:#eef3ff}
+.out{width:340px;background:#fff;outline:2px solid #e3e3e8}
+.out.no{outline:2px dashed #f0b8b0}.out.no h4{color:#b42318;text-decoration:line-through;text-decoration-thickness:2px}
+.g2,.g3{position:absolute;left:120px;right:120px;top:220px;display:grid;gap:24px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.g2.sm,.g3.sm{top:auto;bottom:110px}
+.pane{background:var(--soft);border-radius:24px;padding:32px 34px}
+.pane p{font-size:20px;color:var(--sub);line-height:1.42}
+.pane.yes{background:#e7f5ed}.pane.nope{background:#fde9e6}.pane.nope h5{color:#b42318}
+.barr{display:grid;grid-template-columns:210px 1fr 54px;align-items:center;gap:14px;margin:14px 0;font-size:19px}
+.barr i{height:14px;border-radius:7px;background:#e3e3e8;position:relative;overflow:hidden}
+.barr i::after{content:"";position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--g0),var(--g1));border-radius:7px}
+.slide.on .barr i::after{animation:bar 1s cubic-bezier(.16,1,.3,1) forwards .6s}
+@keyframes bar{to{width:calc(var(--w) * 2.5)}}
+.barr b{font-size:20px;text-align:right}
+.big2{font-size:22px;color:var(--sub)}.big2 b{font-size:56px;font-weight:750;letter-spacing:-.045em;color:var(--ink);margin:0 8px 0 0}.big2 b+b,.big2 b:nth-child(2){margin-left:24px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tags span{font-size:16px;font-weight:600;background:#fff;border-radius:99px;padding:6px 12px}
+.pane ol,.pane ul.ck{padding-left:24px;font-size:20px;line-height:1.45;color:var(--ink)}
+.pane ul.ck{list-style:none;padding-left:0}.pane ul.ck li{padding-left:30px;position:relative;margin:6px 0}
+.pane ul.ck li::before{content:"✓";position:absolute;left:0;color:var(--g1);font-weight:700}
+.tb{width:100%;border-collapse:collapse;font-size:19px}
+.tb td{padding:12px 10px;border-top:1px solid rgba(0,0,0,.07);vertical-align:top;color:var(--sub)}
+.tb td:first-child{font-weight:700;color:var(--g0);width:86px}
+.tb td:nth-child(2){color:var(--ink)}
+.tb td:last-child{text-align:right}
+.kpis{display:flex;gap:26px;margin-top:24px}.kpis div{font-size:17px;color:var(--sub);line-height:1.3}.kpis b{display:block;font-size:44px;font-weight:750;letter-spacing:-.04em;color:var(--ink)}
+.dt{position:absolute;left:120px;right:120px;top:210px;width:1680px;border-collapse:collapse;font-size:22px}
+.dt th{text-align:left;font-size:15px;font-weight:750;letter-spacing:.07em;color:var(--src);padding:0 18px 14px}
+.dt td{padding:20px 18px;border-top:1px solid var(--line);color:var(--sub)}
+.dt td:first-child{color:var(--ink);font-weight:650;width:300px}
+.dt td:last-child{width:330px}.dt td b{color:var(--g0)}
+.vflow{position:absolute;left:120px;right:120px;top:230px;display:flex;align-items:stretch;gap:14px}
+.vb{flex:1;background:var(--soft);border-radius:22px;padding:28px 28px}
+.vb h4{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}.vb p{font-size:19px;color:var(--sub);line-height:1.4;margin-bottom:8px}
+.vb.gate{background:#fff;outline:2.5px solid var(--g1)}
+.va{display:grid;place-items:center;font-size:30px;color:var(--src)}
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:12px 0 12px 54px;font-size:20px;color:var(--sub);line-height:1.42;border-top:1px solid rgba(0,0,0,.07)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;color:var(--g0);font-size:17px}
+.steps b{color:var(--ink)}
+.rm{position:relative;padding-left:30px;border-left:3px solid #d6e9de;display:grid;gap:22px}
+.rmi{position:relative}.rmi::before{content:"";position:absolute;left:-40px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #9fd2b8}
+.rmi.now::before{background:var(--g1);border-color:var(--g1)}
+.rmi b{font-size:24px;letter-spacing:-.02em}.rmi p{margin-top:4px}
+#a3 .g3.sm{top:640px;bottom:auto}
+
+.aidx a{grid-template-columns:76px 1fr auto;position:relative}
+.aidx a i{grid-column:3;grid-row:1;font-style:normal;font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--g0);background:#e1f2e8;padding:6px 12px;border-radius:99px;align-self:center}
+.aidx a{font-size:30px}
+.req{position:absolute;left:120px;top:210px;width:1680px;border-collapse:collapse;font-size:21px}
+.req th{text-align:left;font-size:15px;font-weight:750;letter-spacing:.07em;color:var(--src);padding:0 16px 12px}
+.req td{padding:15px 16px;border-top:1px solid var(--line);color:var(--sub)}
+.req td:first-child{color:var(--ink);font-weight:650;width:400px}
+.req td:last-child{width:150px;text-align:right}
+.req s{text-decoration:none;font-size:16px;font-weight:750;letter-spacing:.04em;padding:6px 12px;border-radius:8px}
+.req s.ok{background:#dff3e8;color:var(--g0)}.req s.part{background:#fff1d6;color:#9a5b00}.req s.no{background:#ececf0;color:#55555c}
+.tb td:first-child{width:auto;color:var(--ink);font-weight:600}
+.tb td:nth-child(2){color:var(--sub)}
+.cfx{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.cfx b{font-size:20px}.cfx p{font-size:18px;margin-top:8px}
+.vs2{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:10px}
+.vs2 span{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--src);line-height:1.35}
+.vs2 strong{font-size:21px;color:var(--ink)}.vs2 em{font-style:normal;font-weight:700;color:var(--sub)}
+.stack{position:absolute;left:120px;right:120px;top:215px;display:grid;gap:14px}
+.lay{display:grid;grid-template-columns:240px 1fr 420px;align-items:center;gap:24px;background:var(--soft);border-radius:20px;padding:24px 30px}
+.lay.ai{background:#eef3ff}.lay.ru{background:#e7f5ed}
+.lt{font-size:15px;font-weight:750;letter-spacing:.07em;color:var(--g0)}.lay.ai .lt{color:#2b5bd7}
+.lc{display:flex;flex-wrap:wrap;gap:8px}.lc span{background:#fff;border-radius:10px;padding:9px 14px;font-size:19px;font-weight:550}
+.lay p{font-size:18px;color:var(--sub);line-height:1.35}
+.v5 .pane{min-height:360px}
+.vrow2{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:start;padding:16px 0;border-top:1px solid rgba(0,0,0,.07)}
+.vrow2 span{font-size:15px;font-weight:750;letter-spacing:.04em;padding:6px 10px;border-radius:8px;text-align:center}
+.ok2{background:#dff3e8;color:var(--g0)}.no2{background:#fde4e1;color:#b42318}
+.lead{font-size:28px!important;font-weight:700;color:var(--ink)!important;letter-spacing:-.025em;margin-bottom:14px}
+#a6 .pane{min-height:430px}
+
+.tl{position:absolute;left:120px;right:120px;top:230px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding-top:56px}
+.tlbar{position:absolute;left:0;right:0;top:14px;height:6px;border-radius:3px;background:#e3e3e8;overflow:hidden}
+.tlbar i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--g0),var(--g1),var(--g2))}
+.slide.on .tlbar i{animation:tlw 1.8s cubic-bezier(.6,0,.3,1) forwards .4s}
+@keyframes tlw{to{width:100%}}
+.ms{position:relative}
+.ms::before{content:"";position:absolute;left:0;top:-52px;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--g1);box-sizing:border-box}
+.ms .q{font-size:17px;font-weight:750;letter-spacing:.06em;color:var(--g1);margin-bottom:12px}
+.ms h4{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.08;margin-bottom:12px}
+.ms p{font-size:20px;color:var(--sub);line-height:1.42}
+.setup{position:absolute;left:120px;right:120px;top:660px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.setup div{background:var(--soft);border-radius:18px;padding:24px 26px;font-size:19px;color:var(--sub);line-height:1.4}
+.setup b{display:block;font-size:16px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--g0);margin-bottom:8px}
+
+/* ---- appendix v3 ---- */
+.ringw{position:absolute;left:120px;top:240px;width:380px}
+.donut{width:300px;height:300px;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:26}
+.rbg{stroke:#ececf0}
+.rok{stroke:url(#none);stroke:#14a37a;stroke-dasharray:0 100;stroke-linecap:butt}
+.rpart{stroke:#f4b740;stroke-dasharray:0 100;stroke-dashoffset:-87.5}
+.slide.on .rok{animation:rk 1.4s cubic-bezier(.6,0,.2,1) forwards .5s}
+.slide.on .rpart{animation:rp .6s ease forwards 1.9s}
+@keyframes rk{to{stroke-dasharray:87.5 100}}@keyframes rp{to{stroke-dasharray:12.5 100}}
+.rc{position:absolute;left:0;top:0;width:300px;height:300px;display:grid;place-content:center;text-align:center}
+.rc b{font-size:92px;font-weight:750;letter-spacing:-.05em;line-height:.9}.rc b small{font-size:40px;color:var(--src);letter-spacing:-.02em}
+.rc span{font-size:20px;font-weight:600;color:var(--sub);margin-top:6px}
+.rleg{display:grid;gap:10px;margin-top:30px;padding-left:20px}
+.rleg span{font-size:19px;color:var(--sub);display:flex;align-items:center;gap:12px}
+.rleg i{width:14px;height:14px;border-radius:4px}.lk{background:#14a37a}.lp{background:#f4b740}.ln2{background:#d2d2d7}
+#a1 .req{left:600px;width:1200px;top:225px;font-size:20px}
+#a1 .req td:first-child{width:330px}
+#a1 .req tr.r{transform:translateX(18px)}
+.req s{display:inline-block;opacity:0;transform:scale(1.5)}
+.slide.on .req s{animation:stamp .4s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--d) * 1s + .15s)}
+@keyframes stamp{to{opacity:1;transform:none}}
+.dtl{position:absolute;inset:0}
+.ln path.ax{stroke:#1d1d1f;stroke-width:3}
+.mo{position:absolute;top:416px;font-size:15px;font-weight:600;color:var(--src);transform:translateX(-50%)}
+.fl2{position:absolute;top:0;opacity:0}
+.slide.on .fl2{animation:fade .5s ease forwards;animation-delay:calc(var(--t) * 1s)}
+.fl2::before{content:"";position:absolute;left:-9px;top:391px;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--g1);box-sizing:border-box;transform:scale(0)}
+.slide.on .fl2::before{animation:pop .4s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--t) * 1s)}
+.fl2 i{position:absolute;left:-1px;width:2px;background:#c9d3cd;transform-origin:bottom;transform:scaleY(0)}
+.slide.on .fl2 i{animation:grow .45s ease forwards;animation-delay:calc(var(--t) * 1s + .15s)}
+@keyframes grow{to{transform:none}}
+.fl2.up i{top:300px;height:91px}.fl2.dn i{top:409px;height:80px;transform-origin:top}.fl2.dn.deep i{height:150px}
+.fl2 > div{position:absolute;white-space:nowrap;background:#fff;padding:2px 0}
+.fl2.up > div{top:238px}.fl2.dn > div{top:494px}.fl2.dn.deep > div{top:564px}
+.fl2 > div.rt{transform:translateX(-100%);text-align:right}
+.fl2 b{display:block;font-size:20px;font-weight:700;letter-spacing:-.015em}
+.fl2 span{font-size:16px;color:var(--sub)}
+.fl2.hot::before{background:var(--g1)}.fl2.hot b{color:var(--g0)}
+.cf2{position:absolute;left:120px;right:120px;top:700px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cfc{background:var(--soft);border-radius:22px;padding:22px 26px}
+.cfc > b{display:block;font-size:21px;margin-bottom:12px}
+.vs3{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.vs3 span{background:#fff;border-radius:12px;padding:12px 16px;font-size:15px;color:var(--src);opacity:0}
+.vs3 strong{display:block;font-size:22px;color:var(--ink);letter-spacing:-.02em}
+.vs3 em{font-style:normal;font-weight:750;color:var(--sub)}
+.sl{transform:translateX(-40px)}.sr{transform:translateX(40px)}
+.slide.on .vs3 span{animation:ndIn .6s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--t) * 1s)}
+.res2{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:18px;color:var(--sub);opacity:0}
+.slide.on .res2{animation:fade .5s ease forwards;animation-delay:calc(var(--t) * 1s)}
+.res2 s{text-decoration:none;font-size:15px;font-weight:750;letter-spacing:.05em;padding:6px 12px;border-radius:8px}
+.life{position:absolute;left:120px;right:120px;top:225px}
+.axl{position:relative;height:24px;margin-left:380px;font-size:15px;font-weight:600;color:var(--src)}
+.axl span{position:absolute;top:0}
+.lr{display:grid;grid-template-columns:380px 1fr;align-items:center;height:78px;border-top:1px solid var(--line)}
+.ll{font-size:22px;font-weight:650}.ll small{display:block;font-size:16px;font-weight:450;color:var(--src);margin-top:2px}
+.lb{position:relative;height:40px;background:#f3f3f5;border-radius:10px}
+.lb i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10px;background:linear-gradient(90deg,var(--g0),var(--g1))}
+.slide.on .lb i{animation:lbw 1s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--t) * 1s)}
+@keyframes lbw{to{width:var(--w)}}
+.lb em{position:absolute;top:9px;left:calc(var(--w,0%) + 16px);font-style:normal;font-size:18px;font-weight:650;color:var(--ink);opacity:0;white-space:nowrap}
+.slide.on .lb em{animation:fade .4s ease forwards;animation-delay:calc(var(--t) * 1s)}
+.lb.full em{left:18px;color:#fff}
+.lb.dash i{background:repeating-linear-gradient(90deg,#9fd2b8 0 14px,#c9e8d7 14px 26px)}.lb.dash em{color:var(--g0)}
+.a3c{top:auto!important;bottom:96px!important}
+.pane.ico{display:flex;gap:18px;align-items:flex-start;padding:24px 26px}.pane.ico svg{width:40px;height:40px;flex:none}
+.pane.ico p{font-size:18px}.pane.ico h5{margin-bottom:6px}
+.stk{position:absolute;left:150px;right:120px;top:220px;display:grid;gap:14px}
+.ly{display:grid;grid-template-columns:260px 1fr 420px;align-items:center;gap:24px;height:96px;padding:0 30px;border-radius:20px;background:#f2f2f4;filter:grayscale(1);opacity:.45}
+.slide.on .ly{animation:lyOn .6s ease forwards;animation-delay:calc(var(--t) * 1s)}
+@keyframes lyOn{to{filter:none;opacity:1;box-shadow:0 0 0 2px rgba(20,163,122,.35)}}
+.ly.ai{background:#eef3ff}.ly.ru{background:#e7f5ed}
+.ly .lt{font-size:15px;font-weight:750;letter-spacing:.07em;color:var(--g0)}.ly.ai .lt{color:#2b5bd7}
+.ly .lc{display:flex;flex-wrap:wrap;gap:8px}.ly .lc span{background:#fff;border-radius:10px;padding:8px 13px;font-size:18px;font-weight:550}
+.ly p{font-size:17px;color:var(--sub);line-height:1.35}
+.pk.walk4{width:52px;height:52px;margin:-26px 0 0 -26px;background:#fff;box-shadow:0 0 0 3px #14a37a,0 10px 24px rgba(20,163,122,.25);display:grid;place-items:center}
+.pk.walk4 svg{width:30px;height:30px}
+.slide.on .pk.walk4{animation-name:walk4}
+@keyframes walk4{0%{offset-distance:0%;opacity:0}4%{opacity:1}22%{offset-distance:0%}32%,54%{offset-distance:33.3%}64%,86%{offset-distance:66.6%}100%{offset-distance:100%;opacity:1}}
+.vstage{position:absolute;left:120px;top:250px;width:1680px;height:360px}
+.bub{position:absolute;left:0;width:440px;background:#fff;border-radius:20px;padding:20px 24px;font-size:22px;font-weight:650;letter-spacing:-.015em;box-shadow:0 14px 36px rgba(13,31,23,.10);outline:1px solid rgba(0,0,0,.05);opacity:0}
+.bub small{display:block;font-size:15px;font-weight:500;color:var(--src);margin-top:6px;letter-spacing:0}
+.okb{top:40px;border-left:5px solid var(--g1)}.nob{top:210px;border-left:5px solid #e46a5a}
+.slide.on .okb{animation:mvOk 3.8s cubic-bezier(.45,0,.25,1) forwards .4s}
+@keyframes mvOk{0%{opacity:0;transform:none}8%{opacity:1;transform:none}40%,52%{transform:translateX(540px);opacity:1}82%{transform:translateX(900px);opacity:1}94%,100%{transform:translateX(960px);opacity:0}}
+.slide.on .nob{animation:mvNo 2.4s cubic-bezier(.45,0,.25,1) forwards .7s}
+@keyframes mvNo{0%{opacity:0;transform:none}10%{opacity:1;transform:none}70%{transform:translateX(205px)}78%{transform:translateX(160px)}88%{transform:translateX(185px)}100%{transform:translateX(180px);opacity:.45}}
+.gate{position:absolute;left:660px;top:0;width:170px;height:330px;border-radius:24px;background:#e7f5ed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.gate svg{width:56px;height:56px}.gate b{font-size:20px}.gate span{font-size:16px;color:var(--sub)}
+.gk{stroke-dasharray:20;stroke-dashoffset:20}
+.slide.on .gk{animation:draw .4s ease forwards 2.2s}
+.nox{position:absolute;left:610px;top:228px;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transform:scale(.5)}
+.nox svg{width:44px;height:44px}.nox span{font-size:15px;font-weight:700;color:#b42318}
+.slide.on .nox{animation:pop .4s cubic-bezier(.34,1.56,.64,1) forwards 2.6s}
+.el{position:absolute;left:1080px;top:40px;width:250px;height:110px;border-radius:20px;background:#fff;outline:2px solid #e3e3e8;display:flex;flex-direction:column;justify-content:center;padding:0 26px}
+.el b{font-size:24px}.el span{font-size:16px;color:var(--sub)}
+.spk{position:absolute;left:1440px;top:20px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.spk svg{width:130px;height:130px}.spk span{font-size:17px;font-weight:600;color:var(--sub)}
+.wv{opacity:.12}
+.slide.on .wv{animation:wave 1.2s ease-in-out infinite;animation-delay:calc(3.9s + var(--i) * .15s)}
+@keyframes wave{0%,100%{opacity:.12}40%{opacity:1;stroke:#14a37a}}
+.a5c{top:auto!important;bottom:96px!important}
+#a6 .ms{background:var(--soft);border-radius:22px;padding:26px 26px 30px;opacity:0;transform:translateY(18px)}
+.slide.on#a6 .ms{animation:ndIn .6s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--t) * 1s)}
+#a6 .ms::before{left:26px;top:-50px;transition:none}
+.slide.on#a6 .ms::before{animation:dotOn .3s ease forwards;animation-delay:calc(var(--t) * 1s)}
+@keyframes dotOn{to{background:#14a37a}}
+.mi{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;margin-bottom:18px;box-shadow:0 6px 16px rgba(13,31,23,.06)}
+.mi svg{width:32px;height:32px}
+#a6 .setup{top:700px}
+@keyframes fade{to{opacity:1}}
+.sentok{position:absolute;left:1080px;top:166px;font-size:17px;font-weight:700;color:var(--g0);background:#dff3e8;padding:7px 14px;border-radius:99px;opacity:0}
+.slide.on .sentok{animation:ndIn .4s ease forwards 3.6s}
+
+.acc{position:absolute;left:120px;right:120px;top:220px;display:grid;grid-template-columns:1.25fr 1fr;gap:40px}
+.accl{background:var(--soft);border-radius:24px;padding:34px 36px}
+.sbar{display:flex;height:46px;border-radius:12px;overflow:hidden;background:#ececf0;margin:8px 0 22px}
+.sbar i{display:block;height:100%;width:0}
+.slide.on .sbar i{animation:lbw .9s cubic-bezier(.16,1,.3,1) forwards}
+.sbar .s1{background:linear-gradient(90deg,var(--g0),var(--g1));animation-delay:.5s!important}
+.sbar .s2{background:#f4b740;animation-delay:1.2s!important}
+.sbar .s3{background:#d2d2d7;animation-delay:1.6s!important}
+.sleg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sleg div{font-size:19px;color:var(--sub)}.sleg b{display:block;font-size:56px;font-weight:750;letter-spacing:-.045em;color:var(--ink);line-height:1}
+.sleg div:nth-child(1) b{color:var(--g0)}.sleg div:nth-child(2) b{color:#b7791f}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.cats span{font-size:15px;font-weight:600;background:#fff;border-radius:99px;padding:6px 12px;color:var(--sub)}
+.accr{display:grid;gap:16px;align-content:start}
+.kp{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:18px;border-top:1px solid var(--line);padding-top:18px}
+.kp b{font-size:58px;font-weight:750;letter-spacing:-.045em}.kp span{font-size:20px;color:var(--sub);line-height:1.38}
+.a7c{top:auto!important;bottom:110px!important}
+
+.hk{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+.day{position:absolute;top:225px;font-size:15px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--src);border-left:2px solid var(--line);padding-left:10px}
+.night{position:absolute;top:255px;height:300px;background:repeating-linear-gradient(135deg,#f6f6f8 0 10px,#fff 10px 20px);border-radius:10px}
+.night span{position:absolute;bottom:8px;left:10px;font-size:14px;color:var(--src)}
+.sched{position:absolute;top:255px;height:300px;background:#eef7f2;border-radius:12px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px}
+.sched span{font-size:15px;font-weight:700;color:var(--g0)}
+.bars i{position:absolute;bottom:525px;width:30px;height:0;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--g1),var(--g0))}
+.bars{position:absolute;inset:0}
+.bars i{top:auto;bottom:calc(1080px - 545px)}
+.slide.on .bars i{animation:barh .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--t) * 1s)}
+@keyframes barh{to{height:var(--h)}}
+.hax{position:absolute;left:120px;right:120px;top:545px;height:2px;background:var(--ink)}
+.pin{position:absolute;top:530px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:750;opacity:0;transform:scale(.4)}
+.slide.on .pin{animation:pop .4s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--t) * 1s)}
+.hstat{position:absolute;left:120px;top:790px;display:flex;gap:30px}
+.hstat div{font-size:17px;color:var(--sub)}.hstat b{display:block;font-size:44px;font-weight:750;letter-spacing:-.04em;color:var(--ink);line-height:1}
+.mlist{position:absolute;left:120px;right:120px;top:600px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 18px}
+.mlist div{display:grid;grid-template-columns:34px 1fr;row-gap:2px;font-size:18px;font-weight:600;line-height:1.3}
+.mlist b{grid-row:span 2;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:13px}
+.mlist span{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--g1)}
+
+.wk{position:absolute;left:120px;right:120px;top:220px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.wkc{background:var(--soft);border-radius:26px;padding:34px 38px}
+.bk{display:flex;gap:12px;margin:6px 0 24px}
+.bk span{flex:1;background:#fff;border-radius:16px;padding:16px 0 14px;text-align:center;font-size:24px;font-weight:750;letter-spacing:-.02em;position:relative;opacity:0;transform:translateY(12px)}
+.bk span i{display:block;font-style:normal;font-size:14px;font-weight:500;color:var(--src);letter-spacing:0;margin-top:2px}
+.bk span::after{content:"✓";position:absolute;top:-10px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--g1);color:#fff;font-size:15px;display:grid;place-items:center;transform:scale(0)}
+.slide.on .bk span{animation:ndIn .5s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--t) * 1s)}
+.slide.on .bk span::after{animation:pop .4s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--t) * 1s + .35s)}
+.qs3{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 24px;min-height:88px;align-content:flex-start}
+.qs3 span{font-size:16px;font-weight:650;background:#fff;border-radius:99px;padding:8px 14px;opacity:0;transform:scale(.8)}
+.slide.on .qs3 span{animation:pop .35s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--t) * 1s)}
+.wl{list-style:none}
+.wl li{font-size:21px;line-height:1.4;color:var(--sub);padding:12px 0 12px 30px;border-top:1px solid rgba(0,0,0,.07);position:relative}
+.wl li::before{content:"✓";position:absolute;left:0;top:12px;color:var(--g1);font-weight:800}
+.wl b{color:var(--ink);font-weight:650}
+
+.pb{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:14px;margin:12px 0}
+.pb span{font-size:19px;font-weight:600}.pb b{font-size:28px;font-weight:750;letter-spacing:-.03em;text-align:right}
+.pb div{height:22px;border-radius:8px;background:#e4e4e8;overflow:hidden}
+.pb i,.sb2 i{display:block;height:100%;width:0}
+.pb i{background:linear-gradient(90deg,var(--g0),var(--g1));border-radius:8px}
+.slide.on .pb i,.slide.on .sb2 i{animation:lbw .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--t) * 1s)}
+.mini3{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:20px}
+.mini3 div{font-size:16px;color:var(--sub);line-height:1.35}.mini3 b{display:block;font-size:32px;font-weight:750;letter-spacing:-.035em;color:var(--ink)}
+.mnote{font-size:15px;color:var(--src);margin-top:14px}
+.ba{display:grid;grid-template-columns:130px 1fr 100px;align-items:center;gap:14px;margin:12px 0}
+.ba span{font-size:18px;font-weight:600}.ba em{font-style:normal;font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.sb2{display:flex;height:30px;border-radius:9px;overflow:hidden;background:#e4e4e8}
+.sb2 .g,.lg3 .g{background:var(--g1)}.sb2 .y,.lg3 .y{background:#f4b740}.sb2 .n,.lg3 .n{background:#c7c7cc}
+.lg3{display:flex;gap:18px;margin:4px 0 0 144px}.lg3 span{font-size:15px;color:var(--sub);display:flex;align-items:center;gap:7px}.lg3 i{width:12px;height:12px;border-radius:3px}
+#a7 .bk span{padding:12px 0}
 #nav{position:fixed;right:18px;bottom:14px;font:13px InterV,system-ui;color:#86868b;font-variant-numeric:tabular-nums;opacity:.7}
 @media (prefers-color-scheme:dark){html,body{background:#111}}
 </style></head><body>
@@ -310,7 +608,7 @@ svg.ln{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visibl
   <div class="pk" style="offset-path:path('M845 575 H1330');--t:1.2;--dur:1.6s"></div>
   <div class="dv laptop" style="left:1050px;top:330px;width:560px;height:440px;--t:1.0">
     <div class="ip"><svg class="lapic" viewBox="0 0 40 40" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="26" height="17" rx="2.5"/><path d="M3 31h34"/><path d="M15 16.5h10" stroke="#14a37a"/></svg>127.0.0.1<span>:11434</span></div>
-    <div class="lst"><div>Booklet photo <code>memory only</code></div><div>Reading <code>qwen3-vl:8b</code></div><div>Rules <code>local file</code></div><div>Assistant <code>gemma4</code></div></div>
+    <div class="lst"><div>Booklet photo <code>memory only</code></div><div>Reading <code>gemma4:12b</code></div><div>Rules <code>local file</code></div><div>Assistant <code>gemma4</code></div></div>
     <div class="empty">✓ Nothing kept</div>
   </div>
   <div class="cloud" style="left:1180px;top:150px">cloud API</div>
@@ -337,6 +635,188 @@ svg.ln{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visibl
   <svg id="chmap" viewBox="0 0 1000 640"></svg>
   <div class="cl-end r" style="--d:.3"><svg viewBox="0 0 64 64"><use href="#m"/></svg><div>Vax Verify</div></div>
 </section>
+<!-- ============ APPENDIX (for the judges) ============ -->
+<section class="slide ap" id="a0">
+  <div class="head"><h2 class="r" style="--d:.1">Appendix</h2></div>
+  <div class="aidx">
+    <a class="r" style="--d:0.25" data-go="a1"><b>A1</b>What GSK asked for, and what we built<span>Every requirement, with its status</span><i>All criteria</i></a>
+    <a class="r" style="--d:0.32" data-go="a2"><b>A2</b>Where every answer comes from<span>Documents, dates, and how conflicts are handled</span><i>Accuracy · 40%</i></a>
+    <a class="r" style="--d:0.39" data-go="a3"><b>A3</b>How long patient data lives<span>What is kept, where, and for how long</span><i>Safety · 30%</i></a>
+    <a class="r" style="--d:0.46" data-go="a4"><b>A4</b>How it’s built<span>AI for reading, fixed rules for deciding</span><i>Feasibility · 30%</i></a>
+    <a class="r" style="--d:0.53" data-go="a5"><b>A5</b>Voice with ElevenLabs<span>Spoken guidance, without patient data</span><i>Usability · 20%</i></a>
+    <a class="r" style="--d:0.60" data-go="a6"><b>A6</b>Roadmap 2027<span>Pilot pharmacies, first kiosks, set-up and costs</span><i>Feasibility · 30%</i></a>
+    <a class="r" style="--d:0.67" data-go="a7"><b>A7</b>Tested on GSK’s booklets<span>Reading 93% · 20-question assistant test</span><i>Accuracy · 40%</i></a>
+    <a class="r" style="--d:0.74" data-go="a8"><b>A8</b>How we built it<span>The hackathon, hour by hour, from git</span><i>Context</i></a>
+  </div>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+
+<!-- A1 · ASKED vs BUILT -->
+<section class="slide ap" id="a1">
+  <div class="head"><h2 class="r" style="--d:.1">What GSK asked for, and what we built</h2></div>
+  <div class="ringw r" style="--d:.2">
+    <svg class="donut" viewBox="0 0 300 300"><circle cx="150" cy="150" r="120" class="rbg"/><circle cx="150" cy="150" r="120" class="rok" pathLength="100"/><circle cx="150" cy="150" r="120" class="rpart" pathLength="100"/></svg>
+    <div class="rc"><b>7<small>/8</small></b><span>done</span></div>
+    <div class="rleg"><span><i class="lk"></i>Built or tested · 7</span><span><i class="lp"></i>Partly · 1</span></div>
+  </div>
+  <table class="req">
+    <tr class="r" style="--d:.3"><th>GSK asked for</th><th>In Vax Verify</th><th></th></tr>
+    <tr class="r" style="--d:.45"><td>Scan a booklet</td><td>Handwriting and stamps read on the laptop; unsure rows flagged</td><td><s class="ok" style="--d:.7">Built</s></td></tr>
+    <tr class="r" style="--d:.6"><td>Status for all 8 vaccines</td><td>Safety, clinical need, canton, insurance</td><td><s class="ok" style="--d:.85">Built</s></td></tr>
+    <tr class="r" style="--d:.75"><td>Questions at the counter</td><td>Kiosk asks first; assistant answers with the source</td><td><s class="ok" style="--d:1.0">Built</s></td></tr>
+    <tr class="r" style="--d:.9"><td>Explanation for the patient</td><td>DE · FR · IT · EN, read aloud, printed summary</td><td><s class="ok" style="--d:1.15">Built</s></td></tr>
+    <tr class="r" style="--d:1.05"><td>Exact sources</td><td>Rule, document and passage, quoted in German</td><td><s class="ok" style="--d:1.3">Built</s></td></tr>
+    <tr class="r" style="--d:1.2"><td>Change a fact, switch to French</td><td>Shows only what changes; same decision in every language</td><td><s class="ok" style="--d:1.45">Built</s></td></tr>
+    <tr class="r" style="--d:1.35"><td>All 26 cantons</td><td>20 from cantonal documents, 6 from pharmaSuisse only</td><td><s class="part" style="--d:1.6">Partly</s></td></tr>
+    <tr class="r" style="--d:1.5"><td>Test results</td><td>Tested on the 5 GSK booklets and 20 counter questions (A7)</td><td><s class="ok" style="--d:1.75">Tested</s></td></tr>
+  </table>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+
+<!-- A2 · SOURCES -->
+<section class="slide ap" id="a2">
+  <div class="head"><h2 class="r" style="--d:.1">Where every answer comes from</h2></div>
+  <div class="dtl">
+    <svg class="ln" style="left:0;top:0"><path d="M120 400 H1800" style="--len:1680;--t:.3;--dur:1.2s" class="ax"/></svg>
+    <div class="mo" style="left:160px">Feb 2026</div><div class="mo" style="left:1760px">Jan 2027</div>
+    <div class="fl2 up" style="left:221px;--t:.6"><i></i><div><b>Swiss vaccination plan 2026</b><span>BAG / EKIF</span></div></div>
+    <div class="fl2 dn" style="left:749px;--t:.8"><i></i><div><b>Commentary on the KLV</b><span>June 2026</span></div></div>
+    <div class="fl2 up" style="left:1215px;--t:1.0"><i></i><div><b>RSV recommendation</b><span>29.09.2026</span></div></div>
+    <div class="fl2 dn" style="left:1404px;--t:1.2"><i></i><div class="rt"><b>pharmaSuisse: vaccines by canton</b><span>11.11.2026</span></div></div>
+    <div class="fl2 up hot" style="left:1496px;--t:1.4"><i></i><div><b>Cantonal rules, 26 cantons</b><span>rule pack frozen 02.12.2026</span></div></div>
+    <div class="fl2 dn deep" style="left:1660px;--t:1.6"><i></i><div class="rt"><b>What insurance pays</b><span>KLV 12a · 01.01.2027</span></div></div>
+  </div>
+  <div class="cf2">
+    <div class="cfc"><b class="r" style="--d:2.1">Neuchâtel · meningococcal</b>
+      <div class="vs3"><span class="sl" style="--t:2.3">Cantonal order 2025<strong>Not listed</strong></span><em class="r" style="--d:2.6">vs</em><span class="sr" style="--t:2.3">pharmaSuisse 2026<strong>Allowed</strong></span></div>
+      <div class="res2" style="--t:2.9"><s class="c-con">CONFIRM</s>Both shown; the pharmacist decides</div></div>
+    <div class="cfc"><b class="r" style="--d:2.3">RSV · from what age</b>
+      <div class="vs3"><span class="sl" style="--t:2.5">Vaccination plan<strong>From 60</strong></span><em class="r" style="--d:2.8">vs</em><span class="sr" style="--t:2.5">RSV bulletin 2026<strong>All from 75</strong></span></div>
+      <div class="res2" style="--t:3.1"><s class="c-go">NEWER WINS</s>We follow the 2026 bulletin and say so</div></div>
+  </div>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+
+<!-- A3 · PATIENT DATA -->
+<section class="slide ap" id="a3">
+  <div class="head"><h2 class="r" style="--d:.1">How long patient data lives</h2></div>
+  <div class="life">
+    <div class="axl r" style="--d:.3"><span style="left:0">0</span><span style="left:22%">minutes</span><span style="left:52%">30 min</span><span style="left:calc(100% - 40px)">12 h</span></div>
+    <div class="lr"><div class="ll">Booklet scan<small>memory only, never saved</small></div><div class="lb" style="--w:5%"><i style="--t:.6"></i><em style="--t:1.2">until it is read</em></div></div>
+    <div class="lr"><div class="ll">Result and summary<small>on screen, printed on request</small></div><div class="lb" style="--w:22%"><i style="--t:.8"></i><em style="--t:1.4">until “Next patient”</em></div></div>
+    <div class="lr"><div class="ll">Kiosk answers<small>laptop memory</small></div><div class="lb" style="--w:52%"><i style="--t:1.0"></i><em style="--t:1.6">30 minutes</em></div></div>
+    <div class="lr"><div class="ll">Queue ticket<small>a number, no name</small></div><div class="lb full" style="--w:100%"><i style="--t:1.2"></i><em style="--t:1.8">12 hours, then deleted</em></div></div>
+    <div class="lr"><div class="ll">Usage statistics<small>counts only</small></div><div class="lb full dash" style="--w:100%"><i style="--t:1.4"></i><em style="--t:2.0">kept, with no link to a person</em></div></div>
+  </div>
+  <div class="g3 sm a3c">
+    <div class="pane ico r" style="--d:2.2"><svg viewBox="0 0 40 40" fill="none" stroke="#b42318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28h17a7 7 0 0 0 0-14 10 10 0 0 0-19 3 6 6 0 0 0 2 11z"/><path d="M8 8l24 24"/></svg><div><h5>NO CLOUD</h5><p>Both AI models run on the laptop. Outside AI services are refused.</p></div></div>
+    <div class="pane ico r" style="--d:2.35"><svg viewBox="0 0 40 40" fill="none" stroke="#0a5c43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="18" width="20" height="15" rx="3"/><path d="M14 18v-4a6 6 0 0 1 12 0v4"/></svg><div><h5>STAFF ONLY</h5><p>Queue and patient details: pharmacy staff, secure connection.</p></div></div>
+    <div class="pane ico r" style="--d:2.5"><svg viewBox="0 0 40 40" fill="none" stroke="#0a5c43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="6" width="22" height="28" rx="3"/><path d="M14 14h12M14 20h12M14 26h7"/></svg><div><h5>FICTIONAL DATA</h5><p>The demo uses fictional patients and the GSK pack booklets.</p></div></div>
+  </div>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+
+<!-- A4 · HOW IT'S BUILT -->
+<section class="slide ap" id="a4">
+  <div class="head"><h2 class="r" style="--d:.1">How it’s built</h2></div>
+  <svg class="ln"><path class="grey" d="M96 268 V598"/></svg>
+  <div class="pk walk4" style="offset-path:path('M96 268 V598');--t:.6;--dur:4.2s"><svg viewBox="0 0 40 40" fill="none" stroke="#14a37a" stroke-width="2.6" stroke-linejoin="round"><rect x="11" y="7" width="18" height="26" rx="3"/><path d="M15 15h10M15 21h7" stroke-linecap="round"/></svg></div>
+  <div class="stk">
+    <div class="ly" style="--t:.6"><div class="lt">1 · SCREENS</div><div class="lc"><span>Kiosk</span><span>Pharmacist review</span><span>Result</span><span>Patient view</span><span>Assistant</span></div><p>Any browser: tablet, kiosk or laptop</p></div>
+    <div class="ly ai" style="--t:1.95"><div class="lt">2 · AI, ON THE LAPTOP</div><div class="lc"><span><b>Gemma 4 12B</b> reads the booklet</span><span><b>Gemma 4 12B</b> answers from the sources</span></div><p>Open models via Ollama, no cloud, no fee per patient</p></div>
+    <div class="ly ru" style="--t:3.3"><div class="lt">3 · RULES, NO AI</div><div class="lc"><span>11 safety checks</span><span>26 cantons</span><span>8 vaccines</span><span>Insurance</span></div><p>The status always comes from here. Same input, same answer.</p></div>
+    <div class="ly" style="--t:4.6"><div class="lt">4 · SOURCES</div><div class="lc"><span>Official documents, frozen on a date</span><span>Exact passages in German</span></div><p>Every rule points to its passage</p></div>
+  </div>
+  <div class="foot r" style="--d:5"><b>Python and FastAPI</b> · runs offline on one laptop · <b>266</b> automated tests</div>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+
+<!-- A5 · ELEVENLABS -->
+<section class="slide ap" id="a5">
+  <div class="head"><h2 class="r" style="--d:.1">Voice with ElevenLabs</h2></div>
+  <div class="vstage">
+    <div class="bub okb">“Bitte wählen Sie Ihre Sprache.”<small>written by us, in the approved list</small></div>
+    <div class="bub nob">“Anna, 69, Zürich, last flu shot 2023…”<small>patient data</small></div>
+    <div class="gate r" style="--d:.2"><svg viewBox="0 0 40 40" fill="none" stroke="#0a5c43" stroke-width="2.6" stroke-linejoin="round"><path d="M20 5l12 5v9c0 8-5 13-12 16C13 32 8 27 8 19v-9z"/><path class="gk" d="M14 20l4 4 8-8" stroke-linecap="round"/></svg><b>Approved list</b><span>217 phrases</span></div>
+    <div class="nox"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fde4e1"/><path d="M16 16l16 16M32 16L16 32" stroke="#b42318" stroke-width="4.5" stroke-linecap="round"/></svg><span>blocked</span></div>
+    <div class="el r" style="--d:.3"><b>ElevenLabs</b><span>multilingual voice</span></div>
+    <div class="sentok">✓ approved phrase sent</div>
+    <div class="spk r" style="--d:.4"><svg viewBox="0 0 64 64" fill="none" stroke="#1d1d1f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26h9l12-10v32L19 38h-9z"/><path class="wv" style="--i:0" d="M40 24a11 11 0 0 1 0 16"/><path class="wv" style="--i:1" d="M46 18a19 19 0 0 1 0 28"/><path class="wv" style="--i:2" d="M52 12a27 27 0 0 1 0 40"/></svg><span>Kiosk speaks</span></div>
+  </div>
+  <div class="g3 sm a5c">
+    <div class="pane r" style="--d:4.4"><h5>WHERE PATIENTS HEAR IT</h5><p>Kiosk instructions in the patient’s language, and learning mode read aloud.</p></div>
+    <div class="pane r" style="--d:4.5"><h5>WHAT NEVER GOES OUT</h5><p>Names, answers, booklet entries, results, anything typed.</p></div>
+    <div class="pane r" style="--d:4.6"><h5>WITHOUT A KEY</h5><p>The kiosk uses the browser’s own voice. The film’s voice-over was also made with ElevenLabs.</p></div>
+  </div>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+
+<!-- A6 · ROADMAP 2027 -->
+<section class="slide ap" id="a6">
+  <div class="head"><h2 class="r" style="--d:.1">Roadmap 2027</h2></div>
+  <div class="tl">
+    <div class="tlbar"><i></i></div>
+    <div class="ms" style="--t:.5"><div class="mi"><svg viewBox="0 0 40 40" fill="none" stroke="#0a5c43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5l12 5v9c0 8-5 13-12 16C13 32 8 27 8 19v-9z"/><path d="M14 20l4 4 8-8"/></svg></div><div class="q">Q1 2027</div><h4>Rules signed off</h4><p>A pharmacist and a legal reviewer approve the rule pack for the season starting 04.01.2027</p></div>
+    <div class="ms" style="--t:.95"><div class="mi"><svg viewBox="0 0 40 40" fill="none" stroke="#0a5c43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="26" height="17" rx="2.5"/><path d="M3 31h34"/></svg></div><div class="q">Q2 2027</div><h4>Software pilot in pharmacies</h4><p>2–3 pilot pharmacies use it at the counter. We measure reading errors, open cases and time per patient.</p></div>
+    <div class="ms" style="--t:1.4"><div class="mi"><svg viewBox="0 0 40 40" fill="none" stroke="#0a5c43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="4" width="18" height="25" rx="3"/><path d="M20 29v6M14 35h12M16 16l3 3 5-5"/></svg></div><div class="q">Q3 2027</div><h4>First kiosks</h4><p>Kiosks in high-volume pharmacies, ready before the flu season starts in October</p></div>
+    <div class="ms" style="--t:1.85"><div class="mi"><svg viewBox="0 0 40 40" fill="none" stroke="#0a5c43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v30M7 12.5l26 15M33 12.5l-26 15"/><path d="M16 7l4 3 4-3M16 33l4-3 4 3"/></svg></div><div class="q">Q4 2027</div><h4>Flu season 2027/28</h4><p>New rule pack for the season, all 26 cantons from cantonal sources, more pharmacies</p></div>
+  </div>
+  <div class="setup">
+    <div class="r" style="--d:2.3"><b>Set-up</b>A laptop and a tablet. Offline, no link to pharmacy systems to start.</div>
+    <div class="r" style="--d:2.4"><b>Running cost</b>Open models on the laptop: no cloud fees per patient.</div>
+    <div class="r" style="--d:2.5"><b>Updates</b>Rules are data. A new pack each season, installed when no patient is waiting.</div>
+  </div>
+  <div class="foot r" style="--d:2.7">Our plan: no partner has committed yet</div>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+<!-- A7 · TEST RESULTS -->
+<section class="slide ap" id="a7">
+  <div class="head"><h2 class="r" style="--d:.1">Tested on GSK’s booklets</h2></div>
+  <div class="wk">
+    <div class="wkc r" style="--d:.25"><h5>BOOKLET READING · 5 GSK BOOKLETS · 68 ROWS CHECKED BY HAND</h5>
+      <div class="bk"><span style="--t:.5">B1</span><span style="--t:.6">B2</span><span style="--t:.7">B3</span><span style="--t:.8">B4</span><span style="--t:.9">B5</span></div>
+      <div class="pb"><span>Vaccine</span><div><i style="--w:93%;--t:1.1"></i></div><b>93%</b></div>
+      <div class="pb"><span>Date</span><div><i style="--w:93%;--t:1.25"></i></div><b>93%</b></div>
+      <div class="pb"><span>Batch</span><div><i style="--w:90%;--t:1.4"></i></div><b>90%</b></div>
+      <div class="mini3"><div><b>2</b>rows missed, one blurred and flagged instead of guessed</div><div><b>~25 s</b>per photo, on the laptop</div></div>
+      <p class="mnote">Gemma 4 26B, one page per call</p></div>
+    <div class="wkc r" style="--d:.45"><h5>COUNTER ASSISTANT · 20 TRICKY QUESTIONS</h5>
+      <div class="ba"><span>Before fixes</span><div class="sb2"><i class="g" style="--w:60%;--t:1.0"></i><i class="y" style="--w:15%;--t:1.2"></i><i class="n" style="--w:25%;--t:1.3"></i></div><em>12 · 3 · 5</em></div>
+      <div class="ba"><span>After fixes</span><div class="sb2"><i class="g" style="--w:60%;--t:1.5"></i><i class="y" style="--w:20%;--t:1.7"></i><i class="n" style="--w:20%;--t:1.8"></i></div><em>12 · 4 · 4</em></div>
+      <div class="lg3"><span><i class="g"></i>correct</span><span><i class="y"></i>partly</span><span><i class="n"></i>missed</span></div>
+      <div class="mini3"><div><b>0</b>confidently wrong answers left</div><div><b>32 / 5</b>quotes verified / hidden</div><div><b>26 s</b>median answer</div><div><b>&lt;1 s</b>common questions, by the rules</div></div>
+      <p class="mnote">Gemma 4 12B · facts, FR, IT, EN, Swiss German, false premise, injection</p></div>
+  </div>
+  <div class="foot r" style="--d:2">Our own tests on 5 December 2026, checked by the team. Small samples: a direction, not a benchmark.</div>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+<!-- A8 · HACKATHON TIMELINE -->
+<section class="slide ap" id="a8">
+  <div class="head"><h2 class="r" style="--d:.1">How we built it, hour by hour</h2></div>
+  <div class="hk">
+    <div class="day" style="left:120px;width:195px">Friday</div>
+    <div class="day" style="left:315px;width:938px">Saturday</div>
+    <div class="day" style="left:1253px;width:547px">Sunday</div>
+    <div class="night" style="left:511px;width:117px"><span>night</span></div>
+    <div class="sched" style="left:1566px;width:234px"><span>08:00 deadline</span><span>09:00 pitch</span><span>13:15 winners</span></div>
+    <div class="bars"><i style="left:123px;--h:8px;--t:0.30"></i><i style="left:240px;--h:23px;--t:0.38"></i><i style="left:279px;--h:91px;--t:0.40"></i><i style="left:318px;--h:68px;--t:0.42"></i><i style="left:357px;--h:15px;--t:0.45"></i><i style="left:396px;--h:53px;--t:0.47"></i><i style="left:436px;--h:53px;--t:0.50"></i><i style="left:475px;--h:38px;--t:0.53"></i><i style="left:592px;--h:8px;--t:0.60"></i><i style="left:631px;--h:53px;--t:0.62"></i><i style="left:670px;--h:38px;--t:0.65"></i><i style="left:709px;--h:53px;--t:0.68"></i><i style="left:748px;--h:160px;--t:0.70"></i><i style="left:787px;--h:30px;--t:0.73"></i><i style="left:826px;--h:46px;--t:0.75"></i><i style="left:865px;--h:91px;--t:0.78"></i><i style="left:904px;--h:114px;--t:0.80"></i><i style="left:943px;--h:190px;--t:0.82"></i><i style="left:983px;--h:175px;--t:0.85"></i><i style="left:1022px;--h:84px;--t:0.88"></i><i style="left:1061px;--h:144px;--t:0.90"></i><i style="left:1100px;--h:46px;--t:0.93"></i><i style="left:1139px;--h:114px;--t:0.95"></i><i style="left:1178px;--h:114px;--t:0.98"></i><i style="left:1217px;--h:114px;--t:1.00"></i><i style="left:1256px;--h:38px;--t:1.03"></i></div>
+    <div class="hax"></div>
+    <b class="pin" style="left:138px;--t:1.20">1</b><b class="pin" style="left:277px;--t:1.32">2</b><b class="pin" style="left:345px;--t:1.44">3</b><b class="pin" style="left:653px;--t:1.56">4</b><b class="pin" style="left:692px;--t:1.68">5</b><b class="pin" style="left:824px;--t:1.80">6</b><b class="pin" style="left:981px;--t:1.92">7</b><b class="pin" style="left:1179px;--t:2.04">8</b><b class="pin" style="left:1258px;--t:2.16">9</b><b class="pin" style="left:1605px;--t:2.28">10</b>
+    <div class="hstat r" style="--d:.2"><div><b>258</b>commits</div><div><b>111</b>merged pull requests</div><div><b>4</b>people</div></div>
+  </div>
+  <div class="mlist"><div class="r" style="--d:1.40"><b>1</b><span>Fri 19:28</span>Repo started: booklet reader</div><div class="r" style="--d:1.46"><b>2</b><span>Fri 23:02</span>Search over the official documents</div><div class="r" style="--d:1.52"><b>3</b><span>Sat 00:45</span>First pharmacist screens</div><div class="r" style="--d:1.58"><b>4</b><span>Sat 08:39</span>Kiosk, queue, learning mode</div><div class="r" style="--d:1.64"><b>5</b><span>Sat 09:38</span>Rules for the 8 vaccines</div><div class="r" style="--d:1.70"><b>6</b><span>Sat 13:02</span>Booklet reading on Gemma 4 12B</div><div class="r" style="--d:1.76"><b>7</b><span>Sat 17:03</span>Assistant tested on 20 questions</div><div class="r" style="--d:1.82"><b>8</b><span>Sat 22:07</span>Pitch film</div><div class="r" style="--d:1.88"><b>9</b><span>Sun 00:08</span>Slide deck</div><div class="r" style="--d:1.94"><b>10</b><span>Sun 09:00</span>Pitch to GSK</div></div>
+  <div class="foot r" style="--d:2.2">Commits per hour on the main branch, from the git history. Event: START Hack League Zürich, 4–6 December 2026.</div>
+  <a class="back" data-go="a0">← Appendix</a>
+  <div class="mark"><svg viewBox="0 0 64 64"><use href="#m"/></svg>Vax Verify</div>
+</section>
+
 
 </div></div>
 <div id="nav"></div>
@@ -415,10 +895,12 @@ addEventListener('keydown',e=>{
   else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}
   else if(e.code==='Space'){e.preventDefault();S[i]===s2?toggleFilm():go(i+1)}
   else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
-  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='a'||e.key==='A')go(S.findIndex(x=>x.id==='a0'));else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
   else if(e.key==='r'&&S[i]===sc)langs();
 });
 s2.addEventListener('click',toggleFilm);
+document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>go(S.findIndex(x=>x.id===el.dataset.go))));
+
 function fit(){document.getElementById('stage').style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
 addEventListener('resize',fit);fit();
 document.fonts.ready.then(()=>go(i));

@@ -12,6 +12,8 @@ Seven HTML slides that go around the pitch film: title, film, three animated exp
 | 6 | Everything runs on this laptop | Kiosk → laptop (127.0.0.1), cloud call refused, "Next patient" clears the session |
 | 7 | Closing | "The future of pharmacy is in your pocket" in DE, FR, IT and EN, with the Swiss dot map lighting up each language region |
 
+After the close there is an appendix for specific questions (press **A** to jump to it; each item is clickable and has a link back): A1 Architecture · A2 The GSK brief · A3 Sources and conflicts · A4 Patient data · A5 Voice with ElevenLabs · A6 Updates and roadmap.
+
 ## Present
 
 Open `index.html` in Chrome (no server needed). Keys: ← → to move between slides, Space to play the film, F for full screen, R to replay the closing animation. Each animation restarts when you enter its slide.
