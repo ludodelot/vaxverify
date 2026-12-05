@@ -681,7 +681,7 @@ dialog[open]::backdrop { animation: curtain-arrive 160ms ease both; }
 .no-booklet-lang { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: .85rem; margin-bottom: 6px; }
 .no-booklet-lang .input { width: auto; }
 
-/* Clients waiting: floating bubble top right (next to the demo button), queue opens as a popover. Kiosk links live in the sidebar ("Kiosk view"). */
+/* Clients waiting: floating bubble top right (next to the demo button), queue opens as a popover. The kiosk link lives in the sidebar ("Kiosk view"). */
 .intake-header-actions { display: flex; align-items: center; gap: 10px; flex: none; }
 .queue-float { position: relative; }
 .queue-bubble {
@@ -709,14 +709,6 @@ dialog[open]::backdrop { animation: curtain-arrive 160ms ease both; }
 .queue-popover .queue-row { grid-template-columns: minmax(150px, auto) minmax(0, 1fr); }
 .queue-popover .queue-actions { grid-column: 1 / -1; justify-content: flex-end; }
 .queue-popover .queue-list { max-height: none; }
-.topbar .stepper .tab-kiosk { position: relative; }
-.topbar .stepper .tab-kiosk .kiosk-b-link {
-  position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: flex !important; align-items: center; justify-content: center; grid-template-columns: none;
-  width: 26px; height: 26px; min-height: 0 !important; padding: 0 !important; gap: 0; border: 1px solid currentColor; line-height: 1; border-radius: 50%;
-  font-size: .72rem; font-weight: 700; opacity: .7; text-decoration: none;
-}
-.topbar .stepper .tab-kiosk .kiosk-b-link:is(:hover, :focus-visible) { opacity: 1; }
-html[data-sidebar-collapsed] .topbar .stepper .tab-kiosk .kiosk-b-link { display: none; }
 
 /* Sidebar: Kiosk view and Settings sit at the bottom of the column, just above language / Next patient. */
 @media (min-width: 601px) {

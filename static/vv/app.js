@@ -146,7 +146,7 @@ function renderChrome() {
     <li class="tab-analytics"><a href="#analytics" aria-label="Analytics" ${S.view === "analytics" ? 'aria-current="step"' : ""}>${ic("calculation", "ic ic-s")}<span class="lbl">Analytics</span></a></li>
     <li class="tab-analytics tab-kiosk"><a href="/kiosk?station=A" target="_blank" rel="noopener" aria-label="Kiosk view (opens kiosk A in a new tab)" title="Kiosk view">
       <svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="12" rx="2"/><path d="M12 14.5v4M8 21.5h8M9 18.5h6"/></svg>
-      <span class="lbl">Kiosk view</span></a><a class="kiosk-b-link" href="/kiosk?station=B" target="_blank" rel="noopener" aria-label="Open kiosk B in a new tab" title="Kiosk B">B</a></li>
+      <span class="lbl">Kiosk view</span></a></li>
     <li class="tab-settings"><a href="#pharmacy" aria-label="${esc(T("pharmacy_settings"))}" title="${esc(T("pharmacy_settings"))}" ${S.view === "pharmacy" ? 'aria-current="page"' : ""}>
       <svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5l.7 2.8 2 .9 2.5-.9 2 3.5-1.9 1.9v2l1.9 1.9-2 3.5-2.5-.9-2 .9-.7 2.4h-5l-.7-2.4-2-.9-2.5.9-2-3.5 1.9-1.9v-2L2.3 9.3l2-3.5 2.5.9 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>
       <span class="lbl">${esc(T("settings"))}</span></a></li>`);
