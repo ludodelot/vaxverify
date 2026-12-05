@@ -35,6 +35,10 @@ def test_dates():
     assert parse_date("8.11.23", t) == ("2023-11-08", "day")
     assert parse_date("6/2016", t) == ("2016-06-01", "month")
     assert parse_date("2011", t) == ("2011-01-01", "year")
+    assert parse_date("12/2026", t) == ("2026-12-01", "month")
+    assert parse_date("12/2027", t) == (None, None)
+    assert parse_date("2027", t) == (None, None)
+    assert parse_date("2026", t) == ("2026-01-01", "year")
     assert parse_date("1?.1?.25", t) == (None, None)
     assert parse_date("31.02.20", t) == (None, None)
 

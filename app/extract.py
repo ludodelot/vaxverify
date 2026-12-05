@@ -104,10 +104,12 @@ def parse_date(text: str | None, today: date | None = None) -> tuple[str | None,
             return None, None
     m = re.fullmatch(r"(\d{1,2})[./-](\d{4}|\d{2})", t)
     if m and 1 <= int(m[1]) <= 12:
-        return date(yy(m[2]), int(m[1]), 1).isoformat(), "month"
+        dt = date(yy(m[2]), int(m[1]), 1)
+        return (dt.isoformat(), "month") if dt <= today else (None, None)
     m = re.fullmatch(r"(19|20)\d{2}", t)
     if m:
-        return date(int(t), 1, 1).isoformat(), "year"
+        dt = date(int(t), 1, 1)
+        return (dt.isoformat(), "year") if dt <= today else (None, None)
     return None, None
 
 
