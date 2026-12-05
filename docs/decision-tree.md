@@ -81,7 +81,7 @@ From 2027, a doctor's order is still needed for OKP in these cases: immunodefici
 ```mermaid
 flowchart TD
   F0{Pregnant or immunodeficient?} -->|yes| FD[🔴 DOCTOR]
-  F0 -->|no| F1{Dose since season start 1 Sep? Q6}
+  F0 -->|no| F1{Dose since project season start 1 Sep? Q6}
   F1 -->|yes| FU[🟢 up to date, next mid-Oct]
   F1 -->|no| F2{Age ≥ 65?}
   F2 -->|yes| FG[🟢 due · high-dose pref. ≥75 or 65-74+risk]
@@ -279,7 +279,7 @@ flowchart TD
 - **Q3** NE pneumo/meningo: are they allowed? [CONFIRM, refer]
 - **Q4** NE shingles "over 65": does that mean ≥65? [≥65]
 - **Q5** Tetanus after a wound: ruled 05.12.2026: the pharmacist judges the wound. Serious → doctor or emergency. Minor and basic series complete → a dose is possible without a doctor's order (D03 p.4), CONFIRM. "Wound" and "contact with a sick person" are separate questions.
-- **Q6** Season start: 1 Sep or 1 Aug? [1 Sep]
+- **Q6** Confirm the 1 Sep software season boundary. BAG guidance recommends annual vaccination preferably from mid-October until the flu wave, but does not define a software season start.
 - **Q7** Do chronic-illness target groups fit the cantonal wording "healthy persons"? [yes if not immune-related]
 - **Q8** No booklet for flu/COVID: is the patient's word enough? [yes medically]
 - **Q9** GR follow-up only for single-dose vaccines? [refer]

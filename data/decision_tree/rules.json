@@ -72,7 +72,7 @@
   "vaccines": {
     "influenza": {
       "steps": [
-        {"if": "dose since season_start", "then": "up_to_date", "next": "15 Oct next year", "season_start": "09-01", "open_question": "Q6 (code uses 08-01)"},
+        {"if": "dose since season_start", "then": "up_to_date", "next": "15 Oct next year", "season_start": "09-01", "open_question": "Q6 (project default; pending confirmation)"},
         {"if": "age >= 65", "then": "due_now", "note": "age>=75 or 65-74+risk -> high-dose preferred (product type only)", "src": "D01 p.15 FLU-01, FLU-03"},
         {"if": "chronic condition from list, nursing home, postpartum <= 4 w", "then": "due_now", "unknown": "ASK", "src": "D01 p.25 FLU-04; D02 p.7"},
         {"if": "contact with risk persons / babies < 6 m, health/care/childcare staff, poultry", "then": "due_now", "insurance": "self-pay", "src": "D01 p.25 FLU-06; SC-08"},
@@ -175,7 +175,7 @@
   "open_questions": {
     "Q2": "Insurance answers: 2026 law or 2027 rules (default 2027 + banner)",
     "Q4": "NE shingles 'over 65': >=65 or >65",
-    "Q6": "Season start 1 Sep (rule sheet) vs 1 Aug (code)",
+    "Q6": "Confirm the 1 Sep software season boundary; BAG guidance specifies annual vaccination preferably from mid-October until the flu wave, not a fixed software season start",
     "Q7": "Cantonal 'healthy persons' vs chronic-illness target groups",
     "Q8": "No booklet + flu/COVID: patient's word enough?",
     "Q9": "GR follow-up only for single-dose vaccines",

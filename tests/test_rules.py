@@ -88,6 +88,16 @@ def test_flu_done_this_season():
     assert r.status == R.UP_TO_DATE and "flu_high_dose" in r.notes
 
 
+def test_legacy_flu_season_boundary_matches_decision_tree_default():
+    from app import tree as T
+
+    ref = d("2026-09-02")
+    assert R.season_start(ref) == T._season_start(ref) == d("2026-09-01")
+    patient = R.Person(birth_date=d("1950-01-01"))
+    august_dose = R.Dose(d("2026-08-15"), [V.FLU])
+    assert R.rule_influenza([august_dose], patient, ref).status == R.BOOSTER_DUE
+
+
 def test_under_16_out_of_scope():
     assert R.evaluate([], R.Person(birth_date=d("2012-01-01")), REF)["out_of_scope"] == "under_16"
 

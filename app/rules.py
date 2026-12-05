@@ -92,8 +92,8 @@ def age_on(birth: date, ref: date) -> int:
 
 
 def season_start(ref: date) -> date:
-    """Flu/Covid season = 1 Aug .. 31 Jul (recommended window starts mid-October)."""
-    return date(ref.year if ref.month >= 8 else ref.year - 1, 8, 1)
+    """Project rule-sheet default: flu/COVID season = 1 Sep .. 31 Aug."""
+    return date(ref.year if ref.month >= 9 else ref.year - 1, 9, 1)
 
 
 def _doses(doses: list[Dose], *antigens: str) -> list[Dose]:
