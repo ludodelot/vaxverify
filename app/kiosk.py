@@ -22,6 +22,7 @@ Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal",
 Kiosk = Literal["A", "B"]
 Stage = Literal["waiting", "approved", "collected", "declined"]
 MAX_QUEUE = 200
+MAX_HISTORY = 200
 EXPIRATION = timedelta(hours=12)
 INTAKE_EXPIRATION = timedelta(minutes=30)
 MAX_INTAKE_BODY = 4096
@@ -130,6 +131,12 @@ def prune(at: datetime) -> None:
     for ticket in tickets.values():
         if at - ticket.joined_at >= INTAKE_EXPIRATION:
             ticket.intake = None
+    resolved = sorted(
+        (ticket for ticket in tickets.values() if ticket.status in {"collected", "declined"}),
+        key=lambda ticket: ticket.joined_at,
+    )
+    for ticket in resolved[:-MAX_HISTORY]:
+        del tickets[ticket.token]
 
 
 def purge_expired() -> None:
@@ -199,7 +206,8 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
         for ticket in tickets.values():
             if ticket.registration_key == body.registration_key:
                 return ticket.public()
-        if len(tickets) >= MAX_QUEUE:
+        active = sum(ticket.status in {"waiting", "approved"} for ticket in tickets.values())
+        if active >= MAX_QUEUE:
             raise HTTPException(429, "Queue is full. Please speak to pharmacy staff.")
         numbers = {ticket.number for ticket in tickets.values()}
         number = token_hex(3).upper()

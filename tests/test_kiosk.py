@@ -63,6 +63,31 @@ def test_two_kiosks_share_queue_and_collection_receipts(local, monkeypatch):
     assert local.get("/api/kiosk/queue").json()["tickets"] == []
 
 
+def test_resolved_tickets_do_not_block_new_active_registrations(local, monkeypatch):
+    clock = datetime(2026, 12, 5, 8, tzinfo=timezone.utc)
+    monkeypatch.setattr(kiosk, "now", lambda: clock)
+    for _ in range(kiosk.MAX_QUEUE):
+        entry = kiosk.register_ticket(kiosk.Registration(vaccines=["influenza"], registration_key=uuid4()))
+        kiosk.update(kiosk.TicketChange(ticket=entry["ticket"], action="approve"))
+        kiosk.update(kiosk.TicketChange(ticket=entry["ticket"], action="collect"))
+
+    response = local.post("/api/kiosk/register", json={
+        "vaccines": ["tbe"], "registration_key": uuid4().hex,
+    })
+    assert response.status_code == 201
+    assert len(kiosk.tickets) <= kiosk.MAX_HISTORY + kiosk.MAX_QUEUE
+
+
+def test_active_queue_limit_still_rejects_the_201st_open_ticket(local):
+    for _ in range(kiosk.MAX_QUEUE):
+        kiosk.register_ticket(kiosk.Registration(vaccines=["influenza"], registration_key=uuid4()))
+
+    response = local.post("/api/kiosk/register", json={
+        "vaccines": ["tbe"], "registration_key": uuid4().hex,
+    })
+    assert response.status_code == 429
+
+
 def test_kiosk_operator_access_on_shared_network(local, monkeypatch):
     remote = TestClient(app, client=("192.0.2.4", 4000))
     assert remote.get("/api/kiosk/queue").status_code == 403
