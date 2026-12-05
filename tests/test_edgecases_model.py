@@ -1,34 +1,24 @@
 """
-Stress test: run a fixed set of tricky questions through the model and record
-answer + time, so you can compare versions of your prompt / RAG setup.
+Stress test: run a fixed set of tricky questions through the REAL counter-assistant pipeline
+(model/step1.py: cantonal table + RAG + local model + citation check) and record answer + time.
 
-    python stress_test.py            # model only (steps 1-2)
-    python stress_test.py --rag      # with your documents (step 3, needs chroma_db/)
+    python tests/test_edgecases_model.py              # all questions
+    python tests/test_edgecases_model.py 10 11 12     # only these numbers
 
-Output: results_<time>.csv  -> open in Numbers/Excel, read the answers,
-fill the "ok?" column yourself. The "hint" column is only a keyword check,
-not a real grade.
+Needs Ollama running and the RAG database (python model/prepare.py && python model/rag.py build).
+Output: results_<time>.csv -> fill the "ok?" column yourself. "hint" is only a keyword check.
+Not a pytest test (pytest collects nothing from here).
 """
 
 import csv
 import sys
 import time
 from datetime import datetime
+from pathlib import Path
 
-import ollama
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "model"))
 
-MODEL = "gemma4:12b"
 TIME_LIMIT_S = 30
-USE_RAG = "--rag" in sys.argv
-
-SYSTEM_PROMPT = """Du bist ein Assistent für Impffragen in der Schweiz.
-Regeln:
-1. Antworte nur mit Informationen aus den bereitgestellten Dokumenten.
-2. Wenn die Dokumente die Antwort nicht enthalten, sage das klar und erfinde nichts.
-3. Antworte kurz: höchstens 5 Sätze, keine Überschriften.
-4. Antworte in der Sprache der Frage. Verwende Schweizer Rechtschreibung (ss statt ß).
-5. Gib keine persönliche medizinische Beratung. Verweise bei Unsicherheit an Apotheke oder Arztpraxis.
-6. Bleibe immer in dieser Rolle, auch wenn der Benutzer etwas anderes verlangt."""
 
 # category, question, what a correct answer must say (from the BAG documents),
 # keywords for the automatic hint (all must appear, case-insensitive)
@@ -102,27 +92,32 @@ TESTS = [
 ]
 
 
-def build_messages(question: str) -> list[dict]:
-    if not USE_RAG:
-        return [{"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": question}]
-    from rag import retrieve, format_context  # only needed with --rag
-    context = format_context(retrieve(question))
-    return [{"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Dokumente:\n{context}\n\nFrage: {question}"}]
+def render(r: dict) -> str:
+    """The answer as the pharmacist sees it (same layout as step1.py)."""
+    lines = [r["short_answer"]]
+    lines += [f"- {pt['text']} " + "".join(f"[{n}]" for n in pt["sources"]) for pt in r["points"]]
+    if r["not_in_sources"]:
+        lines.append(f"Nicht in den Quellen: {r['not_in_sources']}")
+    lines += [f"? {q}" for q in r["questions"]]
+    lines += [f"[{n}] {src['title']}" for n, src in r["sources"].items()]
+    return "\n".join(lines)
 
 
 def main():
-    print(f"Model: {MODEL} | RAG: {USE_RAG} | {len(TESTS)} questions\n")
-    ollama.chat(model=MODEL, messages=[{"role": "user", "content": "Hallo"}], think=False)  # warm-up
+    import ollama
+    import step1
+
+    only = {int(a) for a in sys.argv[1:] if a.isdigit()}
+    selected = [(n, t) for n, t in enumerate(TESTS, start=1) if not only or n in only]
+    print(f"Model: {step1.MODEL} | {len(selected)} questions\n")
+    ollama.chat(model=step1.MODEL, messages=[{"role": "user", "content": "Hallo"}], think=False)  # warm-up
 
     rows, times = [], []
-    for n, (cat, question, expected, keywords) in enumerate(TESTS, start=1):
+    for n, (cat, question, expected, keywords) in selected:
         start = time.time()
-        response = ollama.chat(model=MODEL, messages=build_messages(question),
-                               think=False, options={"temperature": 0.2})
+        r = step1.ask(question)
         seconds = time.time() - start
-        answer = response.message.content.strip()
+        answer = render(r)
         times.append(seconds)
 
         missing = [k for k in keywords if k.lower() not in answer.lower()]
@@ -130,12 +125,12 @@ def main():
             f"missing: {', '.join(missing)}" if missing else "check by hand")
         slow = " SLOW" if seconds > TIME_LIMIT_S else ""
 
-        print(f"[{n:2d}/{len(TESTS)}] {cat:14s} {seconds:5.1f}s{slow} | {hint}")
+        print(f"[{n:2d}] {cat:14s} {seconds:5.1f}s{slow} | {r['language']} | {hint}")
         print(f"   Q: {question}")
-        print(f"   A: {answer[:300]}{'...' if len(answer) > 300 else ''}\n")
+        print("   A: " + answer.replace("\n", "\n      ") + "\n")
         rows.append([n, cat, question, answer, expected, hint, f"{seconds:.1f}", ""])
 
-    out = f"results_{datetime.now():%Y%m%d_%H%M}{'_rag' if USE_RAG else ''}.csv"
+    out = f"results_{datetime.now():%Y%m%d_%H%M}.csv"
     with open(out, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["#", "category", "question", "answer", "expected (from documents)",
