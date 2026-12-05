@@ -13,7 +13,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import vaccines as V
-from .rules import CORE, Dose, add_months, add_years, age_on, doses_at_minimum_interval, tbe_dose3_min_interval
+from .rules import (CORE, Dose, add_months, add_years, age_on, doses_at_minimum_interval,
+                    latest_possible_date, tbe_dose3_min_interval, tbe_primary_series)
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "decision_tree"
 CONFIG = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
@@ -135,12 +136,16 @@ def _tbe(ds, p: Facts, age: int, ref: date) -> Medical:
         if not p.tick_exposure:
             return Medical("not_indicated", "no_exposure")
         return Medical("due_now", "start_series", ref)
-    if len(ds) == 1:
-        return _due(add_months(ds[0].date, 1), ref, "dose_2", "catch_up")
-    if len(ds) == 2:
-        interval, product_known = tbe_dose3_min_interval(ds)
+    primary = tbe_primary_series(ds)
+    if len(primary) == 1:
+        confirm = ["minimum_interval"] if len(ds) > 1 else []
+        return _due(add_months(latest_possible_date(primary[0]), 1), ref, "dose_2", "catch_up", confirm=confirm)
+    if len(primary) == 2:
+        interval, product_known = tbe_dose3_min_interval(primary[:2])
         confirm = [] if product_known else ["tbe_product_unclear"]
-        return _due(add_months(ds[-1].date, interval), ref, "dose_3", "catch_up", confirm=confirm)
+        if len(ds) > len(primary):
+            confirm.append("minimum_interval")
+        return _due(add_months(latest_possible_date(primary[1]), interval), ref, "dose_3", "catch_up", confirm=confirm)
     return _due(add_years(ds[-1].date, 10), ref, "booster_10y")
 
 

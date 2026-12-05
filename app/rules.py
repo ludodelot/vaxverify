@@ -13,7 +13,7 @@ Plug-in point for the shared rules engine: `evaluate(doses, person, ref)`.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 from . import vaccines as V
 
@@ -51,6 +51,37 @@ def tbe_dose3_min_interval(doses: list[Dose]) -> tuple[int, bool]:
     if len(products) == 2 and products[0] is not None and products[0] == products[1]:
         return (9 if products[0] == "encepur" else 5), True
     return 9, False
+
+
+def latest_possible_date(dose: Dose) -> date:
+    """Latest day a recorded day, month, or year precision date could mean."""
+    if dose.date_precision == "day":
+        return dose.date
+    if dose.date_precision == "month":
+        return add_months(dose.date, 1) - timedelta(days=1)
+    return date(dose.date.year, 12, 31)
+
+
+def meets_minimum_interval(previous: Dose, current: Dose, months: int) -> bool:
+    """Only count an interval when the least precise plausible dates still satisfy it."""
+    return current.date >= add_months(latest_possible_date(previous), months)
+
+
+def tbe_primary_series(doses: list[Dose]) -> list[Dose]:
+    """Pick the first three TBE doses that satisfy their required minimum intervals."""
+    ordered = sorted(doses, key=lambda item: item.date)
+    if not ordered:
+        return []
+    first = ordered[0]
+    second_index = next((i for i, dose in enumerate(ordered[1:], 1)
+                         if meets_minimum_interval(first, dose, 1)), None)
+    if second_index is None:
+        return [first]
+    second = ordered[second_index]
+    interval, _ = tbe_dose3_min_interval([first, second])
+    third = next((dose for dose in ordered[second_index + 1:]
+                  if meets_minimum_interval(second, dose, interval)), None)
+    return [first, second, third] if third else [first, second]
 
 
 @dataclass
@@ -111,7 +142,7 @@ def doses_at_minimum_interval(doses: list[Dose], months: int) -> list[Dose]:
     """Return the chronological dose sequence that meets its minimum spacing."""
     valid: list[Dose] = []
     for dose in sorted(doses, key=lambda item: item.date):
-        if not valid or dose.date >= add_months(valid[-1].date, months):
+        if not valid or meets_minimum_interval(valid[-1], dose, months):
             valid.append(dose)
     return valid
 
@@ -219,16 +250,19 @@ def rule_tbe(doses, p: Person, ref: date) -> Result:
         return r
     if p.tick_exposure is False:
         r.status = NOT_INDICATED; r.step("tbe_no_exposure"); return r
-    if len(ds) == 0:
+    primary = tbe_primary_series(ds)
+    if len(primary) == 0:
         r.status, r.next_due = CATCH_UP, ref
         r.step("tbe_start_series"); r.citations.append("tbe_series")
-    elif len(ds) == 1:
-        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[0].date, 1))
-        r.step("tbe_dose2", prev=ds[0].date, due=r.next_due); r.citations.append("tbe_series")
-    elif len(ds) == 2:
-        interval, product_known = tbe_dose3_min_interval(ds)
-        r.status, r.next_due = CATCH_UP, max(ref, add_months(ds[-1].date, interval))
-        r.step("tbe_dose3", prev=ds[-1].date, due=r.next_due, interval_months=interval)
+    elif len(primary) == 1:
+        r.status, r.next_due = CATCH_UP, max(ref, add_months(latest_possible_date(primary[0]), 1))
+        r.step("tbe_dose2", prev=primary[0].date, due=r.next_due); r.citations.append("tbe_series")
+        if len(ds) > len(primary): r.step("minimum_interval")
+    elif len(primary) == 2:
+        interval, product_known = tbe_dose3_min_interval(primary[:2])
+        r.status, r.next_due = CATCH_UP, max(ref, add_months(latest_possible_date(primary[1]), interval))
+        r.step("tbe_dose3", prev=primary[1].date, due=r.next_due, interval_months=interval)
+        if len(ds) > len(primary): r.step("minimum_interval")
         if not product_known: r.notes.append("tbe_dose3_product")
         r.citations.append("tbe_series")
     else:

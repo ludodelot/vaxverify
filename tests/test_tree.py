@@ -35,9 +35,21 @@ def dt3(last, **kw):
 
 
 def test_b1_tbe_booster_due():
-    ds = [dose("2015-04-01", V.TBE), dose("2015-05-01", V.TBE), dose("2016-01-19", V.TBE)]
+    ds = [dose("2015-04-01", V.TBE), dose("2015-05-01", V.TBE), dose("2016-02-01", V.TBE)]
     r = run(ds, facts("1992-01-01"))["tbe"]
-    assert r["outcome"] == "GO" and r["layers"]["medical"]["next_due"] == "2026-01-19"
+    assert r["outcome"] == "GO" and r["layers"]["medical"]["next_due"] == "2026-02-01"
+
+
+def test_tbe_dose_three_too_early_does_not_complete_primary_series():
+    ds = [
+        dose("2026-01-01", V.TBE, name="Encepur N"),
+        dose("2026-02-01", V.TBE, name="Encepur N"),
+        dose("2026-02-02", V.TBE, name="Encepur N"),
+    ]
+    result = run(ds, facts("1992-01-01", tick_exposure=True))["tbe"]
+    assert result["layers"]["medical"]["status"] == "catch_up"
+    assert result["layers"]["medical"]["reason"] == "dose_3"
+    assert result["layers"]["medical"]["next_due"] == "2026-11-01"
 
 
 def test_b2_copied_dt_entry_needs_confirmation():
@@ -66,6 +78,25 @@ def test_zoster_doses_below_minimum_spacing_do_not_clear_series():
     immune = run([dose("2026-01-01", V.ZOSTER_RZV), dose("2026-02-01", V.ZOSTER_RZV)],
                  facts(immunodeficiency=True))
     assert immune["zoster"]["outcome"] == "DOCTOR"
+
+
+def test_month_only_dates_do_not_prove_shingrix_or_menb_minimum_spacing():
+    zoster = run([
+        dose("2026-01-01", V.ZOSTER_RZV, date_precision="month"),
+        dose("2026-03-01", V.ZOSTER_RZV, date_precision="month"),
+    ])["zoster"]
+    assert zoster["layers"]["medical"]["status"] == "catch_up"
+    assert zoster["layers"]["medical"]["reason"] == "minimum_interval"
+    assert "minimum_interval" in zoster["layers"]["medical"]["confirm"]
+
+    menb = run([
+        dose("2024-05-01", V.MEN, V.MEN_ACWY),
+        dose("2026-01-01", V.MEN, V.MEN_B, date_precision="month"),
+        dose("2026-02-01", V.MEN, V.MEN_B, date_precision="month"),
+    ], facts("2008-02-01"))["meningococcal"]
+    assert menb["layers"]["medical"]["status"] == "catch_up"
+    assert menb["layers"]["medical"]["reason"] == "minimum_interval"
+    assert "minimum_interval" in menb["layers"]["medical"]["confirm"]
 
 
 def test_menb_doses_below_one_month_do_not_clear_adolescent_series():

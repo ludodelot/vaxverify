@@ -102,6 +102,39 @@ def test_tbe_dose3_minimum_is_product_specific_and_measured_from_dose_two():
     assert unknown.next_due == d("2026-12-01")
 
 
+def test_tbe_early_third_dose_does_not_start_booster_clock():
+    p = R.Person(birth_date=d("1992-09-08"), tick_exposure=True)
+    result = R.rule_tbe([
+        R.Dose(d("2026-01-01"), [V.TBE], name="Encepur N"),
+        R.Dose(d("2026-02-01"), [V.TBE], name="Encepur N"),
+        R.Dose(d("2026-02-02"), [V.TBE], name="Encepur N"),
+    ], p, REF)
+    assert result.status == R.CATCH_UP and result.next_due == REF
+    assert any(step["code"] == "minimum_interval" for step in result.steps)
+    assert not any(step["code"] == "tbe_booster" for step in result.steps)
+
+
+def test_month_precision_cannot_complete_shingrix_series():
+    p = R.Person(birth_date=d("1958-01-01"))
+    result = R.rule_zoster([
+        R.Dose(d("2026-01-01"), [V.ZOSTER_RZV], date_precision="month"),
+        R.Dose(d("2026-03-01"), [V.ZOSTER_RZV], date_precision="month"),
+    ], p, REF)
+    assert result.status == R.CATCH_UP
+    assert any(step["code"] == "zoster_early_dose_not_counted" for step in result.steps)
+
+
+def test_month_precision_cannot_complete_menb_series():
+    p = R.Person(birth_date=d("2008-02-01"))
+    result = R.rule_meningococcal([
+        R.Dose(d("2024-05-01"), [V.MEN, V.MEN_ACWY]),
+        R.Dose(d("2026-01-01"), [V.MEN, V.MEN_B], date_precision="month"),
+        R.Dose(d("2026-02-01"), [V.MEN, V.MEN_B], date_precision="month"),
+    ], p, REF)
+    assert result.status == R.CATCH_UP
+    assert any(step["code"] == "men_b_early_dose_not_counted" for step in result.steps)
+
+
 def test_flu_done_this_season():
     p = R.Person(birth_date=d("1950-01-01"))
     r = R.rule_influenza([R.Dose(d("2026-10-20"), [V.FLU])], p, REF)
