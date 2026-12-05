@@ -249,7 +249,7 @@ VVX.renderResults = (v) => {
           ${groups.map(([g, list]) => `<tbody><tr class="grp grp-${g}"><th colspan="5" scope="rowgroup">${esc(T("g_" + g))} · ${list.length}</th></tr>
             ${list.map((L, n) => {
               const rowItem = S.results?.items.find((i) => i.vaccine === L.v);
-              return `<tr class="mrow ${L.v === sel.v ? "is-sel" : ""}" style="--i:${n}"><th scope="row"><div class="mrow-vac"><button type="button" class="mbtn" data-vres="${L.v}" aria-pressed="${L.v === sel.v}">${VVX.agTag(L.v)}${stampV(L.verdict)}</button>${calcPanel(L, rowItem, ctx)}</div></th>
+              return `<tr class="mrow ${L.v === sel.v ? "is-sel" : ""}" style="--i:${n}"><th scope="row"><div class="mrow-vac"><button type="button" class="mbtn" data-vres="${L.v}" aria-pressed="${L.v === sel.v}">${VVX.agTag(L.v)}${stampV(L.verdict)}</button>${calcPanel(L, rowItem, ctx)}${VVX.hasBrandComparison?.(L.v) ? `<details class="market-info"><summary>${esc(VVX.compareCaption())}</summary>${VVX.brandComparison(L.v)}</details>` : ""}</div></th>
                 <td class="mnext">${esc(nextStep(L))}</td>${["safety", "canton", "okp"].map((k) => `<td class="lcol">${cell(k, L)}</td>`).join("")}</tr>
                 ${nar && L.v === sel.v ? `<tr class="mdetail"><td colspan="5">${detail}</td></tr>` : ""}`;
             }).join("")}</tbody>`).join("")}

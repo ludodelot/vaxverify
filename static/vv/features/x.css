@@ -309,3 +309,6 @@ textarea { font: inherit; }
 .mrow-vac { display: grid; gap: 8px; justify-items: start; }
 .mrow-vac .cx { max-width: 100%; }
 .mrow-vac .cx > summary { width: max-content; max-width: 100%; min-height: 44px; padding: 8px 10px; font-size: 12px; }
+.market-info { max-width: 100%; font-size: 13px; }
+.market-info > summary { min-height: 44px; padding: 8px 0; color: var(--color-focus); cursor: pointer; text-underline-offset: 3px; }
+.market-info[open] > summary { font-weight: 600; }
