@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image
+from PIL import Image, ImageOps
 from pydantic import BaseModel, ConfigDict, Field
 
 from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
@@ -300,22 +300,27 @@ def _split_spread(raw: bytes, content_type: str) -> list[tuple[bytes, str]]:
     Measured on the five booklets of the data pack: gemma4 reads far more rows when it sees one page
     at a time (a whole double page made it skip tables, especially next to the personal-data page).
     Anything that is not a clear landscape photo is sent unchanged."""
-    if not SPLIT_SPREADS:
-        return [(raw, content_type)]
     try:
         img = Image.open(io.BytesIO(raw))
         img.load()
     except Exception:  # noqa: BLE001 - e.g. HEIC: let the reader answer with its own clear error
         return [(raw, content_type)]
-    w, h = img.size
-    if w < h * 1.15:
-        return [(raw, content_type)]
-    halves = []
-    for box in ((0, 0, int(w * 0.52), h), (int(w * 0.48), 0, w, h)):
+    # Phone cameras store the pixels sideways plus an EXIF "Orientation" tag. The browser shows the
+    # photo upright, but the Java reader (ImageIO) ignores the tag: the model got the page lying on
+    # its side, and an upright portrait page even looked "landscape" and was cut across its rows.
+    rotated = img.getexif().get(0x0112, 1) != 1
+    if rotated:
+        img = ImageOps.exif_transpose(img)
+
+    def jpeg(im) -> bytes:
         buf = io.BytesIO()
-        img.crop(box).convert("RGB").save(buf, "JPEG", quality=92)
-        halves.append((buf.getvalue(), "image/jpeg"))
-    return halves
+        im.convert("RGB").save(buf, "JPEG", quality=92)
+        return buf.getvalue()
+
+    w, h = img.size
+    if not SPLIT_SPREADS or w < h * 1.15:
+        return [(jpeg(img), "image/jpeg")] if rotated else [(raw, content_type)]
+    return [(jpeg(img.crop(box)), "image/jpeg") for box in ((0, 0, int(w * 0.52), h), (int(w * 0.48), 0, w, h))]
 
 
 def _dedupe(entries: list[dict]) -> list[dict]:
