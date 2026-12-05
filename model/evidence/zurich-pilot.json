@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "status": "research_only",
+  "as_of": "2026-12-05",
+  "pilot": {
+    "canton": "CH-ZH",
+    "vaccines": ["influenza", "zoster"],
+    "from": "2026-07-01"
+  },
+  "sources": [
+    {
+      "id": "bag-plan-2026",
+      "authority": "Federal Office of Public Health (FOPH/BAG) and EKIF",
+      "jurisdiction": "CH",
+      "version": "2026, corrected 2026-04-16",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20%283%29.pdf",
+      "sha256": "2b1612b9f2f6e5b9b44fe216869ecec4ce032b9da475c28f6ddba4326698287a"
+    },
+    {
+      "id": "zh-medbv-127",
+      "authority": "Canton of Zürich",
+      "jurisdiction": "CH-ZH",
+      "version": "LS 811.11, revision 127",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/C4D541DAD983D5B6C1258BF90023066E/%24File/811.11_28.5.08_127.pdf",
+      "sha256": "c35e79176339762b6fd5b7a6cd487df2d24d36073cc18f0dc024f6e8b2622483"
+    },
+    {
+      "id": "bag-coverage-guidance",
+      "authority": "FOPH/BAG",
+      "jurisdiction": "CH",
+      "version": "Web guidance as retrieved",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.bag.admin.ch/de/prophylaktische-impfungen"
+    },
+    {
+      "id": "bag-klv-12a-2026-07",
+      "authority": "FOPH/BAG",
+      "jurisdiction": "CH",
+      "version": "2026-07-01",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.bag.admin.ch/dam/de/sd-web/CZekGc9bJiz7/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Juli%202026.pdf",
+      "sha256": "c2f87019fb8cb674aee2b00599ead56ee70d3ccbc875bc8a4d61d16501fcc65a"
+    },
+    {
+      "id": "bag-klv-12a-2027-01",
+      "authority": "FOPH/BAG",
+      "jurisdiction": "CH",
+      "version": "2027-01-01",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+      "sha256": "0f7bf2abd18ece46c7223a175a18ea7d490300a46993e1407e288628d1641b5b"
+    },
+    {
+      "id": "fedlex-as-2026-336",
+      "authority": "Federal Department of Home Affairs (FDHA/EDI)",
+      "jurisdiction": "CH",
+      "version": "AS 2026 336, amendment of 2026-06-09",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/oc/2026/336/de/pdf-a/fedlex-data-admin-ch-eli-oc-2026-336-de-pdf-a.pdf",
+      "sha256": "294c85ebeeae656205f5bd53dc19b736e40f5e6a8d9cfeeedc44ba30deb1e11a"
+    },
+    {
+      "id": "bag-klv-2027-amendment-prepublication",
+      "authority": "FDHA/EDI",
+      "jurisdiction": "CH",
+      "version": "Amendment of 2026-11-27, provisional publication",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.bag.admin.ch/dam/de/sd-web/isbDpGH4aQ-7/Vorpublikaiton_%C3%84nderungen%20KLV_per%201.%20Januar%202027.pdf",
+      "sha256": "0487b25216f1ea64b630706c8d6544bf18172d9e69b1827f4324a0523caa6da0"
+    },
+    {
+      "id": "bag-klv-2027-explanatory-note",
+      "authority": "FOPH/BAG",
+      "jurisdiction": "CH",
+      "version": "2027-01-01 amendments, preliminary explanatory note",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.bag.admin.ch/dam/de/sd-web/b23Za4A98LHP/Vorpublikation_Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.%20Januar%202027.pdf",
+      "sha256": "0692a798dbfe380aa303f7181be472f29ee6327a6618ee7777f4a2f59c8d9e00"
+    },
+    {
+      "id": "bag-sl-downloads",
+      "authority": "FOPH/BAG",
+      "jurisdiction": "CH",
+      "version": "Monthly publications portal",
+      "retrieved_on": "2026-12-05",
+      "url": "https://www.sl.bag.admin.ch/resources/current-and-archived-data"
+    },
+    {
+      "id": "bag-sl-2026-12-02",
+      "authority": "FOPH/BAG",
+      "jurisdiction": "CH",
+      "version": "2026-12-02",
+      "retrieved_on": "2026-12-05",
+      "url": "https://epl.bag.admin.ch/static/sl/publication/excel/foph-sl-publication-20261202-de.xlsx",
+      "sha256": "bcb780116586d7b9bf64453ce491befd84b5e7fc331980e19b52735c56a896eb"
+    }
+  ],
+  "product_snapshot": {
+    "publication_date": "2026-12-02",
+    "source_id": "bag-sl-2026-12-02",
+    "review_state": "pending_professional_review",
+    "presentations": [
+      {
+        "name": "Efluelda TIV",
+        "vaccine": "influenza",
+        "presentation": "2026/2027 suspension for injection, 0.5 mL prefilled syringe",
+        "gtin": "7680698630050",
+        "swissmedic_pack_code": "69863005",
+        "listing_through": "2027-12-31",
+        "listing_locator": "Datenstamm, row 2740",
+        "limitations": [
+          {"code": "0808 NEU", "locator": "Limitierungen, row 1514"},
+          {"code": "EFLUELDA", "locator": "Limitierungen, row 1515"}
+        ]
+      },
+      {
+        "name": "Influvac",
+        "vaccine": "influenza",
+        "presentation": "2026/2027 suspension for injection, 0.5 mL prefilled syringe",
+        "gtin": "7680699920037",
+        "swissmedic_pack_code": "69992003",
+        "listing_through": null,
+        "listing_locator": "Datenstamm, row 4233",
+        "limitations": [
+          {"code": "0808 NEU", "locator": "Limitierungen, row 2451"}
+        ]
+      },
+      {
+        "name": "Shingrix",
+        "vaccine": "zoster",
+        "presentation": "Powder and solvent for suspension for injection, 0.5 mL vial",
+        "gtin": "7680679870017",
+        "swissmedic_pack_code": "67987001",
+        "listing_through": null,
+        "listing_locator": "Datenstamm, row 8377",
+        "limitations": [
+          {"code": "0808 NEU", "locator": "Limitierungen, row 5585"},
+          {"code": "SHINGRIX", "locator": "Limitierungen, row 5586"}
+        ]
+      },
+      {
+        "name": "Vaxigrip",
+        "vaccine": "influenza",
+        "presentation": "2026/2027 suspension for injection, 0.5 mL prefilled syringe",
+        "gtin": "7680700510059",
+        "swissmedic_pack_code": "70051005",
+        "listing_through": null,
+        "listing_locator": "Datenstamm, row 9695",
+        "limitations": [
+          {"code": "0808 NEU", "locator": "Limitierungen, row 6307"}
+        ]
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "influenza-clinical",
+      "axis": "clinical",
+      "jurisdiction": "CH",
+      "vaccines": ["influenza"],
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "The 2026 plan recommends annual seasonal vaccination from age 65 and for specified groups, including certain risk groups and close contacts. Use the plan's exact risk definitions and distinguish contacts from insured indications.",
+          "citations": [
+            {"source_id": "bag-plan-2026", "locator": "§1.5(c), p. 15; §3.1(e), pp. 24–25"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zoster-clinical",
+      "axis": "clinical",
+      "jurisdiction": "CH",
+      "vaccines": ["zoster"],
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "The 2026 plan describes routine complementary vaccination from age 65 and separate risk-based indications from age 50 or 18 depending on the degree and timing of immune suppression. A generic chronic-condition flag cannot establish those risk groups.",
+          "citations": [
+            {"source_id": "bag-plan-2026", "locator": "§1.5(b), p. 15; §3.1(d), p. 24"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zurich-pharmacy-permission",
+      "axis": "permission",
+      "jurisdiction": "CH-ZH",
+      "vaccines": ["influenza", "zoster"],
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "The Swiss vaccination plan and the vaccinator's cantonal permission are prerequisites for Zurich's no-prescription pathway from age 16. Review the live/off-label limits and the listed exclusions. Pregnancy has a prescription exception; the contraindication, immunodeficiency and autoimmune disease exclusions do not have that exception in §24(4).",
+          "citations": [
+            {"source_id": "zh-medbv-127", "locator": "§24(3)–(5), PDF pp. 7–8"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "influenza-insured-indication",
+      "axis": "coverage",
+      "jurisdiction": "CH",
+      "vaccines": ["influenza"],
+      "component": "product",
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": "2027-01-01",
+          "review_state": "pending_professional_review",
+          "summary": "The reference defines age-based and listed risk indications for the season. Verify the actual indication, presentation and SL limitation separately, including the restriction for high-dose products.",
+          "citations": [
+            {"source_id": "bag-klv-12a-2026-07", "locator": "§4.6, pp. 6–7"},
+            {"source_id": "bag-klv-12a-2026-07", "locator": "§2, p. 2"}
+          ]
+        },
+        {
+          "effective_from": "2027-01-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "The reference defines age-based and listed risk indications for the season. Verify the actual indication, presentation and SL limitation separately, including the restriction for high-dose products.",
+          "citations": [
+            {"source_id": "bag-klv-12a-2027-01", "locator": "§4.6, pp. 6–7"},
+            {"source_id": "bag-klv-12a-2027-01", "locator": "§2, p. 2"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zoster-insured-indication",
+      "axis": "coverage",
+      "jurisdiction": "CH",
+      "vaccines": ["zoster"],
+      "component": "product",
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": "2027-01-01",
+          "review_state": "pending_professional_review",
+          "summary": "The reference defines age-based and specific immune-risk indications for an adjuvanted subunit vaccine. Verify the actual indication, presentation and SL limitation separately.",
+          "citations": [
+            {"source_id": "bag-klv-12a-2026-07", "locator": "§4.17, pp. 19–20"},
+            {"source_id": "bag-klv-12a-2026-07", "locator": "§2, p. 2"}
+          ]
+        },
+        {
+          "effective_from": "2027-01-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "The reference defines age-based and specific immune-risk indications for an adjuvanted subunit vaccine. Verify the actual indication, presentation and SL limitation separately.",
+          "citations": [
+            {"source_id": "bag-klv-12a-2027-01", "locator": "§4.17, pp. 19–20"},
+            {"source_id": "bag-klv-12a-2027-01", "locator": "§2, p. 2"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-product-coverage",
+      "axis": "coverage",
+      "jurisdiction": "CH",
+      "vaccines": ["influenza", "zoster"],
+      "component": "product",
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": "2027-01-01",
+          "review_state": "pending_professional_review",
+          "summary": "Under BAG's interpretation for 2026 the pharmacy can dispense an eligible product at basic insurance expense if it was medically prescribed. This still requires the insured indication and relevant SL listing and limits.",
+          "citations": [
+            {"source_id": "bag-coverage-guidance", "locator": "Bei der Impfung in der Apotheke ist die Kostenübernahme eingeschränkt"},
+            {"source_id": "bag-klv-12a-2026-07", "locator": "§2, p. 2"}
+          ]
+        },
+        {
+          "effective_from": "2027-01-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "The BAG describes vaccine product coverage as part of vaccination by a qualified, canton-authorized pharmacist, subject to the federal pathway and the product's SL limitation. Verify a medical order when the statutory exception applies.",
+          "citations": [
+            {"source_id": "fedlex-as-2026-336", "locator": "Art. 4a(1)(e) and (1bis), pp. 1–2; Art. 12a(5), p. 2"},
+            {"source_id": "bag-klv-2027-explanatory-note", "locator": "§2.2, p. 3"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-administration-coverage",
+      "axis": "coverage",
+      "jurisdiction": "CH",
+      "vaccines": ["influenza", "zoster"],
+      "component": "administration",
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": "2027-01-01",
+          "review_state": "pending_professional_review",
+          "summary": "BAG distinguishes product reimbursement from administration. A prescription does not make the pharmacy administration charge reimbursable in the 2026 guidance.",
+          "citations": [
+            {"source_id": "bag-coverage-guidance", "locator": "Bei der Impfung in der Apotheke ist die Kostenübernahme eingeschränkt"}
+          ]
+        },
+        {
+          "effective_from": "2027-01-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "The federal pharmacy pathway starts at age 16 and requires provider qualifications and local authorization. The federal medical-order requirement for specific situations is a coverage condition. A billing amount requires an applicable tariff.",
+          "citations": [
+            {"source_id": "fedlex-as-2026-336", "locator": "Art. 4a(1)(e) and (1bis), pp. 1–2; commencement, §II(2)"},
+            {"source_id": "bag-klv-2027-amendment-prepublication", "locator": "Art. 4a(1)(e) and (1bis)(g), p. 1"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-consultation-coverage",
+      "axis": "coverage",
+      "jurisdiction": "CH",
+      "vaccines": ["influenza", "zoster"],
+      "component": "consultation",
+      "versions": [
+        {
+          "effective_from": "2026-07-01",
+          "effective_until": "2027-01-01",
+          "review_state": "pending_professional_review",
+          "summary": "BAG describes the 2026 basic-insurance vaccination consultation benefit for physicians. Check the context and service before making any claim about a consultation at the pharmacy.",
+          "citations": [
+            {"source_id": "bag-coverage-guidance", "locator": "Grundsatz and Impfberatung"}
+          ]
+        },
+        {
+          "effective_from": "2027-01-01",
+          "effective_until": null,
+          "review_state": "pending_professional_review",
+          "summary": "BAG's explanatory note includes vaccination advice under the 2027 pharmacy pathway. Verify the applicable billing category and tariff before displaying a charge or confirming separate reimbursement.",
+          "citations": [
+            {"source_id": "bag-klv-12a-2027-01", "locator": "§§1–2, p. 2"},
+            {"source_id": "bag-klv-2027-explanatory-note", "locator": "§2.2, p. 3"}
+          ]
+        }
+      ]
+    }
+  ]
+}
