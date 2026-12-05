@@ -1,12 +1,17 @@
 #!/bin/bash
 # Start everything for the demo: Ollama models warm, Java reader on :8080, web app on :8791.
-# Ctrl-C stops what this script started. Nothing leaves the machine.
+# Ctrl-C stops what this script started. Patient data stays local; with voice enabled, only fixed
+# approved phrases are sent to ElevenLabs.
 #
 #   ./run-demo.sh                  # normal
 #   BOOKLET_PY=/path/to/python ./run-demo.sh
 #   APP_PORT=8000 ./run-demo.sh
 set -uo pipefail
 cd "$(dirname "$0")"
+
+# Read only voice credentials from .env; never evaluate arbitrary shell contents.
+. tools/demo_env.sh
+load_demo_voice_env ".env"
 
 APP_PORT="${APP_PORT:-8791}"
 JAVA_PORT="${JAVA_PORT:-8080}"

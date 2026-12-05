@@ -12,5 +12,6 @@ Rebuild after changing the rule sheet or Dosi's texts:
     node tools/voice_phrases.js                                  # 1. list the lines -> phrases.json
     python3 tools/build_voice.py --env-file ~/path/to/.env       # 2. record what is missing -> */*.mp3 + manifest.json
 
-The `.env` file holds one line, `ELEVENLABS_API_KEY=...`. Never commit it (`.env` is gitignored).
-Voice: `ELEVENLABS_VOICE_ID` (default: ElevenLabs "Sarah"). About 16,000 characters for all four languages.
+For local demo runtime, put `ELEVENLABS_API_KEY=...` and `BOOKLET_KIOSK_VOICE_ID=...` in the project `.env`; add `BOOKLET_VOICE_ID=...` to choose a separate learning-mode voice. `run-demo.sh` imports only these three variable names, without evaluating the file as shell code. Non-empty exported variables take precedence. Never commit `.env` (it is gitignored).
+
+For the offline voice-pack build, `tools/build_voice.py` accepts `ELEVENLABS_VOICE_ID` (default: ElevenLabs "Sarah"). The pack contains about 16,000 characters across all four languages.
