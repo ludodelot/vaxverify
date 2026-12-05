@@ -84,6 +84,7 @@
     if (!clean) { cb.onEnd?.(); return; }
     stopSpeaking();
     const my = speakToken;
+    if (cb.localOnly) { browserVoice(clean, l, my, cb); return; }
     if (Date.now() >= voiceDownUntil) {
       try {
         const r = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang: l }) });
@@ -166,12 +167,12 @@
 
   // Speak (or just animate) a text the app wrote. talk=false keeps the current expression.
   let spokenToken = 0;
-  function say(text, { talk = true, then } = {}) {
+  function say(text, { talk = true, then, localOnly = false } = {}) {
     const my = ++spokenToken, l = lang();
     X.speak?.stop();
     const done = () => { if (my !== spokenToken) return; if (talk && chat.mood === "talking") setMood("idle"); then?.(); };
     if (chat.voice && X.speak) {
-      X.speak(text, l, { onStart: () => { if (my === spokenToken && talk) setMood("talking"); }, onEnd: done });
+      X.speak(text, l, { localOnly, onStart: () => { if (my === spokenToken && talk) setMood("talking"); }, onEnd: done });
     } else if (talk) {
       // no voice: keep the current expression (listening, happy, oops...) instead of fake talking
       setTimeout(done, Math.min(5000, 900 + String(text).length * 28));
@@ -306,7 +307,7 @@
       renderThread();
       if (status === "off") { setMood("unsure"); say(t("offline"), { talk: false }); return; }
       const after = data.not_in_sources ? "unsure" : data.refer_to_doctor ? "careful" : "idle";
-      say(spokenAnswer(data), { then: () => setMood(after) });
+      say(spokenAnswer(data), { localOnly: true, then: () => setMood(after) });
       if (!data.short_answer) setMood(after);
     };
     fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ question: question.slice(0, 1000), canton: null, deep }) })

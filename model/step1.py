@@ -29,6 +29,7 @@ from datetime import date
 
 import cantons
 import ollama
+from local_only import check_local_ollama
 
 import coverage as cov
 import rulesheet
@@ -571,6 +572,7 @@ def is_unclear(question: str, vaccines: list[str]) -> bool:
 
 
 def ask(question: str, canton: str | None = None) -> dict:
+    check_local_ollama(MODEL)
     lang = detect_language(question)
     if is_unclear(question, cantons.find_vaccines(question)):
         return {"short_answer": CLARIFY[lang], "points": [], "not_in_sources": None, "questions": [],

@@ -27,6 +27,8 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 
+from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
+
 from . import extract as X
 from . import rules as R
 from . import tree as T
@@ -93,6 +95,9 @@ def legacy_index():
 def health():
     info = {"model": X.MODEL, "mock": MOCK, "ollama": False, "model_installed": False}
     try:
+        X._check_local()
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"), X.OLLAMA_HOST)
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
         tags = httpx.get(f"{X.OLLAMA_HOST}/api/tags", timeout=2).json()
         info["ollama"] = True
         info["model_installed"] = any(m["name"] == X.MODEL or m["name"].startswith(X.MODEL + ":")
@@ -109,12 +114,18 @@ def health():
 
 def _java_health() -> dict:
     """Java has no health endpoint: any HTTP answer from its base URL (even 404/405) means up."""
+    if not _is_local_url(JAVA_URL):
+        return {"up": False, "model": None}
     u = urlsplit(JAVA_URL)
     try:
         httpx.get(f"{u.scheme}://{u.netloc}/", timeout=1)
         return {"up": True, "model": None}
     except httpx.HTTPError:
         return {"up": False, "model": None}
+
+
+def _is_local_url(url: str) -> bool:
+    return is_local_url(url)
 
 
 @app.get("/api/sources")
@@ -235,6 +246,8 @@ async def ask(body: AskIn, deep: bool = False):
     try:
         import step1  # lazy: chromadb / ollama are heavy and optional
 
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
+
         def run() -> dict:
             out = _stringify_keys(step1.ask(body.question, body.canton))
             out["mode"] = "llm"
@@ -248,6 +261,9 @@ async def ask(body: AskIn, deep: bool = False):
     except asyncio.TimeoutError:
         log.warning("ask timed out after %ss", limit)
         return {"unavailable": True, "reason": f"timeout after {limit:g} s"}
+    except LocalOnlyError as e:
+        log.warning("ask blocked by local-only policy: %s", e)
+        return {"unavailable": True, "reason": str(e)}
     except Exception as e:  # noqa: BLE001 - the UI must keep working
         log.exception("ask failed")
         return {"unavailable": True, "reason": type(e).__name__}
@@ -339,6 +355,10 @@ async def booklet(images: list[UploadFile] = File(..., alias="image"),
             res = {"model": "demo (pre-recorded answer)", "pages": len(blobs), "entries": entries,
                    "unreadable_notes": " ".join(notes) or None, "backend": "demo"}
         else:
+            if not _is_local_url(JAVA_URL):
+                raise X.PrivacyError(
+                    "BOOKLET_JAVA_URL must point to localhost or a loopback IP; nothing may leave the device."
+                )
             res = None
             try:
                 # one photo per call: gemma4 reads only the first photo when given several

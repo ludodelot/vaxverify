@@ -56,6 +56,8 @@ def synthesize(text: str, voice: str, api_key: str) -> bytes:
 @router.post("/voice")
 def voice(body: VoiceIn) -> Response:
     global retry_after
+    if os.environ.get("BOOKLET_MOCK", "0") == "1":
+        raise HTTPException(503, "External voice is disabled in demo mode.")
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     voice_id = (os.environ.get("BOOKLET_VOICE_ID", "").strip()
                 or os.environ.get("BOOKLET_KIOSK_VOICE_ID", "").strip())
