@@ -233,7 +233,6 @@
       <div class="sheet-actions">
         <button class="btn" value="cancel" autofocus>Close</button>
         ${!ticket.demo ? `<button class="btn btn-primary" type="button" data-queue-load="${esc(ticket.ticket)}">Open consultation</button>` : ""}
-        <button class="btn" type="button" data-queue-change="decline" data-token="${esc(ticket.ticket)}">Refer to staff</button>
         <button class="btn ${ticket.demo ? "btn-primary" : ""}" type="button" data-queue-change="approve" data-token="${esc(ticket.ticket)}">Approve collection</button>
       </div></form>`;
     dialog.returnValue = "";
