@@ -146,7 +146,8 @@
       "trust": "No name. Your answers are used here to prepare your queue visit. The final decision is the pharmacist’s.",
       "scope": "Vaccines you can prepare here",
       "tap": "Touch the screen to start",
-      "sub": "Check what can be done today, before you reach the counter."
+      "sub": "Check what can be done today, before you reach the counter.",
+      "noToAll": "No to all remaining questions"
     }
   },
   "de": {
@@ -296,7 +297,8 @@
       "trust": "Ohne Namen. Ihre Antworten werden hier zur Vorbereitung Ihres Besuchs verwendet. Die Entscheidung trifft die Apothekerin oder der Apotheker.",
       "scope": "Impfungen, die Sie hier vorbereiten können",
       "tap": "Bildschirm berühren zum Starten",
-      "sub": "Prüfen Sie vorab, was heute möglich ist, noch vor dem Schalter."
+      "sub": "Prüfen Sie vorab, was heute möglich ist, noch vor dem Schalter.",
+      "noToAll": "Alle übrigen Fragen: Nein"
     }
   },
   "fr": {
@@ -446,7 +448,8 @@
       "trust": "Sans nom. Vos réponses sont utilisées ici pour préparer votre passage en pharmacie. La décision finale revient au pharmacien.",
       "scope": "Vaccins que vous pouvez préparer ici",
       "tap": "Touchez l’écran pour commencer",
-      "sub": "Voyez ce qui est possible aujourd’hui, avant d’arriver au comptoir."
+      "sub": "Voyez ce qui est possible aujourd’hui, avant d’arriver au comptoir.",
+      "noToAll": "Non à toutes les autres questions"
     }
   },
   "it": {
@@ -596,7 +599,8 @@
       "trust": "Senza nome. Le tue risposte vengono usate qui per preparare la tua visita. La decisione finale spetta al farmacista.",
       "scope": "Vaccini che puoi preparare qui",
       "tap": "Tocca lo schermo per iniziare",
-      "sub": "Scopri cosa si può fare oggi, prima di arrivare al banco."
+      "sub": "Scopri cosa si può fare oggi, prima di arrivare al banco.",
+      "noToAll": "No a tutte le altre domande"
     }
   }
 }

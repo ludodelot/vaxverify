@@ -189,8 +189,10 @@
           `<option value="${val}" ${String(value ?? "") === val ? "selected" : ""}>${esc(text)}</option>`).join("")}</select>
       </label>`;
     }).join("");
+    const open = questions.some((row) => row[3] == null) || treeQuestions.some((q) => S.treeFacts?.[q.fact] == null);
     return `<fieldset class="home-questions">
       <legend>${esc(t("consultationQuestions"))}</legend>
+      ${open ? `<button type="button" class="btn answer-no-all" data-answer-no-all>${esc(t("answerNoAll"))}</button>` : ""}
       ${questions
         .map(
           ([label, attribute, key, value]) => `<label class="home-question">
@@ -269,7 +271,28 @@
     }
   });
 
+  // "No to all open questions": a quick path for a healthy patient. Only unanswered questions are set
+  // to No (answers already given stay), everything stays editable, and the rules still decide.
+  function answerNoToAll() {
+    const S = state();
+    for (const key of [...new Set(S.requestedVaccines.flatMap(safetyKeys))]) if (S.safety[key] == null) S.safety[key] = false;
+    for (const key of ["allergy", "acute"]) if (S.extraSafety[key] == null) S.extraSafety[key] = false;
+    const age = S.person.birth ? window.VV.ageOn(S.person.birth, S.person.ref) : null;
+    const doses = (v) => S.entries.some((e) => e.review !== "excluded" && (e.antigens || []).includes(v));
+    S.treeFacts ||= {};
+    for (let pass = 0; pass < 5; pass++) {   // a No can open a follow-up question (e.g. care contact)
+      const open = window.VV_TREE_Q.forVaccines(S.requestedVaccines, { age, doses, facts: S.treeFacts }).filter((q) => S.treeFacts[q.fact] == null);
+      if (!open.length) break;
+      for (const q of open) S.treeFacts[q.fact] = q.options === "kidney" ? "none" : false;
+    }
+    X.invalidateAssessment();
+    window.VV.render();
+    refreshPrescriptionPanel();
+    window.VVX.tree?.assess?.().then(() => window.VV.render());
+    document.querySelector(".home-questions legend")?.scrollIntoView({ block: "nearest" });
+  }
   document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-answer-no-all]")) return answerNoToAll();
     const open = event.target.closest("[data-manual-booklet]");
     if (open && state().phase !== "reading") openManualBooklet();
     event.target.closest("[data-manual-done]")?.closest("dialog").close();

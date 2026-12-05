@@ -13,7 +13,7 @@
   const kiosk = new URLSearchParams(location.search).get("station") === "B" ? "B" : "A";
   let translations;
   try {
-    const result = await fetch("/static/vv/data/kiosk-copy.json");
+    const result = await fetch("/static/vv/data/kiosk-copy.json?v=20261205no");
     if (!result.ok) throw new Error("Kiosk copy unavailable.");
     translations = await result.json();
   } catch {
@@ -247,7 +247,8 @@
       ? `<p class="kx-note">${esc(window.VV_PRESCRIPTION.details(languagePicker.value, REFERENCE_DATE).bring)}</p>` : "";
     paint(shell(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(label)}</h1>${prescription}
       <div class="kx-answers" role="group" aria-labelledby="kiosk-heading">${[["yes", flow().yes], ["no", flow().no], ["unsure", flow().unsure]].map(([value, text]) =>
-        `<button type="button" class="kx-answer" data-act="answer" data-value="${value}" aria-pressed="${answers[key] === value}">${esc(text)}</button>`).join("")}</div>`,
+        `<button type="button" class="kx-answer" data-act="answer" data-value="${value}" aria-pressed="${answers[key] === value}">${esc(text)}</button>`).join("")}</div>
+      <button type="button" class="kx-link kx-no-all" data-act="no-to-all">${esc(flow().noToAll)}</button>`,
     { why }), "listening");
   }
 
@@ -523,8 +524,19 @@
     content.querySelectorAll(".kx-answer").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.value === value)));
     setTimeout(() => { if (stage === "question" && qKey === key) goAfter(key); }, 220);
   }
+  // "No to all remaining questions": unanswered questions (this one and the next ones) become No,
+  // answers already given stay; the pharmacy check still runs on every answer.
+  function answerNoToAll() {
+    for (let pass = 0; pass < 5; pass++) {   // a No can change which questions follow
+      const open = questions().map(([k]) => k).filter((k) => answers[k] == null);
+      if (!open.length) break;
+      for (const k of open) answers[k] = "no";
+    }
+    go("booklet");
+  }
   const actions = {
     start: () => go("vaccines"),
+    "no-to-all": () => answerNoToAll(),
     lang: (node) => { languagePicker.value = node.dataset.lang; languagePicker.dispatchEvent(new Event("change")); },
     lost: () => { lostFrom = stage; stopAudio(); go("lost"); },
     "lost-back": () => go(lostFrom === "lost" ? "welcome" : lostFrom),

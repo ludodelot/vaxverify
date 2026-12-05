@@ -399,6 +399,7 @@
   labels.it.changeCanton = "Cambia il cantone della farmacia";
   Object.assign(E, {
     consultationQuestions: "Questions for the selected vaccines",
+    answerNoAll: "No to all open questions",
     showAssessment: "Show assessment",
     readingBooklet: "Reading booklet…",
     reviewRequired: "Some entries need verification. Open Review to continue.",
@@ -427,6 +428,7 @@
   });
   Object.assign(labels.de, {
     consultationQuestions: "Fragen zu den ausgewählten Impfungen",
+    answerNoAll: "Alle offenen Fragen: Nein",
     showAssessment: "Beurteilung anzeigen",
     readingBooklet: "Impfausweis wird gelesen…",
     reviewRequired: "Einträge müssen geprüft werden. Öffnen Sie die Prüfung.",
@@ -456,6 +458,7 @@
   });
   Object.assign(labels.fr, {
     consultationQuestions: "Questions pour les vaccins sélectionnés",
+    answerNoAll: "Non à toutes les questions ouvertes",
     showAssessment: "Voir l’évaluation",
     readingBooklet: "Lecture du carnet…",
     reviewRequired:
@@ -486,6 +489,7 @@
   });
   Object.assign(labels.it, {
     consultationQuestions: "Domande sui vaccini selezionati",
+    answerNoAll: "No a tutte le domande aperte",
     showAssessment: "Mostra valutazione",
     readingBooklet: "Lettura del libretto…",
     reviewRequired:
