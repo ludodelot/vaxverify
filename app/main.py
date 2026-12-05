@@ -339,6 +339,8 @@ def _dedupe(entries: list[dict]) -> list[dict]:
 async def booklet(images: list[UploadFile] = File(..., alias="image"),
                   promptText: str | None = Form(None), mock: bool = False):
     """Whole booklet (1-4 photos): Java service first, local Python/Ollama as fallback."""
+    if not 1 <= len(images) <= 4:
+        raise HTTPException(422, "A booklet upload must contain between 1 and 4 photos.")
     blobs = [(f.filename or "", await f.read(), f.content_type or "image/jpeg") for f in images]  # memory only
     t0 = time.time()
     try:

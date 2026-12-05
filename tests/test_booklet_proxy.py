@@ -92,6 +92,16 @@ def test_mock_uses_samples(monkeypatch):
     assert all(e["page"] == 1 for e in body["entries"])
 
 
+def test_booklet_upload_rejects_more_than_four_pages():
+    img = next(SAMPLES.glob("*.jpg"))
+    with img.open("rb") as f:
+        content = f.read()
+    files = [("image", (img.name, content, "image/jpeg")) for _ in range(5)]
+    res = TestClient(main.app).post("/api/booklet?mock=true", files=files)
+    assert res.status_code == 422
+    assert "between 1 and 4 photos" in res.json()["detail"]
+
+
 def test_unrecognised_vaccine_cannot_look_sure(monkeypatch):
     bad = dict(JAVA_ENTRY, raw_text="bTePer + Poto", confidence=1.0,
                field_confidence={"vaccine": 1.0, "date": 1.0, "dose": 1.0, "batch": 1.0})
