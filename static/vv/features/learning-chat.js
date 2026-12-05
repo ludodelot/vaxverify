@@ -368,7 +368,7 @@
       say(spokenAnswer(data), { localOnly: true, then: () => setMood(after) });
       if (!data.short_answer) setMood(after);
     };
-    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ question: question.slice(0, 1000), canton: null, deep }) })
+    fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ question: question.slice(0, 1000), canton: null, lang: lang(), deep }) })
       .then((r) => (r.ok ? r.json() : { unavailable: true }))
       .then((d) => (d && !d.unavailable ? finish("done", d) : finish("off", null)))
       .catch((e) => { if (e.name !== "AbortError") finish("off", null); });
