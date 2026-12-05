@@ -56,6 +56,11 @@ window.SCENARIO = {
     "pneumokokken": ["Pneumokokken", ["pcv13"]], "prevenar 20": ["Prevenar 20", ["pcv20"]], "pcv20": ["PCV20", ["pcv20"]],
     "shingrix": ["Shingrix", ["zoster_rzv"]], "comirnaty": ["Comirnaty", ["covid19"]], "spikevax": ["Spikevax", ["covid19"]],
     "td-pur": ["Td-pur", ["diphtheria", "tetanus"]], "tetanus": ["Tetanus", ["tetanus"]],
+    // Swiss booklet shorthand, so the review picker works even before GET /api/vaccines answers
+    "diteper + polio": ["DiTePer + Polio", ["diphtheria", "tetanus", "pertussis", "polio"]],
+    "diteper": ["DiTePer", ["diphtheria", "tetanus", "pertussis"]], "dite": ["DiTe", ["diphtheria", "tetanus"]],
+    "dt": ["dT", ["diphtheria", "tetanus"]], "dtpa": ["dTpa", ["diphtheria", "tetanus", "pertussis"]],
+    "dtpa-ipv": ["dTpa-IPV", ["diphtheria", "tetanus", "pertussis", "polio"]], "polio": ["Polio", ["polio"]], "ipv": ["IPV", ["polio"]],
   },
 
   // Facts the current backend asks for (PersonIn in app/main.py) and which result each one affects.

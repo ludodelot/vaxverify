@@ -88,12 +88,8 @@ function parseDateInput(txt) {
   if (m) return { ok: true, iso: `${t}-01-01`, prec: "year" };
   return { ok: false };
 }
-function matchVaccine(txt) {
-  const k = (txt || "").trim().toLowerCase();
-  if (SC.dictionary[k]) return { canonical: SC.dictionary[k][0], antigens: SC.dictionary[k][1] };
-  const hit = Object.keys(SC.dictionary).filter((d) => d.length >= 4 && k.includes(d)).sort((a, b) => b.length - a.length)[0];
-  return hit ? { canonical: SC.dictionary[hit][0], antigens: SC.dictionary[hit][1] } : { canonical: null, antigens: [] };
-}
+// matcher: features/vaccine-match.js (same rules as app/vaccines.py)
+const matchVaccine = (txt) => X().matchVaccine(txt, SC.dictionary);
 
 // ---------------- results (DEMO table, not a calculation) ----------------
 function ageOn(birth, ref) {
@@ -326,7 +322,13 @@ function entryHtml(e, i) {
       ${X().reviewExtras ? X().reviewExtras(e, i) : ""}
       <div class="compare">
         <div class="field"><label for="f-vac-${e.row}">${esc(T("field_vaccine"))}<span class="written-val">${isEdited(e) && o.raw_text && o.raw_text !== e.raw_text ? `«${esc(o.raw_text)}»` : ""}</span></label>
-          <input class="input data ${o.raw_text !== e.raw_text ? "changed" : ""}" id="f-vac-${e.row}" data-k="raw_text" data-i="${i}" data-fk="vac-${e.row}" value="${esc(e.raw_text || "")}" autocomplete="off" spellcheck="false">
+          <div class="vac-combo" data-combo>
+            <input class="input data ${o.raw_text !== e.raw_text ? "changed" : ""}" id="f-vac-${e.row}" data-k="raw_text" data-i="${i}" data-fk="vac-${e.row}" value="${esc(e.raw_text || "")}" autocomplete="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vac-list-${e.row}" data-combo-input>
+            <button type="button" class="vac-combo-btn vac-combo-clear" data-combo-clear tabindex="-1" aria-label="${esc(X().comboText?.("clear") || "Clear")}" title="${esc(X().comboText?.("clear") || "Clear")}" ${e.raw_text ? "" : "hidden"}>×</button>
+            <button type="button" class="vac-combo-btn vac-combo-toggle" data-combo-toggle tabindex="-1" aria-label="${esc(X().comboText?.("show") || "Show vaccine list")}" title="${esc(X().comboText?.("show") || "Show vaccine list")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <ul class="vac-combo-list" id="vac-list-${e.row}" role="listbox" aria-label="${esc(T("field_vaccine"))}" hidden></ul>
+          </div>
           ${!e.antigens.length || isEdited(e) ? `<div class="recog" aria-live="polite">${e.antigens.length ? e.antigens.map((a) => `<span class="tag">${esc(TT("ag", a))}</span>`).join("") : `<span class="tag bad">${esc(T("not_recognised"))}</span>`}</div>` : ""}</div>
         <div class="field"><label for="f-date-${e.row}">${esc(T("field_date"))}<span class="written-val">${e.date_text && o.date !== e.date ? `«${esc(e.date_text)}»` : ""}</span></label>
           <input class="input data ${o.date !== e.date ? "changed" : ""}" id="f-date-${e.row}" data-k="date" data-i="${i}" data-fk="date-${e.row}" value="${esc(dateVal)}" placeholder="${esc(T("field_date_ph"))}" inputmode="numeric" autocomplete="off" ${e._dateErr ? `aria-invalid="true" aria-describedby="err-${e.row}"` : ""} ${e.date_precision === null && !e._dateText ? "" : ""}>
@@ -852,9 +854,7 @@ document.addEventListener("change", (ev) => {
   if (t.id === "opt-transparency") { document.documentElement.dataset.transparency = t.checked ? "reduced" : "full"; return; }
   const k = t.dataset.k; if (!k) return; const i = +t.dataset.i, e = S.entries[i]; if (!e) return;
   if (k === "raw_text") {
-    e.raw_text = t.value; const m = matchVaccine(t.value);
-    e.product_name = m.canonical; e.antigens = m.antigens;
-    e.flags = e.flags.filter((f) => !f.startsWith("vaccine_")); if (!m.antigens.length) e.flags.push("vaccine_not_recognised");
+    X().applyVaccineText(e, t.value, SC.dictionary);
   } else if (k === "date") {
     const p = parseDateInput(t.value);
     if (p.empty) { e._dateErr = false; delete e._dateText; e.date = null; e.date_precision = null; }
@@ -942,7 +942,7 @@ function prepConfirmed() {
 }
 window.__proto = { S };
 window.VV = { S, SC, SIM, T, TT, esc, ic, $, $$, fmtDate, ageOn, render, renderChrome, setView, select, announce, openDialog, entryState, isEdited, stLabel, openEntries,
-  computeResults, clone, storeManualDose, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
+  computeResults, clone, storeManualDose, matchVaccine, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
 X().init?.();
 const P = new URLSearchParams(location.search);
 if (["en", "de", "fr", "it"].includes(P.get("lang"))) S.lang = P.get("lang");

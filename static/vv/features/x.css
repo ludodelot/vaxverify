@@ -304,3 +304,22 @@ textarea { font: inherit; }
 .tree-questions select.input { background: #fff; color: #10231c; border: 1px solid #9bb3a8; }
 
 .llm { margin-top: 12px; } .llm-pts { margin: 8px 0 0; padding-left: 18px; } .llm-pts li { margin-bottom: 8px; } .llm-off { margin-top: 12px; }
+
+/* Review: "Vaccine, as written" picker (features/vaccine-combobox.js) */
+.vac-combo { position: relative; }
+.vac-combo > .input { padding-right: 72px; }
+.vac-combo-btn { position: absolute; top: 5px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--br-radius-s); background: transparent; color: var(--br-color-ink-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.vac-combo-btn:hover { background: var(--br-color-surface-hover); color: var(--br-color-ink); }
+.vac-combo-btn[hidden] { display: none; }
+.vac-combo-clear { right: 38px; }
+.vac-combo-toggle { right: 5px; }
+.vac-combo-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vac-combo > [aria-expanded="true"] ~ .vac-combo-toggle svg { transform: rotate(180deg); }
+.vac-combo-list { list-style: none; margin: 4px 0 0; padding: 4px; max-height: 260px; overflow-y: auto; border: 1px solid var(--br-color-line-strong); border-radius: var(--br-radius-m); background: var(--br-color-surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.vac-combo-list[hidden] { display: none; }
+.vac-combo-list [role="option"] { display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: var(--br-radius-s); cursor: pointer; }
+.vac-combo-list [role="option"]:hover, .vac-combo-list [role="option"].is-active { background: var(--br-color-surface-hover); box-shadow: inset 3px 0 0 var(--br-color-brand); }
+.vac-combo-list .vc-label { font-weight: 600; color: var(--br-color-ink); }
+.vac-combo-list .vc-label mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.vac-combo-list .vc-ags { font-size: 12px; color: var(--br-color-ink-2); }
+.vac-combo-list .vc-empty { padding: 8px 10px; font-size: 13px; color: var(--br-color-ink-2); }

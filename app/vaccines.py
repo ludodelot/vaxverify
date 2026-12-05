@@ -34,6 +34,8 @@ NAMES: dict[str, list[str]] = {
     "dT-IPV": [D, T, POLIO], "Tetanus": [T], "Tetanos": [T], "Tetano": [T], "Starrkrampf": [T],
     # older Swiss handwritten abbreviations ("DiTePer + Polio", "DTP-Polio", "DiTe Polio")
     "DiTe": [D, T], "DiTePer": [D, T, P], "DiTePol": [D, T, POLIO], "DiTePerPol": [D, T, P, POLIO],
+    "DiTePer + Polio": [D, T, P, POLIO], "DiTe + Polio": [D, T, POLIO],
+    "DTPa-HBV-IPV-Hib": [D, T, P, POLIO, HIB, HEPB], "Infanrix DTPa-IPV": [D, T, P, POLIO],
     "DTP": [D, T, P], "DTC": [D, T, P],
     "Diphtherie": [D], "Diphterie": [D], "Diphtheria": [D], "Difterite": [D],
     "Pertussis": [P], "Keuchhusten": [P], "Coqueluche": [P], "Polio": [POLIO], "IPV": [POLIO],
@@ -76,6 +78,29 @@ NAMES: dict[str, list[str]] = {
     "Pneumocoques": [PCV13],
     "Herpes Zoster": [ZOSTER_RZV], "Gurtelrose": [ZOSTER_RZV], "Zona": [ZOSTER_RZV],
 }
+
+# Review screen picker: the Swiss booklet shorthand and common brands first (in this order), then
+# every other name above. Every label is a key of NAMES, so picking one maps exactly like the reader.
+CATALOG_FIRST = [
+    "DiTePer + Polio", "DiTePer", "DiTe", "DiTe + Polio", "DT", "dT", "dTpa", "dTpa-IPV", "dT-IPV",
+    "DTPa-IPV", "DTPa-IPV-Hib", "DTPa-HBV-IPV-Hib", "IPV", "Polio",
+    "Boostrix", "Boostrix Polio", "Revaxis", "Repevax", "Td-pur", "Infanrix hexa", "Infanrix DTPa-IPV",
+    "Priorix", "Priorix-Tetra", "M-M-RVaxPro", "ProQuad", "Varilrix", "FSME-Immun", "Encepur",
+    "Engerix-B", "Twinrix", "Havrix", "Comirnaty", "Spikevax", "Shingrix", "Abrysvo",
+    "Prevenar 13", "Prevenar 20", "Vaxneuvance", "Pneumovax 23", "Menveo", "Bexsero", "Gardasil 9",
+]
+
+
+def catalog() -> list[dict]:
+    """[{label, antigens, common}] for the review picker; one entry per spelling."""
+    seen, out = set(), []
+    for label in CATALOG_FIRST + sorted(NAMES, key=str.lower):
+        if label in seen:
+            continue
+        seen.add(label)
+        out.append({"label": label, "antigens": NAMES[label], "common": label in CATALOG_FIRST})
+    return out
+
 
 # Section headings on booklet pages often name the disease, e.g. "Tetanus / Diphtherie"
 SECTION_HINTS: dict[str, list[str]] = {k: v for k, v in NAMES.items() if not any(c.isdigit() for c in k)}

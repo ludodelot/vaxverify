@@ -37,7 +37,7 @@ from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
 from .software_update import router as update_router
 from .voice import router as voice_router
-from .vaccines import match_vaccine
+from .vaccines import catalog, match_vaccine
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8"))
@@ -138,6 +138,12 @@ def _is_local_url(url: str) -> bool:
 @app.get("/api/sources")
 def sources():
     return SOURCES
+
+
+@app.get("/api/vaccines")
+def vaccines_catalog():
+    """Names the review screen offers in its "Vaccine, as written" picker (app/vaccines.py)."""
+    return {"items": catalog()}
 
 
 @app.get("/api/match")
