@@ -3,6 +3,8 @@
   const E = {
     title: "Vaccination consultation",
     demo: "Run demo",
+    replaceWithDemo:
+      "This will replace the current patient consultation with the demo sample. Continue?",
     patient: "Patient details",
     birth: "Date of birth",
     canton: "Pharmacy canton",
@@ -88,6 +90,8 @@
     de: {
       title: "Impfberatung",
       demo: "Demo starten",
+      replaceWithDemo:
+        "Die aktuelle Patientenberatung wird durch das Demobeispiel ersetzt. Fortfahren?",
       patient: "Patientendaten",
       birth: "Geburtsdatum",
       canton: "Apothekenkanton",
@@ -114,6 +118,8 @@
     fr: {
       title: "Consultation vaccinale",
       demo: "Lancer la démo",
+      replaceWithDemo:
+        "La consultation en cours sera remplacée par l’exemple de démonstration. Continuer ?",
       patient: "Données patient",
       birth: "Date de naissance",
       canton: "Canton de la pharmacie",
@@ -140,6 +146,8 @@
     it: {
       title: "Consulenza vaccinale",
       demo: "Avvia demo",
+      replaceWithDemo:
+        "La consulenza in corso sarà sostituita con l’esempio dimostrativo. Continuare?",
       patient: "Dati del paziente",
       birth: "Data di nascita",
       canton: "Cantone della farmacia",

@@ -7,10 +7,11 @@ const path = require("node:path");
 function fixture(pharmacy) {
   const key = "vaxverify.pharmacy.v1";
   const storage = new Map(pharmacy ? [[key, JSON.stringify(pharmacy)]] : []);
+  const listeners = {};
   const window = { VVX: {} };
   const context = vm.createContext({
     window,
-    document: { addEventListener() {} },
+    document: { addEventListener(type, listener) { (listeners[type] ??= []).push(listener); } },
     localStorage: {
       getItem: (key) => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
@@ -65,11 +66,31 @@ function fixture(pharmacy) {
     S,
     V: window.VV,
     X: window.VVX,
+    browser: window,
+    listeners,
     prescription: window.VV_PRESCRIPTION,
     readProfile: () => JSON.parse(storage.get(key) || "null"),
     check: () => window.VVX.requestCheck("influenza"),
   };
 }
+test("running the demo asks before replacing an active consultation", () => {
+  const { S, V, browser, listeners } = fixture();
+  S.demoFlow = false;
+  const originalEntries = S.entries;
+  let prompted = 0;
+  let reset = 0;
+  browser.confirm = () => { prompted += 1; return false; };
+  V.resetAll = () => { reset += 1; };
+  V.loadSample = () => assert.fail("demo sample must not load after cancellation");
+  const button = { hasAttribute: (name) => name === "data-intake-demo" };
+  for (const listener of listeners.click) {
+    listener({ target: { closest: (selector) => selector.includes("data-intake-demo") ? button : null } });
+  }
+  assert.equal(prompted, 1);
+  assert.equal(reset, 0);
+  assert.equal(S.entries, originalEntries);
+  assert.equal(S.requestedVaccines[0], "influenza");
+});
 test("a fully reviewed fictional scenario is a demo discussion candidate, never clinical clearance", () => {
   const { check } = fixture();
   assert.equal(check().kind, "candidate");
