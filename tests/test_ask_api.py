@@ -21,8 +21,8 @@ def fake_step1(monkeypatch, ask):
 
 
 def test_ok_returns_result_with_string_keys_and_seconds(monkeypatch):
-    fake_step1(monkeypatch, lambda q, c: {"short_answer": "Ja", "points": [], "sources": {1: {"title": "t"}},
-                                          "canton": c})
+    fake_step1(monkeypatch, lambda q, c, lang=None: {"short_answer": "Ja", "points": [], "sources": {1: {"title": "t"}},
+                                                     "canton": c, "language": lang})
     res = TestClient(main.app).post("/api/ask", json={"question": "Grippe?", "canton": "NE"})
     body = res.json()
     assert res.status_code == 200 and body["short_answer"] == "Ja"
@@ -37,7 +37,7 @@ def test_timeout_gives_unavailable(monkeypatch):
 
 
 def test_exception_gives_unavailable(monkeypatch):
-    def boom(q, c):
+    def boom(q, c, lang=None):
         raise RuntimeError("ollama down")
     fake_step1(monkeypatch, boom)
     res = TestClient(main.app).post("/api/ask", json={"question": "Grippe?"})
@@ -83,8 +83,8 @@ def fresh_cache():
 def counting_step1(monkeypatch, result=None):
     calls = []
 
-    def ask(q, c):
-        calls.append(q)
+    def ask(q, c, lang=None):
+        calls.append((q, lang))
         return result or {"short_answer": "Ja (Modell)", "points": [], "sources": {1: {"title": "t"}}, "canton": c}
     fake_step1(monkeypatch, ask)
     return calls
@@ -132,3 +132,16 @@ def test_cache_is_bounded(monkeypatch, fresh_cache):
     for i in range(main.ASK_CACHE_SIZE + 10):
         main._cache_put(("q%d" % i, "", "German"), {"short_answer": "x"})
     assert len(main._ask_cache) == main.ASK_CACHE_SIZE and ("q0", "", "German") not in main._ask_cache
+
+
+def test_ui_language_is_used_for_model_and_cache(monkeypatch, fresh_cache):
+    calls = counting_step1(monkeypatch)
+    c = TestClient(main.app)
+    q = "ciao dosi, oggi voglio imparare?"
+    first = c.post("/api/ask", json={"question": q, "lang": "en", "deep": True}).json()
+    assert first["mode"] == "llm"
+    assert calls == [(q, "English")]
+    # Same question in another selected language must not reuse the English answer.
+    second = c.post("/api/ask", json={"question": q, "lang": "it", "deep": True}).json()
+    assert second["mode"] == "llm"
+    assert calls == [(q, "English"), (q, "Italian")]
