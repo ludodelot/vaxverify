@@ -213,6 +213,15 @@ def _pneumococcal(ds, p: Facts, age: int, ref: date) -> Medical:
                 kidney_confirm = ["Q11_kidney_stage_3"]
         if age < 18:
             return _refer("age_16_17_with_risk")
+    if any(V.PCV13 in d.antigens or V.PCV15 in d.antigens for d in ds) \
+            and any(V.PPSV23 in d.antigens for d in ds):
+        # The Swiss plan describes histories containing only PCV13/15 or only PPV23 for
+        # 65+ people, and only PCV13/15 for adult risk groups, but does not specify how to
+        # handle mixed PCV + PPV23 histories. Anchor the minimum interval to the latest
+        # pneumococcal dose and require pharmacist confirmation.
+        latest = ds[-1]
+        return _due(add_months(latest.date, 12), ref, "mixed_pneumococcal_history", "catch_up",
+                    confirm=["mixed_pneumococcal_history"])
     m = _pneumo_history(ds, p, age, ref)
     m.confirm = m.confirm + kidney_confirm
     return m
@@ -392,7 +401,8 @@ RULES_BY_REASON = {
            "pertussis_infant_contact": ["DT-07"]},
     "pneumococcal": {"immune_risk": ["GEN-03", "PN-04"], "under_65_no_risk": ["PN-04"], "age_16_17_with_risk": ["PN-05"],
                      "pcv20_21_before_65": ["PN-01"], "pcv20_21_done": ["PN-01"], "no_previous_dose": ["PN-01"],
-                     "after_pcv15": ["PN-02"], "after_pcv13": ["PN-02"], "after_ppv23": ["PN-03"]},
+                     "after_pcv15": ["PN-02"], "after_pcv13": ["PN-02"], "after_ppv23": ["PN-03"],
+                     "mixed_pneumococcal_history": ["PN-02", "PN-03"]},
     "meningococcal": {"medical_risk": ["MEN-03"], "travel_or_occupational": ["MEN-03"], "age_20_plus": ["MEN-02"],
                       "complete": ["MEN-01"], "menb_dose_2": ["MEN-04"], "adolescent_catch_up": ["MEN-01", "MEN-02"]},
     "rsv": {"single_dose_done": ["RSV-02"], "age_75": ["RSV-01"], "under_18": ["RSV-01"], "table_3_risk": ["RSV-01"],
@@ -472,10 +482,12 @@ def _vaccine(v: str, doses: list[Dose], p: Facts, age: int, ref: date) -> dict:
         outcome, reason = ASK, asks[0]
     elif wound:
         outcome, reason = CONFIRM, "G6b"
-    elif medical.status in ("not_indicated", "not_now", "due_soon"):
+    elif medical.status in ("not_indicated", "not_now"):
         outcome, reason = NOT_NOW, medical.reason
     elif medical.confirm:
         outcome, reason = CONFIRM, medical.confirm[0]
+    elif medical.status == "due_soon":
+        outcome, reason = NOT_NOW, medical.reason
     elif medical.status == "up_to_date":
         outcome, reason = GO, medical.reason
     elif first(CONFIRM):

@@ -58,6 +58,7 @@ const REASONS = {
   after_pcv15: ["After an earlier PCV15", "Nach früherem PCV15", "Après un PCV15", "Dopo un PCV15"],
   after_pcv13: ["After an earlier PCV13", "Nach früherem PCV13", "Après un PCV13", "Dopo un PCV13"],
   after_ppv23: ["After PPV23 only", "Nach alleinigem PPV23", "Après PPV23 seul", "Dopo solo PPV23"],
+  mixed_pneumococcal_history: ["Mixed PCV and PPV23 history: confirm the interval with the pharmacist", "Gemischte PCV- und PPV23-Impfgeschichte: Intervall in der Apotheke bestätigen", "Historique mixte PCV et PPV23 : confirmer l'intervalle avec le pharmacien", "Storico misto PCV e PPV23: confermare l'intervallo con il farmacista"],
   medical_risk: ["Medical risk", "Medizinisches Risiko", "Risque médical", "Rischio medico"],
   travel_or_occupational: ["Travel or occupational reason", "Reise oder Beruf", "Voyage ou profession", "Viaggio o lavoro"],
   age_20_plus: ["Not routine from 20", "Ab 20 keine Routine", "Pas de routine dès 20 ans", "Non di routine dai 20 anni"],

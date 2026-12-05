@@ -142,6 +142,38 @@ def test_b3_pneumo_after_ppv23():
     assert r["outcome"] == "GO" and r["layers"]["medical"]["reason"] == "after_ppv23"
 
 
+def test_mixed_pneumococcal_history_uses_latest_dose_and_requires_confirmation():
+    ds = [dose("2024-06-01", V.PCV13), dose("2025-07-01", V.PPSV23)]
+    senior = run(ds, facts("1950-01-01", "BE"), d("2026-06-15"))["pneumococcal"]
+    assert senior["outcome"] == "CONFIRM"
+    assert senior["reason"] == "mixed_pneumococcal_history"
+    assert senior["layers"]["medical"]["next_due"] == "2026-07-01"
+    assert senior["action_due"] is False
+
+    risk = run(ds, facts("1980-01-01", "BE", risk={**dict.fromkeys(T.CORE, False), "pneumococcal": True}),
+               d("2026-06-15"))["pneumococcal"]
+    assert risk["outcome"] == "CONFIRM"
+    assert risk["reason"] == "mixed_pneumococcal_history"
+    assert risk["layers"]["medical"]["next_due"] == "2026-07-01"
+    assert risk["action_due"] is False
+
+    body = {
+        "entries": [
+            {"date": "2024-06-01", "antigens": [V.PCV13]},
+            {"date": "2025-07-01", "antigens": [V.PPSV23]},
+        ],
+        "person": {"birth_date": "1950-01-01", "canton": "BE", "pregnant": False,
+                   "immunodeficiency": False, "autoimmune": False, "fever_today": False,
+                   "severe_vaccine_allergy": False, "case_contact": False, "risk": {"pneumococcal": False}},
+        "ref_date": "2026-06-15",
+    }
+    response = TestClient(app).post("/api/decision", json=body)
+    assert response.status_code == 200
+    api_result = next(item for item in response.json()["results"] if item["vaccine"] == "pneumococcal")
+    assert api_result["outcome"] == senior["outcome"]
+    assert api_result["layers"]["medical"]["next_due"] == senior["layers"]["medical"]["next_due"]
+
+
 def test_q1_default_is_20_years():
     assert run(dt3("2010-06-01"))["dt"]["layers"]["medical"]["next_due"] == "2030-06-01"
 
