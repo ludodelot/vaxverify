@@ -1,5 +1,6 @@
 package com.predictor.app.controller;
 
+import com.predictor.app.service.PromptService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,6 +11,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 public class PromptController {
+
+    private final PromptService service;
+
+
+    public PromptController(PromptService service) {
+        this.service = service;
+    }
 
 
     @PostMapping(value = "/api/booklet", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
