@@ -401,7 +401,7 @@
     confirmEntries: "Confirm these entries",
     readBooklet: "Read booklet",
     openReview: "Open review",
-    manualEntry: "Enter doses manually",
+    manualEntry: "Enter booklet manually",
     removePage: "Remove page",
     invalidPhoto: "Use a readable JPG, PNG or WebP image up to 12 MB.",
     scannerUnavailable:

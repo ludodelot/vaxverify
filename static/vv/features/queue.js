@@ -1,0 +1,180 @@
+(() => {
+  "use strict";
+  const X = window.VVX;
+  const { call, esc, labels, status, receipt } = window.VV_KIOSK;
+  let operatorKey = "";
+  let tickets = [];
+  let connection = "loading";
+  let updateInFlight = false;
+  let request = 0;
+  let busy = false;
+  let accessError = "";
+  let snapshot = "";
+  let started = false;
+  let relativeTimeOffset = 0;
+
+  const slot = () => document.querySelector("#pharmacy-queue");
+  const homeVisible = () => window.VV?.S.view === "photo" && Boolean(slot());
+  const delta = (value) => {
+    const minutes = Math.max(0, Math.floor((Date.now() + relativeTimeOffset - Date.parse(value)) / 60000));
+    if (!minutes) return "Just now";
+    if (minutes < 60) return `${minutes} min ago`;
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`;
+  };
+  function timeLabels() {
+    slot()?.querySelectorAll("[data-queue-time]").forEach((el) => {
+      el.textContent = delta(el.dateTime);
+    });
+  }
+
+  function timeline(ticket) {
+    const time = ([label, value]) => `<span>${esc(label)} <time data-queue-time datetime="${esc(value)}">${esc(delta(value))}</time></span>`;
+    return [
+      ["Registered", ticket.joined_at],
+      ...(ticket.approved_at ? [["Approved", ticket.approved_at]] : []),
+      ...(ticket.collected_at ? [["Collected", ticket.collected_at]] : []),
+    ].map(time).join("");
+  }
+
+  function row(ticket) {
+    const key = esc(ticket.ticket);
+    return `<li class="queue-row">
+      <div><span class="queue-code">${esc(ticket.number)}</span><span class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</span></div>
+      <div class="queue-request"><strong>${ticket.vaccines.map((vaccine) => esc(labels[vaccine])).join(" · ")}</strong>
+        <div class="queue-times">${timeline(ticket)}</div></div>
+      <div class="queue-actions">
+        ${ticket.status === "waiting" ? `<button type="button" class="btn" data-queue-review="${key}">Review request</button>` : ""}
+        ${ticket.status === "approved" ? `<button type="button" class="btn btn-primary" data-queue-collect="${key}">Mark collected</button>` : ""}
+        ${ticket.status === "approved" || ticket.status === "collected" ? `<button type="button" class="btn" data-queue-receipt="${key}">View receipt</button>` : ""}
+      </div></li>`;
+  }
+
+  function render(force = false) {
+    const root = slot();
+    if (!root) return;
+    const key = JSON.stringify([connection, accessError, tickets]);
+    if (!force && key === snapshot && root.childElementCount) return;
+    if (!force && root.querySelector("#queue-key:focus")) return;
+    const expanded = root.querySelector(".queue-history")?.open;
+    const active = document.activeElement;
+    const focusAttribute = root.contains(active) && [...active.attributes].find(({ name }) => name.startsWith("data-queue-"));
+    const focusSelector = focusAttribute ? `[${focusAttribute.name}="${CSS.escape(focusAttribute.value)}"]` : null;
+    snapshot = key;
+    const waiting = tickets.filter((ticket) => ticket.status === "waiting");
+    const ready = tickets.filter((ticket) => ticket.status === "approved");
+    const closed = tickets.filter((ticket) => ["collected", "declined"].includes(ticket.status)).slice(-6).reverse();
+    const open = [...waiting, ...ready];
+    root.innerHTML = `<header class="queue-heading"><div>
+        <h2 id="queue-title" tabindex="-1">Clients waiting <span class="queue-count">${connection === "online" ? waiting.length : "—"}</span></h2>
+        ${ready.length ? `<p>${ready.length} ready for collection</p>` : ""}
+      </div><a class="btn" href="/kiosk" target="_blank" rel="noopener">Open kiosk</a></header>
+      ${connection === "auth" ? `<form id="queue-access"><label for="queue-key">Staff access key</label><div>
+        <input id="queue-key" class="input" type="password" required autocomplete="off"><button class="btn btn-primary">Unlock queue</button>
+      </div>${accessError ? `<p role="alert">${esc(accessError)}</p>` : ""}</form>` : ""}
+      ${connection === "denied" ? "<p>Configure a staff access key to open the queue from another device.</p>" : ""}
+      ${connection === "offline" ? "<p role='status'>Queue unavailable. Reconnecting…</p>" : ""}
+      ${connection === "loading" ? "<p role='status'>Connecting to the queue…</p>" : ""}
+      ${connection === "online" ? (open.length ? `<ul class="queue-list">${open.map(row).join("")}</ul>` : "<p>No clients waiting.</p>") : ""}
+      ${connection === "online" && closed.length ? `<details class="queue-history" ${expanded ? "open" : ""}><summary>Recent requests</summary><ul class="queue-list">${closed.map(row).join("")}</ul></details>` : ""}`;
+    if (focusSelector) (root.querySelector(focusSelector) || root.querySelector("#queue-title"))?.focus({ preventScroll: true });
+    else if (active?.id === "queue-key") (root.querySelector("#queue-key") || root.querySelector("#queue-title"))?.focus({ preventScroll: true });
+  }
+
+  async function refresh(force = false) {
+    if ((!force && (busy || document.hidden || connection === "auth")) || updateInFlight || !homeVisible()) return;
+    const id = ++request;
+    busy = true;
+    try {
+      const data = await call("queue", { key: operatorKey, signal: AbortSignal.timeout(5000) });
+      if (id !== request) return;
+      accessError = "";
+      relativeTimeOffset = Date.parse(data.now) - Date.now();
+      tickets = data.tickets;
+      connection = "online";
+    } catch (error) {
+      if (id !== request) return;
+      accessError = force && error.status === 401 ? "The staff access key was rejected." : "";
+      connection = error.status === 401 ? "auth" : error.status === 403 ? "denied" : "offline";
+    } finally {
+      if (id === request) busy = false;
+      if (id === request && homeVisible()) {
+        render(force);
+        timeLabels();
+      }
+    }
+  }
+
+  X.kioskInsights = () => call("insights", { key: operatorKey, signal: AbortSignal.timeout(5000) });
+
+  X.mountQueue = () => {
+    render(true);
+    if (started) return;
+    started = true;
+    void refresh();
+    setInterval(() => void refresh(), 5000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && connection !== "auth") void refresh();
+    });
+  };
+
+  function staffDialog(ticket, trigger) {
+    const dialog = document.querySelector("#queue-review-dialog");
+    dialog.innerHTML = `<form method="dialog" class="sheet-in">
+      <h2 id="queue-review-heading">Review request ${esc(ticket.number)}</h2>
+      <ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labels[vaccine])}</li>`).join("")}</ul>
+      <p>Confirm approval for collection after reviewing the request at the counter.</p>
+      <p id="queue-review-error" role="alert" hidden></p>
+      <div class="sheet-actions">
+        <button class="btn" value="cancel" autofocus>Close</button>
+        <button class="btn" type="button" data-queue-change="decline" data-token="${esc(ticket.ticket)}">Refer to staff</button>
+        <button class="btn btn-primary" type="button" data-queue-change="approve" data-token="${esc(ticket.ticket)}">Approve collection</button>
+      </div></form>`;
+    dialog.showModal();
+    dialog.addEventListener("close", () => {
+      if (trigger.isConnected) trigger.focus();
+      else document.querySelector("#queue-title")?.focus({ preventScroll: true });
+    }, { once: true });
+  }
+
+  document.addEventListener("submit", async (event) => {
+    if (event.target.id !== "queue-access") return;
+    event.preventDefault();
+    operatorKey = event.target.querySelector("input").value;
+    await refresh(true);
+  });
+
+  document.addEventListener("click", async (event) => {
+    const trigger = event.target.closest("[data-queue-review],[data-queue-collect],[data-queue-receipt],[data-queue-change]");
+    if (!trigger) return;
+    const { queueReview, queueCollect, queueReceipt, queueChange, token } = trigger.dataset;
+    const ticket = tickets.find((item) => item.ticket === (queueReview || queueCollect || queueReceipt || token));
+    if (!ticket) return;
+    if (queueReview) return staffDialog(ticket, trigger);
+    if (queueReceipt) return receipt(document.querySelector("#collection-receipt"), ticket, X.profileName());
+    if (updateInFlight) return;
+    updateInFlight = true;
+    request++;
+    busy = false;
+    trigger.disabled = true;
+    const dialog = trigger.closest("dialog");
+    try {
+      const changed = await call("queue", {
+        method: "PATCH", key: operatorKey, signal: AbortSignal.timeout(5000),
+        body: { ticket: ticket.ticket, action: queueChange || "collect" },
+      });
+      tickets = tickets.map((item) => item.ticket === changed.ticket ? changed : item);
+      dialog?.close();
+      render(true);
+      window.VV.announce(status[changed.status]);
+    } catch (error) {
+      const message = dialog?.querySelector("#queue-review-error");
+      if (message) { message.hidden = false; message.textContent = error.message; }
+      else X.toast?.(error.message);
+
+    } finally {
+      updateInFlight = false;
+      trigger.disabled = false;
+      void refresh();
+    }
+  });
+})();

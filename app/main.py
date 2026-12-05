@@ -18,6 +18,7 @@ from pydantic import BaseModel
 
 from . import extract as X
 from . import rules as R
+from .kiosk import router as kiosk_router
 from .vaccines import match_vaccine
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,12 +26,18 @@ SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8")
 MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
 
 app = FastAPI(title="Booklet reader (offline)")
+app.include_router(kiosk_router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
 @app.get("/")
 def index():
     return RedirectResponse("/static/vv/index.html")
+
+
+@app.get("/kiosk")
+def kiosk_index():
+    return FileResponse(ROOT / "static" / "vv" / "kiosk.html")
 
 
 @app.get("/legacy")

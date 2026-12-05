@@ -31,7 +31,6 @@
     <span id="svc" class="svc" role="status"></span>
     <label class="language-picker"><span class="sr-only" data-t="lang_label">Language</span><select id="ui-language" aria-label="Interface language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option></select></label>
     <button type="button" class="next-btn" id="btn-next" data-act="next-person" hidden><svg class="ic" aria-hidden="true"><use href="#i-clear-session"/></svg><span data-t="next_person"></span></button>
-    <button type="button" class="ask-btn" id="btn-ask" aria-expanded="false" aria-controls="assistant"><svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg><span data-t="as_open"></span></button>
     <button type="button" class="icon-btn" id="btn-menu" aria-haspopup="dialog" aria-controls="dlg-menu">
       <svg class="ic" aria-hidden="true"><use href="#i-transparency"/></svg><span class="sr-only" data-t="menu"></span>
     </button>
@@ -74,6 +73,7 @@
   <!-- 4 · Results -->
   <section id="view-results" class="view results" aria-labelledby="h-results" hidden></section>
   <section id="view-ask" class="view" aria-labelledby="h-ask" hidden></section>
+  <section id="view-learning" class="view" aria-labelledby="h-learning" hidden></section>
   <section id="view-analytics" class="view" aria-labelledby="h-analytics" hidden></section>
   <section id="view-pharmacy" class="view" aria-labelledby="h-pharmacy" hidden></section>
   <section id="view-ops" class="view" aria-labelledby="h-ops" hidden></section>
@@ -84,12 +84,14 @@
   <span data-t="disclaimer"></span>
 </footer>
 
+<button type="button" class="chat-launcher" id="btn-ask" aria-expanded="false" aria-controls="assistant">
+  <svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg><span class="sr-only" data-t="as_title"></span>
+</button>
 <aside id="assistant" class="assistant" aria-labelledby="as-h" hidden>
   <div class="as-head">
     <div class="as-title"><svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg><h2 id="as-h" data-t="as_title"></h2><span class="sim-tag" data-t="as_sim"></span>
       <button type="button" class="icon-btn" id="as-close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only" data-t="as_close"></span></button></div>
-    <p class="as-sub" data-t="as_sub"></p>
-  </div>
+    </div>
   <ol class="as-log" id="as-log" aria-live="polite" aria-relevant="additions"></ol>
   <div class="as-sugg" id="as-sugg" role="group"></div>
   <form class="as-form" id="as-form" autocomplete="off">
@@ -97,12 +99,14 @@
     <input id="as-input" class="input" type="text" enterkeyhint="send">
     <button class="btn btn-primary as-send" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span class="sr-only" data-t="as_send"></span></button>
   </form>
-  <p class="as-foot"><span class="sim-tag" data-t="as_backend"></span></p>
 </aside>
 
 <dialog id="dlg-demo" class="sheet" aria-labelledby="dlg-demo-h"><form method="dialog" class="sheet-in"><h2 id="dlg-demo-h" class="sheet-h" data-t="demo_title"></h2><div id="demo-list" class="demo-list"></div><div class="sheet-actions"><button class="btn" value="close" data-t="close"></button></div></form></dialog>
 <dialog id="dlg-handoff" class="sheet sheet-wide" aria-labelledby="dlg-handoff-h"><form method="dialog" class="sheet-in"><h2 id="dlg-handoff-h" class="sheet-h"></h2><pre id="handoff-text" class="handoff-text" tabindex="0"></pre><p class="muted" data-t="not_stored"></p><div class="sheet-actions"><button type="button" class="btn" id="btn-copy" data-t="copy"></button><button type="button" class="btn" id="btn-print" data-t="print"></button><button class="btn btn-primary" value="close" data-t="close"></button></div></form></dialog>
 <dialog id="dlg-patient" class="patient-view" aria-labelledby="pv-h"><div id="pv-body"></div></dialog>
+<dialog id="manual-booklet-dialog" class="sheet" aria-labelledby="manual-booklet-heading"></dialog>
+<dialog id="queue-review-dialog" class="sheet" aria-labelledby="queue-review-heading"></dialog>
+<dialog id="collection-receipt" class="receipt" aria-labelledby="collection-receipt-heading"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
@@ -191,6 +195,9 @@
 <script src="features/booklet.js"></script>
 <script src="features/intake.js"></script>
 <script src="features/analytics.js"></script>
+<link rel="stylesheet" href="workspace.css">
+<script src="features/kiosk-shared.js"></script>
+<script src="features/queue.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
