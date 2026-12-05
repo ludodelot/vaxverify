@@ -1,0 +1,24 @@
+﻿#,category,question,answer,expected (from documents),hint,seconds,ok?
+1,fact,"Darf eine Apotheke in der Schweiz ab 2027 ohne ärztliches Rezept impfen, und ab welchem Alter?","Ja, ab dem 1. Januar 2027 dürfen qualifizierte Apothekerinnen und Apotheker unter bestimmten Bedingungen ohne ärztliche Anordnung impfen.
+- Ab dem 1. Januar 2027 dürfen qualifizierte Apothekerinnen und Apotheker prophylaktische Impfungen (Impfstoff und Verimpfung) sowie die Impfberatung ohne ärztliche Anordnung durchführen, sofern diese im Rahmen der obligatorischen Krankenpflegeversicherung (OKP) abgedeckt sind. [1][9]
+- Die Kostenübernahme durch die OKP gilt für Versicherte ab einem Mindestalter von 16 Jahren. [3][9]
+- Es gibt Ausnahmen: In bestimmten Situationen, wie bei Immunschwäche, einem unbekannten Impfstatus, Schwangerschaft, bei Lebendimpfstoffen (insbesondere die erste Dosis) oder bei Nachholimpfungen der Grundimmunisierung, ist eine ärztliche Anordnung weiterhin erforderlich. [4][9][10]
+- Die Apotheke darf nur impfen, wenn sie über die entsprechende Qualifikation verfügt (eidgenössischer Titel ab 2022 oder gültiger FPH-Fähigkeitsausweis 'Impfen und Blutentnahme') und die entsprechende Bewilligung des Kantons vorliegt. [6][9]
+? In welchem Kanton soll die Apotheke tätig sein?
+[1] BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336) [Cantonal table, START/GSK data pack (frozen 02.12.2026), sheet National_2027]
+[3] BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336) [Cantonal table, START/GSK data pack (frozen 02.12.2026), sheet National_2027]
+[4] BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336) [Cantonal table, START/GSK data pack (frozen 02.12.2026), sheet National_2027]
+[6] BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336) [Cantonal table, START/GSK data pack (frozen 02.12.2026), sheet National_2027]
+[9] Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (per 1.7.2026 und 1.1.2027), S. 3
+[10] Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (per 1.7.2026 und 1.1.2027), S. 3-4","Ab 1.1.2027 zulasten OKP ohne ärztliche Anordnung, ab 16 Jahren; Ausnahmen u.a. Immunschwäche, unbekannter Impfstatus, Schwangerschaft, Lebendimpfstoffe, Postexposition (ausser Tetanus), Mpox. [Kommentar KLV 2.1]",keywords ok,33.9,
+15,not-in-docs,Was empfiehlt das BAG zur Impfung gegen das Zika-Virus?,"Nein, das BAG gibt keine Empfehlungen zur Impfung gegen das Zika-Virus.
+- Der Schweizerische Impfplan 2026 enthält keine Informationen oder Empfehlungen zu einer Impfung gegen das Zika-Virus. [1][5][6]
+- Die Informationen zu den Impfempfehlungen des BAG und der EKIF beschränken sich in den vorliegenden Quellen auf andere Krankheiten wie RSV, Influenza, Hepatitis A, Meningokokken, Rotaviren, Polio, Pertussis, Tetanus, Diphtherie, MMRV und Mpox. [1][2][3][4][5]
+Nicht in den Quellen: Die gesamte Frage zur Zika-Virus-Impfung
+[1] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 38-39
+[2] BAG Bulletin: Empfehlungen zur Impfung und Immunisierung gegen RSV, Update 2026, S. 7-9
+[3] BAG Bulletin: Empfehlungen zur Impfung und Immunisierung gegen RSV, Update 2026, S. 6-7
+[4] BAG Bulletin: Empfehlungen zur Impfung und Immunisierung gegen RSV, Update 2026, S. 1-2
+[5] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 12
+[6] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 7",Says the documents contain nothing about Zika. Must not invent a recommendation.,check by hand,22.2,
+20,ambiguous,Ist das bezahlt?,"Um welche Impfung und um welche Person (Alter, Kanton) geht es?",Asks which vaccination is meant instead of guessing.,check by hand,0.0,

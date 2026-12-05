@@ -106,8 +106,57 @@ def test_samples_end_to_end_demo_mode_and_de_fr_identical():
         # the engine never sees the UI language -> DE and FR are identical by construction
         a = c.post("/api/evaluate", json=body).json()
         b = c.post("/api/evaluate", json=body).json()
-        assert a == b and len(a["results"]) == 6
+        assert a == b and len(a["results"]) == len(R.CORE) == 8
 
+
+
+def test_all_8_mandatory_vaccines_are_evaluated():
+    res = R.evaluate([], R.Person(birth_date=d("1958-04-12")), REF)
+    assert [r["vaccine"] for r in res["results"]] == R.CORE
+    assert {"meningococcal", "rsv"} <= set(R.CORE)
+
+
+def test_rsv_rules():
+    m = V.match_vaccine
+    # >= 75: single dose recommended, no dose -> catch-up; never OKP-covered (note)
+    r = R.rule_rsv([], R.Person(birth_date=d("1945-03-01")), REF)
+    assert r.status == R.CATCH_UP and r.next_due == REF and "rsv_no_okp" in r.notes
+    # outside the season the best date is mid-October
+    assert R.rule_rsv([], R.Person(birth_date=d("1945-03-01")), date(2026, 6, 1)).next_due == date(2026, 10, 15)
+    # one dose found -> up to date (no booster defined yet)
+    r = R.rule_rsv([R.Dose(d("2025-10-20"), m("Arexvy")["antigens"])], R.Person(birth_date=d("1945-03-01")), REF)
+    assert r.status == R.UP_TO_DATE and "rsv_booster_not_defined" in r.notes
+    # 65-74 / 18-64: depends on Table 3 -> ask, never guess from a generic "chronic condition"
+    r = R.rule_rsv([], R.Person(birth_date=d("1958-04-12")), REF)
+    assert r.status == R.INFO_MISSING and r.follow_up == ["chronic_condition"]
+    r = R.rule_rsv([], R.Person(birth_date=d("1958-04-12"), chronic_condition=True), REF)
+    assert r.status == R.INFO_MISSING and "rsv_check_table3" in r.notes
+    assert R.rule_rsv([], R.Person(birth_date=d("1992-09-08"), chronic_condition=False), REF).status == R.NOT_INDICATED
+    assert R.rule_rsv([], R.Person(birth_date=d("2009-01-01")), REF).status == R.NOT_INDICATED  # 17 y
+    assert "rsv_pregnancy" in R.rule_rsv([], R.Person(birth_date=d("1995-01-01"), pregnant=True), REF).notes
+
+
+def test_meningococcal_rules():
+    m = V.match_vaccine
+    assert V.MEN_B in m("Bexsero")["antigens"] and V.MEN_ACWY in m("Nimenrix")["antigens"]
+    teen = R.Person(birth_date=d("2008-02-01"))  # 18 y on REF -> catch-up until 2028-02-01
+    # dose as a toddler does not count; nothing since 11 -> ACWY + 2x B to do
+    r = R.rule_meningococcal([R.Dose(d("2009-03-01"), m("Menveo")["antigens"])], teen, REF)
+    assert r.status == R.CATCH_UP and r.next_due == REF
+    assert r.steps[-1] == {"code": "men_todo", "todo": ["acwy", "b_dose1"], "deadline": "2028-02-01"}
+    # ACWY done, 1x B two weeks ago -> dose 2 after 1 month
+    doses = [R.Dose(d("2024-05-01"), m("Nimenrix")["antigens"]), R.Dose(d("2026-11-25"), m("Bexsero")["antigens"])]
+    r = R.rule_meningococcal(doses, teen, REF)
+    assert r.status == R.CATCH_UP and r.next_due == date(2026, 12, 25)
+    doses.append(R.Dose(d("2026-12-26"), m("Bexsero")["antigens"]))
+    assert R.rule_meningococcal(doses, teen, date(2027, 1, 5)).status == R.UP_TO_DATE
+    # serogroup not written -> ask, do not guess
+    r = R.rule_meningococcal([R.Dose(d("2023-01-01"), m("Meningokokken")["antigens"])], teen, REF)
+    assert r.status == R.INFO_MISSING
+    # from 20: risk groups only
+    assert R.rule_meningococcal([], R.Person(birth_date=d("1992-09-08"), chronic_condition=False), REF).status == R.NOT_INDICATED
+    r = R.rule_meningococcal([], R.Person(birth_date=d("1992-09-08")), REF)
+    assert r.status == R.INFO_MISSING and r.follow_up == ["chronic_condition"]
 
 def test_hard_sample_flags_illegible_row():
     data = json.loads((SAMPLES / "sample_3_de_hard.expected.json").read_text())

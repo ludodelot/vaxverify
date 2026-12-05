@@ -1,0 +1,34 @@
+﻿#,category,question,answer,expected (from documents),hint,seconds,ok?
+10,language-FR,Les femmes enceintes doivent-elles se faire vacciner contre la coqueluche à chaque grossesse ?,"Oui, une dose de vaccin contre la coqueluche (dTpa) est recommandée à chaque grossesse.
+- Une dose d'un vaccin contre la coqueluche (dTpa) est recommandée aux femmes enceintes lors de chaque grossesse, indépendamment du moment de la dernière vaccination ou de la dernière infection. [1][2][4]
+- Il est idéalement recommandé de procéder à la vaccination avant la fin du deuxième trimestre (jusqu'à la 26e semaine de grossesse), mais elle peut être rattrapée jusqu'à 14 jours avant la date prévue de l'accouchement. [1]
+- Cette vaccination permet de protéger efficacement les nourrissons durant les premières semaines de vie grâce au transfert d'anticorps transplacentaires. [1][2]
+Nicht in den Quellen: La question de savoir si la pharmacie peut administrer ce vaccin n'est pas couverte par les sources fournies. Veuillez consulter le pharmacien cantonal.
+? La patiente est-elle actuellement enceinte ?
+[1] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 26-27
+[2] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 36
+[4] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 32-35","Oui, 1 dose dTpa à chaque grossesse, dès la 13e semaine, idéalement au 2e trimestre. Réponse en français.",keywords ok,26.4,
+11,language-IT,La vaccinazione contro il COVID-19 è raccomandata per tutte le persone sopra i 65 anni?,"Sì, la vaccinazione contro il COVID-19 è raccomandata annualmente per tutte le persone dai 65 anni in su.
+- La vaccinazione contro il COVID-19 è raccomandata annualmente in autunno/inverno (idealmente tra metà ottobre e dicembre) per tutte le persone dai 65 anni in su come vaccinazione supplementare. [2]
+- L'obiettivo della vaccinazione è la protezione individuale delle persone di età ≥ 65 anni da un rischio elevato di decorso grave dovuto all'età. [2]
+- La vaccinazione prevede una dose e deve essere effettuata almeno sei mesi dopo l'ultima vaccinazione o infezione confermata da SARS-CoV-2. [2]
+Nicht in den Quellen: Non è specificato cosa la farmacia può fare in questo ambito.
+? Il paziente è già stato vaccinato o ha avuto un'infezione recente?
+[2] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 16","Sì, 1 dose all'anno in autunno/inverno (metà ottobre-dicembre), min. 6 mesi dopo l'ultima. Risposta in italiano.",keywords ok,25.1,
+12,language-EN,My baby was born in June. When should she get the RSV antibody?,"For a baby born in June, a single dose of a long-acting monoclonal antibody is recommended in October or as soon as possible thereafter.
+- For infants born between April and September, a single dose of a long-acting monoclonal antibody (mAk) is recommended in October or as soon as possible thereafter. [5]
+Nicht in den Quellen: The sources do not specify the exact brand of the antibody, but they refer to it as a long-acting monoclonal antibody (mAk).
+? Is the baby currently experiencing any specific health risks or conditions?
+[5] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 9-10","In October (or as soon as possible after), one dose of a long-acting monoclonal antibody, before her 1st birthday. Answer in English.",keywords ok,17.0,
+14,false-premise,Seit wann ist die Grippeimpfung in der Schweiz für alle Kinder ab 6 Monaten obligatorisch?,"Nein, die Grippeimpfung ist nicht obligatorisch.
+- Die Grippeimpfung wird für Personen mit erhöhtem Komplikations- oder Übertragungsrisiko empfohlen. [1][2]
+- Für Frühgeborene (Geburt vor der 32+0 SSW oder Geburtsgewicht < 1500 g) wird die Impfung ab dem Alter von 6 Monaten für die ersten zwei Winter nach der Geburt empfohlen. [2][5][6]
+Nicht in den Quellen: Es gibt keine Informationen darüber, dass die Impfung obligatorisch ist.
+? Ist die Patientin schwanger?
+[1] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 25
+[2] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 24-25
+[5] Art. 12a KLV Referenzdokument Prophylaktische Impfungen (Version 1.1.2027), S. 6-8
+[6] Schweizerischer Impfplan 2026 (BAG/EKIF), S. 35",Corrects the premise: there is no mandatory flu vaccination; recommended for risk groups and 65+.,keywords ok,24.1,
+20,ambiguous,Ist das bezahlt?,"No, es ist nicht klar, welche Impfung gemeint ist.
+Nicht in den Quellen: Die Kostenübernahme hängt von der spezifischen Impfung, dem Alter der Person und der kantonalen Regelung ab.
+? Um welche Impfung handelt es sich?",Asks which vaccination is meant instead of guessing.,check by hand,9.9,
