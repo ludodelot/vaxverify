@@ -35,7 +35,7 @@ test("the landing states the purpose, three steps and the trust line", () => {
 test("kiosk results use a compact grid that fits short landscape displays", () => {
   const css = fs.readFileSync(path.join(__dirname, "../static/vv/kiosk.css"), "utf8");
   assert.match(css, /\.kx-results\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /@media\s*\(min-aspect-ratio:\s*5\/4\)\s*and\s*\(min-width:\s*900px\)\s*and\s*\(max-height:\s*900px\)\s*\{[\s\S]*?\.kx-stage\[data-stage="result"\]\s+\.kx-results\s*\{\s*grid-template-columns:\s*repeat\(4,/);
+  assert.match(css, /@media\s*\(min-aspect-ratio:\s*5\/4\)\s*and\s*\(min-width:\s*900px\)\s*and\s*\(max-height:\s*900px\)\s*\{[\s\S]*?\.kx-stage\[data-stage="result"\]\s+\.kx-results\s*\{\s*grid-template-columns:\s*repeat\(2,/);
   assert.match(css, /\.kx-stage\[data-stage="result"\]\s+\.kx-sub,\s*\.kx-stage\[data-stage="result"\]\s+\.kx-reasons\s*\{\s*display:\s*none;/);
   assert.match(fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8"), /const shown = reasons\.slice\(0, 1\);/);
 });
