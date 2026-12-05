@@ -698,7 +698,7 @@ class DecisionIn(BaseModel):
 @app.post("/api/decision")
 def decision(body: DecisionIn):
     """Decision tree (docs/decision-api.md). /api/evaluate stays as it was for /legacy."""
-    ref = body.ref_date or date.today()
+    ref = body.ref_date or date.fromisoformat(T.CONFIG["reference_date"])
     if body.person.birth_date > ref:
         raise HTTPException(422, "Date of birth cannot be after the reference date.")
     facts = body.person.model_dump()

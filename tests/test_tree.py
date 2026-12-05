@@ -331,6 +331,16 @@ def test_api():
         assert c.post("/api/decision", json={**body, "person": {**body["person"], **bad}}).status_code == 422
 
 
+def test_api_defaults_to_configured_reference_date_when_omitted():
+    body = {"entries": [], "person": {"birth_date": "1961-12-20", "canton": "ZH"}}
+    response = TestClient(app).post("/api/decision", json=body)
+    assert response.status_code == 200
+    assert response.json()["ref_date"] == T.CONFIG["reference_date"]
+    assert response.json()["age"] == 65
+    pneumo = next(result for result in response.json()["results"] if result["vaccine"] == "pneumococcal")
+    assert pneumo["layers"]["medical"]["status"] == "due_now"
+
+
 def test_api_rejects_birth_date_after_reference_date():
     body = {"entries": [], "person": {"birth_date": "2032-01-04", "canton": "ZH"},
             "ref_date": "2027-01-04"}
