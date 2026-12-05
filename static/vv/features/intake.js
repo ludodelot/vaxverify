@@ -400,9 +400,20 @@
           : ["none", "ok"].includes(L.verdict)
             ? "notNeeded"
             : "candidate";
+    // With an answer from /api/decision, its outcome decides.
+    const outcome = L.tree?.outcome;
+    const treeKind = !outcome
+      ? "missing"
+      : outcome === "DOCTOR"
+        ? "refer"
+        : outcome === "NOT_NOW" || (outcome === "GO" && !L.tree.action_due)
+          ? "notNeeded"
+          : outcome === "GO" && contextKnown
+            ? "candidate"
+            : "missing";
     return {
       v,
-      kind,
+      kind: X.tree && !S.whatIf ? treeKind : kind,
       L,
       checks: [
         { label: t("confirmAge"), ok: !!S.person.birth && !!S.person.canton },
@@ -495,9 +506,9 @@
         const item = S.results?.items.find(
           (entry) => entry.vaccine === vaccine,
         );
-        // Existing example dates are shown only with a completed demo assessment.
+        // Dates come from /api/decision, only for a settled outcome.
         const date =
-          S.demoFlow && ["candidate", "notNeeded"].includes(result.kind)
+          ["candidate", "notNeeded"].includes(result.kind)
             ? item?.next_due || null
             : null;
         return { ...result, date };
