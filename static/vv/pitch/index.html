@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Vax Verify · pitch film</title>
+<title>Vax Verify — pitch film</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../tokens.css">
 <style>
@@ -90,10 +90,10 @@ html,body { height:100%; background:#06120e; overflow:hidden; font-family:"IBM P
 <body>
 <div id="stage">
   <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grain"></div>
-  <div id="hud"><span class="brand">Vax <i>Verify</i> · Switzerland</span><span class="chap" id="chapLbl"></span></div>
+  <div id="hud"><span class="brand">Vax <i>Verify</i>, Switzerland</span><span class="chap" id="chapLbl"></span></div>
   <div id="bar"><div></div></div>
   <div id="cam"><div id="device">
-    <div class="chrome"><b></b><b></b><b></b><span class="url">127.0.0.1 · <em>runs locally</em></span></div>
+    <div class="chrome"><b></b><b></b><b></b><span class="url">127.0.0.1 — <em>runs locally</em></span></div>
     <div id="screen"><iframe id="app" title="Vax Verify counter" src="../index.html#photo"></iframe><iframe id="kiosk" class="hide" title="Vax Verify kiosk" src="/kiosk?station=A"></iframe></div>
   </div></div>
   <div id="fx"></div>
@@ -101,18 +101,18 @@ html,body { height:100%; background:#06120e; overflow:hidden; font-family:"IBM P
   <div id="wipe"><div class="w1"></div><div class="w2"></div><div class="w3"></div></div>
   <div id="card"><div class="num" id="cardNum">01</div><div class="ttl"><span id="cardTtl"></span></div></div>
   <div id="intro">
-    <div class="eyebrow mask"><span>START Hack · Zürich · GSK case</span></div>
+    <div class="eyebrow mask"><span>START Hack, Zürich, GSK case</span></div>
     <h1 class="mask"><span>Vax <em>Verify</em></span></h1>
     <p class="mask"><span>From the paper booklet to the official source.</span></p>
     <button id="play">▶ Play film</button>
   </div>
   <div id="outro">
-    <div class="eyebrow">Vax Verify · Switzerland</div>
+    <div class="eyebrow">Vax Verify, Switzerland</div>
     <h2 class="mask"><span>Evidence for the <em>pharmacist</em>.</span></h2>
     <h2 class="mask"><span>Clarity for the <em>patient</em>.</span></h2>
     <div class="logo mask"><span>START Hack Zürich</span></div>
   </div>
-  <div id="hint">Space pause · → next chapter · R restart</div>
+  <div id="hint">Space pauses, → advances to the next chapter, and R restarts</div>
 </div>
 <script src="timings.js"></script>
 <script>
@@ -166,7 +166,7 @@ const CH = [
   { n: '05', t: 'Four layers, <em>each sourced</em>', cam: [5, -12, 1, 150, 10],
     start() { route('#results'); zoomScreen(1, 0, 0); setTimeout(() => scrollApp(520), 900); },
     at: { 4: () => callout(['Safety', 'Clinical', 'Canton', 'Basic insurance'].map((x) => `<div class="row"><span class="dot" style="width:12px;height:12px;border-radius:50%;background:#b7f0d3"></span>${x}<b>✓</b></div>`).join(''), { left: '70px', top: '250px' }, 'rise'),
-          29: () => callout('<div class="chip">“exact quote” · version · page</div>', { right: '90px', top: '760px' }, 'pop') } },
+          29: () => callout('<div class="chip">“exact quote”, version, page</div>', { right: '90px', top: '760px' }, 'pop') } },
   { n: '06', t: 'Answers in <em>under 0.1 s</em>', cam: [3, 12, 1, -140, 0],
     start() { scrollApp(0); route('#ask'); zoomScreen(1, 0, 0); setTimeout(() => clickText(appDoc(), /^May I give a 67-year-old/), 2200); setTimeout(() => scrollApp(380), 4800); },
     at: { 24: () => callout('<div class="stat"><div class="big">&lt;0.1<span style="font-size:70px">s</span></div><div class="lbl">rule-based answers to common counter questions</div></div>', { right: '60px', top: '290px' }, 'pop'),
