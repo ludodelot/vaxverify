@@ -21,16 +21,22 @@ const zosterResult = (outcome, reason, ask = []) => ({
   },
 });
 
-async function consult({ engine, pharmacy } = {}) {
+async function consult({ engine, pharmacy, deferred = false } = {}) {
   const storage = new Map(pharmacy ? [["vaxverify.pharmacy.v1", JSON.stringify(pharmacy)]] : []);
   const window = { VVX: { VACCINES: ["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"] } };
   const requests = [];
+  let releaseDecision;
   const context = vm.createContext({
     window, console, setTimeout, clearTimeout, Blob, URL,
     document: { addEventListener() {}, querySelectorAll: () => [], querySelector: () => null },
     localStorage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) },
     fetch: async (url, init) => {
       requests.push({ url, body: init?.body && JSON.parse(init.body) });
+      if (deferred)
+        return new Promise((resolve) => {
+          releaseDecision = () =>
+            resolve({ ok: true, json: async () => ({ canton: "TI", results: [engine] }) });
+        });
       return { ok: true, json: async () => ({ canton: "TI", results: [engine] }) };
     },
   });
@@ -57,8 +63,15 @@ async function consult({ engine, pharmacy } = {}) {
     CANTON_NAMES: { TI: "Ticino", ZH: "Zürich" },
     SC: { results: [] },
   };
-  await window.VVX.tree.assess();
-  return { X: window.VVX, S, requests };
+  const assessment = window.VVX.tree.assess();
+  if (!deferred) await assessment;
+  return {
+    X: window.VVX,
+    S,
+    requests,
+    assessment,
+    releaseDecision: () => releaseDecision?.(),
+  };
 }
 
 test("all questions answered in TI: eligible after a pharmacist check, not 'Needs information'", async () => {
@@ -94,6 +107,15 @@ test("a fact the engine still asks is the only one under 'Facts still needed'", 
   assert.match(needed, /data-tree-fact="case_contact"/);
   assert.doesNotMatch(needed, /data-tree-fact="autoimmune"|data-tree-fact="active_shingles"/);
   assert.match(given, /data-tree-fact="autoimmune"/);
+});
+
+test("a duplicate assessment while the same decision request is pending does not throw", async () => {
+  const c = await consult({ engine: zosterResult("CONFIRM", "pharmasuisse_only"), deferred: true });
+  const duplicate = c.X.tree.assess();
+  await assert.doesNotReject(duplicate);
+  assert.equal(c.requests.filter(({ url }) => url === "/api/decision").length, 1);
+  c.releaseDecision();
+  await assert.doesNotReject(c.assessment);
 });
 
 test("the receipt states the insurance verdict and names TI without an invented Zürich", async () => {

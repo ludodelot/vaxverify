@@ -142,7 +142,8 @@ const current = () => { const body = request(); return body && answer?.key === J
 async function assess() {
   const body = request(); if (!body) return;
   const key = JSON.stringify(body);
-  if (wanted === key || (answer?.key === key && !answer.error)) { recordIfPending(answer.data); return apply(); }
+  if (wanted === key) return;
+  if (answer?.key === key && !answer.error) { recordIfPending(answer.data); return apply(); }
   wanted = key;
   try {
     const response = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: key, cache: "no-store" });
