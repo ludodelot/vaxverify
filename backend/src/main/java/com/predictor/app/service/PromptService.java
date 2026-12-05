@@ -33,7 +33,7 @@ public class PromptService {
             String imageBase64 = Base64.getEncoder().encodeToString(image.getBytes());
             Map<String, Object> body = Map.of(
 
-                    "model", "gemana 12B",
+                    "model", "gemma3:12b",
                     "prompt", txt,
                     "images", List.of(imageBase64),
                     "stream", false
