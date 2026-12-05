@@ -198,7 +198,7 @@ test("a real cantonal age restriction prevents a demo candidate", () => {
 });
 
 test("QR identifies the public patient guide and contains no patient date", () => {
-  const { X } = fixture();
+  const { X, V } = fixture();
   // Both generation and metadata use the same constant URL.
   const qr = X.ticketQr();
   assert.match(qr, /viewBox=/);
@@ -297,13 +297,14 @@ test("START Pharmacy replaces legacy and sample names while keeping saved pharma
 
 
 test("every vaccine has an alphabetical market list with an official source for each product", () => {
-  const { X } = fixture();
+  const { X, V } = fixture();
   const counts = { influenza: 12, covid19: 5, tbe: 4, zoster: 1, dt: 10, pneumococcal: 5, meningococcal: 3, rsv: 3 };
   for (const [vaccine, count] of Object.entries(counts)) {
     assert.equal(X.hasBrandComparison(vaccine), true);
     const table = X.brandComparison(vaccine);
     assert.equal([...table.matchAll(/Swissmedic product information ↗<\/a>/g)].length, count);
     assert.equal([...table.matchAll(/<tr>\n\s*<th scope="row">/g)].length, count);
+    assert.equal([...table.matchAll(/href="https:\/\/www\.swissmedicinfo-pro\.ch\/showText\.aspx\?/g)].length, count);
     assert.doesNotMatch(table, /compendium\.ch/);
     assert.match(table, /Swissmedic authorization/);
     assert.match(table, /Market availability/);
@@ -316,6 +317,17 @@ test("every vaccine has an alphabetical market list with an official source for 
   const select = X.brandComparison("influenza", 1);
   assert.equal([...select.matchAll(/<option value="/g)].length, 9);
   assert.match(select, /Swissmedic product information/);
+  const translations = {
+    en: ["Vaccines authorised in Switzerland", "Market availability", "To verify", "lang=EN"],
+    de: ["In der Schweiz zugelassene Impfstoffe", "Marktverfügbarkeit", "Zu überprüfen", "lang=DE"],
+    fr: ["Vaccins autorisés en Suisse", "Disponibilité sur le marché", "À vérifier", "lang=FR"],
+    it: ["Vaccini omologati in Svizzera", "Disponibilità sul mercato", "Da verificare", "lang=IT"],
+  };
+  for (const [lang, phrases] of Object.entries(translations)) {
+    V.S.lang = lang;
+    const table = X.brandComparison("influenza");
+    for (const phrase of phrases) assert.ok(table.includes(phrase), `${lang} market list missing ${phrase}`);
+  }
 });
 
 test("prescription information separates canton conditions from the coverage change", () => {
