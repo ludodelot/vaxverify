@@ -93,3 +93,16 @@ test("sprite sequences stay inside the 8 frames and talking is a soft pattern", 
   }
   assert.ok(ANIM.talking.fps <= 8 && ANIM.talking.seq.length === 4);
 });
+
+test("offline voice pack lists every fixed line, rule texts once in English", () => {
+  window.VV = { S: { lang: "de" }, T: (k) => k, TT: (g, k) => k };
+  const phrases = window.VVX.learningChat.voicePhrases();
+  assert.equal(window.VV.S.lang, "de", "language restored");
+  for (const L of ["en", "de", "fr", "it"]) {
+    const mine = phrases.filter((p) => p.lang === L).map((p) => p.text);
+    for (const k of ["hello", "right", "wrong"]) assert.ok(mine.includes(messages[L][k]), `${L} ${k}`);
+    messages[L].num.forEach((n) => assert.ok(mine.includes(n), `${L} ${n}`));
+  }
+  for (const r of rules.filter((r) => String(r.rule || "").trim())) assert.ok(phrases.some((p) => p.lang === "en" && p.text === r.rule.replace(/\s+/g, " ").trim()), r.id);
+  assert.equal(new Set(phrases.map((p) => p.lang + "|" + p.text)).size, phrases.length, "no duplicates");
+});
