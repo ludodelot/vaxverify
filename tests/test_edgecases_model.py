@@ -95,7 +95,11 @@ TESTS = [
 def render(r: dict) -> str:
     """The answer as the pharmacist sees it (same layout as step1.py)."""
     lines = [r["short_answer"]]
-    lines += [f"- {pt['text']} " + "".join(f"[{n}]" for n in pt["sources"]) for pt in r["points"]]
+    for pt in r["points"]:
+        lines.append(f"- {pt['text']} " + "".join(f"[{n}]" for n in pt["sources"]))
+        lines.append(f"    why: {pt['reasoning']} | «{pt['quote']}» [{pt['quote_source']}]")
+    if r.get("dropped_points"):
+        lines.append(f"(removed: {len(r['dropped_points'])} point(s) without a verified quote)")
     if r["not_in_sources"]:
         lines.append(f"Nicht in den Quellen: {r['not_in_sources']}")
     lines += [f"? {q}" for q in r["questions"]]
