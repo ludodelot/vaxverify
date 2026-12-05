@@ -10,9 +10,11 @@ cd "$(dirname "$0")"
 
 APP_PORT="${APP_PORT:-8791}"
 JAVA_PORT="${JAVA_PORT:-8080}"
-# reading: gemma4:26b-a4b, one page per call (measured on B1-B5: 93 % vaccine, 93 % date, 90 % batch)
-READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:26b-a4b}"
-ASK_MODEL="${STEP1_MODEL:-gemma4:26b-a4b}"
+# Default: gemma4:12b (~8 GB) for reading and questions, the model used before PR 31; runs on the whole team's laptops.
+# Bigger option, measured on B1-B5 (93 % vaccine, 93 % date, 90 % batch), needs ~19 GB:
+#   BOOKLET_JAVA_MODEL=gemma4:26b-a4b STEP1_MODEL=gemma4:26b-a4b ./run-demo.sh
+READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:12b}"
+ASK_MODEL="${STEP1_MODEL:-gemma4:12b}"
 # chromadb needs Python <= 3.13; prefer a 3.12 venv if one exists
 for c in "${BOOKLET_PY:-}" "$HOME/Dev/booklet-venv/bin/python" ".venv/bin/python"; do
   [ -n "$c" ] && [ -x "$c" ] && PY="$c" && break
