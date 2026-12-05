@@ -9,6 +9,10 @@ from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
     "http://localhost:11434",
     "http://127.0.0.1:11434",
     "http://[::1]:11434",
+    "127.0.0.1:11434",
+    "localhost:11434",
+    "localhost",
+    "[::1]:11434",
 ])
 def test_local_ollama_hosts_are_allowed(url):
     assert is_local_url(url)
@@ -19,11 +23,19 @@ def test_local_ollama_hosts_are_allowed(url):
     "https://ollama.example/api",
     "http://127.0.0.1.evil.example:11434",
     "http://[invalid",
+    "ollama.example:11434",
+    "127.0.0.1.evil.example:11434",
 ])
 def test_nonlocal_or_invalid_ollama_hosts_are_rejected(url):
     assert not is_local_url(url)
     with pytest.raises(LocalOnlyError, match="OLLAMA_HOST"):
         check_local_ollama("gemma4:12b", url)
+
+
+def test_bare_ollama_host_env_value_is_accepted(monkeypatch):
+    # Ollama documents OLLAMA_HOST as host[:port]; the Windows installer sets it that way.
+    monkeypatch.setenv("OLLAMA_HOST", "127.0.0.1:11434")
+    check_local_ollama("gemma4:12b")
 
 
 def test_cloud_model_is_rejected_even_on_loopback():

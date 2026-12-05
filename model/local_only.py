@@ -11,6 +11,10 @@ class LocalOnlyError(ValueError):
 
 
 def is_local_url(url: str) -> bool:
+    url = (url or "").strip()
+    if "://" not in url:
+        # Ollama's own OLLAMA_HOST format is a bare host[:port], e.g. 127.0.0.1:11434.
+        url = "http://" + url
     try:
         host = (urlsplit(url).hostname or "").lower().rstrip(".")
     except ValueError:
