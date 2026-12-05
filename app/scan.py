@@ -30,6 +30,8 @@ MIN_BRIGHTNESS = 50.0  # mean grey level (0-255)
 GLARE_LEVEL = 250  # grey level counted as blown out
 GLARE_CELL_SHARE = 0.80  # a grid cell this blown out is a glare spot...
 GLARE_PAGE_MEDIAN = 235  # ...when the page itself is not blown out overall
+GLARE_HOTSPOT_GRID = 16
+GLARE_HOTSPOT_CELL_SHARE = 0.95
 
 
 def _order_corners(pts: np.ndarray) -> np.ndarray:
@@ -123,7 +125,7 @@ def sharpness(gray: np.ndarray) -> float:
 
 
 def glare_share(gray: np.ndarray, grid: int = 8) -> float:
-    """Share of grid cells that are blown out while the page overall is not (a reflection)."""
+    """Share of blown-out cells, including compact adjacent cells (a local reflection)."""
     if float(np.median(gray)) >= GLARE_PAGE_MEDIAN:
         return 0.0  # evenly bright page (white paper under strong light), not a hotspot
     h, w = gray.shape
@@ -133,7 +135,30 @@ def glare_share(gray: np.ndarray, grid: int = 8) -> float:
             cell = gray[gy * h // grid:(gy + 1) * h // grid, gx * w // grid:(gx + 1) * w // grid]
             if cell.size and float((cell >= GLARE_LEVEL).mean()) >= GLARE_CELL_SHARE:
                 hot += 1
-    return hot / (grid * grid)
+    share = hot / (grid * grid)
+
+    # A small reflection can cover less than 80% of any 8x8 cell. At a finer scale,
+    # two touching, nearly fully saturated cells identify a localized hotspot while
+    # ignoring isolated white print and the larger rectangular highlights in samples.
+    fine_hot = np.zeros((GLARE_HOTSPOT_GRID, GLARE_HOTSPOT_GRID), dtype=bool)
+    for gy in range(GLARE_HOTSPOT_GRID):
+        for gx in range(GLARE_HOTSPOT_GRID):
+            cell = gray[
+                gy * h // GLARE_HOTSPOT_GRID:(gy + 1) * h // GLARE_HOTSPOT_GRID,
+                gx * w // GLARE_HOTSPOT_GRID:(gx + 1) * w // GLARE_HOTSPOT_GRID,
+            ]
+            fine_hot[gy, gx] = bool(
+                cell.size and float((cell >= GLARE_LEVEL).mean()) >= GLARE_HOTSPOT_CELL_SHARE
+            )
+    adjacent = (
+        np.any(fine_hot[:, :-1] & fine_hot[:, 1:])
+        or np.any(fine_hot[:-1, :] & fine_hot[1:, :])
+        or np.any(fine_hot[:-1, :-1] & fine_hot[1:, 1:])
+        or np.any(fine_hot[1:, :-1] & fine_hot[:-1, 1:])
+    )
+    if adjacent:
+        share = max(share, 1 / (grid * grid))
+    return share
 
 
 def clean_frame(raw: bytes) -> dict:
