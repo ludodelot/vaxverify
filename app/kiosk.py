@@ -64,7 +64,7 @@ class Registration(BaseModel):
 class Intake(BaseModel):
     model_config = ConfigDict(extra="forbid")
     birth: date | None = None
-    birth_year: int | None = Field(default=None, ge=1900, le=2100)
+    birth_year: int | None = Field(default=None, ge=1900)
     answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -78,6 +78,13 @@ class Intake(BaseModel):
     def past_birth(cls, value: date | None) -> date | None:
         if value and not date(1900, 1, 1) <= value <= datetime.now(ZoneInfo("Europe/Zurich")).date():
             raise ValueError("Invalid date of birth")
+        return value
+
+    @field_validator("birth_year")
+    @classmethod
+    def past_birth_year(cls, value: int | None) -> int | None:
+        if value is not None and value > datetime.now(ZoneInfo("Europe/Zurich")).year:
+            raise ValueError("Invalid year of birth")
         return value
 
 
@@ -232,7 +239,7 @@ class CheckRequest(BaseModel):
     vaccines: list[Vaccine] = Field(min_length=1, max_length=8)
     canton: str | None = Field(default=None, max_length=2)
     birth: date | None = None
-    birth_year: int | None = Field(default=None, ge=1900, le=2100)
+    birth_year: int | None = Field(default=None, ge=1900)
     answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
     has_booklet: StrictBool | None = None
 
@@ -247,6 +254,13 @@ class CheckRequest(BaseModel):
     def past_birth(cls, value: date | None) -> date | None:
         if value and not date(1900, 1, 1) <= value <= datetime.now(ZoneInfo("Europe/Zurich")).date():
             raise ValueError("Invalid date of birth")
+        return value
+
+    @field_validator("birth_year")
+    @classmethod
+    def past_birth_year(cls, value: int | None) -> int | None:
+        if value is not None and value > datetime.now(ZoneInfo("Europe/Zurich")).year:
+            raise ValueError("Invalid year of birth")
         return value
 
 

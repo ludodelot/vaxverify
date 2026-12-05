@@ -150,3 +150,4 @@ def test_check_endpoint_accepts_private_exact_date_and_rejects_invalid_dob(local
     assert remote.post("/api/kiosk/check", json=body).status_code == 403
     assert local.post("/api/kiosk/check", json={**body, "birth_year": 2011}).status_code == 422
     assert local.post("/api/kiosk/check", json={**body, "birth": "2027-01-05"}).status_code == 422
+    assert local.post("/api/kiosk/check", json={"vaccines": ["influenza"], "birth_year": 2100}).status_code == 422

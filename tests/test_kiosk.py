@@ -103,6 +103,11 @@ def test_network_ticket_creation_requires_an_allowlisted_kiosk(local, monkeypatc
     prepared_payload = {"vaccines": ["influenza"], "registration_key": uuid4().hex, "intake": {"answers": {}}}
     prepared = remote.post("/api/kiosk/prepare", json=prepared_payload)
     assert prepared.status_code == 201
+    future_year_payload = {
+        "vaccines": ["influenza"], "registration_key": uuid4().hex,
+        "intake": {"birth_year": 2100, "answers": {}},
+    }
+    assert remote.post("/api/kiosk/prepare", json=future_year_payload).status_code == 422
 
 
 def test_kiosk_registration_rate_limit_preserves_idempotent_retries(local, monkeypatch):
