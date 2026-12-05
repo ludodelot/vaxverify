@@ -1,143 +1,223 @@
-# Booklet reader (offline) – START Hack 2026, GSK case, part B
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/cover.png">
+    <img src="docs/readme/cover.gif" alt="Vax Verify. A vaccination booklet is scanned and a row is highlighted for review." width="960">
+  </picture>
+</p>
 
-**New default UI:** START Pharma's forest-green consultation workspace, with patient intake, booklet demo, home-page outcomes, learning mode and a printable QR ticket. [Preview and walkthrough](docs/emerald-ui.md). Open `/` after starting the server; the previous extraction UI is at `/legacy`. The new UI remains an explicitly labelled frontend prototype.
+# Vax Verify
 
-![START Pharma consultation workspace](docs/screenshots/emerald/01-home.jpg)
+**From a paper vaccination booklet to a source-linked pharmacy review.**
 
-Photo of a Swiss vaccination booklet → entries read by a **local** vision model →
-pharmacist reviews/corrects every uncertain row → **explicit coded rules** give a status
-for the 6 core vaccines (flu, COVID-19, TBE/FSME, shingles, dT/dTpa, pneumococcal) with
-"Show calculation" and the exact cited passage (DE + FR, document, version, page, link, date).
+A Swiss pharmacy consultation prototype built for the **GSK case** at **START Hack League Zürich 2026**, an event by **START Global** in partnership with **ETH Entrepreneur Club**. [Official event · 4–6 December 2026](https://app.hackleague.org/events/start-hack-league-zurich-2026)
 
-Patient records and images are not persisted: there is no patient database, and images stay in memory
-and only go to local services on `localhost` (the optional Java reader and Ollama). The app stores
-non-identifying aggregate analytics in `data/analytics-summary.json`; an existing `data/analytics.csv`
-is kept as a read-only archive. The code refuses non-local reader or Ollama hosts and `*-cloud` models.
+[**Watch the 45-second video**](docs/readme/jury-walkthrough.mp4) · [**60-second tour**](#60-second-jury-tour) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
 
-## Start the app
+## 60-second jury tour
 
-Everything runs on one laptop. Tested on an Apple M1 Max with 64 GB.
+With the [demo running](#run-the-demo), open the [pharmacy workspace](http://127.0.0.1:8791/).
 
-### 1. One-time setup (about 30 minutes, mostly model downloads)
+| Time | What to try | What to look for |
+| --- | --- | --- |
+| 0–15 sec | Select **Run demo**. Use **Skip animation** to jump to the sample state. | Fictional kiosk requests and a sample booklet reach the counter. |
+| 15–40 sec | Open the booklet review and check a flagged entry against the image. | The extracted fields are editable and staff confirm the record. |
+| 40–60 sec | Complete the sample intake, select **Show status**, then open **View full assessment** or **View receipt**. | The assessment shows its decision layers and the receipt gives the patient a summary. |
 
-```bash
-# Ollama: https://ollama.com/download, then the two local models (~9 GB in total)
-ollama pull gemma4:12b       # reads the booklet photos (Java service) and answers free questions
-ollama pull bge-m3           # search in the official documents
+[Watch the walkthrough](#see-the-demo-in-action)
 
-# Install uv once: https://docs.astral.sh/uv/getting-started/installation/
-# run-demo.sh creates a Python 3.12 .venv and installs missing requirements automatically.
+## The challenge
 
-# Official documents for the assistant's search (from the GSK data pack, not in the repo)
-mkdir -p model/data && cp /path/to/GSK_Data_Pack/01_Official_documents/*.pdf model/data/
+A vaccination booklet tells the pharmacist what someone received. A consultation also needs to establish what may be due, what the pharmacy can administer in its canton, and whether basic insurance covers it. Vax Verify brings the booklet, staff review, and the supporting sources into a single workspace.
 
-# Artem's Java reader service: the only booklet reader (gemma4:12b)
-brew install openjdk@21
-(cd backend && ./mvnw -q package -DskipTests)
-```
+## What we built at the hackathon
 
-### 2. Every time: one command
+- **A pharmacy workflow** connecting kiosk check-in, staff review, and a printable patient summary.
+- **A local booklet reader** that turns photos into structured entries for staff to verify.
+- **A rule-based assessment** with separate safety, medical, cantonal, and insurance layers and references back to the bundled rules.
 
-```bash
-./run-demo.sh
-```
+## Key features
 
-On the first run, the launcher creates `.venv` with Python 3.12 (if needed) and syncs
-`requirements.txt`, including Uvicorn. Later runs check for missing or incompatible packages
-and install only what is needed. You can still point `BOOKLET_PY` at an existing environment.
+- **Booklet scanning with pharmacist review.** Turn a camera photo or uploaded image into editable rows. When a field is uncertain, the pharmacist can check the original, correct the entry, or enter it manually.
+- **Explainable assessments.** See the medical status, pharmacy scope by canton, and basic insurance coverage as distinct decision layers. Supporting links let staff check the source behind a rule.
+- **Kiosk-to-counter handoff.** Patients choose vaccines and can answer intake questions from a kiosk. Staff open the request from the shared queue and continue the consultation at the counter.
+- **Patient summary and learning mode.** Print the consultation summary or explore source-linked quizzes with Dosi. The receipt QR opens public vaccination information and carries no patient data.
+- **Four interface languages.** Switch between English, German, French, and Italian in the workspace.
 
-The script checks Ollama and the models and preloads them, so the first answer is not slow. It also:
+## Run the demo
 
-- builds the search index if it is missing;
-- starts the Java reader on `:8080`;
-- starts the app on `:8791` and opens the browser;
-- prints `/api/health`.
-
-Ctrl-C stops everything it started.
-
-| Open | What it is |
-|---|---|
-| `http://127.0.0.1:8791/` | Counter workspace: scan the booklet, review uncertain rows, status with "Show calculation", counter questions, patient view, **Learning mode with Dosi** |
-| `http://127.0.0.1:8791/kiosk?station=A` | Patient kiosk (totem) A. Open `?station=B` on a second screen for the two-kiosk demo. The kiosk does not scan: it asks for the vaccines and safety questions and tells the patient to bring the booklet to the counter |
-| `http://127.0.0.1:8791/legacy` | The first extraction UI |
-
-The workspace also has a **Run demo** button that plays two fictional kiosk check-ins and a booklet scan without any model.
-
-### Options
-
-| Variable | Default | Use |
-|---|---|---|
-| `APP_PORT` | `8791` | Port of the app, e.g. `APP_PORT=8792 ./run-demo.sh` if 8791 is busy |
-| `BOOKLET_JAVA_MODEL` | `gemma4:12b` | Model that reads the photos |
-| `STEP1_MODEL` | `gemma4:12b` | Model for free questions (typical questions are answered by the rules in <1 s) |
-| `STEP1_CRITIC` | `0` | `1` adds a second check of every answer (+10–15 s) |
-| `ASK_TIMEOUT` | `45` | Seconds before the assistant gives up and the UI keeps the rule-based answer |
-| `BOOKLET_MOCK` | off | `1` = pre-recorded answers for the sample images, no model needed |
-| `ELEVENLABS_API_KEY`, `BOOKLET_VOICE_ID` | unset | Dosi's voice; without them the browser's own voice is used |
-| `BOOKLET_KIOSK_VOICE_ID` | unset | Voice of the kiosk instructions |
-| `BOOKLET_KIOSK_OPERATOR_KEY` | unset | Required when the kiosks reach the server over the network |
-
-When server credentials are configured, ElevenLabs can synthesize the fixed kiosk instructions and the pre-approved learning-mode greeting, quiz and feedback phrases, including in demo mode. Answers to typed questions use the browser's local speech. No photo, patient answer, or typed question is sent to ElevenLabs; without credentials the app falls back to the browser's voice.
-
-### Tests
+From the repository root, with [uv](https://docs.astral.sh/uv/getting-started/installation/) installed:
 
 ```bash
-.venv/bin/python -m pytest -q
-for f in tests/*.cjs; do node "$f"; done
-git checkout -- static/vv/data/team-data.js   # one test regenerates this file
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+BOOKLET_MOCK=1 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8791
 ```
 
-### Measured accuracy
+Open [the pharmacy workspace](http://127.0.0.1:8791/) and follow the [60-second jury tour](#60-second-jury-tour). Visit **Learning** to explore the rules with Dosi.
 
-The team model is `gemma4:12b`. Earlier numbers were measured on `gemma4:26b-a4b` and do not apply; re-measure before quoting any figure:
+### See the demo in action
 
-```bash
-.venv/bin/python tools/eval_booklets.py <booklet folder> --json                                            # reader (Java, gemma4:12b)
-STEP1_MODEL=gemma4:12b .venv/bin/python tools/ask_eval.py                                                  # counter assistant
-```
+[**Watch the 45-second jury video**](docs/readme/jury-walkthrough.mp4) · [Full pitch film](pitch_video/vax-verify-film.mp4)
 
-Model-independent: typical questions (may the pharmacy, who pays, is it recommended, together?) are answered by the rules in code, without a model, with a word-for-word quote and identical in DE and FR.
+The short cut combines prototype screens with concept footage. It uses fictional data and has on-screen English captions.
 
-"Explain more" asks the model for any question. Results also show on the Quality page.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/emerald/02-home-result.jpg">
+  <img src="docs/readme/consultation.gif" alt="Three screenshots from the demo showing flagged booklet entries, the pharmacy assessment, and the printable consultation summary." width="960">
+</picture>
+
+[Review screen](docs/screenshots/emerald/04-review.jpg) · [Assessment](docs/screenshots/emerald/02-home-result.jpg) · [Patient summary](docs/screenshots/emerald/03-receipt.jpg)
+
+<details>
+<summary>Try kiosk A and B</summary>
+
+Open [kiosk A](http://127.0.0.1:8791/kiosk?station=A) and [kiosk B](http://127.0.0.1:8791/kiosk?station=B) in separate tabs. Choose a vaccine and join the queue. Return to **Clients waiting** in the pharmacy workspace to open the request. Use fictional data when trying the prototype.
+
+</details>
 
 ## How it works
 
-| Step | File | Notes |
-|---|---|---|
-| Read photo | `backend/` (Java, `PromptService`) | Local Ollama `gemma4:12b`, one page per call (`app/main.py` forwards uploads to `:8080/api/booklet`). Model gives a confidence per field; `app/extract.py` lowers it if the date doesn't parse or the name isn't in the dictionary. Unreadable → `null` + flag, never a guess. There is no second reader: Java down → 503, rows can be entered by hand. |
-| Brand → antigen | `app/vaccines.py` | One neutral table (brands, abbreviations, DE/FR/IT/EN disease names), fuzzy matching, falls back to the page heading ("Grippe"). Add names here. |
-| Review | `static/app.js` | Orange rows must be confirmed or fixed before status can be computed. |
-| Status rules | `app/rules.py` | Pure Python, no LLM. `evaluate(doses, person, ref_date)`. Statuses: `up_to_date`, `booster_due`, `catch_up`, `info_missing`, `not_indicated`. Unknown facts → `info_missing` + the question to ask. |
-| Sources | `app/sources.json` | Every rule cites ids from here. |
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/workflow.png">
+  <img src="docs/readme/workflow.gif" alt="Four steps in order: capture the booklet, review the rows, assess with coded rules, and explain with sources." width="960">
+</picture>
 
-**Shared format** (agreed with the counter-assistant / rules-engine): each entry is
-`{row, page_ref, raw_text, product_name, antigens[], date (ISO or null), date_precision, dose, batch, confidence 0-1, field_confidence{}, flags[]}`.
-If the team's shared engine owns the status logic, call it instead of `rules.evaluate` in `app/main.py` (`/api/evaluate`).
+| Stage | What happens |
+| --- | --- |
+| **Capture** | At the counter, take or upload a booklet photo. A [Java reader](backend/) calls local Ollama with `gemma4:12b`. [Normalization](app/vaccines.py) maps product names and abbreviations to antigens, and [extraction checks](app/extract.py) flag uncertain fields. |
+| **Review** | Pharmacy staff check the extracted rows against the original booklet. They can correct dates and products or enter entries manually. |
+| **Assess** | The [decision engine](app/tree.py) evaluates safety gates, medical status, cantonal scope, and coverage using coded rules. Missing facts can prompt a follow-up question or referral. The [legacy evaluator](app/rules.py) is available through `/legacy`. |
+| **Explain** | The workspace surfaces next steps and links to supporting sources. Dosi’s learning mode teaches the rules through quizzes and source excerpts. The consultation receipt QR opens public vaccination information. |
 
-## The reading model
+The current workspace is a **hackathon prototype**. It labels sample medical and coverage outcomes as demo examples, and pharmacy staff verify the applicable source before making a decision. Booklet photos go to local services. The shared queue is held in memory, and completed-check analytics store aggregate counts. Optional ElevenLabs audio uses fixed, approved phrases. [Workspace and data handling](docs/emerald-ui.md)
 
-The booklet is read only by the Java service with `gemma4:12b` (`backend/src/main/resources/application.properties`).
-To measure it on hand-checked scans (keep the data-pack photos outside the repo):
+## Worked example
+
+A fictional patient in Zürich brings a booklet with three tick-borne encephalitis (TBE) doses. The last extracted date has year-only precision. At the fixed assessment date of **1 June 2026**, its missing month and day can change the result.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/decision-timeline.png">
+  <img src="docs/readme/decision-timeline.gif" alt="Fictional TBE example. A year-only entry gives a possible booster window across 2026. The verified date fixes the due date at 1 February, before the 1 June assessment." width="960">
+</picture>
+
+| At the counter | What the prototype returns |
+| --- | --- |
+| The last dose is recorded as **2016**, with year-only precision. | `CONFIRM` · Check the exact date before settling the booster timing. |
+| The pharmacist checks the original and records **1 February 2016**. | `GO` · The medical layer reports `due_now`, with a calculated due date of **1 February 2026** in this fixture. |
+
+The response cites **TBE-04**, mapped in the bundled rules to document **D01, page 22**. The engine uses the recorded date to apply the rule. [Rule definition](data/decision_tree/rules.json#L100) · [Decision API](docs/decision-api.md)
+
+### Reproduce the results
+
+These examples use fictional records and a fixed date. They exercise the decision API independently of the booklet reader.
+
+| Scenario | Expected API result |
+| --- | --- |
+| Year-only date falls inside the uncertain booster window. | `CONFIRM` with `tbe_booster_date_imprecise`. |
+| Staff verify the full date and the safety answers are complete. | `GO` with `booster_10y`. |
+| The date is verified and the severe allergy answer is missing. | `ASK` with `severe_vaccine_allergy` in the follow-up list. |
+
+<details>
+<summary>Run the three API checks locally</summary>
+
+After installing the demo dependencies, run this from the repository root.
 
 ```bash
-.venv/bin/python tools/eval_booklets.py <folder with name.jpg + name.expected.json> --json
+BOOKLET_MOCK=1 .venv/bin/python - <<'PYTHON'
+from copy import deepcopy
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+case = {
+    "ref_date": "2026-06-01",
+    "person": {
+        "birth_date": "1992-01-01", "canton": "ZH", "tick_exposure": True,
+        **dict.fromkeys(("pregnant", "immunodeficiency", "autoimmune", "fever_today",
+                         "severe_vaccine_allergy", "case_contact", "wound_today"), False),
+    },
+    "entries": [
+        {"date": day, "date_precision": precision, "antigens": ["tbe"],
+         "product_name": "Encepur N", "documented": True}
+        for day, precision in [("2015-01-01", "day"), ("2015-02-01", "day"), ("2016-01-01", "year")]
+    ],
+}
+for label in ("Year only", "Exact date", "Missing safety answer"):
+    payload = deepcopy(case)
+    if label != "Year only":
+        payload["entries"][-1].update(date="2016-02-01", date_precision="day")
+    if label == "Missing safety answer":
+        del payload["person"]["severe_vaccine_allergy"]
+    response = client.post("/api/decision", json=payload)
+    response.raise_for_status()
+    result = next(row for row in response.json()["results"] if row["vaccine"] == "tbe")
+    print(label, result["outcome"], result["reason"], result["ask"], result["layers"]["medical"], result["rules"])
+PYTHON
 ```
 
-## Before the demo – TODO
+</details>
 
-- [ ] **Sources (Alberto):** open each PDF/page in `app/sources.json`, check every quote word for word,
-      replace the ones marked `de_is_summary`/`fr_is_summary` with the exact wording, then set
-      `verified_by_human: true`. Swap in the organisers' frozen documents (2 Dec 2026) and their version/date.
-- [ ] Run `tools/eval_booklets.py` on the organisers' scans; tune `PROMPT` in `backend/.../PromptService.java` if a column is often missed.
-- [ ] Have the rules checked against the official plan by the mentors (edge cases: dT milestones 25/45/65, TBE dose-3 interval per product, pneumococcal after PCV15).
-- [ ] Cantonal permission + insurance rules: not in this part – plug in the shared cantonal table.
-- [ ] Pre-load the model before judging (`ollama run gemma4:12b ""`), keep demo mode as a fallback.
+## Validation
 
-## Known limits (say them in the pitch – "honest limits")
+These checks cover prototype behavior with fixtures. Reader accuracy requires hand-checked scans and a recorded model version.
 
-- Risk-group rules below 65 (COVID-19, shingles, pneumococcal) are not coded: the app says
-  "information missing" and points to the plan chapter. Under 16 → out of pharmacy scope.
-- Year-only/month-only dates are set to the earliest possible day (a booster shows as due sooner, never later) and flagged.
-- Sample booklets in `samples/` are generated with fake "handwriting"; real handwriting is harder.
-  `python tools/generate_samples.py` regenerates them.
-- All people, doctors and batch numbers in the samples are fictional.
+| Check | Result | Reproduce |
+| --- | --- | --- |
+| Decision rules and kiosk behavior | 59 tests passed | `BOOKLET_MOCK=1 .venv/bin/python -m pytest -q tests/test_tree.py tests/test_kiosk.py` |
+| Worked example through the decision API | All three responses matched the table above | [Run the three API checks](#reproduce-the-results) |
+| Booklet photo checks | Six passed and one failed. A synthetic glare spot covering 1% of the photo was accepted. | `BOOKLET_MOCK=1 .venv/bin/python -m pytest -q tests/test_booklet_scan_api.py` |
+
+## Tech stack
+
+| Layer | Technology | Role |
+| --- | --- | --- |
+| Web workspace | HTML, CSS, vanilla JavaScript | [Pharmacy workspace, kiosk, and learning mode](static/vv/) |
+| Application API | Python 3.12, FastAPI, Uvicorn | [Consultation endpoints and local service orchestration](app/main.py) |
+| Booklet reader | Java 21, Spring Boot, Ollama, Gemma 4 12B | [Local vision extraction of structured entries from booklet photos](backend/) |
+| Decision engine | Python, JSON rules, cantonal data | [Deterministic evaluation with traceable rule IDs](docs/decision-tree.md) |
+| Source search | ChromaDB, Ollama, BGE-M3, PyMuPDF | [Index and retrieve passages from the official documents provided for the case](model/rag.py) |
+
+<details>
+<summary>Run the full local stack with real photo extraction</summary>
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), [Ollama](https://ollama.com/download), and JDK 21. Start Ollama and point `JAVA_HOME` at the JDK. For source search, copy the official PDFs from the GSK data pack into `model/data/`.
+
+```bash
+ollama pull gemma4:12b
+ollama pull bge-m3
+(cd backend && ./mvnw -q package -DskipTests)
+./run-demo.sh
+```
+
+The launcher starts the Java reader on port 8080 and the workspace on port 8791. It warms the models and attempts to build the source index if it is missing. Open [the workspace](http://127.0.0.1:8791/) or check [API health](http://127.0.0.1:8791/api/health). Press Ctrl+C to stop the services started by the launcher.
+
+</details>
+
+<details>
+<summary>Technical references and checks</summary>
+
+- [Consultation interface and kiosk configuration](docs/emerald-ui.md)
+- [Decision API](docs/decision-api.md) and [rule design](docs/decision-tree.md)
+- [Source conflicts and review notes](docs/source-conflicts.md)
+- [Fictional booklet samples](samples/booklets/README.md) and [reader evaluation harness](tools/eval_booklets.py)
+
+```bash
+.venv/bin/python -m pytest -q
+for test in tests/*.cjs; do node "$test"; done
+```
+
+The JavaScript checks can regenerate `static/vv/data/team-data.js`. Reader accuracy depends on the tested model and dataset. Use the evaluation harness with hand-checked scans to measure the current model.
+
+</details>
+
+## Our team
+
+<table>
+  <tr>
+    <td align="center">Harismitha Gogikar</td>
+    <td align="center">Alberto Sanino</td>
+    <td align="center">Artem Galushkin</td>
+    <td align="center">Ludovic DELOT</td>
+  </tr>
+</table>
