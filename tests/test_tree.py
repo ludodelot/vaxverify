@@ -1,0 +1,130 @@
+"""Decision tree: the show-calculation cases and the layer order from docs/decision-tree.md."""
+from datetime import date
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import tree as T
+from app import vaccines as V
+from app.main import app
+from app.rules import Dose
+
+REF = date(2026, 12, 5)
+d = date.fromisoformat
+
+
+def facts(birth="1960-01-01", canton="ZH", **kw):
+    """Everything answered 'no' unless the test says otherwise."""
+    base = dict.fromkeys(["pregnant", "immunodeficiency", "autoimmune", "fever_today", "severe_vaccine_allergy",
+                          "case_contact", "wound_today", "tick_exposure", "care_contact",
+                          "infant_contact_under_6m", "travel_or_occupational", "active_shingles", "covid_infection"], False)
+    base["risk"] = dict.fromkeys(T.CORE, False)
+    return T.Facts(birth_date=d(birth), canton=canton, **{**base, **kw})
+
+
+def dose(when, *antigens, **kw):
+    return Dose(d(when), list(antigens), **kw)
+
+
+def run(doses=(), p=None, ref=REF):
+    return {r["vaccine"]: r for r in T.evaluate(list(doses), p or facts(), ref)["results"]}
+
+
+def dt3(last, **kw):
+    return [dose("1977-01-01", V.D, V.T), dose("1978-01-01", V.D, V.T), dose(last, V.D, V.T, **kw)]
+
+
+def test_b1_tbe_booster_due():
+    ds = [dose("2015-04-01", V.TBE), dose("2015-05-01", V.TBE), dose("2016-01-19", V.TBE)]
+    r = run(ds, facts("1992-01-01"))["tbe"]
+    assert r["outcome"] == "GO" and r["layers"]["medical"]["next_due"] == "2026-01-19"
+
+
+def test_b2_copied_dt_entry_needs_confirmation():
+    ds = dt3("2004-09-07")
+    ds[0].documented = False
+    r = run(ds, facts("1959-01-01", "NE"))["dt"]
+    assert r["outcome"] == "CONFIRM" and r["layers"]["medical"]["next_due"] == "2024-09-07"
+
+
+def test_b2_shingles_due_soon_and_covid_due():
+    r = run([dose("2026-10-15", V.ZOSTER_RZV), dose("2025-11-03", V.COVID)], facts("1959-01-01", "NE"))
+    assert r["zoster"]["outcome"] == "NOT_NOW" and r["zoster"]["layers"]["medical"]["next_due"] == "2026-12-15"
+    assert r["covid19"]["outcome"] == "GO"
+
+
+def test_b3_pneumo_after_ppv23():
+    r = run([dose("2013-10-09", V.PPSV23)], facts("1948-01-01", "BE"))["pneumococcal"]
+    assert r["outcome"] == "GO" and r["layers"]["medical"]["reason"] == "after_ppv23"
+
+
+def test_q1_default_is_20_years():
+    assert run(dt3("2010-06-01"))["dt"]["layers"]["medical"]["next_due"] == "2030-06-01"
+
+
+@pytest.mark.parametrize("gate", ["pregnant", "immunodeficiency", "severe_vaccine_allergy", "case_contact"])
+def test_doctor_gates_cover_all_vaccines(gate):
+    assert {r["outcome"] for r in run(p=facts(**{gate: True})).values()} == {"DOCTOR"}
+
+
+def test_gate_doctor_beats_wound():
+    assert run(dt3("2000-01-01"), facts(pregnant=True, wound_today=True))["dt"]["outcome"] == "DOCTOR"
+
+
+def test_wound_asks_for_confirmation_even_if_up_to_date():
+    r = run(dt3("2020-01-01"), facts(wound_today=True))["dt"]
+    assert r["outcome"] == "CONFIRM" and r["action_due"]
+
+
+def test_autoimmune_depends_on_canton():
+    assert run(p=facts(autoimmune=True, canton="SG"))["influenza"]["outcome"] == "DOCTOR"
+    assert run(p=facts(autoimmune=True, canton="BE"))["influenza"]["outcome"] == "CONFIRM"
+
+
+def test_fever_postpones_and_no_record_refers_history_vaccines():
+    assert run(p=facts(fever_today=True))["influenza"]["outcome"] == "NOT_NOW"
+    r = run(p=facts(record="none"))
+    assert r["dt"]["outcome"] == "DOCTOR" and r["influenza"]["outcome"] == "GO"
+
+
+def test_unanswered_facts_never_give_go():
+    r = run(p=T.Facts(birth_date=d("1950-01-01"), canton="ZH"))
+    assert "GO" not in {x["outcome"] for x in r.values()}
+
+
+def test_canton_layer():
+    assert run(p=facts(canton="AG"))["pneumococcal"]["reason"] == "not_listed"
+    assert run(p=facts(canton="NE"))["pneumococcal"]["outcome"] == "CONFIRM"
+    assert run(p=facts("1962-01-01", "NE"))["zoster"]["reason"] == "below_cantonal_age"
+    assert run(p=facts(canton="VD"))["zoster"]["reason"] == "follow_up_only"
+    assert run([dose("2026-01-01", V.ZOSTER_RZV)], facts(canton="VD"))["zoster"]["layers"]["canton"]["outcome"] != "DOCTOR"
+
+
+def test_prescription_branch():
+    p = facts(canton="ZH", pregnant=True, prescription_for="influenza")
+    assert run(p=p)["influenza"]["outcome"] == "GO"
+    p = facts(canton="BE", pregnant=True, prescription_for="influenza")
+    assert run(p=p)["influenza"]["outcome"] == "CONFIRM"
+    p = facts(canton="AG", prescription_for="pneumococcal")
+    assert run(p=p)["pneumococcal"]["outcome"] == "DOCTOR"
+
+
+def test_under_16_and_banner():
+    out = T.evaluate([], facts("2015-01-01"), REF)
+    assert out["out_of_scope"] == "under_16" and not out["results"] and out["insurance_banner"]
+    assert T.evaluate([], facts(), date(2027, 1, 1))["insurance_banner"] is None
+
+
+def test_every_canton_and_age_evaluates():
+    for canton in T.CONDITIONS:
+        for birth in ("2008-01-01", "1990-01-01", "1958-01-01", "1940-01-01"):
+            assert len(run(p=facts(birth, canton))) == 8
+
+
+def test_api():
+    c = TestClient(app)
+    body = {"entries": [], "person": {"birth_date": "1950-01-01", "canton": "zh"}, "ref_date": "2026-12-05"}
+    r = c.post("/api/decision", json=body)
+    assert r.status_code == 200 and len(r.json()["results"]) == 8
+    for bad in ({"canton": "XX"}, {"pregnent": False}, {"birth_date": "nope"}):
+        assert c.post("/api/decision", json={**body, "person": {**body["person"], **bad}}).status_code == 422
