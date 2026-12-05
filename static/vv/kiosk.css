@@ -239,3 +239,28 @@ body.kiosk-body {
   .kx-stage[data-stage="result"] .kx-reasons { margin-top: .15rem; font-size: .74rem; line-height: 1.1; }
   .kx-stage[data-stage="result"] .kx-badge { width: 2rem; height: 2rem; }
 }
+
+/* Keep question hierarchy clear: visible progress, a separated medium-weight title, no floating pointer. */
+.kx-stage[data-stage="question"] .kx-progress {
+  height: .55rem;
+  margin-bottom: 0;
+}
+.kx-stage[data-stage="question"] .kx-progress span { background: var(--color-forest); }
+.kx-stage[data-stage="question"] .kx-progress small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.kx-stage[data-stage="question"] .kiosk-card > h1 {
+  font-size: clamp(1.4rem, 1.7vmin, 1.65rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.kx-stage[data-stage="question"] .kx-why::before { content: none; }
