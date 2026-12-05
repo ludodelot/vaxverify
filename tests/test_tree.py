@@ -71,6 +71,10 @@ def test_q1_ruling_dt_booster_by_age_at_last_dose():
     assert run(dt3("2026-01-02"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2036-01-02"  # 66 -> +10
 
 
+def test_resolved_q1_is_not_left_in_the_open_question_list():
+    assert "Q1" not in T.CONFIG["open_questions"]
+
+
 def test_q11_ruling_pneumococcal_kidney_stage():
     adult = dict(risk={**dict.fromkeys(T.CORE, False), "pneumococcal": None})
     asked = run([], facts("1980-01-01", **adult))["pneumococcal"]

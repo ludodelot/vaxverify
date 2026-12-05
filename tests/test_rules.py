@@ -52,8 +52,16 @@ def test_senior_sample_statuses():
     assert r["tbe"]["status"] == R.BOOSTER_DUE and r["tbe"]["next_due"] == "2026-03-12"  # 2016 + 10y
     assert r["zoster"]["status"] == R.CATCH_UP                # only 1 of 2 doses
     assert r["pneumococcal"]["status"] == R.CATCH_UP          # PCV13 only -> PCV20/21
-    # dT: dose at 51 -> 20y interval -> but milestone 65 (2023) comes first -> due
-    assert r["dt"]["status"] == R.BOOSTER_DUE and r["dt"]["next_due"] == "2023-04-12"
+    # dT: dose at 51 -> confirmed 20y interval; the old milestone override incorrectly made it due at 65.
+    assert r["dt"]["status"] == R.UP_TO_DATE and r["dt"]["next_due"] == "2029-05-14"
+
+
+def test_legacy_dt_uses_confirmed_interval_at_age_55_boundary():
+    p = R.Person(birth_date=d("1960-01-01"))
+    dose_at_54 = R.Dose(d("2014-12-31"), [V.D, V.T])
+    dose_at_55 = R.Dose(d("2015-01-01"), [V.D, V.T])
+    assert R.rule_dt([dose_at_54], p, REF).next_due == d("2034-12-31")
+    assert R.rule_dt([dose_at_55], p, REF).next_due == d("2025-01-01")
 
 
 def test_unknown_facts_give_info_missing_not_a_guess():

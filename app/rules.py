@@ -237,9 +237,7 @@ def rule_zoster(doses, p: Person, ref: date) -> Result:
 
 
 def rule_dt(doses, p: Person, ref: date) -> Result:
-    """Booster ages 25 (dTpa), 45, 65, then every 10 years; interval 10y if the
-    last dose was given at 16-24, 20y at 25-64, 10y from 65.
-    Milestone ages are applied when they come >= 10 years after the last dose."""
+    """Use the confirmed interval ruling: 16-24 -> 10y, 25-54 -> 20y, 55+ -> 10y."""
     r = Result("dt", INFO_MISSING, citations=["dt_booster"])
     ds = _doses(doses, V.T, V.D); _found(r, ds)
     age = age_on(p.birth_date, ref)
@@ -248,15 +246,9 @@ def rule_dt(doses, p: Person, ref: date) -> Result:
         r.status = INFO_MISSING; r.step("dt_none_found"); return r
     last = ds[-1].date
     age_last = age_on(p.birth_date, last)
-    interval = 10 if age_last < 25 else 20 if age_last < 65 else 10
+    interval = 10 if age_last < 25 else 20 if age_last < 55 else 10
     nd = add_years(last, interval)
     r.step("dt_interval", last=last, age_at_last=age_last, years=interval, due=nd)
-    for m in (25, 45, 65):
-        md = add_years(p.birth_date, m)
-        if age_last < m and md < nd and md >= add_years(last, 10):
-            nd = md
-            r.step("dt_milestone", milestone=m, due=md)
-            break
     r.next_due = nd
     r.status = BOOSTER_DUE if ref >= nd else UP_TO_DATE
     r.step("dt_result", due=nd)
