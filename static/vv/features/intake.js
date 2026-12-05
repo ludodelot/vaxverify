@@ -56,22 +56,26 @@
     S.patientNotes ??= "";
     S.notesReviewed ??= false;
     S.extraSafety ??= { allergy: null, acute: null };
-    S.baseTouched ??= new Set();
     return S;
   };
-  // Base case: an unanswered yes/no question starts as "No (base case)" so the usual case needs no
-  // typing. It stays labelled until someone picks an answer; choosing "Not yet confirmed" is kept.
-  const baseCase = (id, value, set) => {
+  // "All No": answers every still-unconfirmed yes/no question with No in one click.
+  // Questions already answered (Yes or No) are left as they are.
+  document.addEventListener("click", (ev) => {
+    if (!ev.target.closest("[data-all-no]")) return;
     const S = state();
-    if (value != null || S.baseTouched.has(id)) return { value, base: false };
-    set(false);
-    return { value: false, base: true };
-  };
-  document.addEventListener("change", (ev) => {
-    const d = ev.target.dataset || {};
-    const id = d.homeSafety ? "s:" + d.homeSafety : d.extraSafety ? "x:" + d.extraSafety : d.treeFact ? "t:" + d.treeFact : null;
-    if (id) state().baseTouched.add(id);
-  }, true);
+    for (const sel of document.querySelectorAll(".home-questions select")) {
+      const d = sel.dataset;
+      if (d.homeSafety && S.safety[d.homeSafety] == null) S.safety[d.homeSafety] = false;
+      else if (d.extraSafety && S.extraSafety[d.extraSafety] == null) S.extraSafety[d.extraSafety] = false;
+      else if (d.treeFact && [...sel.options].some((o) => o.value === "false") && S.treeFacts?.[d.treeFact] == null)
+        (S.treeFacts ||= {})[d.treeFact] = false;
+    }
+    X.invalidateAssessment();
+    refreshPrescriptionPanel();
+    window.VVX.tree?.assess?.();
+    window.VV.render();
+    document.querySelector("[data-all-no]")?.focus();
+  });
   const esc = (v) => window.VV.esc(v),
     icon = (n) => window.VV.ic(n, "ic ic-s");
   const options = (all = false) =>
@@ -159,25 +163,21 @@
         T("s_" + key),
         "home-safety",
         key,
-        baseCase("s:" + key, S.safety[key], (v) => (S.safety[key] = v)),
+        S.safety[key],
       ]),
       ...["allergy", "acute"].map((key) => [
         t(key),
         "extra-safety",
         key,
-        baseCase("x:" + key, S.extraSafety[key], (v) => (S.extraSafety[key] = v)),
+        S.extraSafety[key],
       ]),
     ];
     const TQ = window.VV_TREE_Q;
     const treeRows = treeQuestions.map((q) => {
-      const yesNo = q.options !== "kidney";
-      const b = yesNo
-        ? baseCase("t:" + q.fact, S.treeFacts?.[q.fact], (v) => ((S.treeFacts ||= {})[q.fact] = v))
-        : { value: S.treeFacts?.[q.fact], base: false };
-      const value = b.value;
-      const options = !yesNo
+      const value = S.treeFacts?.[q.fact];
+      const options = q.options === "kidney"
         ? [["", t("unknown")], ["none", TQ.label("kidney_none", S.lang)], ["3", TQ.label("kidney_3", S.lang)], ["4", TQ.label("kidney_4", S.lang)]]
-        : [["", t("unknown")], ["false", t(b.base ? "noBaseCase" : "no")], ["true", t("yes")]];
+        : [["", t("unknown")], ["false", t("no")], ["true", t("yes")]];
       return `<label class="home-question">
         <span>${esc(TQ.label(q.id, S.lang))}</span>
         <select class="input" data-tree-fact="${q.fact}">${options.map(([val, text]) =>
@@ -186,9 +186,10 @@
     }).join("");
     return `<fieldset class="home-questions">
       <legend>${esc(t("consultationQuestions"))}</legend>
+      <div class="all-no-row"><button type="button" class="btn btn-s btn-secondary" data-all-no>${esc(t("allNo"))}</button></div>
       ${questions
         .map(
-          ([label, attribute, key, { value, base }]) => `<label class="home-question">
+          ([label, attribute, key, value]) => `<label class="home-question">
         <span>${esc(label)}</span>
         <select class="input" data-${attribute}="${key}">
           ${[
@@ -198,7 +199,7 @@
           ]
             .map(
               ([answer, text]) =>
-                `<option value="${answer}" ${answer === value ? "selected" : ""}>${esc(t(base && answer === false ? "noBaseCase" : text))}</option>`,
+                `<option value="${answer}" ${answer === value ? "selected" : ""}>${esc(t(text))}</option>`,
             )
             .join("")}
         </select>
@@ -798,7 +799,6 @@
     window.VV.announce(t("resetDone"));
   };
   X.resetIntake = () => {
-    window.VV.S.baseTouched = new Set();
     X.resetQuestion?.();
     X.cancelBookletWork();
     clearDemoTimers();

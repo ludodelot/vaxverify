@@ -2619,3 +2619,9 @@ html[data-sidebar-collapsed] .pharmacy-profile .pharmacy-name {
     position: static;
   }
 }
+
+.home-questions .all-no-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}
