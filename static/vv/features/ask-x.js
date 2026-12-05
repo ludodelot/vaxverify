@@ -21,8 +21,41 @@ VVX.parseQuestion = (q) => {
   return { canton, age: am ? +am[1] : null, vaccine, vaccines, topics: topics.length ? topics : ["permit"] };
 };
 let state = { q: "", p: null };
-VVX.resetQuestion = () => { state = { q: "", p: null }; };
-VVX.askPrefill = (q) => { state = { q, p: VVX.parseQuestion(q) }; window.VV.render(); };
+// Hybrid layer: official-source answer from POST /api/ask (slow, so it never blocks the instant answer above).
+let llm = { status: "idle", data: null, secs: 0 };
+let llmCtl = null, llmTimer = null;
+function llmStop() { llmCtl?.abort(); llmCtl = null; clearInterval(llmTimer); llmTimer = null; }
+function llmAsk() {
+  llmStop();
+  if (!state.q) { llm = { status: "idle", data: null, secs: 0 }; return; }
+  const ctl = (llmCtl = new AbortController()), t0 = Date.now();
+  llm = { status: "loading", data: null, secs: 0 };
+  llmTimer = setInterval(() => {
+    llm.secs = Math.round((Date.now() - t0) / 1000);
+    const el = document.getElementById("ask-llm-secs"); if (el) el.textContent = llm.secs;
+  }, 1000);
+  fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+    body: JSON.stringify({ question: state.q.slice(0, 1000), canton: state.p?.canton || null }) })
+    .then((r) => (r.ok ? r.json() : { unavailable: true }))
+    .then((d) => { if (llmCtl !== ctl) return; llmStop(); llm = { status: d.unavailable ? "off" : "done", data: d, secs: llm.secs }; window.VV.render(); })
+    .catch((e) => { if (e.name === "AbortError" || llmCtl !== ctl) return; llmStop(); llm = { status: "off", data: null, secs: 0 }; window.VV.render(); });
+}
+function llmView() {
+  const { T, esc } = window.VV;
+  if (llm.status === "idle") return "";
+  if (llm.status === "loading") return `<section class="ans neu llm" aria-busy="true"><h3>${esc(T("llm_h"))}</h3><p class="muted">${esc(T("llm_wait"))} <span id="ask-llm-secs">${llm.secs}</span> s</p></section>`;
+  if (llm.status === "off") return `<p class="ev-src llm-off">${esc(T("llm_off"))}</p>`;
+  const d = llm.data, link = (s) => (s && /^https?:/.test(s.url || "") ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : "");
+  const pts = (d.points || []).map((pt) => { const s = (d.sources || {})[pt.quote_source];
+    return `<li><p>${esc(pt.text)}</p>${pt.quote ? `<blockquote lang="de">«${esc(pt.quote)}»<footer>${s ? `${esc(s.title)} · ${esc(s.date)}${link(s)}` : ""}</footer></blockquote>` : ""}</li>`; }).join("");
+  return `<section class="ans ok llm"><h3>${esc(T("llm_h"))}</h3><p><strong>${esc(d.short_answer || "")}</strong></p>${pts ? `<ul class="llm-pts">${pts}</ul>` : ""}
+    ${d.refer_to_doctor ? `<div class="conflict"><p><strong>${esc(T("llm_doctor"))}</strong></p></div>` : ""}
+    ${d.not_in_sources ? `<div class="conflict"><span class="cf-h">${esc(T("llm_none"))}</span><p>${esc(d.not_in_sources)}</p></div>` : ""}
+    ${(d.questions || []).map((q) => `<p>? ${esc(q)}</p>`).join("")}
+    ${(d.dropped_points || []).length ? `<p class="ev-src">${d.dropped_points.length} ${esc(T("llm_dropped"))}</p>` : ""}</section>`;
+}
+VVX.resetQuestion = () => { llmStop(); llm = { status: "idle", data: null, secs: 0 }; state = { q: "", p: null }; };
+VVX.askPrefill = (q) => { state = { q, p: VVX.parseQuestion(q) }; llmAsk(); window.VV.render(); };
 function answer(p) {
   const { T, esc } = window.VV;
   const list = (p.vaccines?.length ? p.vaccines : [p.vaccine]).filter(Boolean);
@@ -73,15 +106,15 @@ VVX.ask = (v) => {
         <label class="uc">${esc(T("col_vac"))}<select class="input" data-uc="vaccine"><option value="">${esc(T("any"))}</option>${VVX.VACCINES.map((x) => `<option value="${x}" ${p.vaccine === x ? "selected" : ""}>${esc(TT("v", x))}</option>`).join("")}</select></label>
         <fieldset class="uc"><legend>${esc(T("topic"))}</legend>${[["permit", "t_permit"], ["cost", "t_cost"], ["due", "t_due"]].map(([k, l]) => `<label class="tchk"><input type="checkbox" data-uct="${k}" ${p.topics.includes(k) ? "checked" : ""}>${esc(T(l))}</label>`).join("")}</fieldset>
       </div></section>
-      <section class="answers" aria-live="polite">${answer(p)}</section>` : ""}
+      <section class="answers" aria-live="polite">${answer(p)}${llmView()}</section>` : ""}
   </div>`;
 };
-document.addEventListener("submit", (ev) => { if (ev.target.id !== "ask-form") return; ev.preventDefault(); const q = document.getElementById("ask-q").value.trim(); if (!q) return; state = { q, p: VVX.parseQuestion(q) }; window.VV.render(); document.getElementById("und-h")?.scrollIntoView({ block: "start" }); });
-document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ex]"); if (!b) return; const q = window.VV.T(b.dataset.ex); state = { q, p: VVX.parseQuestion(q) }; window.VV.render(); });
+document.addEventListener("submit", (ev) => { if (ev.target.id !== "ask-form") return; ev.preventDefault(); const q = document.getElementById("ask-q").value.trim(); if (!q) return; state = { q, p: VVX.parseQuestion(q) }; llmAsk(); window.VV.render(); document.getElementById("und-h")?.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ex]"); if (!b) return; const q = window.VV.T(b.dataset.ex); state = { q, p: VVX.parseQuestion(q) }; llmAsk(); window.VV.render(); });
 document.addEventListener("change", (ev) => {
   const t = ev.target; if (!state.p) return;
   if (t.dataset.uc === "vaccine") state.p.vaccines = t.value ? [t.value] : []; // picking one vaccine by hand replaces the list
-  if (t.dataset.uc) { state.p[t.dataset.uc] = t.dataset.uc === "age" ? (t.value ? +t.value : null) : t.value; window.VV.render(); document.querySelector(`[data-uc="${t.dataset.uc}"]`)?.focus(); }
+  if (t.dataset.uc) { state.p[t.dataset.uc] = t.dataset.uc === "age" ? (t.value ? +t.value : null) : t.value; if (t.dataset.uc === "canton") llmAsk(); window.VV.render(); document.querySelector(`[data-uc="${t.dataset.uc}"]`)?.focus(); }
   if (t.dataset.uct) { const s = new Set(state.p.topics); t.checked ? s.add(t.dataset.uct) : s.delete(t.dataset.uct); state.p.topics = [...s]; window.VV.render(); document.querySelector(`[data-uct="${t.dataset.uct}"]`)?.focus(); }
 });
 })();

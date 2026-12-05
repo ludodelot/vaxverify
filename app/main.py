@@ -5,8 +5,11 @@ Nothing is stored: no database, no files written, images handled in memory only.
 from __future__ import annotations
 
 import asyncio
+import io
 import json
+import logging
 import os
+import sys
 import time
 from contextlib import asynccontextmanager, suppress
 from datetime import date
@@ -14,10 +17,13 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, RedirectResponse
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict
+from PIL import Image
+from pydantic import BaseModel, ConfigDict, Field
 
 from . import extract as X
 from . import rules as R
@@ -26,11 +32,13 @@ from .kiosk import purge_expired
 from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
 from .software_update import router as update_router
+from .voice import router as voice_router
 from .vaccines import match_vaccine
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8"))
 MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
+JAVA_URL = os.environ.get("BOOKLET_JAVA_URL", "http://127.0.0.1:8080/api/booklet")
 
 class WorkspaceStaticFiles(StaticFiles):
     async def get_response(self, path, scope):
@@ -60,6 +68,7 @@ app = FastAPI(title="Booklet reader (offline)", lifespan=lifespan)
 app.include_router(kiosk_router)
 app.include_router(kiosk_audio_router)
 app.include_router(update_router)
+app.include_router(voice_router)
 app.mount("/static", WorkspaceStaticFiles(directory=ROOT / "static"), name="static")
 
 
@@ -86,9 +95,24 @@ def health():
         info["ollama"] = True
         info["model_installed"] = any(m["name"] == X.MODEL or m["name"].startswith(X.MODEL + ":")
                                       for m in tags.get("models", []))
+        info["_tags"] = [m.get("name", "") for m in tags.get("models", [])]
     except Exception:
         pass
+    tags = info.pop("_tags", [])
+    info["java"] = _java_health()
+    info["rag"] = {"ready": (ROOT / "model" / "chroma_db").is_dir()
+                   and any(n == "bge-m3" or n.startswith("bge-m3:") for n in tags)}
     return info
+
+
+def _java_health() -> dict:
+    """Java has no health endpoint: any HTTP answer from its base URL (even 404/405) means up."""
+    u = urlsplit(JAVA_URL)
+    try:
+        httpx.get(f"{u.scheme}://{u.netloc}/", timeout=1)
+        return {"up": True, "model": None}
+    except httpx.HTTPError:
+        return {"up": False, "model": None}
 
 
 @app.get("/api/sources")
@@ -125,6 +149,182 @@ async def extract(file: UploadFile = File(...), mock: bool = False):
         raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
     finally:
         del raw
+    res["seconds"] = round(time.time() - t0, 1)
+    return res
+
+
+log = logging.getLogger("booklet.ask")
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    canton: str | None = None
+
+
+def _stringify_keys(obj):
+    if isinstance(obj, dict):
+        return {str(k): _stringify_keys(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_stringify_keys(v) for v in obj]
+    return obj
+
+
+@app.post("/api/ask")
+async def ask(body: AskIn):
+    """Answer with official sources (RAG + local model, model/step1.py). Never fails the UI:
+    on any problem it answers 200 {"unavailable": true}."""
+    t0 = time.time()
+    limit = float(os.environ.get("ASK_TIMEOUT", "45"))
+    try:
+        model_dir = str(ROOT / "model")
+        if model_dir not in sys.path:
+            sys.path.insert(0, model_dir)
+        import step1  # lazy: chromadb / ollama are heavy and optional
+        res = await asyncio.wait_for(asyncio.to_thread(step1.ask, body.question, body.canton), limit)
+    except ImportError as e:
+        log.warning("ask unavailable (import): %s", e)
+        return {"unavailable": True, "reason": "assistant modules not installed"}
+    except asyncio.TimeoutError:
+        log.warning("ask timed out after %ss", limit)
+        return {"unavailable": True, "reason": f"timeout after {limit:g} s"}
+    except Exception as e:  # noqa: BLE001 - the UI must keep working
+        log.exception("ask failed")
+        return {"unavailable": True, "reason": type(e).__name__}
+    res = _stringify_keys(res)
+    res["seconds"] = round(time.time() - t0, 1)
+    return res
+
+
+MIN_VACCINE_SCORE = 0.75  # below this a vaccine name is a guess, not a read
+UNSURE_CAP = 0.5
+
+
+def _enrich_java_entry(e: dict) -> dict:
+    """Same extra fields X.postprocess adds (product_name, antigens + vaccine flags), plus an honest
+    confidence: an unrecognised vaccine can never look sure (X.postprocess already caps this itself)."""
+    m = match_vaccine(e.get("raw_text") or "", e.get("page_ref"))
+    flags = list(e.get("flags") or [])
+    unsure = not m["antigens"] or m["score"] < MIN_VACCINE_SCORE
+    extra = [(not m["antigens"], "vaccine_not_recognised"),
+             (m.get("from_section"), "vaccine_from_page_heading"),
+             (unsure, "low_confidence")]
+    for cond, flag in extra:
+        if cond and flag not in flags:
+            flags.append(flag)
+    out = {**e, "product_name": m["canonical"], "antigens": m["antigens"], "flags": flags}
+    if unsure:
+        fc = dict(e.get("field_confidence") or {})
+        fc["vaccine"] = min(float(fc.get("vaccine", 1.0) or 0), UNSURE_CAP)
+        out["field_confidence"] = fc
+        out["confidence"] = min(float(e.get("confidence", 1.0) or 0), UNSURE_CAP)
+    return out
+
+
+SPLIT_SPREADS = os.environ.get("BOOKLET_SPLIT_SPREADS", "1") != "0"
+
+
+def _split_spread(raw: bytes, content_type: str) -> list[tuple[bytes, str]]:
+    """A landscape photo of an open booklet -> left page, right page (4 % overlap at the gutter).
+
+    Measured on the five booklets of the data pack: gemma4 reads far more rows when it sees one page
+    at a time (a whole double page made it skip tables, especially next to the personal-data page).
+    Anything that is not a clear landscape photo is sent unchanged."""
+    if not SPLIT_SPREADS:
+        return [(raw, content_type)]
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except Exception:  # noqa: BLE001 - e.g. HEIC: let the reader answer with its own clear error
+        return [(raw, content_type)]
+    w, h = img.size
+    if w < h * 1.15:
+        return [(raw, content_type)]
+    halves = []
+    for box in ((0, 0, int(w * 0.52), h), (int(w * 0.48), 0, w, h)):
+        buf = io.BytesIO()
+        img.crop(box).convert("RGB").save(buf, "JPEG", quality=92)
+        halves.append((buf.getvalue(), "image/jpeg"))
+    return halves
+
+
+def _dedupe(entries: list[dict]) -> list[dict]:
+    """The gutter overlap can show the same row on both halves: keep the first one."""
+    seen, out = set(), []
+    for e in entries:
+        key = (e.get("page"), (e.get("date_text") or e.get("date") or ""), (e.get("raw_text") or "").strip().lower())
+        if key[1] and key[2] and key in seen:
+            continue
+        seen.add(key)
+        out.append(e)
+    return out
+
+
+@app.post("/api/booklet")
+async def booklet(images: list[UploadFile] = File(..., alias="image"),
+                  promptText: str | None = Form(None), mock: bool = False):
+    """Whole booklet (1-4 photos): Java service first, local Python/Ollama as fallback."""
+    blobs = [(f.filename or "", await f.read(), f.content_type or "image/jpeg") for f in images]  # memory only
+    t0 = time.time()
+    try:
+        if MOCK or mock:
+            entries, notes = [], []
+            for page, (name, _, _) in enumerate(blobs, 1):
+                p = ROOT / "samples" / f"{Path(name).stem}.expected.json"
+                if not p.exists():
+                    raise HTTPException(404, "Demo mode only knows the sample images in /samples.")
+                data = json.loads(p.read_text(encoding="utf-8"))
+                entries += [{**e, "page": page} for e in X.postprocess(data)]
+                if data.get("unreadable_notes"):
+                    notes.append(data["unreadable_notes"])
+            res = {"model": "demo (pre-recorded answer)", "pages": len(blobs), "entries": entries,
+                   "unreadable_notes": " ".join(notes) or None, "backend": "demo"}
+        else:
+            res = None
+            try:
+                # one photo per call: gemma4 reads only the first photo when given several
+                data = {"promptText": promptText} if promptText else None
+                entries, notes, models = [], [], []
+                async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=3)) as client:
+                    for page, (n, b, ct) in enumerate(blobs, 1):
+                        for part, pct in _split_spread(b, ct):
+                            r = await client.post(JAVA_URL, files=[("image", (n or "page.jpg", part, pct))], data=data)
+                            if r.status_code >= 400:
+                                try:
+                                    prob = r.json()
+                                except ValueError:
+                                    prob = {}
+                                return JSONResponse({"detail": prob.get("detail") or r.text[:300],
+                                                     "title": prob.get("title")}, status_code=r.status_code)
+                            one = r.json()
+                            models.append(one.get("model"))
+                            entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
+                            if one.get("unreadable_notes"):
+                                notes.append(one["unreadable_notes"])
+                entries = _dedupe(entries)
+                res = {"model": models[0] if models else None, "pages": len(blobs), "entries": entries,
+                       "unreadable_notes": " ".join(notes) or None, "backend": "java"}
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                res = None
+            if res is None:
+                entries, notes, model = [], [], X.MODEL
+                for page, (_, raw, ct) in enumerate(blobs, 1):
+                    for part, _ in _split_spread(raw, ct):
+                        one = await asyncio.to_thread(X.extract, part)
+                        model = one.get("model", model)
+                        entries += [{**e, "page": page} for e in one["entries"]]
+                        if one.get("unreadable_notes"):
+                            notes.append(one["unreadable_notes"])
+                entries = _dedupe(entries)
+                res = {"model": model, "pages": len(blobs), "entries": entries,
+                       "unreadable_notes": " ".join(notes) or None, "backend": "python"}
+    except X.PrivacyError as e:
+        raise HTTPException(400, str(e))
+    except httpx.HTTPError as e:
+        raise HTTPException(503, f"Local model not reachable ({e}). Is 'ollama serve' running and the model pulled?")
+    except json.JSONDecodeError:
+        raise HTTPException(502, "The model did not return valid JSON. Retake the photo or enter rows by hand.")
+    finally:
+        del blobs
     res["seconds"] = round(time.time() - t0, 1)
     return res
 

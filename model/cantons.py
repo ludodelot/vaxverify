@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import team_decisions
+
 HERE = Path(__file__).resolve().parent
 TABLE = HERE.parent / "statements" / "02_Cantonal_table.xlsx"
 TABLE_TITLE = "Cantonal table, START/GSK data pack (frozen 02.12.2026)"
@@ -102,6 +104,9 @@ def canton_facts(canton: str, vaccines: list[str] | None = None) -> list[dict]:
         parts.append(f"prescription needed: {_clean(r['Prescription needed'])}")
         if _clean(r["Vaccine-specific note"]):
             parts.append(f"note: {_clean(r['Vaccine-specific note'])}")
+        decision = team_decisions.decision_line(canton, r["Vaccine"])
+        if decision:
+            parts.append(decision)
         facts.append({
             "title": f"{_clean(r['Source'])} [{TABLE_TITLE}, row {r['Key']}]",
             "date": _clean(r["Source date"]),

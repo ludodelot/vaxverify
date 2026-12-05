@@ -12,24 +12,86 @@ for the 6 core vaccines (flu, COVID-19, TBE/FSME, shingles, dT/dTpa, pneumococca
 Nothing is stored: no database, no files written, the image stays in memory and only goes
 to Ollama on `localhost`. The code refuses a non-local Ollama host or a `*-cloud` model.
 
-## Setup (10 min + model download)
+## Start the app
+
+Everything runs on one laptop. Tested on an Apple M1 Max with 64 GB.
+
+### 1. One-time setup (about 30 minutes, mostly downloads)
 
 ```bash
-# 1. Ollama  (https://ollama.com/download) then pull a vision model (~6 GB, do it on good wifi)
-ollama pull qwen3-vl:8b          # default. Low on RAM? -> qwen3-vl:2b or qwen2.5vl:3b
+# Ollama: https://ollama.com/download, then the three local models (~27 GB in total)
+ollama pull gemma4:26b-a4b   # reads the booklet photos
+ollama pull gemma4:12b       # counter assistant and Dosi's free questions
+ollama pull bge-m3           # search in the official documents
 
-# 2. App
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --port 8000
-# open http://localhost:8000
+# Python 3.12 (chromadb does not install on Python 3.14+)
+uv venv --python 3.12 .venv && uv pip install -r requirements.txt
+#   without uv: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# Official documents for the assistant's search (from the GSK data pack, not in the repo)
+mkdir -p model/data && cp /path/to/GSK_Data_Pack/01_Official_documents/*.pdf model/data/
+
+# Optional: Artem's Java reader service (the app falls back to the Python reader without it)
+brew install openjdk@21
+(cd backend && ./mvnw -q package -DskipTests)
 ```
 
-Other model: `BOOKLET_MODEL=qwen2.5vl:7b uvicorn app.main:app --port 8000`
-No Ollama yet / demo safety net: `BOOKLET_MOCK=1 uvicorn app.main:app --port 8000`
-(or tick "Demo mode" in the page) – returns the pre-recorded answer for the sample images.
+### 2. Every time: one command
 
-Tests: `pytest -q` (rules, date parsing, citations exist in DE+FR, DE/FR identical, privacy guard).
+```bash
+./run-demo.sh
+```
+
+The script checks Ollama and the models and preloads them, so the first answer is not slow. It also:
+
+- builds the search index if it is missing;
+- starts the Java reader on `:8080`;
+- starts the app on `:8791` and opens the browser;
+- prints `/api/health`.
+
+Ctrl-C stops everything it started.
+
+| Open | What it is |
+|---|---|
+| `http://127.0.0.1:8791/` | Counter workspace: scan the booklet, review uncertain rows, status with "Show calculation", counter questions, patient view, **Learning mode with Dosi** |
+| `http://127.0.0.1:8791/kiosk?station=A` | Patient kiosk (totem) A. Open `?station=B` on a second screen for the two-kiosk demo. The kiosk does not scan: it asks for the vaccines and safety questions and tells the patient to bring the booklet to the counter |
+| `http://127.0.0.1:8791/legacy` | The first extraction UI |
+
+The workspace also has a **Run demo** button that plays two fictional kiosk check-ins and a booklet scan without any model.
+
+### Options
+
+| Variable | Default | Use |
+|---|---|---|
+| `APP_PORT` | `8791` | Port of the app, e.g. `APP_PORT=8792 ./run-demo.sh` if 8791 is busy |
+| `BOOKLET_JAVA_MODEL` | `gemma4:26b-a4b` | Model that reads the photos |
+| `STEP1_MODEL` | `gemma4:12b` | Model of the counter assistant |
+| `STEP1_CRITIC` | `0` | `1` adds a second check of every answer (+10–15 s) |
+| `ASK_TIMEOUT` | `45` | Seconds before the assistant gives up and the UI keeps the rule-based answer |
+| `BOOKLET_MOCK` | off | `1` = pre-recorded answers for the sample images, no model needed |
+| `ELEVENLABS_API_KEY`, `BOOKLET_VOICE_ID` | unset | Dosi's voice; without them the browser's own voice is used |
+| `BOOKLET_KIOSK_VOICE_ID` | unset | Voice of the kiosk instructions |
+| `BOOKLET_KIOSK_OPERATOR_KEY` | unset | Required when the kiosks reach the server over the network |
+
+What goes to ElevenLabs: only fixed kiosk phrases and texts Dosi says in learning mode (general knowledge). No photo, no patient answers, no question typed by the pharmacist.
+
+### Tests
+
+```bash
+.venv/bin/python -m pytest -q
+for f in tests/*.cjs; do node "$f"; done
+git checkout -- static/vv/data/team-data.js   # one test regenerates this file
+```
+
+### Measured accuracy
+
+Measured on the five data-pack booklets (68 rows, transcription checked by hand) with `tools/eval_booklets.py`. Reading one page per call with `gemma4:26b-a4b`:
+
+- vaccine 93 %, date 93 %, batch 90 %;
+- 2 rows missed, one of them a blurred entry that should not be guessed;
+- about 25 s per photo.
+
+The assistant's DE/FR test is in `tools/ask_eval.py`; results show on the Quality page.
 
 ## How it works
 

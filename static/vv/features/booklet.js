@@ -26,7 +26,7 @@
         const response = await fetch("/api/health", { signal: probe.signal, cache: "no-store" });
         if (response.ok) {
           const health = await response.json();
-          ready = !health.mock && health.model_installed;
+          ready = Boolean(health.java?.up) || (!health.mock && health.model_installed);
         }
       }
     } catch {
@@ -162,7 +162,7 @@
     const controller = new AbortController();
     pendingScan = controller;
     const { signal } = controller;
-    const timeout = setTimeout(() => controller.abort("timeout"), 120000);
+    const timeout = setTimeout(() => controller.abort("timeout"), 200000);
     S.phase = "reading";
     S.photoMessage = "";
     render();
@@ -173,39 +173,46 @@
       const health = await fetch("/api/health", { signal }).then((response) =>
         response.json(),
       );
-      if (health.mock || !health.model_installed)
+      if (!health.java?.up && (health.mock || !health.model_installed))
         throw new Error("scannerUnavailable");
       const entries = S.entries.filter((entry) => entry._manual && entry.bookletPage == null);
       const originals = S.original;
       const manualCount = entries.length;
       let nextRow = Math.max(0, ...entries.map((entry) => entry.row)) + 1;
       const notes = [];
-      for (const [page, item] of S.pages.entries()) {
-        const body = new FormData();
-        body.append("file", item.file);
-        const response = await fetch("/api/extract", {
-          method: "POST",
-          body,
-          signal,
-        });
-        if (!response.ok) throw new Error("scanFailed");
-        const result = await response.json();
-        if (
-          !Array.isArray(result.entries) ||
-          typeof result.model !== "string" ||
-          result.model.startsWith("demo")
-        )
-          throw new Error("scanFailed");
-        for (const entry of result.entries) {
-          entries.push({
-            ...entry,
-            row: nextRow++,
-            bookletPage: page,
-            review: "open",
-          });
-        }
-        if (result.unreadable_notes) notes.push(result.unreadable_notes);
+      const body = new FormData();
+      for (const item of S.pages) body.append("image", item.file);
+      const response = await fetch("/api/booklet", {
+        method: "POST",
+        body,
+        signal,
+      });
+      if (!response.ok) {
+        throw new Error(
+          { 413: "scanTooLarge", 504: "scanTimeout", 503: "scannerUnavailable" }[
+            response.status
+          ] || "scanFailed",
+        );
       }
+      const result = await response.json();
+      if (
+        !Array.isArray(result.entries) ||
+        typeof result.model !== "string" ||
+        result.model.startsWith("demo")
+      )
+        throw new Error("scanFailed");
+      for (const entry of result.entries) {
+        const known = Number.isInteger(entry.page) && entry.page >= 1;
+        const flags = Array.isArray(entry.flags) ? entry.flags : [];
+        entries.push({
+          ...entry,
+          flags: known || flags.includes("page_unknown") ? flags : [...flags, "page_unknown"],
+          row: nextRow++,
+          bookletPage: known ? Math.min(entry.page, S.pages.length) - 1 : 0,
+          review: "open",
+        });
+      }
+      if (result.unreadable_notes) notes.push(result.unreadable_notes);
       if (signal.aborted) return;
       if (entries.length === manualCount) throw new Error("scanEmpty");
       S.entries = entries;
@@ -217,9 +224,11 @@
       S.results = null;
       S.layersNow = null;
       S.phase = "done";
-    } catch (error) {
+    } catch (caught) {
+      let error = caught;
       if (signal.aborted && signal.reason !== "timeout") return;
-      S.photoMessage = ["scannerUnavailable", "scanEmpty"].includes(
+      if (signal.aborted) error = new Error("scanTimeout");
+      S.photoMessage = ["scannerUnavailable", "scanEmpty", "scanTooLarge", "scanTimeout"].includes(
         error.message,
       )
         ? error.message

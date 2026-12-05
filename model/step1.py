@@ -27,12 +27,18 @@ import time
 import unicodedata
 from datetime import date
 
+import cantons
 import ollama
 
-import cantons
 import coverage as cov
-import rag
 import rulesheet
+
+
+def _rag():
+    """Lazy import: chromadb is heavy and absent in some environments (tests, .venv)."""
+    import rag
+    return rag
+
 
 MODEL = os.environ.get("STEP1_MODEL", "gemma4:12b")
 # Guards against a model that never stops (seen once: >13 min on one question). The longest real
@@ -44,6 +50,7 @@ client = ollama.Client(timeout=TIMEOUT_S)
 # 1.0 ~ cosine 0.5. Passages further away are treated as "not relevant". Tune on test questions.
 MAX_DISTANCE = float(os.environ.get("STEP1_MAX_DISTANCE", "1.0"))
 TODAY = "2026-12-05"
+REFERENCE_DATE = "2027-01-04"
 TOP_K = 6  # passages from the RAG search (each extended with the start of the next passage)
 TOP_K_WITH_FACTS = int(os.environ.get("STEP1_TOP_K_WITH_FACTS", "3"))  # when rule-sheet facts are added
 NEXT_CHARS = 700  # how much of the following passage is appended: answers are often cut at a chunk border
@@ -186,7 +193,7 @@ def next_chunk_text(chunk_id: str, doc: str) -> str:
     """Start of the following chunk of the same document (chunk ids are c0000, c0001, ...)."""
     global _CHUNKS
     if _CHUNKS is None:
-        path = rag.HERE / "chunks.jsonl"
+        path = _rag().HERE / "chunks.jsonl"
         _CHUNKS = {}
         if path.exists():
             with path.open(encoding="utf-8") as f:
@@ -196,14 +203,41 @@ def next_chunk_text(chunk_id: str, doc: str) -> str:
     return nxt["text"][:NEXT_CHARS] if nxt and nxt["doc"] == doc else ""
 
 
+# Topic words (regex over DE/FR/IT/EN) -> canonical German search words, in a fixed order
+TOPIC_QUERY = [
+    (r"apothek|pharmac|farmac|erlaub|autoris|permis|allowed|permitted|\bdarf|\bpeut|\bpuò|\bpossono|kanton|canton",
+     "Apotheke erlaubt Kanton"),
+    (r"bezahl|kosten|vergüt|rembours|payé|prise en charge|coût|\bcassa|pagat|rimbors|\bpaid|\bcover|insurance|"
+     r"krankenkasse|okp|kvg|assurance|assicurazione",
+     "Kostenübernahme OKP Vergütung"),
+    (r"gleichzeitig|zusammen|\bgemeinsam|ensemble|même temps|simultan|insieme|contemporanea|together|same time|"
+     r"koadmin|co-?admin",
+     "gleichzeitig Koadministration Abstand"),
+    (r"\balter\b|\bâge\b|\bage\b|\beta\b|\betà\b|\bjahr|\bans\b|\banni\b|\byears?\b|"
+     r"\b(?:patient\w*|paziente|pazient\w*)\s+(?:de\s+|di\s+|von\s+)?\d{1,3}\b",
+     "Alter Jahre"),
+]
+
+
+def search_query(question: str, vaccines: list[str]) -> str:
+    """Retrieval query. With detected vaccines it is built only from canonical German terms, so the
+    same question in DE/FR/IT/EN retrieves the same passages. Otherwise the question itself."""
+    if not vaccines:
+        return question
+    low = question.lower()
+    words = [SEARCH_DE[v] for v in vaccines]
+    words += [terms for pattern, terms in TOPIC_QUERY if re.search(pattern, low)]
+    return " ".join(words)
+
+
 def rag_sources(question: str, vaccines: list[str], k: int = 0) -> list[dict]:
     """Relevant passages from the official PDFs (empty if the DB is not built yet)."""
-    if not rag.DB_PATH.exists():
+    if not _rag().DB_PATH.exists():
         print("(RAG database not built yet - answering from the cantonal table only)")
         return []
     # pharmaSuisse matrix chunks are skipped: canton facts come from the official table instead
-    query = " ".join([question] + [SEARCH_DE[v] for v in vaccines])
-    hits = rag.retrieve(query, k=k or TOP_K, where={"doc": {"$ne": "pharmasuisse_impfmatrix"}})
+    query = search_query(question, vaccines)
+    hits = _rag().retrieve(query, k=k or TOP_K, where={"doc": {"$ne": "pharmasuisse_impfmatrix"}})
     sources = []
     ids = {h["id"] for h in hits}
     for h in hits:
@@ -404,6 +438,7 @@ def critic_review(messages: list[dict], answer_json: str, lang: str, result: dic
                              {"role": "user", "content": check}],
         format=CRITIC_SCHEMA,
         think=False,
+        keep_alive="30m",
         options={"temperature": 0, "num_predict": MAX_ANSWER_TOKENS},
     )
     return json.loads(response.message.content)
@@ -534,11 +569,12 @@ def ask(question: str, canton: str | None = None) -> dict:
     sources, canton, vaccines = build_sources(question, canton)
     age = question_age(question)
     # Who pays / may the pharmacy give it: computed in code for this person (model/coverage.py).
-    coverage = cov.coverage(vaccines, age, canton, lang, date.fromisoformat(TODAY))
+    coverage = cov.coverage(vaccines, age, canton, lang, date.fromisoformat(REFERENCE_DATE))
     computed = (f"\nCOMPUTED BY CODE for this person (authoritative; never contradict it; it is not a "
                 f"source, so do not cite or quote it):\n{cov.prompt_summary(coverage)}\n" if coverage else "")
     user = (f"ANSWER LANGUAGE: {lang}\n"
             f"Detected canton: {canton or 'none'}\n"
+            f"Reference date: {REFERENCE_DATE} (the team assumes January 2027)\n"
             f"Detected age: {age if age is not None else 'none'}\n"
             f"Detected vaccines: {', '.join(vaccines) or 'none'}\n{computed}\n"
             f"SOURCES:\n{format_sources(sources)}\n\nQUESTION: {question}")
@@ -549,6 +585,7 @@ def ask(question: str, canton: str | None = None) -> dict:
             messages=messages,
             format=SCHEMA,
             think=False,
+            keep_alive="30m",
             # temperature 0: same question -> same answer (needed for identical DE/FR)
             options={"temperature": 0, "num_predict": MAX_ANSWER_TOKENS},
         )
