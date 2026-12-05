@@ -43,6 +43,8 @@
     demo: false,
   };
   let live = "";
+  let operations;
+  let loadingOperations = false;
   let doseMonth = currentMonth;
   let doseVaccine = "influenza";
   const e = (x) => V().esc(x);
@@ -66,7 +68,7 @@
   function persist() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(saved));
-      return "Saved on this browser.";
+      return "Saved.";
     } catch {
       return "Saved for this visit. Browser storage is unavailable.";
     }
@@ -102,8 +104,10 @@
     const expected = baseline === null ? null : Math.ceil(baseline);
     const planned = count(plan.followUps);
     const stock = count(plan.stock);
-    const target =
-      expected === null ? planned : Math.max(expected, planned ?? 0);
+    const incoming = count(plan.incoming) ?? 0;
+    const buffer = Math.min(count(plan.buffer) ?? 0, 100);
+    const demand = expected === null ? planned : Math.max(expected, planned ?? 0);
+    const target = demand === null ? null : Math.ceil(demand * (1 + buffer / 100));
     return {
       seasonal,
       average,
@@ -111,9 +115,11 @@
       expected,
       planned,
       stock,
+      incoming,
+      buffer,
       target,
       gap:
-        target === null || stock === null ? null : Math.max(0, target - stock),
+        target === null || stock === null ? null : Math.max(0, target - stock - incoming),
     };
   }
 
@@ -136,7 +142,11 @@
     }
     return {
       totals,
-      plans: { [currentMonth]: { influenza: { followUps: 26, stock: 35 } } },
+      plans: { [currentMonth]: {
+        influenza: { followUps: 26, stock: 35, incoming: 12, buffer: 15 },
+        tbe: { followUps: 16, stock: 8, incoming: 0, buffer: 10 },
+        covid19: { followUps: 9, stock: 15, incoming: 9, buffer: 10 },
+      } },
     };
   }
 
@@ -168,6 +178,77 @@
       <details class="chart-data"><summary>View monthly data</summary><table><thead><tr><th>Month</th><th>${view.year}</th><th>${view.year - 1}</th></tr></thead><tbody>${months.map((month, i) => `<tr><th scope="row">${e(abbr(month, V().S.lang, "long"))}</th><td>${show(series[i])}</td><td>${show(last[i])}</td></tr>`).join("")}</tbody></table></details>`;
   }
 
+  const sampleOperations = {
+    counts: { waiting: 3, approved: 4, collected: 17, declined: 2 },
+    requested: { influenza: 13, tbe: 9, covid19: 6, dt: 3 },
+    by_kiosk: { A: 15, B: 11 },
+    oldest_wait: 10,
+    review_median: 4.5,
+    collection_median: 3,
+  };
+  const minutes = (value) => value === null ? "—" : `${show(value)} min`;
+
+  function operationsHtml(data) {
+    if (!data?.counts) return `<p class="analytics-empty">${data?.locked
+      ? 'Unlock the queue on the <a href="#photo">consultation page</a> to see activity.'
+      : data?.failed ? "Queue data unavailable." : "Loading queue activity…"}</p>`;
+    const { waiting, approved, collected, declined } = data.counts;
+    const stages = [
+      ["Waiting", waiting, "waiting"],
+      ["Ready", approved, "ready"],
+      ["Collected", collected, "collected"],
+      ["Referred", declined, "referred"],
+    ];
+    const total = stages.reduce((sum, [, amount]) => sum + amount, 0);
+    const reviews = approved + collected + declined;
+    const requests = Object.entries(data.requested).sort((a, b) => b[1] - a[1]);
+    const mostRequested = requests[0]?.[1] || 0;
+    const rate = (n, denominator) => denominator ? `${show(100 * n / denominator)}%` : "—";
+    return `<div class="analytics-metrics">
+      ${metric("Check-ins", show(total), `A ${show(data.by_kiosk.A)} · B ${show(data.by_kiosk.B)}`, "person")}
+      ${metric("Median to review", minutes(data.review_median), `${show(reviews)} reviewed`, "date")}
+      ${metric("Oldest wait", minutes(data.oldest_wait), `${show(waiting)} in queue`, "warning")}
+      ${metric("Collection rate", rate(collected, approved + collected), `${show(collected)}/${show(approved + collected)} approved`, "confirm")}
+    </div>
+    ${total ? `<div class="operations-grid">
+      <div><h3>Queue status</h3><div class="operations-stack" aria-hidden="true">${stages.map(([, n, key]) => n ? `<span data-stage="${key}" style="flex-grow:${n}"></span>` : "").join("")}</div>
+      <ul class="operations-legend">${stages.map(([name, n, key]) => `<li data-stage="${key}"><span>${e(name)}</span><strong>${show(n)}</strong></li>`).join("")}</ul>
+      ${collected ? `<p class="analytics-source">Median from approval to collection: ${minutes(data.collection_median)}</p>` : ""}</div>
+      <div><h3>Most requested</h3><ul class="vaccine-mix">${requests.slice(0, 4).map(([v, n]) => `<li><div><span>${e(label(v))}</span><strong>${show(n)}</strong></div><meter min="0" max="${mostRequested}" value="${n}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul></div>
+    </div>` : '<p class="analytics-empty">No check-ins yet.</p>'}`;
+  }
+
+  async function refreshOperations() {
+    if (loadingOperations || !X.kioskInsights || view.demo) return;
+    loadingOperations = true;
+    try {
+      operations = await X.kioskInsights();
+    } catch (error) {
+      operations = { locked: [401, 403].includes(error.status), failed: true };
+    } finally {
+      loadingOperations = false;
+      const body = document.getElementById("analytics-operations-body");
+      if (V().S.view === "analytics" && !view.demo && body) body.innerHTML = operationsHtml(operations);
+    }
+  }
+
+  function stockTable(data) {
+    const nextMonths = [view.month, priorMonth(view.month, -1), priorMonth(view.month, -2)];
+    const rows = X.VACCINES.map((vaccine) => ({
+      vaccine,
+      entries: nextMonths.map((month) => {
+        const config = data.plans[month]?.[vaccine];
+        return demandPlan(data.totals, month, vaccine, config);
+      }),
+    })).sort((a, b) => (b.entries[0].gap ?? -1) - (a.entries[0].gap ?? -1));
+    if (!rows.some((row) => row.entries.some((plan) => plan.target !== null))) return "";
+    return `<div class="stock-table-wrap"><table class="stock-table">
+      <caption>Three-month stock gap · doses</caption>
+      <thead><tr><th scope="col">Vaccine</th>${nextMonths.map((m) => `<th scope="col">${e(abbr(m, V().S.lang))} ${Number(m.slice(0, 4))}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(({ vaccine, entries }) => `<tr><th scope="row"><button class="link-btn" type="button" data-stock-vaccine="${vaccine}">${e(label(vaccine))}</button></th>${entries.map(({ gap }) => `<td class="${gap > 0 ? "stock-short" : ""}">${show(gap)}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>`;
+  }
+
   X.analytics = (root) => {
     const data = view.demo ? demonstration() : saved;
     const months = yearMonths(view.year);
@@ -180,7 +261,7 @@
     const known = series.filter((n) => n !== null);
     const total = known.length ? known.reduce((a, b) => a + b, 0) : null;
     const overlap = series
-      .map((n, i) => [n, last[i]])
+      .map((n, i) => months[i] < currentMonth ? [n, last[i]] : [null, null])
       .filter(([a, b]) => a !== null && b !== null);
     const matchCurrent = overlap.reduce((value, [n]) => value + n, 0);
     const matchLast = overlap.reduce((value, [, n]) => value + n, 0);
@@ -211,7 +292,7 @@
       (_, index) => currentYear - index,
     );
     root.innerHTML = `<div class="page pharmacy-analytics">
-      <header class="analytics-header"><div><h1 id="h-analytics">Analytics</h1><p>${e(X.profileName())}</p></div>
+      <header class="analytics-header"><div><h1 id="h-analytics">Analytics</h1></div>
         <label class="analytics-demo"><input type="checkbox" data-dashboard="demo" ${view.demo ? "checked" : ""}> Show sample data</label></header>
       <div class="analytics-filters">
         <label>Year<select class="input" data-dashboard="year">${years.map((year) => `<option ${year === view.year ? "selected" : ""}>${year}</option>`).join("")}</select></label>
@@ -226,26 +307,36 @@
         ${metric("Peak month", maximum === null ? "—" : abbr(months[series.indexOf(maximum)], V().S.lang, "long"), maximum === null ? "No records" : `${show(maximum)} doses`, "date")}
       </div>
       <div class="analytics-overview">
-        <section class="card analytics-card"><h2>Monthly vaccinations</h2><p>Doses administered · ${view.demo ? "Fictional data" : "Pharmacy records"}</p>
+        <section class="card analytics-card"><h2>Monthly doses</h2>
         ${known.length || last.some((n) => n !== null) ? `<div class="chart-legend"><span>${view.year}</span><span>${view.year - 1}</span></div>${activityChart(series, last, months)}` : "<p class='analytics-empty'>Add a monthly total to start tracking activity.</p>"}</section>
-        <section class="card analytics-card"><h2>Vaccine mix</h2><p>Share of recorded doses in ${view.year} · all vaccines</p>
+        <section class="card analytics-card"><h2>Vaccine mix</h2><p>${view.year} · All vaccines</p>
           ${rank.length ? `<ul class="vaccine-mix">${rank.map(({ v, total }) => `<li><div><span>${e(label(v))}</span><strong>${show(total)} <small>· ${show((total / base) * 100)}%</small></strong></div><meter min="0" max="${base}" value="${total}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>` : "<p class='analytics-empty'>No doses recorded for this year.</p>"}</section>
       </div>
+      <section class="card analytics-card operations-card">
+        <div class="analytics-section-head"><h2>Kiosk activity</h2><div>${view.demo ? '<span class="queue-sample">Sample data</span>' : '<span class="analytics-source">Last 12 hours</span> <button class="btn" type="button" data-refresh-operations>Refresh</button>'}</div></div>
+        <div id="analytics-operations-body">${operationsHtml(view.demo ? sampleOperations : operations)}</div>
+      </section>
       <section class="card analytics-card demand-card" id="demand-planning"><h2>Demand planning</h2>
         <div class="analytics-filters"><label>Planning month<input class="input" type="month" data-dashboard="month" value="${e(view.month)}"></label>
           <label>Vaccine<select class="input" data-dashboard="planVaccine">${vaccineOptions(view.planVaccine)}</select></label></div>
         <div class="analytics-metrics">
           ${metric("Historical estimate", show(plan.expected), "Doses", "calculation")}
-          ${metric("Expected follow-ups", show(plan.planned), "Doses confirmed by staff", "person")}
-          ${metric("Planning target", show(plan.target), "Doses", "date")}
-          ${metric("Stock gap", show(plan.gap), plan.stock === null ? "Enter available stock" : `${show(plan.stock)} doses in stock`, "booklet")}
+          ${metric("Follow-ups", show(plan.planned), "Expected doses", "person")}
+          ${metric("Stock target", show(plan.target), plan.buffer ? `Includes ${show(plan.buffer)}% buffer` : "Doses", "date")}
+          ${metric("Stock gap", show(plan.gap), plan.stock === null ? "Enter available stock" : `${show(plan.stock + plan.incoming)} on hand or due`, "booklet")}
         </div>
-        <p class="planning-method">Last year, same month: ${show(plan.seasonal)} doses. Recent average: ${show(plan.average)} doses across ${plan.recentCount} recorded months. The estimate averages both signals when available. The target uses the higher of the estimate and follow-ups to avoid counting the same demand twice.</p>
+        <details class="planning-method"><summary>How it’s calculated</summary>
+          <p>Same month last year: ${show(plan.seasonal)} doses. Recent average: ${show(plan.average)} doses across ${plan.recentCount} recorded months.</p>
+          <p>The stock target uses the higher of the historical estimate and expected follow-ups, plus the buffer. The gap subtracts available stock and incoming doses. A dash means there’s insufficient data.</p>
+        </details>
         <form class="dashboard-form" id="demand-form">
           <label>Expected follow-ups<input class="input" name="followUps" type="number" min="0" max="100000" value="${e(config.followUps ?? "")}"></label>
           <label>Available stock<input class="input" name="stock" type="number" min="0" max="100000" value="${e(config.stock ?? "")}"></label>
+          <label>Incoming doses<input class="input" name="incoming" type="number" min="0" max="100000" value="${e(config.incoming ?? "")}"></label>
+          <label>Buffer (%)<input class="input" name="buffer" type="number" min="0" max="100" value="${e(config.buffer ?? "")}"></label>
           <button class="btn btn-primary" type="submit" ${view.demo ? "disabled" : ""}>Save plan</button>
         </form>
+        ${stockTable(data)}
       </section>
       <section class="card analytics-card"><h2>Record monthly doses</h2>
         <p>Enter the total doses given for a vaccine and month. Saving replaces the previous total. Enter 0 for a confirmed month with no doses.</p>
@@ -257,6 +348,7 @@
         </form>
       </section><p class="analytics-message" role="status">${e(live)}</p>
     </div>`;
+    void refreshOperations();
   };
 
   const profileLabels = {
@@ -270,6 +362,7 @@
   };
   X.profileName = () => saved.profile.name || "START Pharma";
   X.savedCanton = () => saved.profile.canton;
+  X.profileInfo = () => ({ ...saved.profile });
   X.saveCanton = (canton) => {
     saved.profile.canton = canton;
     persist();
@@ -277,7 +370,7 @@
   X.pharmacy = (root) => {
     root.innerHTML = `<div class="page pharmacy-settings">
       <header class="analytics-header"><div><h1 id="h-pharmacy">Pharmacy profile</h1><p>${e(X.profileName())} · ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">Analytics ${ic("next-action")}</a></header>
-      <form class="card analytics-card" id="profile-form"><div class="profile-fields">${fields
+      <form class="card analytics-card" id="profile-form"><div class="profile-fields"><label>Canton<select class="input" id="pharmacy-canton" name="canton">${V().CANTONS.map((c) => `<option value="${c}" ${V().S.pharmacyCanton === c ? "selected" : ""}>${c} · ${e(V().CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></label>${fields
         .map(
           (field) =>
             `<label>${profileLabels[field]}<input class="input" name="${field}" type="${field === "email" ? "email" : field === "phone" ? "tel" : "text"}" maxlength="100" value="${e(saved.profile[field] || "")}" ${field === "name" ? "required" : ""}></label>`,
@@ -344,6 +437,8 @@
         (saved.plans[view.month] ||= {})[view.planVaccine] = {
           followUps: raw.followUps === "" ? null : count(Number(raw.followUps)),
           stock: raw.stock === "" ? null : count(Number(raw.stock)),
+          incoming: raw.incoming === "" ? null : count(Number(raw.incoming)),
+          buffer: raw.buffer === "" ? null : count(Number(raw.buffer)),
         };
       }
     }
@@ -353,6 +448,14 @@
   });
 
   document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-refresh-operations]")) void refreshOperations();
+    const stock = event.target.closest("[data-stock-vaccine]");
+    if (stock) {
+      view.planVaccine = stock.dataset.stockVaccine;
+      V().render();
+      document.querySelector('[data-dashboard="planVaccine"]')?.focus();
+      return;
+    }
     if (event.target.closest("[data-profile-settings]")) live = "";
     if (event.target.closest("[data-record-doses]")) {
       document.querySelector("#doses-form [name=month]")?.focus();

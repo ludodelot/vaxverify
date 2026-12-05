@@ -40,7 +40,7 @@ const S = {
   chat: [{ role: "bot", kind: "hello" }], asOpen: false,
   safety: { immuno: null, pregnant: null, postexp: null, basic_dt: null }, pharmacyCanton: "ZH", pharmacistOk: true, pages: [], page: 0, whatIf: null,
 };
-const VIEWS = ["photo", "review", "facts", "results", "ask", "analytics", "pharmacy", "ops", "quality"];
+const VIEWS = ["photo", "review", "facts", "results", "ask", "learning", "analytics", "pharmacy", "ops", "quality"];
 const X = () => window.VVX || {};
 SC.facts.forEach((f) => (S.facts[f.key] = null));
 
@@ -126,12 +126,12 @@ const isStale = (item) => demoResult(SC.results.find((r) => r.vaccine === item.v
 // ---------------- chrome: topbar, stepper, service ----------------
 function renderChrome() {
   document.documentElement.lang = S.lang;
-  const viewTitle = { analytics: "Analytics", pharmacy: "Pharmacy profile" };
+  const viewTitle = { analytics: "Analytics", pharmacy: "Pharmacy profile", learning: X().learningLabel() };
   document.title = `VaxVerify · ${viewTitle[S.view] || T("step_" + S.view)}`;
   $$("[data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
   $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
   document.documentElement.style.setProperty("--topbar-h", $("#topbar").offsetHeight + "px");
-  $("#btn-ask").hidden = !S.entries.length; $("#btn-ask").setAttribute("aria-expanded", String(S.asOpen));
+  $("#btn-ask").setAttribute("aria-expanded", String(S.asOpen));
   const svc = $("#svc"); svc.className = "svc" + (S.svcOff ? " off" : "");
   svc.innerHTML = `<span>${esc(S.svcOff ? T("svc_off") : T("svc_ready"))}</span>`;
   svc.setAttribute("aria-label", S.svcOff ? T("svc_off") : T("svc_ready"));
@@ -141,7 +141,8 @@ function renderChrome() {
     <span class="num">${i + 1}</span>${ic(glyph, "ic rail-step-icon")}<span class="lbl">${esc(T(k))}</span>${v === "review" && has && open ? `<span class="badge" aria-label="${esc(T("open_n", { n: open }))}">${open}</span>` : ""}${S.view === v ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`).join("")
     + `<li class="tab-ask"><a href="#ask" aria-label="${esc(T("tab_ask"))}" ${S.view === "ask" ? 'aria-current="step"' : ""}>${ic("ask", "ic ic-s")}<span class="lbl">${esc(T("tab_ask"))}</span>${S.view === "ask" ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`;
   $("#steps").insertAdjacentHTML("beforeend",
-    `<li class="tab-analytics"><a href="#analytics" aria-label="Analytics" ${S.view === "analytics" ? 'aria-current="step"' : ""}>${ic("calculation", "ic ic-s")}<span class="lbl">Analytics</span></a></li>`);
+    `<li class="tab-learning"><a href="#learning" aria-label="${esc(X().learningLabel())}" ${S.view === "learning" ? 'aria-current="page"' : ""}>${ic("sources", "ic ic-s")}<span class="lbl">${esc(X().learningLabel())}</span></a></li>
+    <li class="tab-analytics"><a href="#analytics" aria-label="Analytics" ${S.view === "analytics" ? 'aria-current="step"' : ""}>${ic("calculation", "ic ic-s")}<span class="lbl">Analytics</span></a></li>`);
   const np = $("#btn-next"); if (np) np.hidden = false;
   const langSelect = $("#ui-language"); if (langSelect) langSelect.value = S.lang;
   X().renderProfile?.();
@@ -518,20 +519,24 @@ function renderResults() {
           ${nar && isSel ? detailHtml(it) : ""}</li>`; }).join("")}</ul>
       ${nar ? "" : detailHtml(sel)}
     </div>
-    <p class="mobile-disc muted">${esc(T("disclaimer"))}</p>
   </div>`;
 }
 
 // ---------------- assistant (grounded on the session's result; prototype answers are templates) ----------------
 function missingFacts() {
-  return SC.facts.filter((f) => S.facts[f.key] === null && (!S.results || S.results.items.some((it) => it.follow.includes(f.key) || it.factKeys.includes(f.key))));
+  const results = S.assessmentDirty ? null : S.results;
+  const requested = S.requestedVaccines || [];
+  return SC.facts.filter((fact) =>
+    S.facts[fact.key] === null &&
+    (!requested.length || fact.affects.some((vaccine) => requested.includes(vaccine))) &&
+    (!results || results.items.some((item) => item.follow.includes(fact.key) || item.factKeys.includes(fact.key))));
 }
 function triHtml(k, scope) {
   return `<span class="tri" role="radiogroup" aria-label="${esc(T("q_" + k))}">${[["yes", true], ["no", false], ["unknown", null]].map(([l, v]) =>
     `<label><input type="radio" name="${scope}-${k}" value="${v}" data-chatfact="${k}" ${S.facts[k] === v ? "checked" : ""}><span>${esc(T(l))}</span></label>`).join("")}</span>`;
 }
 function botHtml(m) {
-  const R = S.results;
+  const R = S.assessmentDirty ? null : S.results;
   switch (m.kind) {
     case "hello": return `<p>${esc(T("as_hello"))}</p>`;
     case "unknown": return `<p>${esc(T("as_a_unknown"))}</p>`;
@@ -573,15 +578,16 @@ function renderAssistant() {
   $$("#assistant [data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
   $("#as-input").placeholder = T("as_ph");
   $("#as-log").innerHTML = S.chat.map((m, i) => `<li class="msg ${m.role}">${m.role === "user" ? esc(userText(m)) : botHtml({ ...m, id: i })}</li>`).join("");
-  const why = S.results ? (S.resSel || S.results.items[0].vaccine) : null;
-  const sugg = [["missing"], ...(why ? [["why", why]] : []), ["rows"], ...(S.results ? [["patient"]] : [])];
+  const results = S.assessmentDirty ? null : S.results;
+  const why = results ? (S.resSel || results.items[0]?.vaccine) : null;
+  const sugg = [["missing"], ...(why ? [["why", why]] : []), ["rows"], ...(results ? [["patient"]] : [])];
   $("#as-sugg").innerHTML = sugg.map(([q, v]) => `<button type="button" data-ask="${q}" ${v ? `data-vaccine="${v}"` : ""}>${esc(userText({ q, vaccine: v }))}</button>`).join("");
   $("#as-sugg").setAttribute("aria-label", T("as_title"));
   const log = $("#as-log"); log.scrollTop = log.scrollHeight;
 }
 function ask(q, vaccine, text) {
   S.chat.push(text ? { role: "user", text } : { role: "user", q, vaccine });
-  if ((q === "why" || q === "patient") && !S.results) S.chat.push({ role: "bot", kind: "need_results" });
+  if ((q === "why" || q === "patient") && (!S.results || S.assessmentDirty)) S.chat.push({ role: "bot", kind: "need_results" });
   else S.chat.push({ role: "bot", kind: q, vaccine });
   renderAssistant();
 }
@@ -597,11 +603,10 @@ function intent(txt) {
 function openAssistant(open = !S.asOpen) {
   S.asOpen = open; renderChrome(); renderAssistant();
   if (open) $("#as-input").focus(); else $("#btn-ask").focus();
-  if (S.view === "review") requestAnimationFrame(() => fit(false));
 }
 $("#btn-ask").addEventListener("click", () => openAssistant());
 $("#as-close").addEventListener("click", () => openAssistant(false));
-$("#as-sugg").addEventListener("click", (ev) => { const b = ev.target.closest("[data-ask]"); if (b) ask(b.dataset.ask, b.dataset.vaccine); });
+$("#as-sugg").addEventListener("click", (ev) => { const b = ev.target.closest("[data-ask]"); if (b) { ask(b.dataset.ask, b.dataset.vaccine); $("#as-input").focus(); } });
 $("#as-form").addEventListener("submit", (ev) => {
   ev.preventDefault(); const v = $("#as-input").value.trim(); if (!v) return; $("#as-input").value = "";
   const [q, vaccine] = intent(v);
@@ -611,11 +616,16 @@ $("#as-form").addEventListener("submit", (ev) => {
 $("#assistant").addEventListener("change", (ev) => {
   const t = ev.target; if (!t.dataset.chatfact) return;
   const k = t.dataset.chatfact, val = JSON.parse(t.value); S.facts[k] = val;
+  X().invalidateAssessment?.();
   S.chat.push({ role: "bot", kind: "answered", fact: k, val }); renderAssistant();
-  if (S.view === "facts") renderFacts(); if (S.view === "results") renderResults();
+  if (S.view === "facts") renderFacts();
+  if (S.view === "results") renderResults();
+  const homeAnswer = $(`[data-home-fact="${CSS.escape(k)}"]`);
+  if (homeAnswer) homeAnswer.value = t.value;
+  $("#as-input").focus();
   announce(T("as_answered", { q: T("q_" + k), a: T(val === null ? "unknown" : val ? "yes" : "no") }));
 });
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.asOpen && !$("dialog[open]") && ev.target.closest("#assistant")) openAssistant(false); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.asOpen && !$("dialog[open]") && ev.target.closest("#assistant, #btn-ask")) openAssistant(false); });
 
 // ---------------- view switching ----------------
 function setView(view, { push = true, focus = true } = {}) {
@@ -624,17 +634,14 @@ function setView(view, { push = true, focus = true } = {}) {
   if (view === "results" && !S.results) view = S.entries.length ? "facts" : "photo";
   if (!VIEWS.includes(view)) view = "photo";
   const changing = S.view !== view;
-  const swap = () => {
-    S.view = view; document.body.className = "v-" + view + (document.documentElement.classList.contains("presenter") ? " presenter" : "");
-    VIEWS.forEach((v) => { const el = $(`#view-${v}`); if (el) el.hidden = v !== view; });
-    if (push && location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
-    render();
-    if (changing) $("#main").scrollTop = 0;
-  };
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (document.startViewTransition && !reduce && S.view !== view && S.booted) document.startViewTransition(swap); else swap();
-  if (view === "review") requestAnimationFrame(() => { fit(false); if (S.sel >= 0) zoomToEntry(S.entries[S.sel], false); });
-  if (focus) requestAnimationFrame(() => $(`#h-${view}`)?.focus?.({ preventScroll: true }));
+  if (changing) S.asOpen = false;
+  S.view = view; document.body.className = "v-" + view + (document.documentElement.classList.contains("presenter") ? " presenter" : "");
+  VIEWS.forEach((v) => { const el = $(`#view-${v}`); if (el) el.hidden = v !== view; });
+  if (push && location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
+  render();
+  if (changing) $("#main").scrollTop = 0;
+  if (view === "review") requestAnimationFrame(() => { if (S.view !== "review") return; fit(false); if (S.sel >= 0) zoomToEntry(S.entries[S.sel], false); });
+  if (focus) requestAnimationFrame(() => { if (S.view === view) $(`#h-${view}`)?.focus({ preventScroll: true }); });
 }
 function render() {
   renderChrome(); renderAssistant();
@@ -642,7 +649,7 @@ function render() {
   if (S.view === "review") renderReview();
   if (S.view === "facts") renderFacts();
   if (S.view === "results") renderResults();
-  if (["ask", "analytics", "pharmacy", "ops", "quality"].includes(S.view)) X()[S.view]?.($(`#view-${S.view}`));
+  if (["ask", "learning", "analytics", "pharmacy", "ops", "quality"].includes(S.view)) X()[S.view]?.($(`#view-${S.view}`));
   $$("h1[id^=h-]").forEach((h) => h.setAttribute("tabindex", "-1"));
 }
 
@@ -664,6 +671,8 @@ function startReading(hold = false) {
   }, 250);
 }
 function resetAll() {
+  $("#as-input").value = "";
+  $("#as-log").replaceChildren();
   clearInterval(S.readTimer);
   X().cancelBookletWork?.();
   S.photoMessage = "";
@@ -671,8 +680,31 @@ function resetAll() {
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
   S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
   S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null }; S.pages = []; S.page = 0; S.whatIf = null;
-  S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false;
+  S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false; $("#as-input").value = ""; X().resetQuestion?.(); X().stopQueueDemo?.();
   S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
+}
+function storeManualDose({ product, date, dose, batch }) {
+  const name = product.trim();
+  const key = name.toLowerCase();
+  const exact = Object.hasOwn(SC.dictionary, key) ? SC.dictionary[key] : Object.values(SC.dictionary).find(([value]) => value.toLowerCase() === key);
+  if (!exact) return "product";
+  const parsed = parseDateInput(date);
+  if (!parsed.ok || parsed.iso > REF_TODAY) return "date";
+  const row = Math.max(0, ...S.entries.map((entry) => entry.row)) + 1;
+  const entry = {
+    row, page_ref: null, raw_text: name, product_name: exact[0], antigens: [...exact[1]],
+    date: parsed.iso, date_text: date.trim(), date_precision: parsed.prec,
+    dose: dose.trim() || null, batch: batch.trim() || null, confidence: 1,
+    field_confidence: {}, flags: [], bookletPage: null, review: "confirmed", _manual: true,
+  };
+  S.entries.push(entry);
+  S.original[row] = clone(entry);
+  S.manualIntake = true;
+  S.demoFlow = false;
+  S.sel = S.entries.length - 1;
+  S.filter = "all";
+  X().invalidateAssessment?.();
+  return null;
 }
 function addEntry() {
   X().invalidateAssessment?.();
@@ -698,7 +730,7 @@ document.addEventListener("click", (ev) => {
   if (t.dataset.sel !== undefined) { const i = +t.dataset.sel; if (i === S.sel && !narrow()) return; select(i, { focus: true }); return; }
   if (t.dataset.filter) { S.filter = t.dataset.filter; renderLedger(); return; }
   if (t.dataset.res) { S.resSel = t.dataset.res; renderResults(); $(`[data-res="${t.dataset.res}"]`)?.focus(); if (matchMedia("(max-width: 1099px)").matches) $(`.res-item.is-sel .detail`)?.scrollIntoView({ block: "nearest" }); return; }
-  if (t.dataset.goto) { const i = S.entries.findIndex((e) => e.row === +t.dataset.goto); S.filter = "all"; setView("review", { focus: false }); setTimeout(() => select(i, { focus: true }), 30); return; }
+  if (t.dataset.goto) { const i = S.entries.findIndex((e) => e.row === +t.dataset.goto); S.filter = "all"; setView("review", { focus: false }); requestAnimationFrame(() => { if (S.view === "review") select(i, { focus: true }); }); return; }
   const a = t.dataset.act, i = t.dataset.i != null ? +t.dataset.i : S.sel, e = S.entries[i];
   if (t.getAttribute("aria-disabled") === "true") {
     if (a === "to-facts") { const j = nextOpenAfter(-1); announce(T("still_open", { n: openEntries().length })); if (j >= 0) select(j, { focus: true }); }
@@ -854,7 +886,7 @@ function prepConfirmed() {
 }
 window.__proto = { S };
 window.VV = { S, SC, SIM, T, TT, esc, ic, $, $$, fmtDate, ageOn, render, renderChrome, setView, select, announce, openDialog, entryState, isEdited, stLabel, openEntries,
-  computeResults, clone, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
+  computeResults, clone, storeManualDose, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
 X().init?.();
 const P = new URLSearchParams(location.search);
 if (["en", "de", "fr", "it"].includes(P.get("lang"))) S.lang = P.get("lang");
@@ -891,5 +923,5 @@ if (sc) {
   render(); setView(VIEWS.includes(pv) ? pv : VIEWS.includes(h) ? h : "photo", { focus: false });
   if (P.get("q")) X().askPrefill?.(P.get("q"));
 }
-S.booted = true;
+
 })();

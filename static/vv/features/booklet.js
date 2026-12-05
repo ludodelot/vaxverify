@@ -29,8 +29,8 @@
   function invalidatePages() {
     const { S } = app();
     X.cancelBookletScan();
-    S.entries = [];
-    S.original = {};
+    S.entries = S.entries.filter((entry) => entry._manual && entry.bookletPage == null);
+    S.original = Object.fromEntries(S.entries.map((entry) => [entry.row, S.original[entry.row]]));
     S.sel = -1;
     S.filter = "all";
     S.results = null;
@@ -134,7 +134,10 @@
       );
       if (health.mock || !health.model_installed)
         throw new Error("scannerUnavailable");
-      const entries = [];
+      const entries = S.entries.filter((entry) => entry._manual && entry.bookletPage == null);
+      const originals = S.original;
+      const manualCount = entries.length;
+      let nextRow = Math.max(0, ...entries.map((entry) => entry.row)) + 1;
       const notes = [];
       for (const [page, item] of S.pages.entries()) {
         const body = new FormData();
@@ -155,7 +158,7 @@
         for (const entry of result.entries) {
           entries.push({
             ...entry,
-            row: entries.length + 1,
+            row: nextRow++,
             bookletPage: page,
             review: "open",
           });
@@ -163,10 +166,10 @@
         if (result.unreadable_notes) notes.push(result.unreadable_notes);
       }
       if (signal.aborted) return;
-      if (!entries.length) throw new Error("scanEmpty");
+      if (entries.length === manualCount) throw new Error("scanEmpty");
       S.entries = entries;
       S.original = Object.fromEntries(
-        entries.map((entry) => [entry.row, clone(entry)]),
+        entries.map((entry) => [entry.row, entry._manual ? originals[entry.row] : clone(entry)]),
       );
       S.notes = notes.join(" ");
       S.sel = 0;

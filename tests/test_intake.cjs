@@ -192,3 +192,13 @@ test("demand planning distinguishes a missing record from a confirmed zero", () 
   assert.equal(zero.expected, 0);
   assert.equal(zero.gap, 0);
 });
+
+test("planned incoming stock offsets a buffered demand target", () => {
+  const { X } = fixture();
+  const plan = X.demandPlan({}, "2026-01", "influenza", {
+    followUps: 30, stock: 10, incoming: 15, buffer: 10,
+  });
+  assert.equal(plan.expected, null);
+  assert.equal(plan.target, 33);
+  assert.equal(plan.gap, 8);
+});

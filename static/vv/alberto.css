@@ -1,0 +1,65 @@
+/* Patient view: short and calm */
+.pv-list li { box-shadow: none !important; border: 1px solid var(--color-line, #ddd); }
+.pv-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 4px; }
+.pv-row h3 { margin: 0 !important; }
+.pv-status { font-size: 15px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #E6F4EA; color: #1B6E37; white-space: nowrap; }
+.pv-catch .pv-status { background: #FFF1CC; color: #7A4F00; }
+.pv-refer .pv-status { background: #FDE2E1; color: #9B1C1C; }
+.pv-missing .pv-status { background: #ECEEF2; color: #454A54; }
+.pv-side { margin-top: 8px; }
+.pv-side summary { cursor: pointer; font-size: 16px; color: var(--color-muted, #555); }
+.pv-side p { font-size: 16px !important; margin-top: 6px !important; color: var(--color-muted, #555); }
+
+/* Show calculation */
+.cx { margin: 16px 0; }
+.cx > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.cx > summary::-webkit-details-marker { display: none; }
+.cx[open] > summary { background: var(--color-forest, #0F1E3D); color: #fff; border-color: transparent; }
+.cx-steps { list-style: none; counter-reset: cx; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--color-line, #ddd); }
+.cx-steps li { counter-increment: cx; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 8px; padding: 9px 0; border-bottom: 1px solid var(--color-line, #ddd); font-size: 15px; }
+.cx-steps li::before { content: counter(cx); font: 500 12px/1.9 var(--font-body); color: var(--color-muted, #666); }
+.cx-k { color: var(--color-muted, #666); font-size: 13px; }
+.cx-v { grid-column: 2; }
+.cx-v .data, .cx-steps .data { font-family: var(--font-body); }
+.cx-res { font-size: 16px; }
+@media (max-width: 600px) { .cx-steps li { grid-template-columns: 24px minmax(0, 1fr); } .cx-v { grid-column: 2; } }
+
+/* Dropdowns: one consistent chevron, 14px from the right edge, everywhere */
+select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23324A44' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 12px 8px !important; padding-right: 38px !important; }
+.topbar select, .language-picker select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
+select[multiple] { background-image: none !important; padding-right: 12px !important; }
+/* Language dropdown: same font as the menu; plain left-aligned label (Safari-safe) */
+.language-picker select { font: 600 14px/1.2 var(--font-body, sans-serif) !important; letter-spacing: .04em; color: #fff !important; -webkit-text-fill-color: #fff; padding: 0 36px 0 16px !important; text-align: left; height: 40px; }
+html[data-sidebar-collapsed] .language-picker select { padding: 0 24px 0 10px !important; background-position: right 8px center !important; }
+
+/* Canton is fixed per pharmacy (set in profile) */
+.pharmacy-canton-txt { color: var(--color-white-dim); font-size: 13px; }
+
+/* ---- Design check (5 Dec): one grid, one title style, one chat entry ---- */
+.view h1 { font-family: var(--font-body); font-size: clamp(1.65rem, 3vw, 2rem); font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
+.rx-actions [data-act="ask-open"], .alert [data-act="ask-open"] { display: none; }
+.tab-ask { display: none !important; }
+/* Calculation button: outline when closed, solid when open */
+.cx > summary.btn { background: transparent; color: var(--color-forest); border: 1px solid var(--color-forest); }
+.cx[open] > summary.btn { background: var(--color-forest) !important; color: #fff !important; }
+
+/* Collapsed sidebar: icon only, no canton text */
+html[data-sidebar-collapsed] .pharmacy-location, html[data-sidebar-collapsed] .pharmacy-canton-txt { display: none !important; }
+
+/* Link to the official source next to every quote */
+.src-link { display: inline-flex; align-items: center; gap: 2px; margin-left: 8px; padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--color-focus, #0D7069); white-space: nowrap; }
+.src-link:hover { background: var(--color-focus, #0D7069); color: #fff; }
+/* Collapsed sidebar: no boxes, just icons with a soft hover */
+html[data-sidebar-collapsed] .language-picker select,
+html[data-sidebar-collapsed] .topbar .next-btn,
+html[data-sidebar-collapsed] .topbar #btn-menu { border-color: transparent !important; background-color: transparent !important; box-shadow: none !important; }
+html[data-sidebar-collapsed] .language-picker select:hover,
+html[data-sidebar-collapsed] .topbar .next-btn:hover,
+html[data-sidebar-collapsed] .topbar #btn-menu:hover { background-color: rgba(255,255,255,.08) !important; }
+
+/* Receipt: place of consultation */
+.ticket-place { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 12px 0; margin: 8px 0; border-top: 1px solid var(--color-line, #ddd); border-bottom: 1px solid var(--color-line, #ddd); }
+.ticket-place .ic { width: 20px; height: 20px; margin-top: 2px; }
+.ticket-place h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--color-muted, #666); }
+.ticket-place p { margin: 0; font-size: 14px; line-height: 1.45; }
+.ticket-place .ticket-place-name { font-weight: 600; font-size: 15px; }

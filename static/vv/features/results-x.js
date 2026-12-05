@@ -116,7 +116,7 @@ function ruleCard(r, extra = "") {
   const d = doc(r.doc);
   return `<div class="ev-rule"><div class="ev-rule-h"><span class="rid">${esc(r.id)}</span><span class="muted">${esc(r.rule)}</span></div>
     ${r.quote ? `<blockquote lang="de">«${esc(r.quote)}»</blockquote>` : ""}
-    <p class="ev-src">${esc(d ? d.title : r.doc)}${r.section ? ` · ${esc(r.section)}` : ""}${r.page ? ` · S. ${esc(r.page)}` : ""}${r.version ? ` · ${esc(r.version)}` : ""}</p>
+    <p class="ev-src">${esc(d ? d.title : r.doc)}${r.section ? ` · ${esc(r.section)}` : ""}${r.page ? ` · S. ${esc(r.page)}` : ""}${r.version ? ` · ${esc(r.version)}` : ""}${VVX.srcLink?.(r.doc, r.page) || ""}</p>
     <p class="ev-check">${r.check === "exact" ? `<span class="ok">✓ ${esc(T("quote_auto"))}</span>` : ""} · <span class="warn">${esc(r.verified ? r.verified : T("quote_human"))}</span>${extra}</p></div>`;
 }
 function evidence(L) {
@@ -128,10 +128,39 @@ function evidence(L) {
     <ol class="ev-chain">
       <li><span class="ev-step">${esc(T("ev_entries"))}</span>${entries.length ? entries.map((e) => `<div class="ev-entry"><button type="button" class="row-chip" data-goto="${e.row}">${esc(T("to_row", { row: e.row }))}</button><span class="data">${esc(fmtDate(e.date, e.date_precision) || "–")}</span> ${esc(e.product_name || "")}${cropHtml(e)}</div>`).join("") : `<p class="muted">${esc(T("none_found"))}</p>`}</li>
       ${L.safety.k !== "ok" ? `<li><span class="ev-step">${esc(T("l_safety"))}</span>${safetyRules.map((r) => ruleCard(r)).join("")}</li>` : ""}
-      <li><span class="ev-step">${esc(T("l_medical"))} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r1, ` · <span class="muted">${esc(T("ev_mapping"))}</span>`)}</li>
-      <li><span class="ev-step">${esc(T("l_canton"))}</span>${ruleCard(r2)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}</p>
+      <li><span class="ev-step">${esc(T("l_medical"))} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r1)}</li>
+      <li><span class="ev-step">${esc(T("l_canton"))}</span>${ruleCard(r2)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}${VVX.srcLink?.("D04") || ""}</p>
         ${L.canton.conflicts.map((c) => `<div class="conflict"><span class="cf-h">${window.VV.ic("warning", "ic ic-s")}${esc(T("conflict"))} ${esc(c.id)}</span><p>${esc(c.what)}</p><p><strong>${esc(T("conflict_rule"))}:</strong> ${esc(c.engine)}</p></div>`).join("")}</li>
       <li><span class="ev-step">${esc(T("l_okp"))} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r3)}</li>
+    </ol></details>`;
+}
+
+
+// ---------- calculation (Alberto, 5 Dec): step-by-step, one button ----------
+const CALC_L = {
+  de: { btn: "Berechnung zeigen", last: "Letzte Dosis im Ausweis", none: "keine Dosis im Ausweis", age: "Alter am Stichtag", years: "Jahre", rule: "Regel", interval: "Abstand", next: "Nächste Dosis", today: "Stichtag", canton: "Kanton", result: "Ergebnis", months: "Monate", since: "seit letzter Dosis" },
+  fr: { btn: "Afficher le calcul", last: "Dernière dose dans le carnet", none: "aucune dose dans le carnet", age: "Âge à la date de référence", years: "ans", rule: "Règle", interval: "Intervalle", next: "Prochaine dose", today: "Date de référence", canton: "Canton", result: "Résultat", months: "mois", since: "depuis la dernière dose" },
+  it: { btn: "Mostra il calcolo", last: "Ultima dose nel libretto", none: "nessuna dose nel libretto", age: "Età alla data di riferimento", years: "anni", rule: "Regola", interval: "Intervallo", next: "Prossima dose", today: "Data di riferimento", canton: "Cantone", result: "Risultato", months: "mesi", since: "dall'ultima dose" },
+  en: { btn: "Show calculation", last: "Last dose in booklet", none: "no dose in booklet", age: "Age on reference date", years: "years", rule: "Rule", interval: "Interval", next: "Next dose", today: "Reference date", canton: "Canton", result: "Result", months: "months", since: "since last dose" },
+};
+const monthsBetween = (a, b) => { const x = new Date(a), y = new Date(b); return (y.getFullYear() - x.getFullYear()) * 12 + (y.getMonth() - x.getMonth()) - (y.getDate() < x.getDate() ? 1 : 0); };
+function calcPanel(L, it, ctx) {
+  const { S, T, esc, fmtDate } = window.VV; const c = CALC_L[S.lang] || CALC_L.en;
+  const doses = S.entries.filter((e) => e.review === "confirmed" && e.date && VVX.vaccineOf(e.antigens) === L.v).sort((a, b) => a.date.localeCompare(b.date));
+  const last = doses[doses.length - 1];
+  const r1 = ruleL(L.v, 1)[0];
+  const since = last ? monthsBetween(last.date, S.person.ref) : null;
+  const verdict = T({ due: "v_due", catch: "v_catch", ok: "v_ok", missing: "v_missing", refer: "v_refer", none: "v_none" }[L.verdict]);
+  const row = (k, v, cls = "") => `<li class="${cls}"><span class="cx-k">${esc(k)}</span><span class="cx-v">${v}</span></li>`;
+  return `<details class="cx"><summary class="btn">${window.VV.ic("calculation", "ic ic-s")}${esc(c.btn)}</summary>
+    <ol class="cx-steps">
+      ${row(c.last, last ? `<span class="data">${esc(fmtDate(last.date, last.date_precision))}</span> · ${esc(last.product_name || "")} (${esc(T("row"))} ${last.row})${doses.length > 1 ? ` · ${doses.length}×` : ""}` : esc(c.none))}
+      ${row(c.today, `<span class="data">${esc(fmtDate(S.person.ref, "day"))}</span>${since !== null ? ` → <span class="data">${since}</span> ${esc(c.months)} ${esc(c.since)}` : ""}`)}
+      ${row(c.age, `<span class="data">${esc(String(ctx.age ?? "–"))}</span> ${esc(c.years)}`)}
+      ${r1 ? row(c.rule, `<span class="data">${esc(r1.id)}</span> · ${esc(r1.rule)}`) : ""}
+      ${it?.next_due && !["refer", "missing"].includes(L.verdict) ? row(c.next, `<span class="data">${esc(fmtDate(it.next_due, "day"))}</span>`) : ""}
+      ${row(c.canton, esc(L.canton.k === "allowed" || L.canton.k === "follow_up" ? `${ctx.canton} ✓` : `${ctx.canton} ✗`))}
+      ${row(c.result, `<strong>${esc(verdict)}</strong>`, "cx-res")}
     </ol></details>`;
 }
 
@@ -190,6 +219,7 @@ VVX.renderResults = (v) => {
         ${it?.next_due && !["refer", "missing"].includes(sel.verdict) ? `<dt>${esc(T("next_due"))}</dt><dd><span class="ex-val">${esc(fmtDate(it.next_due, "day"))}</span> <span class="sim-tag">${esc(T("example_value"))}</span></dd>` : ""}</dl>
       ${sel.canton.note || sel.canton.k === "follow_up" ? `<p class="canton-note">${ic("info", "ic ic-s")}${esc([sel.canton.k === "follow_up" ? T("c_follow") : "", sel.canton.note || ""].filter(Boolean).join(" · "))}</p>` : ""}
       ${sel.canton.conflicts.length ? `<p class="conflict-chip">${ic("warning", "ic ic-s")}${esc(T("conflict"))}: ${sel.canton.conflicts.map((c) => esc(c.id)).join(", ")}</p>` : ""}
+      ${calcPanel(sel, it, ctx)}
       ${evidence(sel)}
       ${allowedMap(sel.v)}
     </div>`;

@@ -1,9 +1,25 @@
 // Patient view (turn-to-customer, own language, read aloud) and handoff texts (referral note, documentation summary). Nothing is stored.
 (() => {
 const VVX = (window.VVX = window.VVX || {});
-const LANGS = { de: "Deutsch", fr: "Français", it: "Italiano", en: "English" };
+const LANGS = { de: "DE", fr: "FR", it: "IT", en: "EN" };
 const SPEECH = { de: "de-CH", fr: "fr-CH", it: "it-CH", en: "en-GB" };
 let plang = "fr";
+// Patient view kept short: one line per vaccine + status word; side effects folded away.
+const PV_STATUS = {
+  due: { de: "Heute möglich", fr: "Possible aujourd'hui", it: "Possibile oggi", en: "Possible today" },
+  catch: { de: "Nachholen empfohlen", fr: "À rattraper", it: "Da recuperare", en: "Worth catching up" },
+  refer: { de: "Bitte Ärztin/Arzt fragen", fr: "Demandez à votre médecin", it: "Chieda al medico", en: "Ask your doctor" },
+  missing: { de: "Nachweis mitbringen", fr: "Apportez une preuve", it: "Porti un certificato", en: "Bring proof if you have it" },
+};
+const PV_SIDE = { de: "Mögliche Nebenwirkungen", fr: "Effets secondaires possibles", it: "Possibili effetti collaterali", en: "Possible side effects" };
+function splitText(txt) {
+  const sents = txt.split(/(?<=\.)\s+(?=[A-ZÄÖÜÉÈÀ])/);
+  const what = sents[0] || "";
+  const sideRaw = sents.length > 1 ? sents[sents.length - 1] : "";
+  const i = sideRaw.indexOf(":");
+  const side = i > -1 && i < 40 ? sideRaw.slice(i + 1).trim() : "";
+  return { what, side: side ? side.charAt(0).toUpperCase() + side.slice(1) : "" };
+}
 function patientHtml() {
   const { S, esc, T } = window.VV; const P = window.TEAM.patient;
   const L = (S.layersNow || []).filter((x) => ["due", "catch", "refer", "missing"].includes(x.verdict));
@@ -11,7 +27,7 @@ function patientHtml() {
   return `<div class="pv" lang="${plang}">
     <header class="pv-head"><img src="assets/brand/vaxverify-mark.svg" alt="" width="40" height="40"><h2 id="pv-h">${esc(t("patient_title"))}</h2>
       <label class="pv-lang">${esc(T("patient_lang"))} <select class="input" id="pv-lang">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}" ${k === plang ? "selected" : ""}>${n}</option>`).join("")}</select></label></header>
-    <ol class="pv-list">${L.map((x) => { const pt = P.texts[x.v] || {}; return `<li>${VVX.agGlyph(x.v, "pv-g")}<div><h3>${esc((window.I18N[plang].v || {})[x.v] || x.v)}</h3><p>${esc(pt[plang] || pt.de || "")}</p></div></li>`; }).join("")}</ol>
+    <ol class="pv-list">${L.map((x) => { const pt = P.texts[x.v] || {}; const parts = splitText(pt[plang] || pt.de || ""); const st = PV_STATUS[x.verdict] || {}; return `<li class="pv-${x.verdict}">${VVX.agGlyph(x.v, "pv-g")}<div><div class="pv-row"><h3>${esc((window.I18N[plang].v || {})[x.v] || x.v)}</h3><span class="pv-status">${esc(st[plang] || st.en || "")}</span></div><p>${esc(parts.what)}</p>${parts.side ? `<details class="pv-side"><summary>${esc(PV_SIDE[plang])}</summary><p>${esc(parts.side)}</p></details>` : ""}</div></li>`; }).join("")}</ol>
     <p class="pv-safety">${esc(P.safety[plang] || "")}</p>
     <footer class="pv-foot"><button type="button" class="btn btn-l" id="pv-read">${window.VV.ic("patient", "ic ic-s")}${esc(t("read_aloud"))}</button>
       <button type="button" class="btn btn-primary btn-l" id="pv-close">${esc(T("turn_back"))}</button></footer></div>`;
@@ -52,7 +68,6 @@ function handoffText(kind) {
     S.entries.forEach((e) => lines.push(`  ${String(e.row).padStart(2)}  ${(fmtDate(e.date, e.date_precision) || "–").padEnd(10)}  ${(e.product_name || e.raw_text || "–").padEnd(16)}  ${window.VV.stLabel(window.VV.entryState(e))}`));
     lines.push("", T("res_title") + ":");
     L.forEach((x) => lines.push(`  ${TT("v", x.v).padEnd(34)} ${T({ due: "v_due", catch: "v_catch", ok: "v_ok", missing: "v_missing", refer: "v_refer", none: "v_none" }[x.verdict])}`));
-    lines.push("", `${T("demo")}: ${T("layers_note")}`);
   }
   lines.push("", T("not_stored"));
   return lines.join("\n");
