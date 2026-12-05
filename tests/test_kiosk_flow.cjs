@@ -41,3 +41,18 @@ test("the questions keep their order and keys (contract with app/kiosk.py)", () 
   assert.match(src, /safety\.push\("basic_dt", "wound"\)/);
   assert.match(src, /const postExposureMatters = activeVaccines\(\)\.some\(\(vaccine\) => vaccine !== "dt"\) && answers\.postexp === "yes"/);
 });
+
+test("a secure kiosk handover preserves year-only birth details for counter confirmation", () => {
+  const kiosk = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
+  const queue = fs.readFileSync(path.join(__dirname, "../static/vv/features/queue.js"), "utf8");
+  const app = fs.readFileSync(path.join(__dirname, "../static/vv/app.js"), "utf8");
+  assert.match(kiosk, /secure\(\) && \(birthYear !== null \|\| Object\.keys\(known\)\.length\)/);
+  assert.match(kiosk, /birth_year: birthYear, answers: known/);
+  assert.match(queue, /S\.kioskBirthYear = details\?\.birth_year \?\? null/);
+  assert.match(app, /kiosk_birth_year_only/);
+
+  const window = { I18N: Object.fromEntries(langs.map((lang) => [lang, {}])) };
+  const vm = require("node:vm");
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/i18n-x.js"), "utf8"), { window });
+  for (const lang of langs) assert.ok(window.I18N[lang].kiosk_birth_year_only.includes("{year}"), lang);
+});

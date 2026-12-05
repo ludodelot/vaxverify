@@ -478,7 +478,8 @@
         .map(([key, answer]) => [key, answer === "yes"]));
       ticketNeedsPrescription = prescriptionNeeded();
       selected = saved;
-      if (secure() && Object.keys(known).length) body.intake = { birth: null, answers: known };
+      if (secure() && (birthYear !== null || Object.keys(known).length))
+        body.intake = { birth: null, birth_year: birthYear, answers: known };
       const out = await call(body.intake ? "prepare" : "register", { method: "POST", body, signal: AbortSignal.timeout(10000) });
       if (visit !== activeVisit) return;
       ticket = out;

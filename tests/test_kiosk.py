@@ -191,7 +191,7 @@ def test_prepared_kiosk_intake_is_private_and_expires_separately(local, monkeypa
     private = local.post("/api/kiosk/intake", json=lookup)
     assert private.status_code == 200
     assert private.headers["cache-control"] == "no-store"
-    assert private.json() == payload["intake"]
+    assert private.json() == {**payload["intake"], "birth_year": None}
 
     remote = TestClient(app, client=("192.0.2.4", 4000))
     assert remote.post("/api/kiosk/intake", json=lookup).status_code == 403
@@ -205,6 +205,22 @@ def test_prepared_kiosk_intake_is_private_and_expires_separately(local, monkeypa
     assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
 
 
+def test_prepared_kiosk_birth_year_alone_is_private_intake(local):
+    payload = {
+        "vaccines": ["influenza"], "registration_key": uuid4().hex,
+        "intake": {"birth_year": 1957, "answers": {}},
+    }
+    ticket = local.post("/api/kiosk/prepare", json=payload)
+    assert ticket.status_code == 201
+    public = ticket.json()
+    row = local.get("/api/kiosk/queue").json()["tickets"][0]
+    assert row["has_details"] is True
+    assert "birth_year" not in row and "birth" not in row
+    assert "birth_year" not in public and "intake" not in public
+    private = local.post("/api/kiosk/intake", json={"ticket": public["ticket"]}).json()
+    assert private == {"birth": None, **payload["intake"]}
+
+
 def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(local):
     body = {"vaccines": ["influenza"], "registration_key": uuid4().hex}
     assert local.post("/api/kiosk/prepare", json={
@@ -212,6 +228,9 @@ def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(loca
     }).status_code == 422
     assert local.post("/api/kiosk/prepare", json={
         **body, "intake": {"photo": "example"},
+    }).status_code == 422
+    assert local.post("/api/kiosk/prepare", json={
+        **body, "intake": {"birth": "1957-03-14", "birth_year": 1957},
     }).status_code == 422
     ticket = local.post("/api/kiosk/prepare", json={
         **body, "intake": {"answers": {"acute": True}},
