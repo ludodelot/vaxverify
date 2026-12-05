@@ -12,7 +12,7 @@ de: {
   step3: "3. Angaben zur Person (nur was die Antwort ändert)", birth: "Geburtsdatum", canton: "Kanton", ref_date: "Stichtag",
   yes: "Ja", no: "Nein", unknown: "Unbekannt",
   q_pregnant: "Schwanger?", q_chronic_condition: "Chronische Krankheit oder Immunschwäche?", q_close_contact_risk: "Regelmässiger enger Kontakt zu Risikopersonen?",
-  q_tick_exposure: "Zeckenexposition in einem Risikogebiet (ganze Schweiz ausser TI)?", q_covid_infection_6m: "Bestätigte Covid-Infektion in den letzten 6 Monaten?",
+  q_tick_exposure: "Zeckenexposition in einem Risikogebiet (ganze Schweiz ausser TI)?", q_covid_infection_6m: "Bestätigte Covid-Infektion in den letzten 6 Monaten?", q_dt_booster_date: "Genaues Datum der letzten Diphtherie-/Tetanus-Dosis bestätigen.",
   check: "Status berechnen", step4: "4. Status pro Impfung", show_calc: "Berechnung zeigen", sources: "Quellen", next_due: "Nächste Dosis ab", due_since: "Fällig seit",
   clear: "Alles löschen", follow_up: "Fehlende Angabe – bitte oben beantworten:", skipped: "Nicht berücksichtigt (Datum oder Impfstoff fehlt):",
   others: "Weitere Impfungen im Ausweis (nicht bewertet):", disclaimer: "Information, keine Diagnose. Die Apothekerin / der Apotheker entscheidet.",
@@ -38,7 +38,7 @@ de: {
     zoster_live_not_counted: "Lebendimpfstoff am {date} zählt nicht; 2 Dosen adjuvantierter Impfstoff trotzdem empfohlen.", zoster_complete: "{n} Dosen adjuvantierter Impfstoff: vollständig.",
     zoster_dose2: "Dosis 1 am {prev} + 2 Monate → Dosis 2 ab {due}.", zoster_start: "Keine Dosis gefunden: 2 Dosen (0 und 2 Monate).",
     dt_none_found: "Keine Diphtherie/Tetanus-Dosis im Ausweis – andere Dokumente erfragen.",
-    dt_interval: "Letzte Dosis {last} im Alter von {age_at_last} → Intervall {years} Jahre → {due}.", dt_milestone: "Auffrischalter {milestone} Jahre kommt früher → {due}.", dt_result: "Nächste Auffrischung: {due}.",
+    dt_interval: "Letzte Dosis {last} im Alter von {age_at_last} → Intervall {years} Jahre → {due}.", dt_interval_imprecise: "Das ungenaue letzte Impfdosisdatum ergibt mögliche Auffrischdaten zwischen {earliest} und {latest}.", dt_milestone: "Auffrischalter {milestone} Jahre kommt früher → {due}.", dt_result: "Nächste Auffrischung: {due}.",
     pneumo_under65: "Unter 65 ohne Risikofaktor: keine Empfehlung.", pneumo_under65_risk_check: "Unter 65 mit (möglichem) Risiko: Impfplan Kap. 3.1 prüfen.",
     pneumo_high_valency: "PCV20/PCV21 am {date} erhalten: vollständig.", pneumo_type_unknown: "Pneumokokken-Impfung ohne Typ – Typ (PCV13/15/20/21, PPV23) klären.",
     pneumo_none: "Keine Pneumokokken-Impfung: 1 Dosis PCV20 oder PCV21.", pneumo_after_older: "Früher {kind} am {last}: frühestens {earliest} 1 Dosis {options}."
@@ -58,7 +58,7 @@ fr: {
   step3: "3. Informations sur la personne (seulement ce qui change la réponse)", birth: "Date de naissance", canton: "Canton", ref_date: "Date de référence",
   yes: "Oui", no: "Non", unknown: "Inconnu",
   q_pregnant: "Enceinte ?", q_chronic_condition: "Maladie chronique ou immunodéficience ?", q_close_contact_risk: "Contact étroit régulier avec des personnes à risque ?",
-  q_tick_exposure: "Exposition aux tiques en zone à risque (toute la Suisse sauf TI) ?", q_covid_infection_6m: "Infection Covid confirmée au cours des 6 derniers mois ?",
+  q_tick_exposure: "Exposition aux tiques en zone à risque (toute la Suisse sauf TI) ?", q_covid_infection_6m: "Infection Covid confirmée au cours des 6 derniers mois ?", q_dt_booster_date: "Confirmer la date exacte de la dernière dose diphtérie-tétanos.",
   check: "Calculer le statut", step4: "4. Statut par vaccin", show_calc: "Afficher le calcul", sources: "Sources", next_due: "Prochaine dose dès", due_since: "Échu depuis le",
   clear: "Tout effacer", follow_up: "Information manquante – veuillez répondre ci-dessus :", skipped: "Non pris en compte (date ou vaccin manquant) :",
   others: "Autres vaccins dans le carnet (non évalués) :", disclaimer: "Information, pas de diagnostic. La décision appartient au personnel de la pharmacie.",
@@ -84,7 +84,7 @@ fr: {
     zoster_live_not_counted: "Vaccin vivant le {date} non compté ; 2 doses du vaccin adjuvanté tout de même recommandées.", zoster_complete: "{n} doses du vaccin adjuvanté : complet.",
     zoster_dose2: "Dose 1 le {prev} + 2 mois → dose 2 dès le {due}.", zoster_start: "Aucune dose trouvée : 2 doses (0 et 2 mois).",
     dt_none_found: "Aucune dose diphtérie/tétanos dans le carnet – demander d'autres documents.",
-    dt_interval: "Dernière dose {last} à l'âge de {age_at_last} ans → intervalle {years} ans → {due}.", dt_milestone: "L'âge de rappel de {milestone} ans arrive plus tôt → {due}.", dt_result: "Prochain rappel : {due}.",
+    dt_interval: "Dernière dose {last} à l'âge de {age_at_last} ans → intervalle {years} ans → {due}.", dt_interval_imprecise: "La date imprécise de la dernière dose donne une plage de rappel possible entre le {earliest} et le {latest}.", dt_milestone: "L'âge de rappel de {milestone} ans arrive plus tôt → {due}.", dt_result: "Prochain rappel : {due}.",
     pneumo_under65: "Moins de 65 ans sans facteur de risque : pas de recommandation.", pneumo_under65_risk_check: "Moins de 65 ans avec risque (possible) : voir chap. 3.1 du plan.",
     pneumo_high_valency: "PCV20/PCV21 reçu le {date} : complet.", pneumo_type_unknown: "Vaccin pneumocoque sans type – préciser (PCV13/15/20/21, PPV23).",
     pneumo_none: "Aucune vaccination pneumocoque : 1 dose de PCV20 ou PCV21.", pneumo_after_older: "{kind} reçu le {last} : au plus tôt le {earliest}, 1 dose {options}."
@@ -104,7 +104,7 @@ it: {
   step3: "3. Dati della persona (solo ciò che cambia la risposta)", birth: "Data di nascita", canton: "Cantone", ref_date: "Data di riferimento",
   yes: "Sì", no: "No", unknown: "Sconosciuto",
   q_pregnant: "Incinta?", q_chronic_condition: "Malattia cronica o immunodeficienza?", q_close_contact_risk: "Contatto stretto regolare con persone a rischio?",
-  q_tick_exposure: "Esposizione alle zecche in zona a rischio (tutta la Svizzera tranne TI)?", q_covid_infection_6m: "Infezione Covid confermata negli ultimi 6 mesi?",
+  q_tick_exposure: "Esposizione alle zecche in zona a rischio (tutta la Svizzera tranne TI)?", q_covid_infection_6m: "Infezione Covid confermata negli ultimi 6 mesi?", q_dt_booster_date: "Confermare la data esatta dell'ultima dose difterite-tetano.",
   check: "Calcola lo stato", step4: "4. Stato per vaccino", show_calc: "Mostra calcolo", sources: "Fonti", next_due: "Prossima dose da", due_since: "Scaduto dal",
   clear: "Cancella tutto", follow_up: "Dato mancante – rispondi sopra:", skipped: "Non considerato (manca data o vaccino):",
   others: "Altri vaccini nel libretto (non valutati):", disclaimer: "Informazione, non diagnosi. Decide il/la farmacista.",
@@ -114,7 +114,7 @@ it: {
   v: { influenza: "Influenza", covid19: "Covid-19", tbe: "TBE (encefalite da zecche)", zoster: "Herpes zoster", dt: "Difterite-tetano (±pertosse)", pneumococcal: "Pneumococco" },
   s: { up_to_date: "In regola", booster_due: "Richiamo dovuto", catch_up: "Recupero necessario", info_missing: "Dati mancanti – non lo so", not_indicated: "Nessuna raccomandazione per questa persona" },
   f: { vaccine_not_recognised: "vaccino non riconosciuto", vaccine_from_page_heading: "dedotto dal titolo", date_unreadable: "data illeggibile", date_precision_month: "solo mese/anno", date_precision_year: "solo anno", low_confidence: "incerto" },
-  steps: {}, notes: {}
+  steps: { dt_interval_imprecise: "La data imprecisa dell'ultima dose dà una possibile finestra di richiamo dal {earliest} al {latest}." }, notes: {}
 },
 en: {
   g: { age_65: "aged 65+", pregnant: "pregnant", chronic_condition: "chronic condition", close_contact_risk: "contact with people at risk", none: "none" },
@@ -127,7 +127,7 @@ en: {
   step3: "3. About the person (only what changes the answer)", birth: "Date of birth", canton: "Canton", ref_date: "Reference date",
   yes: "Yes", no: "No", unknown: "Unknown",
   q_pregnant: "Pregnant?", q_chronic_condition: "Chronic disease or weakened immune system?", q_close_contact_risk: "Regular close contact with people at risk?",
-  q_tick_exposure: "Tick exposure in a risk area (all of Switzerland except TI)?", q_covid_infection_6m: "Confirmed Covid infection in the last 6 months?",
+  q_tick_exposure: "Tick exposure in a risk area (all of Switzerland except TI)?", q_covid_infection_6m: "Confirmed Covid infection in the last 6 months?", q_dt_booster_date: "Confirm the exact date of the last diphtheria-tetanus dose.",
   check: "Check status", step4: "4. Status per vaccine", show_calc: "Show calculation", sources: "Sources", next_due: "Next dose from", due_since: "Due since",
   clear: "Clear everything", follow_up: "Missing information – please answer above:", skipped: "Not counted (date or vaccine missing):",
   others: "Other vaccines in the booklet (not evaluated):", disclaimer: "Information, not a diagnosis. The pharmacist decides.",
@@ -152,7 +152,7 @@ en: {
     zoster_live_not_counted: "Live vaccine on {date} does not count; 2 doses of the adjuvanted vaccine still recommended.", zoster_complete: "{n} doses of the adjuvanted vaccine: complete.",
     zoster_dose2: "Dose 1 on {prev} + 2 months → dose 2 from {due}.", zoster_start: "No dose found: 2 doses (0 and 2 months).",
     dt_none_found: "No diphtheria/tetanus dose in the booklet – ask for other records.",
-    dt_interval: "Last dose {last} at age {age_at_last} → interval {years} years → {due}.", dt_milestone: "Booster age {milestone} comes earlier → {due}.", dt_result: "Next booster: {due}.",
+    dt_interval: "Last dose {last} at age {age_at_last} → interval {years} years → {due}.", dt_interval_imprecise: "The imprecise last dose date gives a possible booster window from {earliest} to {latest}.", dt_milestone: "Booster age {milestone} comes earlier → {due}.", dt_result: "Next booster: {due}.",
     pneumo_under65: "Under 65 without risk factor: no recommendation.", pneumo_under65_risk_check: "Under 65 with (possible) risk: check plan chapter 3.1.",
     pneumo_high_valency: "PCV20/PCV21 received on {date}: complete.", pneumo_type_unknown: "Pneumococcal vaccine type unknown – clarify (PCV13/15/20/21, PPV23).",
     pneumo_none: "No pneumococcal vaccination: 1 dose of PCV20 or PCV21.", pneumo_after_older: "Earlier {kind} on {last}: from {earliest}, 1 dose {options}."

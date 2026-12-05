@@ -68,6 +68,27 @@ def test_legacy_dt_uses_confirmed_interval_at_age_55_boundary():
     assert R.rule_dt([dose_at_55], p, REF).next_due == d("2025-01-01")
 
 
+def test_legacy_dt_year_only_date_spanning_age_55_requires_confirmation():
+    p = R.Person(birth_date=d("1960-06-01"))
+    doses = [
+        R.Dose(d("1977-01-01"), [V.D, V.T]),
+        R.Dose(d("1978-01-01"), [V.D, V.T]),
+        R.Dose(d("2015-01-01"), [V.D, V.T], date_precision="year"),
+    ]
+    before = R.rule_dt(doses, p, d("2025-05-31"))
+    assert before.status == R.UP_TO_DATE and before.next_due == d("2025-06-01")
+    ambiguous = R.rule_dt(doses, p, d("2026-12-06"))
+    assert ambiguous.status == R.INFO_MISSING
+    assert ambiguous.follow_up == ["dt_booster_date"]
+    assert ambiguous.next_due == d("2035-05-31")
+    assert R.rule_dt(doses, p, d("2035-05-31")).status == R.BOOSTER_DUE
+
+
+def test_dt_age_threshold_window_respects_february_29_birthdays():
+    dose = R.Dose(d("2015-01-01"), [V.D, V.T], date_precision="year")
+    assert R.dt_booster_date_window(d("1960-02-29"), dose) == (d("2025-03-01"), d("2035-02-28"))
+
+
 def test_unknown_facts_give_info_missing_not_a_guess():
     p = R.Person(birth_date=d("1992-09-08"))
     r = by(R.evaluate([], p, REF))

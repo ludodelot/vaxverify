@@ -187,6 +187,26 @@ def test_q1_ruling_dt_booster_by_age_at_last_dose():
     assert run(dt3("2026-01-02"), facts(born))["dt"]["layers"]["medical"]["next_due"] == "2036-01-02"  # 66 -> +10
 
 
+def test_year_only_dt_dose_spanning_age_55_requires_confirmation():
+    doses = dt3("2015-01-01", date_precision="year")
+    patient = facts("1960-06-01")
+
+    before_earliest_due = run(doses, patient, d("2025-05-31"))["dt"]
+    assert before_earliest_due["outcome"] == "NOT_NOW"
+    assert before_earliest_due["reason"] == "booster_from_last_dose"
+    assert before_earliest_due["layers"]["medical"]["next_due"] == "2025-06-01"
+
+    ambiguous = run(doses, patient, d("2026-12-06"))["dt"]
+    assert ambiguous["outcome"] == "CONFIRM"
+    assert ambiguous["reason"] == "dt_booster_date_imprecise"
+    assert ambiguous["action_due"] is False
+    assert ambiguous["layers"]["medical"]["next_due"] == "2035-05-31"
+
+    after_latest_due = run(doses, patient, d("2035-05-31"))["dt"]
+    assert after_latest_due["outcome"] == "GO"
+    assert after_latest_due["action_due"] is True
+
+
 def test_resolved_q1_is_not_left_in_the_open_question_list():
     assert "Q1" not in T.CONFIG["open_questions"]
 

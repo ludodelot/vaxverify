@@ -148,6 +148,36 @@ def booster_date_window(dose: Dose, years: int) -> tuple[date, date]:
     return add_years(dose.date, years), add_years(latest_possible_date(dose), years)
 
 
+def dt_booster_date_window(birth: date, dose: Dose, *, under_16_due_at_25: bool = True) -> tuple[date, date]:
+    """Return the possible dT due-date range for an imprecisely dated last dose.
+
+    The interval changes at ages 25 and 55 (and the legacy primary-series rule
+    changes at 16). Evaluate both sides of every birthday boundary in the
+    recorded date range so the result remains conservative across those changes.
+    """
+    first, last = dose.date, latest_possible_date(dose)
+    possible_dose_dates = {first, last}
+    for threshold in (16, 25, 55):
+        try:
+            birthday = birth.replace(year=birth.year + threshold)
+        except ValueError:  # A Feb 29 birthday ages on Mar 1 in non-leap years (age_on semantics).
+            birthday = date(birth.year + threshold, 3, 1)
+        if first < birthday <= last:
+            possible_dose_dates.add(birthday - timedelta(days=1))
+            possible_dose_dates.add(birthday)
+
+    possible_due_dates = []
+    for dose_date in possible_dose_dates:
+        age_at_dose = age_on(birth, dose_date)
+        if under_16_due_at_25 and age_at_dose < 16:
+            due = add_years(birth, 25)
+        else:
+            years = 10 if age_at_dose < 25 or age_at_dose >= 55 else 20
+            due = add_years(dose_date, years)
+        possible_due_dates.append(due)
+    return min(possible_due_dates), max(possible_due_dates)
+
+
 def doses_at_minimum_interval(doses: list[Dose], months: int) -> list[Dose]:
     """Return the chronological dose sequence that meets its minimum spacing."""
     valid: list[Dose] = []
@@ -326,14 +356,27 @@ def rule_dt(doses, p: Person, ref: date) -> Result:
     r.step("age", age=age)
     if not ds:
         r.status = INFO_MISSING; r.step("dt_none_found"); return r
-    last = ds[-1].date
-    age_last = age_on(p.birth_date, last)
-    interval = 10 if age_last < 25 else 20 if age_last < 55 else 10
-    nd = add_years(last, interval)
-    r.step("dt_interval", last=last, age_at_last=age_last, years=interval, due=nd)
-    r.next_due = nd
-    r.status = BOOSTER_DUE if ref >= nd else UP_TO_DATE
-    r.step("dt_result", due=nd)
+    last = ds[-1]
+    age_last = age_on(p.birth_date, last.date)
+    earliest_due, latest_due = dt_booster_date_window(p.birth_date, last, under_16_due_at_25=False)
+    if last.date_precision != "day":
+        r.next_due = latest_due
+        r.step("dt_interval_imprecise", earliest=earliest_due, latest=latest_due)
+        if earliest_due <= ref < latest_due:
+            r.status = INFO_MISSING
+            r.follow_up.append("dt_booster_date")
+        else:
+            nd = earliest_due if ref < earliest_due else latest_due
+            r.next_due = nd
+            r.status = BOOSTER_DUE if ref >= nd else UP_TO_DATE
+            r.step("dt_result", due=nd)
+    else:
+        nd = earliest_due if ref < earliest_due else latest_due
+        r.next_due = nd
+        r.status = BOOSTER_DUE if ref >= nd else UP_TO_DATE
+        r.step("dt_interval", last=last.date, age_at_last=age_last,
+               years=(nd.year - last.date.year), due=nd)
+        r.step("dt_result", due=nd)
     if r.status == BOOSTER_DUE and 25 <= age_on(p.birth_date, nd) <= 29:
         r.notes.append("dt_pertussis_25")
     return r

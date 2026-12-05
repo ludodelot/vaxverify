@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import vaccines as V
-from .rules import (CORE, Dose, add_months, add_years, age_on, booster_date_window, doses_at_minimum_interval,
+from .rules import (CORE, Dose, add_months, add_years, age_on, booster_date_window, dt_booster_date_window, doses_at_minimum_interval,
                     latest_possible_date, tbe_dose3_min_interval, tbe_primary_series)
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "decision_tree"
@@ -176,19 +176,21 @@ def _dt(ds, p: Facts, age: int, ref: date) -> Medical:
     if len(ds) < 3:
         return _refer("basic_series_not_documented")
     confirm = [] if all(d.documented for d in ds) else ["Q16_copied_or_patient_reported"]
-    last = ds[-1].date
-    age_last = age_on(p.birth_date, last)
-    if age_last < 16:
-        nd = add_years(p.birth_date, 25)
+    last = ds[-1]
+    earliest_due, latest_due = dt_booster_date_window(p.birth_date, last)
+    # Q1, team ruling 05.12.2026 (Alberto, with mentors): last dose at 25-54 -> +20 y; at 55+ -> +10 y.
+    # When the recorded date spans a birthday boundary, retain all possible due dates
+    # and ask the pharmacist to confirm the exact date during the ambiguous window.
+    if last.date_precision != "day" and earliest_due <= ref < latest_due:
+        confirm.append("dt_booster_date_imprecise")
+        nd = latest_due
     else:
-        # Q1, team ruling 05.12.2026 (Alberto, with mentors): last dose at 25-54 -> +20 y; at 55+ -> +10 y,
-        # so the next booster never falls after 65 untouched (50 -> 70, 56 -> 66). D01 p.15 read literally differs.
-        nd = add_years(last, 20 if 25 <= age_last < 55 else 10)
+        nd = earliest_due if ref < earliest_due else latest_due
     m = _due(nd, ref, "booster_from_last_dose", confirm=confirm)
     if m.status != "due_now" and p.infant_contact_under_6m:
         pertussis = [d for d in ds if V.P in d.antigens]
         if not pertussis or add_years(pertussis[-1].date, 10) <= ref:
-            earliest = last + timedelta(weeks=4)
+            earliest = last.date + timedelta(weeks=4)
             return _due(max(earliest, ref), ref, "pertussis_infant_contact", confirm=confirm, self_pay=True)
     return m
 

@@ -49,6 +49,7 @@ const REASONS = {
   after_live_vaccine: ["Interval after the older live vaccine", "Abstand nach früherem Lebendimpfstoff", "Délai après l'ancien vaccin vivant", "Intervallo dopo il precedente vaccino vivo"],
   basic_series_not_documented: ["Basic immunisation not documented", "Grundimmunisierung nicht dokumentiert", "Primovaccination non documentée", "Immunizzazione di base non documentata"],
   booster_from_last_dose: ["Booster interval from the last dose", "Auffrischintervall ab letzter Dosis", "Intervalle de rappel depuis la dernière dose", "Intervallo di richiamo dall'ultima dose"],
+  dt_booster_date_imprecise: ["The imprecise last dose date gives a range of possible booster dates; confirm the exact date", "Das ungenaue Datum der letzten Dosis ergibt mögliche Auffrischdaten; genaues Datum bestätigen", "La date imprécise de la dernière dose donne plusieurs dates de rappel possibles ; confirmer la date exacte", "La data imprecisa dell'ultima dose dà più date di richiamo possibili; confermare la data esatta"],
   pertussis_infant_contact: ["Pertussis dose because of contact with a baby", "Pertussis-Dosis wegen Säuglingskontakt", "Dose coqueluche : contact avec un nourrisson", "Dose pertosse per contatto con un neonato"],
   immune_risk: ["Immune-related risk", "Immunbedingtes Risiko", "Risque lié à l'immunité", "Rischio legato all'immunità"],
   age_16_17_with_risk: ["Age 16–17 with a risk", "16–17 Jahre mit Risiko", "16–17 ans avec un risque", "16–17 anni con un rischio"],
