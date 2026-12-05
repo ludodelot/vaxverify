@@ -6,7 +6,7 @@ html:has(.kiosk-body) { font-size: clamp(16px, 2.4vmin, 34px); }
 .kiosk-body { --kx-h1: 2.6rem; }
 @media (min-aspect-ratio: 5/4) { .kiosk-body { --kx-h1: 2.1rem; } }
 body.kiosk-body {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font-body);
   background: linear-gradient(180deg, oklch(97.5% 0.008 160), var(--color-paper) 70%);
   color: var(--color-ink);
   touch-action: manipulation;
