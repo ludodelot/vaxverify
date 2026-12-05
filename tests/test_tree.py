@@ -50,7 +50,7 @@ def test_b2_copied_dt_entry_needs_confirmation():
 def test_b2_shingles_due_soon_and_covid_due():
     r = run([dose("2026-10-15", V.ZOSTER_RZV), dose("2025-11-03", V.COVID)], facts("1959-01-01", "NE"))
     assert r["zoster"]["outcome"] == "NOT_NOW" and r["zoster"]["layers"]["medical"]["next_due"] == "2026-12-15"
-    assert r["covid19"]["outcome"] == "GO"
+    assert r["covid19"]["outcome"] == "CONFIRM" and r["covid19"]["reason"] == "Q7_NE_health_scope"
 
 
 def test_b3_pneumo_after_ppv23():
@@ -155,13 +155,34 @@ def test_canton_layer():
     assert "Q11" not in T.CONFIG["open_questions"]
     assert run(p=facts(canton="AG"))["pneumococcal"]["reason"] == "not_listed"
     ne = run(p=facts(canton="NE"))
-    for vaccine in ("pneumococcal", "meningococcal"):
-        assert ne[vaccine]["layers"]["canton"]["reason"] == "pharmasuisse_followed"
-        assert "Team decision to follow it" in ne[vaccine]["layers"]["canton"]["note"]
+    assert ne["pneumococcal"]["layers"]["canton"]["status"] == "allowed"
+    assert ne["pneumococcal"]["layers"]["canton"]["reason"] is None
+    assert ne["meningococcal"]["layers"]["canton"]["reason"] == "pharmasuisse_followed"
+    assert "Team decision to follow it" in ne["meningococcal"]["layers"]["canton"]["note"]
     assert ne["pneumococcal"]["outcome"] == "GO"
     assert run(p=facts("1962-01-01", "NE"))["zoster"]["reason"] == "below_cantonal_age"
     assert run(p=facts(canton="VD"))["zoster"]["reason"] == "follow_up_only"
     assert run([dose("2026-01-01", V.ZOSTER_RZV)], facts(canton="VD"))["zoster"]["layers"]["canton"]["outcome"] != "DOCTOR"
+
+
+def test_ne_age_65_zoster_waits_for_threshold_confirmation():
+    age_65 = run(p=facts("1961-12-05", "NE"))["zoster"]
+    age_66 = run(p=facts("1960-12-04", "NE"))["zoster"]
+    assert age_65["outcome"] == "CONFIRM" and age_65["reason"] == "Q4_NE_zoster_age_65"
+    assert age_66["outcome"] == "GO"
+
+
+def test_ne_risk_groups_do_not_automatically_clear_pharmacy_scope():
+    risk = dict.fromkeys(T.CORE, False)
+    risk["influenza"] = True
+    flu = run(p=facts("1980-01-01", "NE", risk=risk))["influenza"]
+    older_flu = run(p=facts("1961-12-05", "NE"))["influenza"]
+    assert flu["outcome"] == "CONFIRM" and flu["reason"] == "Q7_NE_health_scope"
+    assert older_flu["outcome"] == "CONFIRM" and older_flu["reason"] == "Q7_NE_health_scope"
+
+    risk["rsv"] = True
+    rsv = run(p=facts("1950-01-01", "NE", risk=risk))["rsv"]
+    assert rsv["outcome"] == "DOCTOR" and rsv["reason"] == "not_listed"
 
 
 def test_prescription_branch():

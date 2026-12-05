@@ -302,16 +302,22 @@ def _canton(v: str, p: Facts, age: int, ds: list[Dose]) -> dict:
         if not follow_up:
             outcome, reason = DOCTOR, "follow_up_only"
     elif status == "conflict":
-        # team decision on NE pneumococcal/meningococcal: follow pharmaSuisse, keep the disagreement visible
+        # Team decision on NE meningococcal: follow pharmaSuisse, keep the disagreement visible.
         if row["pharmasuisse"] == "Allowed":
             reason = "pharmasuisse_followed"
         else:
             outcome, reason = CONFIRM, "sources_disagree"
+    if outcome is None and p.canton == "NE" and v == "zoster" and age == 65:
+        outcome, reason = CONFIRM, "Q4_NE_zoster_age_65"
+    elif outcome is None and p.canton == "NE" and (p.risk.get(v) is True or (v in {"influenza", "covid19"} and age >= 65)):
+        # The current NE order limits pharmacy vaccination to people without particular risks.
+        # Keep unresolved risk-group scope out of an automatic GO while Q7 is open.
+        outcome, reason = CONFIRM, "Q7_NE_health_scope"
     if outcome is None and row["source_basis"] == "pharmaSuisse only":
         outcome, reason = CONFIRM, "pharmasuisse_only"
     note = row["note"] or None
     if reason == "pharmasuisse_followed":
-        note = "pharmaSuisse (11.11.2026): allowed. Team decision to follow it; the cantonal order of 05.09.2023 does not list this vaccine."
+        note = "pharmaSuisse (11.11.2026): allowed. Team decision to follow it; the current cantonal order of 12.11.2025 does not list meningococcal vaccination."
     return {"status": status, "outcome": outcome, "reason": reason, "note": note,
             "products": ["dTpa"] if row["no_ipv"] == "yes" else None,
             "source": {"title": row["source"], "url": row["source_url"], "date": row["source_date"]}}

@@ -67,9 +67,9 @@ def test_ne_team_decision_line_in_canton_facts():
     cantons = pytest.importorskip("cantons")
     facts = cantons.canton_facts("NE", ["Pneumococcal", "Meningococcal", "Influenza"])
     text = {f["text"] for f in facts}
-    assert sum("Team decision (source conflict CC-01)" in t for t in text) == 1
+    assert sum("Team decision (source conflict CC-01)" in t for t in text) == 0
     assert sum("Team decision (source conflict CC-02)" in t for t in text) == 1
-    assert sum("Team decision" in t for t in text) == 2
+    assert sum("Team decision" in t for t in text) == 1
 
 
 # ---- rules first, model as fallback, in-memory cache, deep ----
