@@ -547,6 +547,10 @@ function botHtml(m) {
     case "brand": return X().brandComparison(m.vaccine, m.id);
     case "hello": return `<p>${esc(T("as_hello"))}</p>`;
     case "unknown": return `<p>${esc(T("as_a_unknown"))}</p>`;
+    case "api":
+      if (m.status === "loading") return `<p class="muted" aria-busy="true">${esc(T("llm_wait"))}</p>`;
+      if (m.status === "off" || !X().officialAnswerHtml) return `<p class="ev-src llm-off">${esc(T("llm_off"))}</p>`;
+      return X().officialAnswerHtml(m.data, { deepButton: false });
     case "need_results": return `<p>${esc(T("as_need_results"))}</p>`;
     case "answered": return `<p>${esc(T("as_answered", { q: T("q_" + m.fact), a: T(m.val === null ? "unknown" : m.val ? "yes" : "no") }))}</p>`;
     case "missing": {
@@ -612,6 +616,21 @@ function intent(txt) {
   if (/eintr|zeile|entrée|ligne|voci|riga|entr|row/.test(t)) return ["rows"];
   return ["unknown"];
 }
+// General questions (may the pharmacy, who pays, together, side effects, a canton or an age named) and
+// anything the consultation intents do not cover go to POST /api/ask: rules first, then the local model.
+const GENERAL_Q = /darf|d[uü]rfen|erlaubt|puis|peut|autoris|posso|pu[oò]|\bmay\b|\bcan\b|allowed|zahlt|bezahlt|kosten|okp|lamal|kvg|rembours|pris en charge|paga|cover|pays|zusammen|gleichzeitig|ensemble|m[eê]me jour|insieme|together|nebenwirk|effets? (?:secondaires|ind[eé]sirables)|effetti|side effect|empfohlen|recommand|raccomand|recommended|schwanger|enceinte|incinta|pregnan|abstand|intervalle|intervallo|interval/i;
+function askApi(text, canton) {
+  const msg = { role: "bot", kind: "api", status: "loading", data: null };
+  S.chat.push({ role: "user", text }, msg);
+  renderAssistant();
+  window.VV_MOTION?.enter($("#as-log").lastElementChild, "message");
+  fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: text.slice(0, 1000), canton: canton || null }) })
+    .then((r) => (r.ok ? r.json() : { unavailable: true }))
+    .then((d) => { msg.status = d.unavailable ? "off" : "done"; msg.data = d; })
+    .catch(() => { msg.status = "off"; })
+    .finally(() => { if (S.chat.includes(msg)) { renderAssistant(); announce(T("llm_h")); } });
+}
 function openAssistant(open = !S.asOpen) {
   S.asOpen = open; renderChrome(); renderAssistant();
   if (open) $("#as-input").focus(); else $("#btn-ask").focus();
@@ -622,7 +641,8 @@ $("#as-sugg").addEventListener("click", (ev) => { const b = ev.target.closest("[
 $("#as-form").addEventListener("submit", (ev) => {
   ev.preventDefault(); const v = $("#as-input").value.trim(); if (!v) return; $("#as-input").value = "";
   const [q, vaccine] = intent(v);
-  if (q === "unknown") { S.chat.push({ role: "user", text: v }, { role: "bot", kind: "unknown" }); renderAssistant(); }
+  const p = X().parseQuestion?.(v) || {};
+  if (q === "unknown" || GENERAL_Q.test(v) || p.canton || p.age != null) askApi(v, p.canton || S.pharmacyCanton);
   else ask(q, vaccine, v);
 });
 $("#assistant").addEventListener("change", (ev) => {
