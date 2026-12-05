@@ -696,11 +696,14 @@ class DecisionIn(BaseModel):
 @app.post("/api/decision")
 def decision(body: DecisionIn):
     """Decision tree (docs/decision-api.md). /api/evaluate stays as it was for /legacy."""
+    ref = body.ref_date or date.today()
+    if body.person.birth_date > ref:
+        raise HTTPException(422, "Date of birth cannot be after the reference date.")
     facts = body.person.model_dump()
     facts["canton"] = facts["canton"].upper()
     if facts["canton"] not in T.CONDITIONS:
         raise HTTPException(422, "Unknown canton.")
     doses, skipped = _doses_from(body.entries)
-    out = T.evaluate(doses, T.Facts(**facts), body.ref_date)
+    out = T.evaluate(doses, T.Facts(**facts), ref)
     out["skipped_entries"] = skipped
     return out

@@ -88,3 +88,31 @@ test("decision-tree calculations show their source, interval, canton, and insura
     assert.match(panel, /2026-10-15/);
   }
 });
+
+test("what-if age controls and URL prefill cannot create an under-16 hypothetical", () => {
+  const listeners = {};
+  const state = {
+    lang: "en",
+    person: { birth: "1957-01-04", ref: "2027-01-04", canton: "ZH" },
+    whatIf: { ageDelta: 0 },
+  };
+  const window = {
+    VVX: {},
+    VV: { S: state, ageOn: () => 70, render() {} },
+    TEAM: { rules: [], documents: [], canton: {} },
+  };
+  const document = {
+    addEventListener(type, listener) { (listeners[type] ??= []).push(listener); },
+    querySelector() { return { focus() {} }; },
+  };
+  vm.runInNewContext(
+    fs.readFileSync(path.join(__dirname, "../static/vv/features/results-x.js"), "utf8"),
+    { window, document },
+  );
+  const minusFive = { dataset: { wiage: "-5" } };
+  const event = { target: { closest: (selector) => selector === "[data-wiage]" ? minusFive : null } };
+  for (let i = 0; i < 15; i++) listeners.click[0](event);
+  assert.equal(70 + state.whatIf.ageDelta, 16);
+  window.VVX.whatIfPrefill("ZH,-500");
+  assert.equal(70 + state.whatIf.ageDelta, 16);
+});

@@ -50,9 +50,14 @@ VVX.layers = layers;
 const GROUP = { due: "discuss", catch: "discuss", refer: "refer", missing: "missing", ok: "none", none: "none" };
 const VKEY = { due: "v_due", catch: "v_catch", ok: "v_ok", missing: "v_missing", refer: "v_refer", none: "v_none" };
 const ctxNow = () => { const { S, ageOn } = window.VV; return { canton: S.person.canton || S.pharmacyCanton, age: ageOn(S.person.birth, S.person.ref), safety: { ...S.safety } }; };
+const clampAgeDelta = (delta) => {
+  const age = ctxNow().age;
+  const value = Number(delta);
+  return age == null ? 0 : Math.max(16 - age, Number.isFinite(value) ? value : 0);
+};
 function ctxWhatIf() {
   const c = ctxNow(), w = window.VV.S.whatIf; if (!w) return c;
-  return { canton: w.canton || c.canton, age: c.age != null ? c.age + (w.ageDelta || 0) : null, safety: { ...c.safety, ...(w.immuno != null ? { immuno: w.immuno } : {}) } };
+  return { canton: w.canton || c.canton, age: c.age != null ? c.age + clampAgeDelta(w.ageDelta) : null, safety: { ...c.safety, ...(w.immuno != null ? { immuno: w.immuno } : {}) } };
 }
 const stampV = (k, small = "") => { const { T, esc } = window.VV; return `<span class="stamp v v-${k}">${esc(T(VKEY[k]))}${small ? `<small>${esc(small)}</small>` : ""}</span>`; };
 function cell(layer, L) {
@@ -178,11 +183,13 @@ function whatIfPanel(base) {
   const alt = S.whatIf ? VVX.tree.hypothetical(w) : null; // null: not asked, loading or unavailable
   const changes = (alt || []).filter((L) => base.some((x) => x.v === L.v && x.tree && x.verdict !== L.verdict));
   const c = ctxNow();
+  const ageDelta = clampAgeDelta(w.ageDelta);
+  const minAgeReached = c.age == null || c.age + ageDelta <= 16;
   return `<section class="whatif card" aria-labelledby="wi-h">
     <div class="wi-head"><h2 id="wi-h">${window.VV.ic("recalculate", "ic ic-s")} ${esc(T("whatif"))}</h2><p class="muted">${esc(T("whatif_hint"))}</p></div>
     <div class="wi-controls">
       <label>${esc(T("wi_canton"))}<select class="input" data-wi="canton">${CANTONS.map((k) => `<option value="${k}" ${(w.canton || c.canton) === k ? "selected" : ""}>${k}, ${esc(CANTON_NAMES[k])}</option>`).join("")}</select></label>
-      <label>${esc(T("wi_age"))}<span class="wi-age"><button type="button" class="btn" data-wiage="-5">−5</button><span class="data">${c.age != null ? c.age + (w.ageDelta || 0) : "–"}</span><button type="button" class="btn" data-wiage="5">+5</button></span></label>
+      <label>${esc(T("wi_age"))}<span class="wi-age"><button type="button" class="btn" data-wiage="-5" ${minAgeReached ? "disabled" : ""}>−5</button><span class="data">${c.age != null ? c.age + ageDelta : "–"}</span><button type="button" class="btn" data-wiage="5" ${c.age == null ? "disabled" : ""}>+5</button></span></label>
       <label class="wi-check"><input type="checkbox" data-wi="immuno" ${(w.immuno ?? c.safety.immuno) ? "checked" : ""}>${esc(T("wi_immuno"))}</label>
       ${S.whatIf ? `<button type="button" class="btn btn-ghost" data-wireset>${esc(T("whatif_reset"))}</button>` : ""}
     </div>
@@ -198,13 +205,13 @@ document.addEventListener("change", (ev) => {
 });
 document.addEventListener("click", (ev) => {
   const { S } = window.VV || {}; if (!S) return;
-  const a = ev.target.closest("[data-wiage]"); if (a) { S.whatIf = { ...(S.whatIf || {}), ageDelta: ((S.whatIf || {}).ageDelta || 0) + +a.dataset.wiage }; window.VV.render(); document.querySelector(`[data-wiage="${a.dataset.wiage}"]`)?.focus(); return; }
+  const a = ev.target.closest("[data-wiage]"); if (a) { S.whatIf = { ...(S.whatIf || {}), ageDelta: clampAgeDelta(clampAgeDelta((S.whatIf || {}).ageDelta) + +a.dataset.wiage) }; window.VV.render(); document.querySelector(`[data-wiage="${a.dataset.wiage}"]`)?.focus(); return; }
   if (ev.target.closest("[data-wireset]")) { S.whatIf = null; window.VV.render(); return; }
   const r = ev.target.closest("[data-vres]"); if (r) { S.resSel = r.dataset.vres; window.VV.render(); document.querySelector(`[data-vres="${r.dataset.vres}"]`)?.focus(); }
   const h = ev.target.closest("[data-handoff]"); if (h) VVX.openHandoff?.(h.dataset.handoff);
   if (ev.target.closest("[data-patient]")) VVX.openPatient?.();
 });
-VVX.whatIfPrefill = (s) => { const [canton, age] = s.split(","); window.VV.S.whatIf = { canton, ageDelta: +age || 0 }; window.VV.render(); };
+VVX.whatIfPrefill = (s) => { const [canton, age] = s.split(","); window.VV.S.whatIf = { canton, ageDelta: clampAgeDelta(age) }; window.VV.render(); };
 
 // ---------- page ----------
 VVX.renderResults = (v) => {

@@ -241,6 +241,14 @@ def test_api():
         assert c.post("/api/decision", json={**body, "person": {**body["person"], **bad}}).status_code == 422
 
 
+def test_api_rejects_birth_date_after_reference_date():
+    body = {"entries": [], "person": {"birth_date": "2032-01-04", "canton": "ZH"},
+            "ref_date": "2027-01-04"}
+    response = TestClient(app).post("/api/decision", json=body)
+    assert response.status_code == 422
+    assert "after the reference date" in response.json()["detail"]
+
+
 def test_every_rule_id_exists_in_the_rule_sheet():
     bundle = (T.DATA.parents[1] / "static/vv/data/team-data.js").read_text(encoding="utf-8")
     ids = {i for by in T.RULES_BY_REASON.values() for v in by.values() for i in v}
