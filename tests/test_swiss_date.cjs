@@ -43,3 +43,17 @@ test("ambiguous, impossible or future dates are rejected, not guessed", () => {
     assert.equal(X.parseDateInput(t, TODAY).ok, false, t);
   }
 });
+
+test("month names come from locale data: all Swiss languages and English", () => {
+  const cases = [["7.Mai76", "1976-05-07"], ["7. Mai 76", "1976-05-07"], ["3. favrer 1990", "1990-02-03"],
+    ["12 matg 2001", "2001-05-12"], ["9 avust 1999", "1999-08-09"], ["4 May 2010", "2010-05-04"],
+    ["21. Maerz 1995", "1995-03-21"], ["5 août 2003", "2003-08-05"], ["30. dic. 2004", "2004-12-30"]];
+  for (const [text, iso] of cases) assert.deepEqual({ ...X.parseDateInput(text, TODAY) }, { ok: true, iso, prec: "day" }, text);
+  const former = [["januar", "janvier", "gennaio", "january", "janv"], ["februar", "fevrier", "febbraio", "february", "fevr"],
+    ["marz", "maerz", "mars", "marzo", "march"], ["april", "avril", "aprile"], ["mai", "maggio", "may"],
+    ["juni", "juin", "giugno", "june"], ["juli", "juillet", "luglio", "july"], ["august", "aout", "agosto"],
+    ["september", "septembre", "settembre", "sept"], ["oktober", "octobre", "ottobre", "october"],
+    ["november", "novembre"], ["dezember", "decembre", "dicembre", "december"]];
+  former.forEach((names, i) => names.forEach((n) => assert.equal(X.monthNumber(n), i + 1, n)));
+  assert.equal(X.monthNumber("jui"), 0);
+});

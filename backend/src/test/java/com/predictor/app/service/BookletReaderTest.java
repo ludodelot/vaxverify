@@ -47,6 +47,28 @@ class BookletReaderTest {
     }
 
     @Test
+    void monthNamesComeFromLocaleDataForAllSwissLanguagesAndEnglish() {
+        String[][] cases = {
+                {"7.Mai76", "1976-05-07"}, {"7. Mai 76", "1976-05-07"}, {"3. favrer 1990", "1990-02-03"},
+                {"12 matg 2001", "2001-05-12"}, {"1. zercl. 1985", "1985-06-01"}, {"9 avust 1999", "1999-08-09"},
+                {"4 May 2010", "2010-05-04"}, {"21. Maerz 1995", "1995-03-21"}, {"5 août 2003", "2003-08-05"},
+                {"30. dic. 2004", "2004-12-30"},
+        };
+        for (String[] c : cases)
+            assertEquals(new SwissDateParser.Parsed(LocalDate.parse(c[1]), "day"), SwissDateParser.parse(c[0], TODAY), c[0]);
+        // every name of the former hand-typed table still maps to the same month
+        String[][] former = {
+                {"januar", "janvier", "gennaio", "january", "janv"}, {"februar", "fevrier", "febbraio", "february", "fevr"},
+                {"marz", "maerz", "mars", "marzo", "march"}, {"april", "avril", "aprile"}, {"mai", "maggio", "may"},
+                {"juni", "juin", "giugno", "june"}, {"juli", "juillet", "luglio", "july"}, {"august", "aout", "agosto"},
+                {"september", "septembre", "settembre", "sept"}, {"oktober", "octobre", "ottobre", "october"},
+                {"november", "novembre"}, {"dezember", "decembre", "dicembre", "december"}};
+        for (int i = 0; i < former.length; i++)
+            for (String name : former[i]) assertEquals(i + 1, SwissDateParser.monthNumber(name), name);
+        assertEquals(0, SwissDateParser.monthNumber("jui"));   // juin or juillet: still never a guess
+    }
+
+    @Test
     void ourChecksOnlyLowerTheModelsConfidence() {
         var out = new ModelOutput(List.of(
                 new RawEntry(1, 1, "Tetanus", "Td-pur", "02.03.98", "1", "A12", 0.95, 0.95, 0.9, 0.8),
