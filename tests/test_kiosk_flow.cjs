@@ -59,17 +59,15 @@ test("the questions keep their order and keys (contract with app/kiosk.py)", () 
   assert.match(src, /const postExposureMatters = activeVaccines\(\)\.some\(\(vaccine\) => vaccine !== "dt"\) && answers\.postexp === "yes"/);
 });
 
-test("a secure kiosk handover preserves year-only birth details for counter confirmation", () => {
+test("the kiosk collects a full date and hands it to the counter only in the private intake", () => {
   const kiosk = fs.readFileSync(path.join(__dirname, "../static/vv/features/kiosk.js"), "utf8");
   const queue = fs.readFileSync(path.join(__dirname, "../static/vv/features/queue.js"), "utf8");
-  const app = fs.readFileSync(path.join(__dirname, "../static/vv/app.js"), "utf8");
-  assert.match(kiosk, /secure\(\) && \(birthYear !== null \|\| Object\.keys\(known\)\.length\)/);
-  assert.match(kiosk, /birth_year: birthYear, answers: known/);
+  assert.match(kiosk, /type="date" min="1900-01-01" max="\$\{today\}"/);
+  assert.match(kiosk, /birth: birthDate \?\? undefined/);
+  assert.match(kiosk, /secure\(\) && \(birthDate !== null \|\| Object\.keys\(known\)\.length\)/);
+  assert.match(kiosk, /body\.intake = \{ birth: birthDate, answers: known \}/);
+  assert.match(kiosk, /JSON\.stringify\(\{ canton: out\.canton, mode: "kiosk", results:/);
+  assert.match(queue, /S\.person\.birth = details\?\.birth \|\| ""/);
   assert.match(queue, /S\.kioskBirthYear = details\?\.birth_year \?\? null/);
-  assert.match(app, /kiosk_birth_year_only/);
-
-  const window = { I18N: Object.fromEntries(langs.map((lang) => [lang, {}])) };
-  const vm = require("node:vm");
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/i18n-x.js"), "utf8"), { window });
-  for (const lang of langs) assert.ok(window.I18N[lang].kiosk_birth_year_only.includes("{year}"), lang);
+  for (const lang of langs) assert.ok(copy[lang].flow.ageTitle && copy[lang].flow.ageHint, lang);
 });

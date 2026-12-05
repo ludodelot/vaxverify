@@ -1,4 +1,6 @@
 """Pre-ticket check: red only when certain, amber for anything the pharmacist decides, green otherwise."""
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -109,3 +111,25 @@ def test_shingles_question_flags_only_when_it_was_asked():
     assert out["results"][0]["color"] == "green"
     out = check(["zoster"], canton="ZH", birth_year=1950, answers={**asked, "active_shingles": None}, has_booklet=True)
     assert out["results"][0]["color"] == "amber"
+
+
+def test_exact_birth_date_checks_age_on_reference_day():
+    before_birthday = check(["influenza"], canton="ZH", birth_date=date(2011, 1, 5),
+                            answers=CLEAR, has_booklet=True)
+    on_birthday = check(["influenza"], canton="ZH", birth_date=date(2011, 1, 4),
+                        answers=CLEAR, has_booklet=True)
+    assert before_birthday["results"][0]["color"] == "red"
+    assert before_birthday["results"][0]["reasons"] == ["under_16"]
+    assert on_birthday["results"][0]["color"] == "green"
+
+
+def test_check_endpoint_accepts_private_exact_date_and_rejects_invalid_dob(local):
+    body = {"vaccines": ["influenza"], "birth": "2011-01-05", "answers": CLEAR, "has_booklet": True}
+    response = local.post("/api/kiosk/check", json=body)
+    assert response.status_code == 200
+    assert response.json()["results"][0]["reasons"] == ["under_16"]
+    assert kiosk.tickets == {}
+    remote = TestClient(app, client=("203.0.113.9", 50000))
+    assert remote.post("/api/kiosk/check", json=body).status_code == 403
+    assert local.post("/api/kiosk/check", json={**body, "birth_year": 2011}).status_code == 422
+    assert local.post("/api/kiosk/check", json={**body, "birth": "2027-01-05"}).status_code == 422

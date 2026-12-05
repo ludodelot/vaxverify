@@ -36,6 +36,7 @@ def test_analytics_rejects_personal_or_unrecognized_fields(tmp_path, monkeypatch
         {"vaccine": "influenza", "outcome": "green", "reason": "age_unknown"},
     ]}
     assert client.post("/api/analytics", json={**base, "name": "Alice"}).status_code == 422
+    assert client.post("/api/analytics", json={**base, "birth": "1957-03-14"}).status_code == 422
     assert client.post("/api/analytics", json={"canton": "ZH", "mode": "kiosk", "results": [
         {"vaccine": "influenza", "outcome": "green", "reason": "alice_smith"},
     ]}).status_code == 422

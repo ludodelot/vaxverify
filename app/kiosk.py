@@ -187,17 +187,31 @@ class CheckRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     vaccines: list[Vaccine] = Field(min_length=1, max_length=8)
     canton: str | None = Field(default=None, max_length=2)
+    birth: date | None = None
     birth_year: int | None = Field(default=None, ge=1900, le=2100)
     answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
     has_booklet: StrictBool | None = None
+
+    @model_validator(mode="after")
+    def one_birth_value(self) -> "CheckRequest":
+        if self.birth is not None and self.birth_year is not None:
+            raise ValueError("Provide either a full birth date or a birth year")
+        return self
+
+    @field_validator("birth")
+    @classmethod
+    def past_birth(cls, value: date | None) -> date | None:
+        if value and not date(1900, 1, 1) <= value <= datetime.now(ZoneInfo("Europe/Zurich")).date():
+            raise ValueError("Invalid date of birth")
+        return value
 
 
 @router.post("/check")
 def check(body: CheckRequest, request: Request) -> dict:
     """Green / amber / red per vaccine before the ticket (rules in app/kiosk_check.py)."""
-    if body.birth_year is not None or any(answer is not None for answer in body.answers.values()):
+    if body.birth is not None or body.birth_year is not None or any(answer is not None for answer in body.answers.values()):
         secure_intake(request)  # health answers: same HTTPS rule as /prepare
-    return kiosk_check.check(body.vaccines, canton=body.canton, birth_year=body.birth_year,
+    return kiosk_check.check(body.vaccines, canton=body.canton, birth_year=body.birth_year, birth_date=body.birth,
                              answers=body.answers, has_booklet=body.has_booklet)
 
 

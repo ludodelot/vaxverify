@@ -1,7 +1,7 @@
 (async () => {
   "use strict";
   // Step-by-step patient kiosk with Dosi. One thing per screen:
-  // welcome -> vaccines -> birth year -> safety questions (one each) -> booklet -> traffic-light result -> ticket.
+  // welcome -> vaccines -> date of birth -> safety questions (one each) -> booklet -> traffic-light result -> ticket.
   // The colours come from POST /api/kiosk/check (app/kiosk_check.py): red only when certain, amber = pharmacist decides.
   const { call, esc, receipt } = window.VV_KIOSK;
   const content = document.querySelector("#kiosk-content");
@@ -13,7 +13,7 @@
   const kiosk = new URLSearchParams(location.search).get("station") === "B" ? "B" : "A";
   let translations;
   try {
-    const result = await fetch("/static/vv/data/kiosk-copy.json?v=20261205no");
+    const result = await fetch("/static/vv/data/kiosk-copy.json?v=20261205dob1");
     if (!result.ok) throw new Error("Kiosk copy unavailable.");
     translations = await result.json();
   } catch {
@@ -31,9 +31,8 @@
   let stage = "welcome";
   let renderedStage = "";
   let selected = [];
-  let birthYear = null;
-  let birthSkipped = false;
-  let yearDraft = "";
+  let birthDate = null;
+  let birthDraft = "";
   let answers = {};
   let qKey = "";
   let busy = false;
@@ -147,9 +146,11 @@
     const age = ageNow();
     return age != null && age < 16;
   }
-  // Only the birth year is known: take the youngest possible age so that no age-dependent question is hidden by mistake.
   function ageNow() {
-    return birthYear ? REF_YEAR - birthYear - 1 : null;
+    if (!birthDate) return null;
+    const [year, month, day] = birthDate.split("-").map(Number);
+    const [refYear, refMonth, refDay] = REFERENCE_DATE.split("-").map(Number);
+    return refYear - year - ((month > refMonth || (month === refMonth && day > refDay)) ? 1 : 0);
   }
 
   // ---- progress / navigation ----
@@ -225,17 +226,19 @@
   }
 
   function renderAge() {
-    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
     paint(shell(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(flow().ageTitle)}</h1>
-      <output class="kx-year" id="kx-year" aria-live="polite">${yearMarkup()}</output>
-      <div class="kx-pad" role="group" aria-label="${esc(flow().ageHint)}">${keys.map((k) => `<button type="button" class="kx-key" data-act="digit" data-d="${k}">${k}</button>`).join("")}
-        <button type="button" class="kx-key kx-key-wide" data-act="del">${esc(flow().ageClear)}</button><button type="button" class="kx-key" data-act="digit" data-d="0">0</button>
-        <button type="button" class="kx-key kx-key-go" data-act="age-next" ${yearValid() ? "" : "disabled"}>${esc(flow().next)}</button></div>
+      <label class="sr-only" for="kx-birth-date">${esc(flow().ageHint)}</label>
+      <input class="kx-date" id="kx-birth-date" type="date" min="1900-01-01" max="${today}" value="${esc(birthDraft)}" autocomplete="off" aria-label="${esc(flow().ageHint)}">
+      <button class="btn btn-primary kx-btn kx-next" type="button" data-act="age-next" ${birthDateValid(birthDraft) ? "" : "disabled"}>${esc(flow().next)}</button>
       <button class="btn kx-btn kx-skip" type="button" data-act="age-skip">${esc(flow().ageSkip)}</button>`,
     { why: flow().ageWhy }), "curious");
   }
-  const yearMarkup = () => Array.from({ length: 4 }, (_, i) => `<span class="${yearDraft[i] ? "on" : ""}">${esc(yearDraft[i] || "")}</span>`).join("");
-  const yearValid = () => yearDraft.length === 4 && Number(yearDraft) >= 1900 && Number(yearDraft) <= Number(today.slice(0, 4));
+  function birthDateValid(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < "1900-01-01" || value > today) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+  }
 
   function renderQuestion() {
     const list = questions();
@@ -350,9 +353,8 @@
     requestKey = null;
     stage = "welcome";
     selected = [];
-    birthYear = null;
-    birthSkipped = false;
-    yearDraft = "";
+    birthDate = null;
+    birthDraft = "";
     answers = {};
     qKey = "";
     hasBooklet = "";
@@ -408,14 +410,14 @@
 
   function checkBody(withAnswers) {
     const body = { vaccines: selected, canton: pharmacyCanton() };
-    if (!withAnswers) return { ...body, birth_year: birthYear ?? undefined };
+    if (!withAnswers) return { ...body, birth: birthDate ?? undefined };
     const relevant = new Set(questions().map(([key]) => key));
     const sent = {};
     for (const [key, value] of Object.entries(answers)) {
       if (!relevant.has(key)) continue;
       sent[key] = value === "yes" ? true : value === "no" ? false : null;
     }
-    return { ...body, birth_year: birthYear ?? undefined, answers: sent, has_booklet: hasBooklet ? hasBooklet === "yes" : undefined };
+    return { ...body, birth: birthDate ?? undefined, answers: sent, has_booklet: hasBooklet ? hasBooklet === "yes" : undefined };
   }
 
   async function runCheck(withAnswers) {
@@ -434,7 +436,7 @@
     }
   }
 
-  // After the birth year: anything certainly refused (under 16, vaccine not allowed here for that age) skips its questions.
+  // After the birth date: anything certainly refused (under 16, vaccine not allowed here for that age) skips its questions.
   async function afterAge() {
     const out = await runCheck(false);
     if (!out) return;
@@ -482,15 +484,16 @@
         .map(([key, answer]) => [key, answer === "yes"]));
       ticketNeedsPrescription = prescriptionNeeded();
       selected = saved;
-      if (secure() && (birthYear !== null || Object.keys(known).length))
-        body.intake = { birth: null, birth_year: birthYear, answers: known };
+      if (secure() && (birthDate !== null || Object.keys(known).length))
+        body.intake = { birth: birthDate, answers: known };
       const out = await call(body.intake ? "prepare" : "register", { method: "POST", body, signal: AbortSignal.timeout(10000) });
       if (visit !== activeVisit) return;
       ticket = out;
       ticketed = vaccinesForTicket;
       stage = "ticket";
       answers = {};
-      birthYear = null;
+      birthDate = null;
+      birthDraft = "";
       result = null;
       showTicket(true);
       armIdle();
@@ -552,18 +555,8 @@
       content.querySelector('[data-act="vaccines-next"]').disabled = !selected.length;
     },
     "vaccines-next": () => { preRed = new Set(); void beforeQuestions(); },
-    digit: (node) => {
-      if (yearDraft.length < 4) yearDraft += node.dataset.d;
-      content.querySelector("#kx-year").innerHTML = yearMarkup();
-      content.querySelector('[data-act="age-next"]').disabled = !yearValid();
-    },
-    del: () => {
-      yearDraft = yearDraft.slice(0, -1);
-      content.querySelector("#kx-year").innerHTML = yearMarkup();
-      content.querySelector('[data-act="age-next"]').disabled = !yearValid();
-    },
-    "age-next": () => { if (!yearValid()) return; birthYear = Number(yearDraft); birthSkipped = false; void afterAge(); },
-    "age-skip": () => { birthYear = null; birthSkipped = true; yearDraft = ""; void afterAge(); },
+    "age-next": () => { if (!birthDateValid(birthDraft)) return; birthDate = birthDraft; void afterAge(); },
+    "age-skip": () => { birthDate = null; birthDraft = ""; void afterAge(); },
     answer: (node) => answerQuestion(node.dataset.value),
     booklet: (node) => {
       hasBooklet = node.dataset.value;
@@ -583,6 +576,18 @@
     retry: () => void retryFn?.(),
     anyway: () => void takeNumber(selected),
   };
+  content.addEventListener("input", (event) => {
+    if (event.target.id !== "kx-birth-date") return;
+    birthDraft = event.target.value;
+    const next = content.querySelector('[data-act="age-next"]');
+    if (next) next.disabled = !birthDateValid(birthDraft);
+  });
+  content.addEventListener("change", (event) => {
+    if (event.target.id !== "kx-birth-date") return;
+    birthDraft = event.target.value;
+    const next = content.querySelector('[data-act="age-next"]');
+    if (next) next.disabled = !birthDateValid(birthDraft);
+  });
   content.addEventListener("click", (event) => {
     const node = event.target.closest("[data-act]");
     if (node && !node.disabled) actions[node.dataset.act]?.(node);

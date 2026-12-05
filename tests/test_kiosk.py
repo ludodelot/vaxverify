@@ -221,6 +221,25 @@ def test_prepared_kiosk_birth_year_alone_is_private_intake(local):
     assert private == {"birth": None, **payload["intake"]}
 
 
+def test_dob_only_kiosk_request_reaches_counter_privately(local):
+    payload = {
+        "vaccines": ["influenza"], "registration_key": uuid4().hex,
+        "intake": {"birth": "1957-03-14", "answers": {}},
+    }
+    response = local.post("/api/kiosk/prepare", json=payload)
+    assert response.status_code == 201
+    ticket = response.json()
+    assert "birth" not in ticket and "intake" not in ticket
+    queue_entry = local.get("/api/kiosk/queue").json()["tickets"][0]
+    assert queue_entry["has_details"] is True
+    assert "birth" not in queue_entry and "intake" not in queue_entry
+    private = local.post("/api/kiosk/intake", json={"ticket": ticket["ticket"]})
+    assert private.status_code == 200
+    assert private.json()["birth"] == payload["intake"]["birth"]
+    assert private.json()["answers"] == {} and private.json()["birth_year"] is None
+    assert "1957-03-14" not in str(local.get("/api/kiosk/insights").json())
+
+
 def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(local):
     body = {"vaccines": ["influenza"], "registration_key": uuid4().hex}
     assert local.post("/api/kiosk/prepare", json={

@@ -7,15 +7,15 @@ Pure function, no model, nothing stored. Three colours:
   amber  the pharmacist has to look: any "yes" or "not sure" to a safety question, no booklet for a vaccine
          that depends on earlier doses, or a cantonal "confirm / follow-up only" flag. Never a refusal.
   green  everything else.
-Age arrives as a birth YEAR only, so age is a range [reference year - year - 1, reference year - year];
-red needs the whole range below the limit, a range that straddles it is amber.
+The kiosk may provide an exact birth date or a legacy birth year. Exact dates use age on the reference
+date; a legacy year is a range, so a threshold-crossing result stays amber.
 """
 from __future__ import annotations
 
 from datetime import date
 
 from . import tree as T
-from .rules import CORE
+from .rules import CORE, age_on
 
 UNDER_16 = "under_16"
 RED_REASONS = (UNDER_16, "not_listed", "below_cantonal_age")
@@ -36,13 +36,18 @@ def _safety_keys(vaccine: str) -> tuple[str, ...]:
     return common + SAFETY_EXTRA.get(vaccine, ())
 
 
-def check_vaccine(vaccine: str, *, canton: str, birth_year: int | None, answers: dict, has_booklet: bool | None,
-                  ref: date | None = None) -> dict:
+def check_vaccine(vaccine: str, *, canton: str, birth_year: int | None = None, birth_date: date | None = None,
+                  answers: dict, has_booklet: bool | None, ref: date | None = None) -> dict:
     ref = ref or reference_date()
     notes: list[str] = []
     min_age = int(T.CONFIG["pharmacy_min_age"])
-    oldest = ref.year - birth_year if birth_year else None
-    youngest = oldest - 1 if oldest is not None else None
+    if birth_date is not None:
+        oldest = youngest = age_on(birth_date, ref)
+    elif birth_year is not None:
+        oldest = ref.year - birth_year
+        youngest = oldest - 1
+    else:
+        oldest = youngest = None
 
     # ---- red: certain only ----
     if oldest is not None and oldest < min_age:
@@ -80,12 +85,13 @@ def check_vaccine(vaccine: str, *, canton: str, birth_year: int | None, answers:
     return {"vaccine": vaccine, "color": "green", "reasons": [], "notes": notes}
 
 
-def check(vaccines: list[str], *, canton: str | None, birth_year: int | None, answers: dict,
-          has_booklet: bool | None, ref: date | None = None) -> dict:
+def check(vaccines: list[str], *, canton: str | None, birth_year: int | None = None, birth_date: date | None = None,
+          answers: dict, has_booklet: bool | None, ref: date | None = None) -> dict:
     canton = (canton or "ZH").upper()
     if canton not in T.CONDITIONS:
         canton = "ZH"
     order = {v: i for i, v in enumerate(CORE)}
-    results = [check_vaccine(v, canton=canton, birth_year=birth_year, answers=answers, has_booklet=has_booklet, ref=ref)
+    results = [check_vaccine(v, canton=canton, birth_year=birth_year, birth_date=birth_date, answers=answers,
+                             has_booklet=has_booklet, ref=ref)
                for v in sorted(dict.fromkeys(vaccines), key=lambda v: order[v])]
     return {"canton": canton, "ref_date": (ref or reference_date()).isoformat(), "results": results}
