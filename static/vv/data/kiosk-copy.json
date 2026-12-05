@@ -45,13 +45,12 @@
     "prepare": "Prepare for your consultation",
     "birth": "Date of birth",
     "back": "Back",
-    "retake": "Change photo",
-    "remove": "Remove photo",
     "privacy": "Only the pharmacy team can see what you share. You can fill in any missing details at the counter.",
     "optional": "Optional",
-    "photoError": "Choose a readable photo under 12 MB.",
-    "secureNotice": "Photo and health details need a secure connection. You can still take a number and speak to staff.",
-    "prepareAudio": "You can take a photo of your vaccination booklet and answer a few questions. When you are ready, join the queue."
+    "secureNotice": "A secure connection is required to share your answers. You can still take a number.",
+    "prepareAudio": "Answer a few questions and join the queue. Bring your vaccination booklet so the pharmacy team can scan it at the counter.",
+    "scanAtCounter": "Bring your vaccination booklet. We’ll scan it at the counter.",
+    "unsure": "Not sure"
   },
   "de": {
     "brand": "Anmeldung in der Apotheke",
@@ -99,13 +98,12 @@
     "prepare": "Beratung vorbereiten",
     "birth": "Geburtsdatum",
     "back": "Zurück",
-    "retake": "Foto ändern",
-    "remove": "Foto entfernen",
     "privacy": "Nur das Apothekenteam sieht Ihre Angaben. Fehlende Angaben können Sie am Schalter ergänzen.",
     "optional": "Freiwillig",
-    "photoError": "Wählen Sie ein gut lesbares Foto unter 12 MB.",
-    "secureNotice": "Für Fotos und Gesundheitsangaben ist eine sichere Verbindung nötig. Sie können trotzdem eine Wartenummer ziehen.",
-    "prepareAudio": "Sie können Ihren Impfausweis fotografieren und einige Fragen beantworten. Melden Sie sich danach an."
+    "secureNotice": "Für Ihre Angaben ist eine sichere Verbindung nötig. Sie können trotzdem eine Wartenummer ziehen.",
+    "prepareAudio": "Beantworten Sie einige Fragen und melden Sie sich an. Bringen Sie Ihren Impfausweis mit. Das Apothekenteam scannt ihn am Schalter.",
+    "scanAtCounter": "Bringen Sie Ihren Impfausweis mit. Wir scannen ihn am Schalter.",
+    "unsure": "Unsicher"
   },
   "fr": {
     "brand": "Accueil à la pharmacie",
@@ -153,13 +151,12 @@
     "prepare": "Préparer votre consultation",
     "birth": "Date de naissance",
     "back": "Retour",
-    "retake": "Changer la photo",
-    "remove": "Retirer la photo",
     "privacy": "Seule l’équipe de la pharmacie voit vos réponses. Vous pouvez compléter les informations au comptoir.",
     "optional": "Facultatif",
-    "photoError": "Choisissez une photo lisible de moins de 12 Mo.",
-    "secureNotice": "Une connexion sécurisée est nécessaire pour la photo et les données de santé. Vous pouvez quand même prendre un ticket.",
-    "prepareAudio": "Vous pouvez photographier votre carnet de vaccination et répondre à quelques questions. Prenez ensuite un ticket."
+    "secureNotice": "Une connexion sécurisée est nécessaire pour transmettre vos réponses. Vous pouvez quand même prendre un ticket.",
+    "prepareAudio": "Répondez à quelques questions et prenez un ticket. Apportez votre carnet de vaccination. L’équipe le numérisera au comptoir.",
+    "scanAtCounter": "Apportez votre carnet de vaccination. Nous le numériserons au comptoir.",
+    "unsure": "Je ne sais pas"
   },
   "it": {
     "brand": "Accoglienza in farmacia",
@@ -207,12 +204,11 @@
     "prepare": "Prepara la tua consulenza",
     "birth": "Data di nascita",
     "back": "Indietro",
-    "retake": "Cambia foto",
-    "remove": "Rimuovi foto",
     "privacy": "Solo il personale della farmacia può vedere i dati condivisi. Puoi completare le informazioni al banco.",
     "optional": "Facoltativo",
-    "photoError": "Scegli una foto leggibile di meno di 12 MB.",
-    "secureNotice": "Per foto e dati sanitari serve una connessione sicura. Puoi comunque metterti in coda.",
-    "prepareAudio": "Puoi fotografare il libretto delle vaccinazioni e rispondere a qualche domanda. Poi mettiti in coda."
+    "secureNotice": "Serve una connessione sicura per condividere le risposte. Puoi comunque metterti in coda.",
+    "prepareAudio": "Rispondi a qualche domanda e mettiti in coda. Porta il libretto delle vaccinazioni. Il personale lo scansionerà al banco.",
+    "scanAtCounter": "Porta il libretto delle vaccinazioni. Lo scansioneremo al banco.",
+    "unsure": "Non so"
   }
 }

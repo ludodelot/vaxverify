@@ -1,10 +1,7 @@
 """Shared, short-lived collection queue for a single pharmacy process."""
 from __future__ import annotations
 
-from base64 import b64decode
-from binascii import Error as Base64Error
 from dataclasses import dataclass
-from io import BytesIO
 from datetime import date, datetime, timedelta, timezone
 from ipaddress import ip_address
 from secrets import compare_digest, token_hex
@@ -17,7 +14,6 @@ import os
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator
-from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
 Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"]
@@ -26,13 +22,10 @@ Stage = Literal["waiting", "approved", "collected", "declined"]
 MAX_QUEUE = 200
 EXPIRATION = timedelta(hours=12)
 INTAKE_EXPIRATION = timedelta(minutes=30)
-MAX_PHOTO = 1024 * 1024
-MAX_ENCODED_PHOTO = 4 * ((MAX_PHOTO + 2) // 3)
-MAX_INTAKE_BODY = MAX_ENCODED_PHOTO + 4096
-MAX_ACTIVE_PHOTOS = 32
+MAX_INTAKE_BODY = 4096
 Question = Literal[
     "immuno", "pregnant", "basic_dt", "postexp", "allergy", "acute",
-    "chronic_condition", "close_contact_risk", "tick_exposure", "covid_infection_6m",
+    "chronic_condition", "close_contact_risk", "tick_exposure", "covid_infection_6m", "prescription",
 ]
 
 
@@ -60,7 +53,6 @@ class Intake(BaseModel):
     model_config = ConfigDict(extra="forbid")
     birth: date | None = None
     answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
-    photo: str | None = Field(default=None, max_length=MAX_ENCODED_PHOTO)
 
     @field_validator("birth")
     @classmethod
@@ -104,7 +96,6 @@ class Ticket:
             "has_details": bool(self.intake and (self.intake.birth or any(
                 answer is not None for answer in self.intake.answers.values()
             ))),
-            "has_photo": bool(self.intake and self.intake.photo),
         }
 
     def public(self) -> dict:
@@ -139,6 +130,12 @@ def prune(at: datetime) -> None:
 def purge_expired() -> None:
     with lock:
         prune(now())
+
+
+def has_active_requests() -> bool:
+    with lock:
+        prune(now())
+        return any(ticket.status in {"waiting", "approved"} for ticket in tickets.values())
 
 
 def is_loopback(request: Request) -> bool:
@@ -180,8 +177,6 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
                 return ticket.public()
         if len(tickets) >= MAX_QUEUE:
             raise HTTPException(429, "Queue is full. Please speak to pharmacy staff.")
-        if intake and intake.photo and sum(bool(t.intake and t.intake.photo) for t in tickets.values()) >= MAX_ACTIVE_PHOTOS:
-            raise HTTPException(429, "Photo capacity reached. Continue without a photo or speak to staff.")
         numbers = {ticket.number for ticket in tickets.values()}
         number = token_hex(3).upper()
         while number in numbers:
@@ -192,26 +187,11 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
         return ticket.public()
 
 
-def validate_photo(value: str) -> None:
-    try:
-        decoded = b64decode(value, validate=True)
-        if len(decoded) > MAX_PHOTO:
-            raise ValueError
-        with Image.open(BytesIO(decoded), formats=["JPEG"]) as image:
-            if image.width * image.height > 6_000_000:
-                raise ValueError
-            image.load()
-    except (Base64Error, ValueError, UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise HTTPException(422, "Invalid booklet photo.") from None
-
-
 def prepare_registration(raw: bytearray) -> dict:
     try:
         body = PreparedRegistration.model_validate_json(raw)
     except ValidationError:
         raise HTTPException(422, "Check the patient details.") from None
-    if body.intake.photo is not None:
-        validate_photo(body.intake.photo)
     return register_ticket(body, body.intake)
 
 
@@ -220,7 +200,7 @@ async def prepare(request: Request) -> dict:
     raw = bytearray()
     async for chunk in request.stream():
         if len(raw) + len(chunk) > MAX_INTAKE_BODY:
-            raise HTTPException(413, "Booklet photo is too large.")
+            raise HTTPException(413, "Patient intake is too large.")
         raw.extend(chunk)
     return await run_in_threadpool(prepare_registration, raw)
 

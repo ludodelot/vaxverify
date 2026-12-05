@@ -129,9 +129,9 @@ function evidence(L) {
       <li><span class="ev-step">${esc(T("ev_entries"))}</span>${entries.length ? entries.map((e) => `<div class="ev-entry"><button type="button" class="row-chip" data-goto="${e.row}">${esc(T("to_row", { row: e.row }))}</button><span class="data">${esc(fmtDate(e.date, e.date_precision) || "–")}</span> ${esc(e.product_name || "")}${cropHtml(e)}</div>`).join("") : `<p class="muted">${esc(T("none_found"))}</p>`}</li>
       ${L.safety.k !== "ok" ? `<li><span class="ev-step">${esc(T("l_safety"))}</span>${safetyRules.map((r) => ruleCard(r)).join("")}</li>` : ""}
       <li><span class="ev-step">${esc(T("l_medical"))} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r1)}</li>
-      <li><span class="ev-step">${esc(T("l_canton"))}</span>${ruleCard(r2)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}${VVX.srcLink?.("D04") || ""}</p>
+      <li><span class="ev-step">${esc(T("l_canton"))} ${window.VV_TERMS?.button("canton", S.lang) || ""}</span>${ruleCard(r2)}<p class="ev-src">${esc(window.TEAM.source.cantonal_table)}${VVX.srcLink?.("D04") || ""}</p>
         ${L.canton.conflicts.map((c) => `<div class="conflict"><span class="cf-h">${window.VV.ic("warning", "ic ic-s")}${esc(T("conflict"))} ${esc(c.id)}</span><p>${esc(c.what)}</p><p><strong>${esc(T("conflict_rule"))}:</strong> ${esc(c.engine)}</p></div>`).join("")}</li>
-      <li><span class="ev-step">${esc(T("l_okp"))} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r3)}</li>
+      <li><span class="ev-step">${esc(T("l_okp"))} ${window.VV_TERMS?.button("insurance", S.lang) || ""} · <span class="sim-tag">${esc(T("demo"))}</span></span>${ruleCard(r3)}</li>
     </ol></details>`;
 }
 

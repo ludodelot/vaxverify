@@ -6,7 +6,7 @@ The home page pairs patient details on the left with the booklet upload on the r
 
 ## Review the experience
 
-1. Select **Run demo** to watch two fictional check-ins arrive from kiosks A and B. The sample scan still requires the pharmacist to review its entries.
+1. Select **Run demo** to watch two fictional check-ins arrive from kiosks A and B alongside the booklet scan. **Skip animation** opens the same completed sample state. The interface observes the system’s reduced-motion setting. Sample entries still go through staff review.
 2. Select requested vaccines and provide patient notes. Complete the existing safety questions plus the severe-reaction and acute-illness questions. Notes require an explicit review acknowledgement.
 3. Select **Show status**. The outcome appears directly on the home page, with **View receipt** and **View full assessment**. Missing information and referral cases have their own outcomes. Editing assessed patient details invalidates the outcome.
 4. **View receipt** opens a designed consultation ticket with the requested vaccines, requirement checklist, next steps, print controls and a QR. The QR is generated locally and opens [FOPH vaccination information](https://www.bag.admin.ch/en/vaccinations-and-prevention); it contains no patient data. The ticket is not proof of administration or payment.
@@ -35,11 +35,11 @@ The queue is a single-process prototype held in memory. Tickets expire after 12 
 
 ## Patient intake at the kiosk
 
-Pick the requested vaccines, then use **Continue** to prepare the consultation. A patient can take or upload one photo of the booklet, enter their date of birth, and answer relevant questions. All information in this step is optional. **Join the queue** shows the ticket number. **Cancel** clears the draft.
+Pick the requested vaccines, then use **Continue** to prepare the consultation. A patient can enter their date of birth and answer relevant questions using the visible **Yes**, **No**, and **Not sure** buttons. They bring the booklet to the counter for scanning. All information in this step is optional. **Join the queue** shows the ticket number. **Cancel** clears the draft.
 
-In **Clients waiting**, choose **Review request**, then **Open consultation**. The intake opens with the requested vaccines, the patient’s answers and the optional booklet photo. Select **Read booklet** at the counter to use the existing local OCR workflow. The pharmacist verifies the source before making a decision.
+In **Clients waiting**, choose **Review request**, then **Open consultation**. The intake opens with the requested vaccines, the patient’s answers. Take or upload the booklet photo at the counter. Select **Read booklet** at the counter to use the existing local OCR workflow. The pharmacist verifies the source before making a decision. Patients can report whether they have a prescription. The prescription panel separates the canton’s administration conditions from basic insurance coverage and links to the official sources.
 
-On a shared network the intake requires HTTPS, and only an operator with the configured key can retrieve the details. The staff queue shows only whether details and a photo are available. The patient-facing ticket and analytics contain neither. The details are kept in memory and access expires after 30 minutes or when staff close the request as collected or referred. The ticket remains available for the existing collection workflow.
+On a shared network the intake requires HTTPS, and only an operator with the configured key can retrieve the details. The staff queue shows only whether the patient supplied details. The patient-facing ticket and analytics contain neither. The details are kept in memory and access expires after 30 minutes or when staff close the request as collected or referred. The ticket remains available for the existing collection workflow.
 
 ## Camera and kiosk audio
 
@@ -48,6 +48,16 @@ On the consultation page, **Take photo** opens the camera on localhost or HTTPS.
 The kiosk starts silent. **Listen** reads instructions in the selected language. It turns off on **Done**, after inactivity and on navigation away. The kiosk still shows the full instructions and works without audio.
 
 To enable ElevenLabs, set `ELEVENLABS_API_KEY` and `BOOKLET_KIOSK_VOICE_ID` on the server before starting FastAPI. Only fixed instruction phrases are sent to ElevenLabs. The service generates each language and screen clip on first use and reuses it in memory. The photo, chosen vaccines and queue number are never sent to the speech service.
+
+## Software updates
+
+The **Software update** card in **Settings** shows the installed and available versions. When there's an update, the consultation home displays **New update available**. **Run demo** includes a sample update. Real updates require a deployment service configured by the administrator.
+
+Set `BOOKLET_UPDATE_SERVICE_URL` to the trusted service's HTTPS base URL and `BOOKLET_UPDATE_SERVICE_TOKEN` to its server credential. The service must return `{ "state": "available", "installed": "v1", "available": "v2" }` from `GET /status` and accept `POST /apply` with `{ "version": "v2" }`. Both use bearer authentication. The status can also be `current` or `installing`. The service verifies approved packages, drains active work before installing, handles restart and rollback, and treats repeated requests for the same version idempotently. The application refuses installation with waiting or approved requests and sends only the version to the service.
+
+## Vaccine comparisons
+
+Learning and the assistant display a short, alphabetical product comparison for tick-borne encephalitis and diphtheria/tetanus combinations. Every product row links to the published Swiss information. The comparison displays composition or strain only. Clinical suitability, stock, and payment are handled in the consultation.
 
 ## Validation
 

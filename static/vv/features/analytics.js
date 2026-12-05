@@ -51,6 +51,7 @@
   let live = "";
   let operations;
   let loadingOperations = false;
+  let chartKey = "";
   let doseMonth = currentMonth;
   let doseVaccine = "influenza";
   const e = (x) => V().esc(x);
@@ -354,6 +355,15 @@
         </form>
       </section><p class="analytics-message" role="status">${e(live)}</p>
     </div>`;
+    const key = JSON.stringify([view.year, view.vaccine, view.demo, series, last]);
+    if (chartKey !== key) {
+      chartKey = key;
+      root.querySelectorAll(".chart-month").forEach((column, index) => {
+        column.querySelectorAll(".chart-bar:not(.is-missing)").forEach((bar) =>
+          window.VV_MOTION?.enter(bar, "bars", index * 13),
+        );
+      });
+    }
     void refreshOperations();
   };
 
@@ -384,7 +394,9 @@
         .join(
           "",
         )}</div><button type="submit" class="btn btn-primary">Save profile</button><p class="analytics-message" role="status">${e(live)}</p></form>
+      <section id="software-update-settings" class="card analytics-card"></section>
     </div>`;
+    X.mountUpdates?.();
   };
 
   document.addEventListener("change", (event) => {

@@ -3,6 +3,42 @@
   const X = window.VVX;
   let pendingScan;
   let pendingUpload = 0;
+  let scannerProbe;
+  const loopback = () => ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
+  function showScannerConnection(state) {
+    app().S.scannerConnection = state;
+    const status = document.querySelector("#booklet-scanner-status");
+    if (!status) return;
+    status.dataset.state = state;
+    status.textContent = X.bookletText(state);
+  }
+
+  async function checkScanner() {
+    if (scannerProbe) return;
+    const probe = new AbortController();
+    scannerProbe = probe;
+    showScannerConnection("scannerConnecting");
+    const timeout = setTimeout(() => probe.abort(), 3500);
+    let ready = false;
+    try {
+      if (loopback()) {
+        const response = await fetch("/api/health", { signal: probe.signal, cache: "no-store" });
+        if (response.ok) {
+          const health = await response.json();
+          ready = !health.mock && health.model_installed;
+        }
+      }
+    } catch {
+      // The browser can still attach a file if the scanner is offline.
+    } finally {
+      clearTimeout(timeout);
+      if (scannerProbe === probe) {
+        scannerProbe = null;
+        showScannerConnection(ready ? "scannerReady" : "scannerOffline");
+      }
+    }
+  }
 
   const app = () => window.VV;
   const dispose = (page) => {
@@ -46,6 +82,8 @@
   };
   X.cancelBookletWork = () => {
     pendingUpload++;
+    scannerProbe?.abort();
+    scannerProbe = null;
     X.cancelBookletScan();
     X.closeBookletCamera?.();
   };
@@ -129,7 +167,7 @@
     S.photoMessage = "";
     render();
     try {
-      if (!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+      if (!loopback()) {
         throw new Error("scannerUnavailable");
       }
       const health = await fetch("/api/health", { signal }).then((response) =>
@@ -196,10 +234,14 @@
     }
   };
 
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-booklet-upload]")) void checkScanner();
+  });
   document.addEventListener("change", (event) => {
     const input = event.target;
     if (!input.matches("[data-booklet-file]")) return;
     const files = Array.from(input.files);
+    if (files.length && !app().S.scannerConnection) void checkScanner();
     input.value = "";
     void addPhotos(files, input.dataset.bookletFile === "replace");
   });

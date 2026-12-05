@@ -4,8 +4,52 @@
   const X = window.VVX;
   const messages = window.VV_INTAKE_I18N;
   const t = (k) => messages[window.VV?.S.lang]?.[k] || messages.en[k] || k;
-  let topic = "influenza",
-    demoTimer = null;
+  let topic = "influenza";
+  let demoTimers = [];
+  let demoStep = 0;
+  let demoStarted = 0;
+  const demoLength = 3100;
+  const demoSteps = ["demoPhoto", "demoRead", "demoReview"];
+
+  function clearDemoTimers() {
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+  }
+
+  function markDemoStep(index) {
+    demoStep = index;
+    const preview = document.querySelector("[data-demo-stage]");
+    if (!preview) return;
+    preview.dataset.demoStage = String(index);
+    preview.querySelectorAll(".demo-stages li").forEach((step, position) => {
+      if (position === index) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
+  }
+
+  function completeDemo(focus = false) {
+    const V = window.VV;
+    if (V.S.phase !== "reading" || !V.S.demoFlow) return;
+    clearDemoTimers();
+    X.finishQueueArrivals?.();
+    V.loadEntries();
+    V.render();
+    if (V.S.view === "photo") {
+      const review = document.querySelector("[data-intake-review]");
+      window.VV_MOTION?.enter(review, "status");
+      if (focus) review?.focus();
+    }
+    V.announce(t("demoLoaded"));
+  }
+
+  function demoScanControls() {
+    return `<div class="demo-hud">
+      <ol class="demo-stages">${demoSteps.map((label, index) => `<li ${index === demoStep ? 'aria-current="step"' : ""}><span aria-hidden="true">${index + 1}</span>${esc(t(label))}</li>`).join("")}</ol>
+      <div class="demo-progress" aria-hidden="true"><span></span></div>
+      <div class="demo-actions"><button type="button" class="btn btn-s" data-skip-demo>${esc(t("skipAnimation"))}</button>
+        <button type="button" class="btn btn-s btn-ghost" data-cancel-intake-demo>${esc(window.VV.T("cancel"))}</button></div>
+    </div>`;
+  }
   const state = () => {
     const S = window.VV.S;
     S.requestedVaccines ??= [];
@@ -43,6 +87,23 @@
   }
   function safetyKeys(vaccine) {
     return ["immuno", "pregnant", vaccine === "dt" ? "basic_dt" : "postexp"];
+  }
+
+  function prescriptionPanel(editable = false) {
+    const S = state();
+    if (!S.requestedVaccines.length) return "";
+    const rx = window.VV_PRESCRIPTION?.details(S.lang, S.demoFlow ? S.person.ref : undefined, S.pharmacyCanton, S.safety.pregnant);
+    if (!rx) return "";
+    return `<section class="prescription-info" aria-label="${esc(rx.title)}">
+      <div class="term-label"><h3>${esc(rx.title)}</h3> ${window.VV_TERMS?.button("prescription", S.lang) || ""}</div>
+      <p>${esc(rx.cantonNote)} ${rx.cantonSource ? `<a href="${rx.cantonSource}" target="_blank" rel="noopener noreferrer">${esc(t("source"))}</a>` : ""}</p>
+      <p>${esc(rx.coverageNote)} <a href="${rx.coverageSource}" target="_blank" rel="noopener noreferrer">${esc(t("source"))}</a></p>
+      <p>${esc(rx.bring)}</p>
+      ${editable ? `<label class="home-question"><span>${esc(rx.question)}</span><select class="input" data-prescription-answer>
+        ${[[null, "unknown"], [true, "yes"], [false, "no"]].map(([value, key]) =>
+          `<option value="${value}" ${(S.prescription ?? null) === value ? "selected" : ""}>${esc(t(key))}</option>`,
+        ).join("")}</select></label>` : ""}
+    </section>`;
   }
 
   function homeQuestions() {
@@ -164,6 +225,7 @@
     const S = state();
     const { T } = window.VV;
     const reading = S.phase === "reading";
+    const demoReading = reading && S.demoFlow;
     const pending = S.entries.filter((entry) => entry.review === "open");
     const needsReview =
       Boolean(S.notes) || pending.some(window.VVX.requiresPhotoReview);
@@ -171,12 +233,12 @@
     const accept = "image/jpeg,image/png,image/webp";
     const camera = `<button type="button" class="btn btn-secondary" data-booklet-camera>${esc(t("camera"))}</button>`;
     const file = (label, mode, css = "", attributes = "") =>
-      `<label class="btn ${css}">${esc(label)}<input type="file" accept="${accept}" class="sr-only" data-booklet-file="${mode}" ${attributes}></label>`;
+      `<label class="btn ${css}" data-booklet-upload>${esc(label)}<input type="file" accept="${accept}" class="sr-only" data-booklet-file="${mode}" ${attributes}></label>`;
 
     const drop = S.photo
-      ? `<div class="booklet-drop loaded" id="drop">
+      ? `<div class="booklet-drop loaded" id="drop" ${demoReading ? `data-demo-stage="${demoStep}" style="--demo-duration:${demoLength}ms;--demo-elapsed:${Math.round(performance.now() - demoStarted)}ms"` : ""}>
           <img src="${esc(S.photo)}" alt="${esc(S.ownPhoto ? S.photoName : t("sample"))}">
-          ${reading ? `<span class="scan-beam" aria-hidden="true"></span><div class="scan-message" role="status">${esc(t("readingBooklet"))}<button type="button" class="btn btn-s" data-cancel-intake-demo>${esc(T("cancel"))}</button></div>` : ""}
+          ${demoReading ? `<span class="demo-frame" aria-hidden="true"><span class="scan-beam"></span></span>${demoScanControls()}` : reading ? `<span class="scan-beam" aria-hidden="true"></span><div class="scan-message" role="status">${esc(t("readingBooklet"))}<button type="button" class="btn btn-s" data-cancel-intake-demo>${esc(T("cancel"))}</button></div>` : ""}
         </div>
         <div class="photo-caption"><span>${esc(S.ownPhoto ? S.photoName : t("sample"))}</span></div>
         ${S.pages.length > 1 ? `<ol class="page-thumbs" aria-label="${esc(T("pages"))}">${S.pages.map((page, index) => `<li><button type="button" data-page="${index}" aria-pressed="${index === S.page}" aria-label="${esc(T("page_n", { n: index + 1 }))}"><img src="${esc(page.url)}" alt=""><span>${index + 1}</span></button></li>`).join("")}</ol>` : ""}
@@ -204,6 +266,7 @@
       <section class="booklet-module" aria-labelledby="upload-title">
         <h2 id="upload-title">${esc(t("booklet"))}</h2>
         ${drop}
+        <p id="booklet-scanner-status" class="booklet-scanner-status" role="status" data-state="${esc(S.scannerConnection || "")}">${S.scannerConnection ? esc(t(S.scannerConnection)) : ""}</p>
         ${S.photo && !reading ? `<div class="booklet-manual-action">${manualButton()}</div>` : ""}
         ${S.entries.some((entry) => entry._manual && entry.review === "confirmed") ? `<ul class="scan-entries manual-booklet-list">${S.entries.filter((entry) => entry._manual && entry.review === "confirmed").map((entry) => `<li><span>${esc(entry.product_name)}</span><time datetime="${esc(entry.date)}">${esc(window.VV.fmtDate(entry.date, entry.date_precision))}</time></li>`).join("")}</ul>` : ""}
       </section>
@@ -235,6 +298,7 @@
         <button class="btn-demo" type="button" data-intake-demo ${locked ? "disabled" : ""}>${icon("reading")}<span>${esc(t("demo"))}</span></button>
       </header>
       ${homeResult()}
+      <div id="software-update-notice"></div>
       <section id="pharmacy-queue" class="queue-panel" aria-labelledby="queue-title"></section>
       <div class="intake-grid${S.photo ? " has-photo" : ""}">
         <form class="intake-panel" id="intake-form">
@@ -242,6 +306,7 @@
           ${S.kioskReference ? `<p class="intake-queue-reference">Kiosk ${esc(S.kioskReference.kiosk)} · ${esc(S.kioskReference.number)}</p>` : ""}
           ${contextFields("start")}
           ${homeQuestions()}
+          ${prescriptionPanel(true)}
           <p id="select-vaccine-note" class="inline-note" hidden>${esc(t("emptyRequest"))}</p>
           <div class="intake-cta"><button class="btn btn-primary" type="submit" ${locked ? "disabled" : ""}>${esc(t("showAssessment"))}${icon("next-action")}</button></div>
         </form>
@@ -250,6 +315,7 @@
       <div class="intake-map" aria-hidden="true">${V.swissMap(null, "bg")}</div>
     </div>`;
     X.mountQueue?.();
+    X.mountUpdates?.();
   };
   X.backToIntakeLabel = () => t("backToIntake");
   function renderSidebarToggle() {
@@ -384,29 +450,42 @@
     v.querySelector(".page")?.prepend(section);
   };
   X.learningLabel = () => t("learning");
-  X.learning = (v) => {
-    const rules = window.TEAM.rules.filter(
-      (r) => r.vaccine === topic || r.vaccine === "all",
-    );
-    const panel = document.createElement("section");
-    panel.className = "learning-panel";
-    panel.innerHTML = `<h1 id="h-learning">${esc(t("learningTitle"))}</h1><label class="intake-field"><span>${esc(t("topic"))}</span><select class="input" id="learning-topic">${X.VACCINES.map((x) => `<option value="${x}" ${x === topic ? "selected" : ""}>${esc(window.VV.TT("v", x))}</option>`).join("")}</select></label><details open><summary>${esc(t("lesson"))}</summary><p class="request-next">${esc(t("lessonText"))}</p></details>${[
-      0, 1, 2, 3,
-    ]
-      .map((layer) => {
-        const list = rules.filter((r) => r.layer === layer);
-        return `<details><summary>${esc(window.VV.T(["l_safety", "l_medical", "l_canton", "l_okp"][layer]))} (${list.length})</summary>${
-          list
-            .map((r) => {
-              const d = window.TEAM.documents.find((d) => d.id === r.doc);
-              return `<blockquote><strong>${esc(r.id)} · ${esc(r.rule)}</strong><p>${esc(r.quote || t("noRules"))}</p><footer>${esc(t("source"))}: ${esc(d?.title || r.doc || "—")}${r.page ? " · p. " + esc(r.page) : ""}<br>${esc(t("draft"))}</footer></blockquote>`;
-            })
-            .join("") || `<p>${esc(t("noRules"))}</p>`
-        }</details>`;
-      })
-      .join("")}`;
-    v.innerHTML = '<div class="page learning-page"></div>';
-    v.querySelector(".page").append(panel);
+  X.learning = (view) => {
+    const V = window.VV;
+    const rules = window.TEAM.rules.filter((rule) => rule.vaccine === topic || rule.vaccine === "all");
+    const topicName = V.TT("v", topic);
+    const layers = ["l_safety", "l_medical", "l_canton", "l_okp"];
+    view.innerHTML = `<div class="page learning-page">
+      <header class="learning-header"><h1 id="h-learning">${esc(t("learningTitle"))}</h1>
+        <label for="learning-topic">${esc(t("topic"))}
+          <select class="input" id="learning-topic">${X.VACCINES.map((id) => `<option value="${id}" ${id === topic ? "selected" : ""}>${esc(V.TT("v", id))}</option>`).join("")}</select>
+        </label>
+      </header>
+      <div class="learning-library">
+        <div class="learning-rules">
+          <h2>${esc(topicName)}</h2>
+          ${layers.map((key, layer) => {
+            const records = rules.filter((rule) => rule.layer === layer);
+            const term = layer === 2 ? "canton" : layer === 3 ? "insurance" : "";
+            return `<div class="learning-section-group"><details class="learning-section"><summary>${icon(["warning", "clinical", "canton", "coverage"][layer])}
+              <span>${esc(V.T(key))}</span><small>${records.length}</small></summary>
+              ${records.length ? records.map((rule) => {
+                const doc = window.TEAM.documents.find(({ id }) => id === rule.doc);
+                return `<article class="learning-rule">
+                  <h3>${esc(rule.rule)}</h3><p>${esc(rule.quote || t("noRules"))}</p>
+                  <footer>${esc(doc?.title || rule.doc || "—")}${rule.page ? " · p. " + esc(rule.page) : ""}
+                    ${X.srcLink?.(rule.doc, rule.page) || ""}</footer></article>`;
+              }).join("") : `<p class="learning-empty">${esc(t("noRules"))}</p>`}
+            </details>${term ? window.VV_TERMS?.button(term, V.S.lang) || "" : ""}</div>`;
+          }).join("")}
+          <p class="learning-empty">${esc(t("draft"))}</p>
+        </div>
+        <aside class="learning-reference">
+          <details open><summary>${esc(t("lesson"))}</summary><p>${esc(t("lessonText"))}</p></details>
+          ${X.hasBrandComparison?.(topic) ? `<details><summary>${esc(X.compareCaption())}</summary>${X.brandComparison(topic)}</details>` : ""}
+        </aside>
+      </div>
+    </div>`;
   };
   function followUpPlan() {
     const S = state();
@@ -563,6 +642,7 @@
     d.innerHTML = `<div class="ticket-paper"><header class="ticket-head"><div class="ticket-brand"><img src="assets/brand/vaxverify-mark-on-navy.svg" alt="" width="28" height="28"><span>Vax Verify</span><span class="ticket-date">${esc(V.fmtDate(S.person.ref, "day"))}</span></div><h2 id="receipt-title">${esc(t("receiptTitle"))}</h2><div class="ticket-meta"><div><span>${esc(t("birth"))}</span><strong>${esc(V.fmtDate(S.person.birth, "day") || "—")}</strong></div><div><span>${esc(t("canton"))}</span><strong>${esc(S.person.canton || "—")}</strong></div><div><span>${esc(copy.count)}</span><strong>${S.requestedVaccines.length}</strong></div></div></header>
     <div class="ticket-body"><p class="ticket-disclaimer">${icon("info")}${esc(t("receiptHint"))} ${S.demoFlow ? esc(t("receiptDemo")) : ""}</p>
     ${placeHtml()}
+    ${prescriptionPanel()}
     ${planHtml()}
     ${S.requestedVaccines
       .map((v) => {
@@ -616,8 +696,7 @@
   X.resetIntake = () => {
     X.resetQuestion?.();
     X.cancelBookletWork();
-    clearTimeout(demoTimer);
-    demoTimer = null;
+    clearDemoTimers();
     topic = "influenza";
     document.getElementById("consultation-receipt")?.remove();
     for (const id of ["view-facts", "view-results", "view-ask", "ledger"]) {
@@ -669,6 +748,10 @@
       document.getElementById("pharmacy-canton")?.focus();
       return;
     }
+    if (q.hasAttribute("data-prescription-answer")) {
+      S.prescription = JSON.parse(q.value);
+      return;
+    }
     if (q.id === "ui-language") {
       S.lang = q.value;
       renderSidebarToggle();
@@ -695,6 +778,10 @@
     if (q.dataset.homeSafety) {
       S.safety[q.dataset.homeSafety] = JSON.parse(q.value);
       X.invalidateAssessment();
+      if (q.dataset.homeSafety === "pregnant") {
+        const panel = document.querySelector("#intake-form .prescription-info");
+        if (panel) panel.outerHTML = prescriptionPanel(true);
+      }
       return;
     }
     if (q.dataset.homeFact) {
@@ -770,38 +857,47 @@
       return;
     }
     const b = ev.target.closest(
-      "[data-intake-demo],[data-cancel-intake-demo],[data-intake-review],[data-scan-booklet],[data-remove-booklet],[data-accept-booklet],[data-remove-vaccine],[data-open-receipt],[data-receipt-download],[data-receipt-print]",
+      "[data-intake-demo],[data-skip-demo],[data-cancel-intake-demo],[data-intake-review],[data-scan-booklet],[data-remove-booklet],[data-accept-booklet],[data-remove-vaccine],[data-open-receipt],[data-receipt-download],[data-receipt-print]",
     );
     if (!b) return;
     const S = state(),
       V = window.VV;
     if (b.hasAttribute("data-intake-demo")) {
-      clearTimeout(demoTimer);
       V.resetAll();
       state();
       V.loadSample();
       S.demoFlow = true;
       X.startQueueDemo?.();
+      X.resetUpdateDemo?.();
       V.fillSample();
       if (!S.requestedVaccines.length) S.requestedVaccines = ["influenza"];
       S.phase = "reading";
-      V.render();
-      demoTimer = setTimeout(
-        () => {
-          if (S.phase !== "reading") return;
-          V.loadEntries();
-          V.render();
-          V.announce(t("demoLoaded"));
-        },
-        matchMedia("(prefers-reduced-motion:reduce)").matches ? 700 : 3200,
-      );
+      demoStep = 0;
+      demoStarted = performance.now();
+      if (window.VV_MOTION?.reduced()) {
+        completeDemo(true);
+      } else {
+        V.render();
+        document.querySelector("[data-skip-demo]")?.focus({ preventScroll: true });
+        demoTimers = [
+          setTimeout(() => markDemoStep(1), 590),
+          setTimeout(() => markDemoStep(2), 2290),
+          setTimeout(() => completeDemo(document.activeElement?.matches("[data-skip-demo]")), demoLength),
+        ];
+      }
+      return;
+    }
+    if (b.hasAttribute("data-skip-demo")) {
+      completeDemo(true);
       return;
     }
     if (b.hasAttribute("data-cancel-intake-demo")) {
-      clearTimeout(demoTimer);
+      clearDemoTimers();
+      if (S.demoFlow) X.stopQueueDemo?.();
       X.cancelBookletScan();
       S.phase = "loaded";
       V.render();
+      document.querySelector("[data-intake-demo]")?.focus({ preventScroll: true });
       return;
     }
     if (b.hasAttribute("data-intake-review")) {

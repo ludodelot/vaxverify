@@ -165,7 +165,6 @@
     return close;
   }
 
-  window.mountBookletCamera = mount;
   const X = window.VVX;
   if (X) X.closeBookletCamera = mount({
     dialog: document.querySelector("#booklet-camera"),

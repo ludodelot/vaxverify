@@ -27,6 +27,8 @@ function fixture(pharmacy) {
     "features/results-x.js",
     "features/booklet.js",
     "features/intake.js",
+    "features/brands.js",
+    "features/prescription.js",
     "features/analytics.js",
   ])
     vm.runInContext(
@@ -53,12 +55,14 @@ function fixture(pharmacy) {
     ageOn: () => 69,
     SC: { results: [{ vaccine: "influenza", status: "booster_due" }] },
     T: (k) => k,
+    esc: (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;"),
     TT: (g, k) => k,
   };
   return {
     S,
     V: window.VV,
     X: window.VVX,
+    prescription: window.VV_PRESCRIPTION,
     readProfile: () => JSON.parse(storage.get(key) || "null"),
     check: () => window.VVX.requestCheck("influenza"),
   };
@@ -221,4 +225,26 @@ test("START Pharmacy replaces legacy and sample names while keeping saved pharma
     assert.deepEqual(readProfile(), { ...data, profile: { ...data.profile, name: expected } });
   }
   assert.equal(fixture().X.profileName(), "START Pharmacy");
+});
+
+
+test("product comparisons use the same columns and a source for each alphabetical row", () => {
+  const { X } = fixture();
+  const table = X.brandComparison("tbe");
+  assert.ok(table.indexOf("Encepur N") < table.indexOf("FSME-Immun CC"));
+  assert.match(table, /K23/);
+  assert.match(table, /Neudörfl/);
+  assert.equal([...table.matchAll(/>Product information<\/a>/g)].length, 2);
+  assert.doesNotMatch(X.brandComparison("influenza", 1), /<tbody>/);
+});
+
+test("prescription information separates canton conditions from the coverage change", () => {
+  const { prescription } = fixture();
+  const before = prescription.details("en", "2026-12-31", "ZH", true);
+  const after = prescription.details("en", "2027-01-01", "ZH", false);
+  assert.match(before.cantonNote, /during pregnancy/);
+  assert.match(before.coverageNote, /doctor’s prescription is required/);
+  assert.match(after.cantonNote, /when cantonal conditions are met/);
+  assert.match(after.coverageNote, /some pharmacy vaccinations can be reimbursed/);
+  assert.equal(prescription.details("en", "2027-01-01", "VD", true).cantonSource, "");
 });

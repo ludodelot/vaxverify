@@ -517,5 +517,13 @@
     cameraUnavailable: "Fotocamera non disponibile. Controlla l’autorizzazione del browser o scegli una foto.",
     cameraCapture: "Scatta", cameraRetake: "Riprova", cameraUse: "Usa foto", cameraFile: "Scegli foto", cameraPage: "Foto del libretto",
   });
+  Object.assign(E, {"scannerConnecting": "Connecting to scanner…", "scannerReady": "Scanner ready", "scannerOffline": "Scanner unavailable. You can still upload a photo."});
+  Object.assign(labels.de, {"scannerConnecting": "Verbindung zum Scanner…", "scannerReady": "Scanner bereit", "scannerOffline": "Scanner nicht verfügbar. Sie können ein Foto hochladen."});
+  Object.assign(labels.fr, {"scannerConnecting": "Connexion au scanner…", "scannerReady": "Scanner prêt", "scannerOffline": "Scanner indisponible. Vous pouvez ajouter une photo."});
+  Object.assign(labels.it, {"scannerConnecting": "Connessione allo scanner…", "scannerReady": "Scanner pronto", "scannerOffline": "Scanner non disponibile. Puoi caricare una foto."});
+  Object.assign(E, {"demoPhoto": "Booklet photo", "demoRead": "Read entries", "demoReview": "Review", "skipAnimation": "Skip animation"});
+  Object.assign(labels.de, {"demoPhoto": "Ausweisfoto", "demoRead": "Einträge lesen", "demoReview": "Prüfen", "skipAnimation": "Animation überspringen"});
+  Object.assign(labels.fr, {"demoPhoto": "Photo du carnet", "demoRead": "Lecture des entrées", "demoReview": "Vérifier", "skipAnimation": "Passer l’animation"});
+  Object.assign(labels.it, {"demoPhoto": "Foto del libretto", "demoRead": "Lettura delle voci", "demoReview": "Verifica", "skipAnimation": "Salta animazione"});
   window.VV_INTAKE_I18N = { en: E, ...labels };
 })();

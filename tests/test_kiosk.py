@@ -118,25 +118,18 @@ def test_kiosk_audio_only_sends_localized_instructions_and_reuses_clip(local, mo
     assert url.path == "/v1/text-to-speech/fixture-voice"
     assert headers["xi-api-key"] == "fixture-key"
     assert body == {
-        "text": "Sélectionnez les vaccins dont vous souhaitez parler. Prendre un ticket.",
+        "text": "Sélectionnez les vaccins dont vous souhaitez parler. Continuer.",
         "model_id": "eleven_multilingual_v2",
     }
     kiosk_audio.synthesize.cache_clear()
 
 
 def test_prepared_kiosk_intake_is_private_and_expires_separately(local, monkeypatch):
-    from base64 import b64encode
-    from io import BytesIO
-    from PIL import Image
-
     clock = datetime(2026, 12, 5, 8, tzinfo=timezone.utc)
     monkeypatch.setattr(kiosk, "now", lambda: clock)
-    data = BytesIO()
-    Image.new("RGB", (8, 8), "white").save(data, format="JPEG")
-    photo = b64encode(data.getvalue()).decode()
     payload = {
         "vaccines": ["influenza"], "kiosk": "B", "registration_key": uuid4().hex,
-        "intake": {"birth": "1956-11-08", "answers": {"allergy": False}, "photo": photo},
+        "intake": {"birth": "1956-11-08", "answers": {"allergy": False, "prescription": True}},
     }
     response = local.post("/api/kiosk/prepare", json=payload)
     assert response.status_code == 201
@@ -146,7 +139,7 @@ def test_prepared_kiosk_intake_is_private_and_expires_separately(local, monkeypa
     lookup = {"ticket": public["ticket"]}
     assert local.post("/api/kiosk/ticket", json=lookup).json() == public
     entry = local.get("/api/kiosk/queue").json()["tickets"][0]
-    assert entry["has_details"] is True and entry["has_photo"] is True
+    assert entry["has_details"] is True and "has_photo" not in entry
     assert "birth" not in entry and "photo" not in entry
     private = local.post("/api/kiosk/intake", json=lookup)
     assert private.status_code == 200
@@ -168,7 +161,7 @@ def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(loca
         **body, "intake": {"birth": "2024-01-01", "answers": {"anything": True}},
     }).status_code == 422
     assert local.post("/api/kiosk/prepare", json={
-        **body, "intake": {"photo": "not-a-jpeg!"},
+        **body, "intake": {"photo": "example"},
     }).status_code == 422
     ticket = local.post("/api/kiosk/prepare", json={
         **body, "intake": {"answers": {"acute": True}},
@@ -176,3 +169,44 @@ def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(loca
     lookup = {"ticket": ticket["ticket"]}
     assert local.patch("/api/kiosk/queue", json={**lookup, "action": "decline"}).status_code == 200
     assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
+
+
+def test_managed_update_can_only_install_available_version_and_waits_for_queue(local, monkeypatch):
+    import httpx
+    from app import software_update
+
+    monkeypatch.delenv("BOOKLET_UPDATE_SERVICE_URL", raising=False)
+    monkeypatch.delenv("BOOKLET_UPDATE_SERVICE_TOKEN", raising=False)
+    endpoint = "/api/kiosk/software-update"
+    assert local.get(endpoint).json()["state"] == "unconfigured"
+    monkeypatch.setenv("BOOKLET_UPDATE_SERVICE_URL", "https://fixture.invalid/releases")
+    monkeypatch.setenv("BOOKLET_UPDATE_SERVICE_TOKEN", "fixture-update-key")
+    installs = []
+
+    def fake_status(url, *, headers, timeout):
+        assert url == "https://fixture.invalid/releases/status"
+        assert headers["Authorization"] == "Bearer fixture-update-key"
+        return httpx.Response(
+            200,
+            json={"state": "available", "installed": "v1", "available": "v2"},
+            request=httpx.Request("GET", url),
+        )
+
+    def fake_apply(url, *, headers, timeout, json):
+        assert url == "https://fixture.invalid/releases/apply"
+        installs.append(json)
+        return httpx.Response(202, request=httpx.Request("POST", url))
+
+    assert local.post("/api/kiosk/register", json={
+        "vaccines": ["influenza"], "registration_key": uuid4().hex,
+    }).status_code == 201
+    monkeypatch.setattr(software_update.httpx, "get", fake_status)
+    monkeypatch.setattr(software_update.httpx, "post", fake_apply)
+    assert local.get(endpoint).json()["available"] == "v2"
+    assert local.post(endpoint, json={"version": "v2"}).status_code == 409
+    ticket = local.get("/api/kiosk/queue").json()["tickets"][0]
+    local.patch("/api/kiosk/queue", json={"ticket": ticket["ticket"], "action": "decline"})
+    assert local.post(endpoint, json={"version": "v9"}).status_code == 409
+    assert installs == []
+    assert local.post(endpoint, json={"version": "v2"}).json()["state"] == "installing"
+    assert installs == [{"version": "v2"}]

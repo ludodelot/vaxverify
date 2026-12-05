@@ -541,6 +541,7 @@ function triHtml(k, scope) {
 function botHtml(m) {
   const R = S.assessmentDirty ? null : S.results;
   switch (m.kind) {
+    case "brand": return X().brandComparison(m.vaccine, m.id);
     case "hello": return `<p>${esc(T("as_hello"))}</p>`;
     case "unknown": return `<p>${esc(T("as_a_unknown"))}</p>`;
     case "need_results": return `<p>${esc(T("as_need_results"))}</p>`;
@@ -572,6 +573,7 @@ function botHtml(m) {
 }
 function userText(m) {
   if (m.text) return m.text;
+  if (m.q === "brand") return X().compareCaption();
   if (m.q === "why") return T("as_q_why", { vaccine: TT("v", m.vaccine) });
   return T({ missing: "as_q_missing", rows: "as_q_rows", patient: "as_q_patient" }[m.q]);
 }
@@ -583,7 +585,7 @@ function renderAssistant() {
   $("#as-log").innerHTML = S.chat.map((m, i) => `<li class="msg ${m.role}">${m.role === "user" ? esc(userText(m)) : botHtml({ ...m, id: i })}</li>`).join("");
   const results = S.assessmentDirty ? null : S.results;
   const why = results ? (S.resSel || results.items[0]?.vaccine) : null;
-  const sugg = [["missing"], ...(why ? [["why", why]] : []), ["rows"], ...(results ? [["patient"]] : [])];
+  const sugg = [["brand"], ["missing"], ...(why ? [["why", why]] : []), ["rows"], ...(results ? [["patient"]] : [])];
   $("#as-sugg").innerHTML = sugg.map(([q, v]) => `<button type="button" data-ask="${q}" ${v ? `data-vaccine="${v}"` : ""}>${esc(userText({ q, vaccine: v }))}</button>`).join("");
   $("#as-sugg").setAttribute("aria-label", T("as_title"));
   const log = $("#as-log"); log.scrollTop = log.scrollHeight;
@@ -593,10 +595,14 @@ function ask(q, vaccine, text) {
   if ((q === "why" || q === "patient") && (!S.results || S.assessmentDirty)) S.chat.push({ role: "bot", kind: "need_results" });
   else S.chat.push({ role: "bot", kind: q, vaccine });
   renderAssistant();
+  window.VV_MOTION?.enter($("#as-log").lastElementChild, "message");
 }
 function intent(txt) {
   const t = txt.toLowerCase();
   const vac = [["influenza", /grip|influ|flu/], ["covid19", /covid/], ["tbe", /fsme|tbe|zeck|tique|zecc/], ["zoster", /zoster|zona|gürtel|shingle/], ["pneumococcal", /pneumo/], ["dt", /tetan|diphth|diphté|difter|pertuss|coquel/]].find(([, r]) => r.test(t));
+  const brand = X().brandGroup(txt);
+  if (brand || /brand|marke|marque|marchio|marca|compar|unterschied|différen|differen|mejor marca|best vaccine|which vaccine/.test(t))
+    return ["brand", brand || vac?.[0]];
   if (/fehl|manque|manc|missing/.test(t)) return ["missing"];
   if (/person|patient|pazient|erklär|expliq|spieg|explain/.test(t)) return ["patient"];
   if (vac) return ["why", vac[0]];
@@ -617,7 +623,17 @@ $("#as-form").addEventListener("submit", (ev) => {
   else ask(q, vaccine, v);
 });
 $("#assistant").addEventListener("change", (ev) => {
-  const t = ev.target; if (!t.dataset.chatfact) return;
+  const t = ev.target;
+  if (t.dataset.brandMessage !== undefined) {
+    const message = S.chat[Number(t.dataset.brandMessage)];
+    if (message?.kind === "brand") {
+      message.vaccine = t.value;
+      renderAssistant();
+      $("[data-brand-message='" + t.dataset.brandMessage + "']")?.focus();
+    }
+    return;
+  }
+  if (!t.dataset.chatfact) return;
   const k = t.dataset.chatfact, val = JSON.parse(t.value); S.facts[k] = val;
   X().invalidateAssessment?.();
   S.chat.push({ role: "bot", kind: "answered", fact: k, val }); renderAssistant();
@@ -645,7 +661,10 @@ function setView(view, { push = true, focus = true } = {}) {
   VIEWS.forEach((v) => { const el = $(`#view-${v}`); if (el) el.hidden = v !== view; });
   if (push && location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
   render();
-  if (changing) $("#main").scrollTop = 0;
+  if (changing) {
+    $("#main").scrollTop = 0;
+    window.VV_MOTION?.enter($(`#view-${view}`), view === "review" ? "review" : "view");
+  }
   if (view === "review") requestAnimationFrame(() => { if (S.view !== "review") return; fit(false); if (S.sel >= 0) zoomToEntry(S.entries[S.sel], false); });
   if (focus) requestAnimationFrame(() => { if (S.view === view) $(`#h-${view}`)?.focus({ preventScroll: true }); });
 }
@@ -682,12 +701,13 @@ function resetAll() {
   clearInterval(S.readTimer);
   X().cancelBookletWork?.();
   S.photoMessage = "";
+  S.scannerConnection = "";
   S.pages.forEach(p => { if (p.url?.startsWith("blob:")) URL.revokeObjectURL(p.url); });
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
   S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
   S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null }; S.pages = []; S.page = 0; S.whatIf = null;
   S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false; $("#as-input").value = ""; X().resetQuestion?.(); X().stopQueueDemo?.();
-  S.kioskReference = null; S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
+  S.kioskReference = null; S.prescription = null; S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
 }
 function storeManualDose({ product, date, dose, batch }) {
   const name = product.trim();

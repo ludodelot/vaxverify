@@ -27,7 +27,7 @@ retry_after: dict[tuple[Language, Cue], float] = {}
 def synthesize(language: Language, cue: Cue, voice: str, api_key: str) -> bytes:
     copy = COPY[language]
     if cue == "start":
-        text = f"{copy['choose']}. {copy['join']}."
+        text = f"{copy['choose']}. {copy['continue']}."
     elif cue == "prepare":
         text = copy["prepareAudio"]
     else:

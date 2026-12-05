@@ -14,30 +14,48 @@
   let relativeTimeOffset = 0;
   let demoTickets = null;
   let demoTimers = [];
+  let seen = new Map();
+  let seenDemo = null;
+  const demoArrivals = [
+    { kiosk: "A", number: "A-021", vaccines: ["influenza"], status: "waiting" },
+    { kiosk: "B", number: "B-014", vaccines: ["tbe", "dt"], status: "approved" },
+  ];
   const shownTickets = () => demoTickets ?? tickets;
   const isDemo = () => demoTickets !== null;
 
-  X.stopQueueDemo = () => {
+  function cancelArrivals() {
     demoTimers.forEach(clearTimeout);
     demoTimers = [];
+  }
+
+  function addArrival(arrival) {
+    if (!demoTickets || demoTickets.some((ticket) => ticket.number === arrival.number)) return;
+    const joined_at = new Date(Date.now() + relativeTimeOffset).toISOString();
+    demoTickets.push({
+      ...arrival, demo: true, ticket: arrival.number, joined_at,
+      approved_at: arrival.status === "approved" ? joined_at : null,
+    });
+  }
+
+  X.stopQueueDemo = () => {
+    cancelArrivals();
     demoTickets = null;
+  };
+  X.finishQueueArrivals = () => {
+    cancelArrivals();
+    demoArrivals.forEach(addArrival);
   };
   X.startQueueDemo = () => {
     X.stopQueueDemo();
     demoTickets = [];
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const arrivals = [
-      { kiosk: "A", number: "A-021", vaccines: ["influenza"], status: "waiting" },
-      { kiosk: "B", number: "B-014", vaccines: ["tbe", "dt"], status: "approved" },
-    ];
-    demoTimers = arrivals.map((arrival, index) => setTimeout(() => {
-      const joined_at = new Date(Date.now() + relativeTimeOffset).toISOString();
-      demoTickets.push({
-        ...arrival, demo: true, ticket: arrival.number, joined_at,
-        approved_at: arrival.status === "approved" ? joined_at : null,
-      });
+    if (window.VV_MOTION?.reduced()) {
+      X.finishQueueArrivals();
+      return;
+    }
+    demoTimers = demoArrivals.map((arrival, index) => setTimeout(() => {
+      addArrival(arrival);
       render();
-    }, reduced ? index * 250 : 750 + index * 1250));
+    }, 950 + index * 1250));
   };
 
   const slot = () => document.querySelector("#pharmacy-queue");
@@ -65,11 +83,11 @@
 
   function row(ticket) {
     const key = esc(ticket.ticket);
-    return `<li class="queue-row">
+    return `<li class="queue-row" data-queue-item="${key}">
       <div class="queue-identity"><span class="queue-person" aria-hidden="true">${window.VV.ic("person", "ic ic-s")}</span><div><span class="queue-code">${esc(ticket.number)} <small>Kiosk ${esc(ticket.kiosk)}</small></span><span class="collection-status" data-status="${esc(ticket.status)}">${esc(status[ticket.status])}</span></div></div>
       <div class="queue-request"><strong>${ticket.vaccines.map((vaccine) => esc(labels[vaccine])).join(" · ")}</strong>
         <div class="queue-times">${timeline(ticket)}
-        ${ticket.has_details ? "<span>Details ready</span>" : ""}${ticket.has_photo ? "<span>Booklet photo</span>" : ""}</div></div>
+        ${ticket.has_details ? "<span>Details ready</span>" : ""}</div></div>
       <div class="queue-actions">
         ${ticket.status === "waiting" ? `<button type="button" class="btn" data-queue-review="${key}">Review request</button>` : ""}
         ${ticket.status === "approved" ? `<button type="button" class="btn btn-primary" data-queue-collect="${key}">Mark collected</button>` : ""}
@@ -109,6 +127,22 @@
       ${mode === "loading" ? "<p role='status'>Connecting to the queue…</p>" : ""}
       ${mode === "online" ? (open.length ? `<ul class="queue-list">${open.map(row).join("")}</ul>` : "<p>No clients waiting.</p>") : ""}
       ${mode === "online" && closed.length ? `<details class="queue-history" ${expanded ? "open" : ""}><summary>Recent requests</summary><ul class="queue-list">${closed.map(row).join("")}</ul></details>` : ""}`;
+    if (mode === "online") {
+      if (seenDemo === isDemo() || isDemo()) {
+        let arrivals = 0;
+        for (const item of root.querySelectorAll("[data-queue-item]")) {
+          const badge = item.querySelector("[data-status]");
+          const oldStatus = seen.get(item.dataset.queueItem);
+          if (!oldStatus && arrivals < 6) {
+            window.VV_MOTION?.enter(item, "queue", arrivals++ * 35);
+          } else if (oldStatus && oldStatus !== badge.dataset.status) {
+            window.VV_MOTION?.enter(badge, "status");
+          }
+        }
+      }
+      seen = new Map(source.map((ticket) => [ticket.ticket, ticket.status]));
+      seenDemo = isDemo();
+    }
     if (focusSelector) (root.querySelector(focusSelector) || root.querySelector("#queue-title"))?.focus({ preventScroll: true });
     else if (active?.id === "queue-key") (root.querySelector("#queue-key") || root.querySelector("#queue-title"))?.focus({ preventScroll: true });
   }
@@ -137,6 +171,10 @@
     }
   }
 
+  X.softwareUpdateRequest = (options = {}) => call("software-update", {
+    ...options, key: operatorKey, signal: AbortSignal.timeout(12000),
+  });
+
   X.kioskInsights = () => call("insights", { key: operatorKey, signal: AbortSignal.timeout(5000) });
 
   X.mountQueue = () => {
@@ -158,7 +196,7 @@
       <h2 id="queue-review-heading">Review request ${esc(ticket.number)}</h2>
       <ul class="queue-items">${ticket.vaccines.map((vaccine) => `<li>${esc(labels[vaccine])}</li>`).join("")}</ul>
       <p>Review the request at the counter before confirming collection.</p>
-      ${ticket.has_photo || ticket.has_details ? '<p>Patient details are ready to load.</p>' : ""}
+      ${ticket.has_details ? '<p>Patient details are ready to load.</p>' : ""}
       ${!ticket.demo && active ? '<p class="muted">Opening this request replaces the current consultation.</p>' : ""}
       <p id="queue-review-error" role="alert" hidden></p>
       <div class="sheet-actions">
@@ -183,35 +221,29 @@
     trigger.disabled = true;
     message.hidden = true;
     try {
-      const details = ticket.has_details || ticket.has_photo
+      const details = ticket.has_details
         ? await call("intake", { method: "POST", key: operatorKey, signal: AbortSignal.timeout(7000), body: { ticket: ticket.ticket } })
         : null;
       if (!dialog.open || !trigger.isConnected) return;
-      let file;
-      if (details?.photo) {
-        const bytes = Uint8Array.from(atob(details.photo), (character) => character.charCodeAt(0));
-        file = new File([bytes], "booklet.jpg", { type: "image/jpeg" });
-      }
       dialog.close("loaded");
       V.resetAll();
       const S = V.S;
       S.requestedVaccines = [...ticket.vaccines];
       S.kioskReference = { number: ticket.number, kiosk: ticket.kiosk };
       S.person.birth = details?.birth || "";
+      S.prescription = details?.answers?.prescription ?? null;
       for (const [key, value] of Object.entries(details?.answers || {})) {
         for (const group of [S.safety, S.extraSafety, S.facts]) {
           if (Object.hasOwn(group, key)) group[key] = value;
         }
       }
       V.setView("photo");
-      if (file) await X.addBookletPhotos([file]);
       V.announce("Kiosk request loaded.");
       document.querySelector("#h-photo")?.focus();
     } catch (error) {
       if (!dialog.open) return;
       if (error.status === 404) {
         ticket.has_details = false;
-        ticket.has_photo = false;
         message.textContent = "The saved details expired. Open the consultation to continue with the vaccine request.";
       } else {
         message.textContent = error.message || "The request could not be loaded.";

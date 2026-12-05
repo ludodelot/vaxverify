@@ -23,6 +23,7 @@ from . import rules as R
 from .kiosk import purge_expired
 from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
+from .software_update import router as update_router
 from .vaccines import match_vaccine
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,6 +57,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Booklet reader (offline)", lifespan=lifespan)
 app.include_router(kiosk_router)
 app.include_router(kiosk_audio_router)
+app.include_router(update_router)
 app.mount("/static", WorkspaceStaticFiles(directory=ROOT / "static"), name="static")
 
 
