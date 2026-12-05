@@ -79,7 +79,8 @@ test("mascot: animated states have an 8-frame sprite sheet, still states a PNG",
   const head = fs.readFileSync(path.join(assets, "anim", "idle.webp"));
   assert.equal(head.subarray(0, 4).toString(), "RIFF");
   const w = head.readUIntLE(24, 3) + 1, h = head.readUIntLE(27, 3) + 1;
-  assert.equal(w, 350 * 8); assert.equal(h, 420);
+  // 8 frames of 350x420, or a whole-number upscale of it (tools/enhance_mascot.py makes 700x840)
+  assert.equal(w % 8, 0); assert.equal((w / 8) * 420, 350 * h); assert.ok(h >= 420 && h % 420 === 0, `height ${h}`);
 });
 
 test("sprite sequences stay inside the 8 frames and talking is a soft pattern", () => {

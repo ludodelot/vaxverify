@@ -580,7 +580,7 @@
   dosiHost.style.cursor = "pointer";
   dosiHost.setAttribute("aria-hidden", "true");
 
-  document.querySelector("#kiosk-seg").addEventListener("click", (event) => {
+  document.querySelector("#kiosk-seg")?.addEventListener("click", (event) => {
     const node = event.target.closest("[data-lang]");
     if (!node || languagePicker.disabled || languagePicker.value === node.dataset.lang) return;
     languagePicker.value = node.dataset.lang;

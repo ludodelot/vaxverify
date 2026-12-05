@@ -10,31 +10,25 @@
   <link rel="stylesheet" href="/static/vv/app.css?v=20261205">
   <link rel="stylesheet" href="/static/vv/emerald-tokens.css?v=20261205font">
   <link rel="stylesheet" href="/static/vv/emerald.css?v=20261205">
-  <link rel="stylesheet" href="/static/vv/workspace.css?v=20261205j">
+  <link rel="stylesheet" href="/static/vv/workspace.css?v=20261205sb">
   <link rel="stylesheet" href="/static/vv/features/mascot.css?v=20261205b">
-  <link rel="stylesheet" href="/static/vv/kiosk.css?v=20261205font">
+  <link rel="stylesheet" href="/static/vv/kiosk.css?v=20261205k2">
 </head>
 <body class="kiosk-body">
   <main id="kiosk-main">
     <header class="kiosk-brand">
-      <img src="/static/vv/assets/brand/vaxverify-icon-navy.svg" alt="" width="44" height="44">
+      <img class="kiosk-mark" src="/static/vv/assets/brand/vaxverify-mark.svg" alt="" width="40" height="40">
       <span class="kiosk-wordmark">Vax Verify<small>Switzerland</small></span>
       <span id="kiosk-brand-label">Pharmacy check-in</span>
     </header>
     <div id="kiosk-settings" class="kiosk-settings" hidden>
       <span id="kiosk-language-label" class="sr-only">Language</span>
-      <select id="kiosk-language" hidden aria-hidden="true" tabindex="-1">
-        <option value="en" lang="en">English</option>
-        <option value="de" lang="de">Deutsch</option>
-        <option value="fr" lang="fr">Français</option>
-        <option value="it" lang="it">Italiano</option>
-      </select>
-      <div id="kiosk-seg" class="kx-seg" role="group" aria-labelledby="kiosk-language-label">
-        <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
-        <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
-        <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
-        <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
-      </div>
+      <label class="kx-lang-picker"><select id="kiosk-language" aria-labelledby="kiosk-language-label">
+        <option value="de" lang="de" title="Deutsch">DE · Deutsch</option>
+        <option value="fr" lang="fr" title="Français">FR · Français</option>
+        <option value="it" lang="it" title="Italiano">IT · Italiano</option>
+        <option value="en" lang="en" title="English">EN · English</option>
+      </select></label>
       <button id="kiosk-listen" class="btn" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
         <span>Listen</span>
@@ -61,8 +55,8 @@
   <script src="/static/vv/features/motion.js?v=20261205i"></script>
   <script src="/static/vv/features/tree-questions.js?v=20261205"></script>
   <script src="/static/vv/features/no-booklet.js?v=20261205"></script>
-  <script src="/static/vv/features/mascot.js?v=20261205b"></script>
+  <script src="/static/vv/features/mascot.js?v=20261205hd"></script>
   <script src="/static/vv/features/learning-chat.js?v=20261205b"></script>
-  <script src="/static/vv/features/kiosk.js?v=20261207"></script>
+  <script src="/static/vv/features/kiosk.js?v=20261205k2"></script>
 </body>
 </html>

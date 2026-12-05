@@ -717,3 +717,10 @@ dialog[open]::backdrop { animation: curtain-arrive 160ms ease both; }
 }
 .topbar .stepper .tab-kiosk .kiosk-b-link:is(:hover, :focus-visible) { opacity: 1; }
 html[data-sidebar-collapsed] .topbar .stepper .tab-kiosk .kiosk-b-link { display: none; }
+
+/* Sidebar: Kiosk view and Settings sit at the bottom of the column, just above language / Next patient. */
+@media (min-width: 601px) {
+  .topbar .stepper { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .topbar .stepper ol { flex: 1 1 auto; }
+  .topbar .stepper .tab-kiosk { margin-top: auto; }
+}
