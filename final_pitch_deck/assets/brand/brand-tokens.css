@@ -1,0 +1,20 @@
+@font-face { font-family: "IBM Plex Sans"; src: url("ibm-plex-sans-400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("ibm-plex-sans-600.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("ibm-plex-sans-700.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --color-paper: oklch(96% 0.012 160);
+  --color-surface: oklch(99% 0.004 160);
+  --color-forest: oklch(25% 0.035 173);
+  --color-deep: oklch(19% 0.028 173);
+  --color-ink: oklch(25% 0.027 170);
+  --color-muted: oklch(48% 0.025 170);
+  --color-mint: oklch(88% 0.062 154);
+  --color-sage: oklch(70% 0.055 158);
+  --color-line: oklch(87% 0.018 160);
+  --color-glass: oklch(99% 0.008 160 / 0.72);
+  --color-warning: oklch(48% 0.09 65);
+  --color-focus: oklch(49% 0.12 165);
+  --color-orange: #ED5B20;
+  --font-body: "IBM Plex Sans", sans-serif;
+}
