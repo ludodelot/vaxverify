@@ -67,6 +67,11 @@ def meets_minimum_interval(previous: Dose, current: Dose, months: int) -> bool:
     return current.date >= add_months(latest_possible_date(previous), months)
 
 
+def meets_minimum_days(previous: Dose, current: Dose, days: int) -> bool:
+    """Check a day-based schedule against the latest possible previous dose date."""
+    return current.date >= latest_possible_date(previous) + timedelta(days=days)
+
+
 def tbe_primary_series(doses: list[Dose]) -> list[Dose]:
     """Pick the first three TBE doses that satisfy their required minimum intervals."""
     ordered = sorted(doses, key=lambda item: item.date)
@@ -74,7 +79,7 @@ def tbe_primary_series(doses: list[Dose]) -> list[Dose]:
         return []
     first = ordered[0]
     second_index = next((i for i, dose in enumerate(ordered[1:], 1)
-                         if meets_minimum_interval(first, dose, 1)), None)
+                         if meets_minimum_days(first, dose, 14)), None)
     if second_index is None:
         return [first]
     second = ordered[second_index]

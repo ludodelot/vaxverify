@@ -52,6 +52,18 @@ def test_tbe_dose_three_too_early_does_not_complete_primary_series():
     assert result["layers"]["medical"]["next_due"] == "2026-11-01"
 
 
+def test_tbe_accelerated_fourteen_day_first_interval_is_valid():
+    ds = [
+        dose("2026-01-01", V.TBE, name="Encepur N"),
+        dose("2026-01-15", V.TBE, name="Encepur N"),
+        dose("2026-10-15", V.TBE, name="Encepur N"),
+    ]
+    result = run(ds, facts("1992-01-01", tick_exposure=True))["tbe"]
+    assert result["layers"]["medical"]["status"] == "up_to_date"
+    assert result["layers"]["medical"]["reason"] == "booster_10y"
+    assert result["layers"]["medical"]["next_due"] == "2036-10-15"
+
+
 def test_b2_copied_dt_entry_needs_confirmation():
     ds = dt3("2004-09-07")
     ds[0].documented = False

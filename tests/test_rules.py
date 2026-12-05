@@ -114,6 +114,16 @@ def test_tbe_early_third_dose_does_not_start_booster_clock():
     assert not any(step["code"] == "tbe_booster" for step in result.steps)
 
 
+def test_tbe_accelerated_fourteen_day_first_interval_is_valid():
+    p = R.Person(birth_date=d("1992-09-08"), tick_exposure=True)
+    result = R.rule_tbe([
+        R.Dose(d("2026-01-01"), [V.TBE], name="Encepur N"),
+        R.Dose(d("2026-01-15"), [V.TBE], name="Encepur N"),
+        R.Dose(d("2026-10-15"), [V.TBE], name="Encepur N"),
+    ], p, REF)
+    assert result.status == R.UP_TO_DATE and result.next_due == d("2036-10-15")
+
+
 def test_month_precision_cannot_complete_shingrix_series():
     p = R.Person(birth_date=d("1958-01-01"))
     result = R.rule_zoster([
