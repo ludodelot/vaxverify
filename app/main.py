@@ -15,7 +15,6 @@ import time
 from collections import OrderedDict
 from contextlib import asynccontextmanager, suppress
 from datetime import date
-from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal
 
@@ -27,6 +26,8 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
+
+from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
 
 from . import extract as X
 from . import rules as R
@@ -94,6 +95,9 @@ def legacy_index():
 def health():
     info = {"model": X.MODEL, "mock": MOCK, "ollama": False, "model_installed": False}
     try:
+        X._check_local()
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"), X.OLLAMA_HOST)
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
         tags = httpx.get(f"{X.OLLAMA_HOST}/api/tags", timeout=2).json()
         info["ollama"] = True
         info["model_installed"] = any(m["name"] == X.MODEL or m["name"].startswith(X.MODEL + ":")
@@ -121,17 +125,7 @@ def _java_health() -> dict:
 
 
 def _is_local_url(url: str) -> bool:
-    """Only allow services that cannot send booklet images off this device."""
-    try:
-        host = (urlsplit(url).hostname or "").lower().rstrip(".")
-    except ValueError:
-        return False
-    if host == "localhost":
-        return True
-    try:
-        return ip_address(host).is_loopback
-    except ValueError:
-        return False
+    return is_local_url(url)
 
 
 @app.get("/api/sources")
@@ -252,6 +246,8 @@ async def ask(body: AskIn, deep: bool = False):
     try:
         import step1  # lazy: chromadb / ollama are heavy and optional
 
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:26b-a4b"))
+
         def run() -> dict:
             out = _stringify_keys(step1.ask(body.question, body.canton))
             out["mode"] = "llm"
@@ -265,6 +261,9 @@ async def ask(body: AskIn, deep: bool = False):
     except asyncio.TimeoutError:
         log.warning("ask timed out after %ss", limit)
         return {"unavailable": True, "reason": f"timeout after {limit:g} s"}
+    except LocalOnlyError as e:
+        log.warning("ask blocked by local-only policy: %s", e)
+        return {"unavailable": True, "reason": str(e)}
     except Exception as e:  # noqa: BLE001 - the UI must keep working
         log.exception("ask failed")
         return {"unavailable": True, "reason": type(e).__name__}

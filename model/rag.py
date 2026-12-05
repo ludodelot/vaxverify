@@ -15,6 +15,7 @@ from pathlib import Path
 import chromadb
 import ollama
 from chromadb.config import Settings
+from local_only import check_local_ollama
 
 HERE = Path(__file__).resolve().parent  # paths work from any working directory
 CHUNKS_FILES = [HERE / "chunks.jsonl", HERE / "matrix_chunks.jsonl"]
@@ -26,6 +27,7 @@ TOP_K = 5
 
 def embed(texts: list[str]) -> list[list[float]]:
     """Turn texts into vectors with the local Ollama embedding model."""
+    check_local_ollama(EMBED_MODEL)
     return ollama.embed(model=EMBED_MODEL, input=texts)["embeddings"]
 
 

@@ -34,6 +34,15 @@ def test_503_without_key_and_no_external_call(client, monkeypatch):
     assert client.post("/api/voice", json={"text": "Hallo", "lang": "de"}).status_code == 503
 
 
+def test_external_voice_is_disabled_in_demo_even_with_key(client, monkeypatch):
+    monkeypatch.setenv("BOOKLET_MOCK", "1")
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "fixture-key")
+    monkeypatch.setenv("BOOKLET_VOICE_ID", "fixture-voice")
+    monkeypatch.setattr(voice.httpx, "post", lambda *a, **k: pytest.fail("unexpected external call"))
+    res = client.post("/api/voice", json={"text": "Hallo", "lang": "de"})
+    assert res.status_code == 503 and "demo mode" in res.json()["detail"]
+
+
 def test_validation(client):
     for body in ({"text": "", "lang": "de"}, {"text": "   ", "lang": "de"},
                  {"text": "x" * 701, "lang": "de"}, {"text": "hi", "lang": "es"}, {"lang": "de"}):
