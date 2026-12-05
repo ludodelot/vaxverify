@@ -10,9 +10,11 @@ cd "$(dirname "$0")"
 
 APP_PORT="${APP_PORT:-8791}"
 JAVA_PORT="${JAVA_PORT:-8080}"
-# reading: gemma4:26b-a4b, one page per call (measured on B1-B5: 93 % vaccine, 93 % date, 90 % batch)
-READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:26b-a4b}"
-ASK_MODEL="${STEP1_MODEL:-gemma4:26b-a4b}"
+# Default: gemma4:12b (~8 GB) for reading and questions, the model used before PR 31; runs on the whole team's laptops.
+# Bigger option, measured on B1-B5 (93 % vaccine, 93 % date, 90 % batch), needs ~19 GB:
+#   BOOKLET_JAVA_MODEL=gemma4:26b-a4b STEP1_MODEL=gemma4:26b-a4b ./run-demo.sh
+READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:12b}"
+ASK_MODEL="${STEP1_MODEL:-gemma4:12b}"
 # chromadb needs Python <= 3.13. Set up a local Python 3.12 environment on first run.
 if [ -n "${BOOKLET_PY:-}" ]; then
   [ -x "$BOOKLET_PY" ] || { echo "BOOKLET_PY is not executable: $BOOKLET_PY"; exit 1; }
@@ -28,8 +30,6 @@ else
   PY=".venv/bin/python"
 fi
 
-# uv is idempotent: this installs only missing or incompatible requirements and is quick
-# once the environment is ready. It also fixes the common first-run 'No module named uvicorn'.
 command -v uv >/dev/null 2>&1 || { echo "Install uv first: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
 printf '\033[1m%s\033[0m\n' "Checking Python dependencies…"
 uv pip install --python "$PY" -r requirements.txt || { echo "Could not install Python requirements"; exit 1; }
@@ -75,8 +75,20 @@ port_busy "$APP_PORT" && { echo "Port $APP_PORT is busy. Use APP_PORT=… ./run-
 say "Starting web app on :$APP_PORT"
 BOOKLET_JAVA_URL="http://127.0.0.1:$JAVA_PORT/api/booklet" STEP1_MODEL="$ASK_MODEL" BOOKLET_MODEL="$READ_MODEL" \
   "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$APP_PORT" &
-PIDS+=($!)
-for _ in $(seq 1 40); do curl -s -o /dev/null -m 1 "http://127.0.0.1:$APP_PORT/api/health" && break; perl -e 'select(undef,undef,undef,0.5)'; done
+APP_PID=$!
+PIDS+=($APP_PID)
+APP_READY=0
+for _ in $(seq 1 40); do
+  if curl -fsS -o /dev/null -m 1 "http://127.0.0.1:$APP_PORT/api/health"; then
+    APP_READY=1
+    break
+  fi
+  perl -e 'select(undef,undef,undef,0.5)'
+done
+if [ "$APP_READY" -ne 1 ]; then
+  echo "Web app did not become healthy within 20 seconds. Check the startup output above."
+  exit 1
+fi
 
 # Fill the answer cache with typical jury questions in the background (never blocks the start)
 if [ "${WARM_CACHE:-1}" = "1" ]; then
