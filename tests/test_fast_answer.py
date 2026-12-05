@@ -150,3 +150,103 @@ def test_zoster_coadmin_quote_is_word_for_word_in_the_plan():
                                "When is the flu vaccine due again?"])
 def test_timing_and_infection_questions_go_to_the_model(q):
     assert F.answer_fast(q) is None
+
+
+# ---- QA regressions: risk facts in the question override the age cut-off; G2 in pregnancy ----
+@pytest.mark.parametrize("q", [
+    "Patient 55 Jahre, immunsupprimiert, Gürtelrose-Impfung im Kanton Zürich: empfohlen und bezahlt?",
+    "Patient de 55 ans, immunodéprimé, vaccin contre le zona dans le canton de Zurich : recommandé et remboursé ?",
+    "Patient de 55 ans, immunosupprimé, zona dans le canton de ZH, recommandé ?",
+    "Patient, 55 years, immunocompromised, shingles vaccine in canton ZH: recommended and covered?",
+])
+def test_zoster_immunodeficiency_at_55_is_recommended_and_paid_on_order(q):
+    res = F.answer_fast(q)
+    texts = " ".join(p["text"] for p in res["points"])
+    assert not any(no in texts for no in ("nicht empfohlen", "non recommandé", "not recommended"))
+    rec = next(p for p in res["points"] if p["quote"] and "HZ-05" in res["sources"][p["quote_source"]]["title"])
+    assert "50" in rec["text"]
+    assert [c["okp"] for c in res["coverage"]] == ["doctor_order"]      # never "self_pay" for the risk group
+    assert res["refer_to_doctor"] is True                                # GEN-03: medical order needed
+
+
+def test_zoster_immunodeficiency_de_and_fr_are_identical():
+    de = F.answer_fast("Patient 55 Jahre, immunsupprimiert, Gürtelrose im Kanton ZH, empfohlen?")
+    fr = F.answer_fast("Patient de 55 ans, immunodéprimé, zona dans le canton de ZH, recommandé ?")
+    assert signature(de) == signature(fr)
+
+
+def test_zoster_immunodeficiency_under_50_needs_severe():
+    res = F.answer_fast("Patient 40 Jahre, Immunschwäche, Gürtelrose-Impfung im Kanton Bern empfohlen?")
+    assert any("schwerer Immunschwäche" in p["text"] for p in res["points"])
+
+
+def test_zoster_at_55_without_risk_is_unchanged():
+    res = F.answer_fast("Patient 55 Jahre, Gürtelrose im Kanton Zürich: empfohlen und bezahlt?")
+    assert point_for(res, "Gürtelrose", "für Alter 55 nicht empfohlen")
+    assert [c["okp"] for c in res["coverage"]] == ["self_pay"] and res["refer_to_doctor"] is False
+
+
+@pytest.mark.parametrize("q, word", [
+    ("Patientin 30 Jahre, schwanger, RSV-Impfung in der Apotheke im Kanton Bern?", "SSW 32+0 bis 36+0"),
+    ("Patiente de 30 ans, enceinte, vaccin VRS en pharmacie dans le canton de Vaud ?", "semaines 32+0 à 36+0"),
+])
+def test_rsv_in_pregnancy_names_weeks_32_36_rule_g2(q, word):
+    res = F.answer_fast(q)
+    texts = " ".join(p["text"] for p in res["points"])
+    assert word in texts and "Risikofaktor" not in texts and "facteur de risque" not in texts
+    rec = next(p for p in res["points"] if word in p["text"])
+    assert res["sources"][rec["quote_source"]]["text"] == F.RSV_PREGNANCY["text"]
+    assert res["refer_to_doctor"] is True and [c["okp"] for c in res["coverage"]] == ["doctor_order"]
+    assert "Apotheke darf impfen" not in res["short_answer"] and "pharmacie peut vacciner" not in res["short_answer"]
+
+
+def test_dtpa_in_pregnancy_is_named():
+    res = F.answer_fast("Schwangere Patientin, 30 Jahre, Keuchhusten dTpa im Kanton ZH, empfohlen?")
+    assert any("13. SSW" in p["text"] for p in res["points"])
+
+
+@pytest.mark.parametrize("name", ["RSV_PREGNANCY", "DTPA_PREGNANCY"])
+def test_pregnancy_quotes_are_word_for_word_in_the_plan(name):
+    import json
+    import sys
+    from pathlib import Path
+    chunks = Path(__file__).resolve().parents[1] / "model" / "chunks.jsonl"
+    if not chunks.exists():
+        pytest.skip("source index not built")
+    sys.path.insert(0, str(chunks.parent))
+    import step1
+    text = " ".join(json.loads(line)["text"] for line in chunks.read_text(encoding="utf-8").splitlines())
+    assert step1.quote_found(getattr(F, name)["text"], text)
+
+
+# ---- the model path (model/step1.py) must get the same facts and rules as the fast answer ----
+@pytest.mark.parametrize("q, facts", [
+    ("Patientin 30 Jahre, schwanger, RSV?", (True, False)),
+    ("Patientin 30 Jahre, nicht schwanger, RSV?", (False, False)),
+    ("Patient 55 ans, immunodéprimé, zona ?", (False, True)),
+    ("Patient 55, not immunocompromised, shingles?", (False, False)),
+    ("Patient 55 Jahre, kein HIV, Gürtelrose?", (False, False)),
+])
+def test_question_facts_respect_negation(q, facts):
+    assert F.step1.question_facts(q) == facts
+
+
+def test_model_prompt_gets_facts_and_g2_from_rules_json(monkeypatch):
+    import json
+    from types import SimpleNamespace
+    step1 = F.step1
+    seen = {}
+
+    def chat(model, messages, **kw):
+        seen["user"] = messages[1]["content"]
+        return SimpleNamespace(done_reason="stop", message=SimpleNamespace(content=json.dumps(
+            {"short_answer": "Nein, OKP bezahlt nicht.", "points": [], "not_in_sources": None, "questions": [],
+             "refer_to_doctor": False, "caveats": []})))
+    monkeypatch.setattr(step1, "check_local_ollama", lambda m: None)
+    monkeypatch.setattr(step1, "build_sources", lambda q, c: ([], "ZH", [F.ZOSTER, "RSV"]))
+    monkeypatch.setattr(step1.client, "chat", chat)
+    res = step1.ask("Patientin 55 Jahre, schwanger und immunsupprimiert, Gürtelrose und RSV im Kanton ZH bezahlt?")
+    g2 = json.loads(step1._RULES_JSON.read_text(encoding="utf-8"))["gates"][1]["say"]  # G2
+    assert g2 in seen["user"] and "HZ-05" in seen["user"] and "32+0 to 36+0" in seen["user"]
+    assert {c["okp"] for c in res["coverage"]} == {"doctor_order"}      # was self_pay for both
+    assert "Apotheke darf impfen" not in res["short_answer"]

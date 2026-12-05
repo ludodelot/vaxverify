@@ -26,6 +26,7 @@ import re
 import time
 import unicodedata
 from datetime import date
+from pathlib import Path
 
 import cantons
 import ollama
@@ -293,6 +294,47 @@ def question_age(question: str) -> int | None:
         return None
     age = int(m.group(1) or m.group(2))
     return age if 0 < age < 120 else None
+
+
+PREGNANT_RE = re.compile(r"schwanger|enceinte|incinta|gravid|grossesse|pregnan", re.I)
+# accents and the "immuno-" spelling matter: "immunodéprimé" / "immunosupprimé" (FR) must give the same answer as DE
+IMMUNO_RE = re.compile(r"immunschw|immuno?-?suppr|immuno?-?d[ée]fici|immuno-?d[ée]pr|immuno-?compromis|immunocompromess|"
+                       r"\bhiv\b|\bvih\b|leuk[äae]m|leuc[ée]m|chemo|chimio", re.I)
+# "nicht schwanger", "pas enceinte", "not immunocompromised", "non incinta", "kein HIV": the fact is stated as absent
+NEGATION_RE = re.compile(r"\b(?:nicht|kein\w*|pas|non|not|no|ni)\s+(?:\w+\s+)?$", re.I)
+
+
+def _stated(rx: re.Pattern, question: str) -> bool:
+    return any(not NEGATION_RE.search(question[:m.start()]) for m in rx.finditer(question))
+
+
+def question_facts(question: str) -> tuple[bool, bool]:
+    """(pregnant, immunodeficiency) as stated in the question. These are risk modifiers the rules
+    must see: they override the standard age rule (HZ-05) and trigger rule G2 (pregnancy)."""
+    return _stated(PREGNANT_RE, question), _stated(IMMUNO_RE, question)
+
+
+_RULES_JSON = Path(__file__).resolve().parent.parent / "data" / "decision_tree" / "rules.json"
+
+
+def stated_fact_rules(pregnant: bool, immuno: bool) -> str:
+    """Deterministic rule lines for the model when the question states a risk fact. The G2 text is read
+    from data/decision_tree/rules.json, so the 12B model gets the rule itself and cannot skip it."""
+    if not (pregnant or immuno):
+        return ""
+    gates = {g["id"]: g for g in json.loads(_RULES_JSON.read_text(encoding="utf-8"))["gates"]}
+    lines = []
+    if pregnant:
+        lines.append(f"- The patient is PREGNANT. Rule G2: a doctor must order the vaccination, but {gates['G2']['say']}. "
+                     "RSV in pregnancy is recommended (weeks 32+0 to 36+0, due date October to March) and is NOT "
+                     "'only with a risk factor'; it is the only RSV case OKP pays (doctor's order).")
+    if immuno:
+        lines.append("- The patient is IMMUNODEFICIENT / immunosuppressed. Rule G3: a doctor must order the vaccination. "
+                     "Rule HZ-05: shingles (herpes zoster) vaccination is recommended from age 50 with "
+                     "immunodeficiency (from 18 if severe); the 'from 65' age rule does NOT apply, and OKP pays on a "
+                     "doctor's order. Influenza and pneumococcal: immunodeficiency is a risk group.")
+    return ("\nSTATED RISK FACTS (from the question; rules that apply, authoritative, never answer as if the "
+            "fact were absent):\n" + "\n".join(lines) + "\n")
 
 
 def build_sources(question: str, canton: str | None) -> tuple[list[dict], str | None, list[str]]:
@@ -597,9 +639,13 @@ def ask(question: str, canton: str | None = None) -> dict:
     sources, canton, vaccines = build_sources(question, canton)
     age = question_age(question)
     # Who pays / may the pharmacy give it: computed in code for this person (model/coverage.py).
-    coverage = cov.coverage(vaccines, age, canton, lang, date.fromisoformat(REFERENCE_DATE))
+    # Pregnancy / immunodeficiency in the question are facts for the engine, not unknowns (same as the fast answer)
+    pregnant, immuno = question_facts(question)
+    coverage = cov.coverage(vaccines, age, canton, lang, date.fromisoformat(REFERENCE_DATE),
+                            pregnant=pregnant, immunodeficiency=immuno)
     computed = (f"\nCOMPUTED BY CODE for this person (authoritative; never contradict it; it is not a "
                 f"source, so do not cite or quote it):\n{cov.prompt_summary(coverage)}\n" if coverage else "")
+    computed += stated_fact_rules(pregnant, immuno)
     user = (f"ANSWER LANGUAGE: {lang}\n"
             f"Detected canton: {canton or 'none'}\n"
             f"Reference date: {REFERENCE_DATE} (the team assumes January 2027)\n"
@@ -695,7 +741,7 @@ def ask(question: str, canton: str | None = None) -> dict:
     # a short answer about payment / permission is replaced by the computed one (never contradicts)
     if coverage and (COST_RE.search(result["short_answer"]) or PERMIT_RE.search(result["short_answer"])
                      or SHORT_PHARMACY_RE.search(result["short_answer"])):
-        result["short_answer"] = cov.short_summary(coverage)
+        result["short_answer"] = cov.short_summary(coverage, refer_all=pregnant or immuno)
     # same for "not in the sources" remarks about payment: the coverage block answers that part
     if coverage and result.get("not_in_sources") and COST_RE.search(result["not_in_sources"]):
         result["not_in_sources"] = None

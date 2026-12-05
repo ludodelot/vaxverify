@@ -100,10 +100,13 @@ TEXT = {
 }
 
 
-def okp_status(key: str, age: int) -> str:
-    """okp | okp_if_risk | self_pay | doctor_order, from the team's engine (risk unknown -> both cases)."""
+def okp_status(key: str, age: int, pregnant: bool = False, immunodeficiency: bool = False) -> str:
+    """okp | okp_if_risk | self_pay | doctor_order, from the team's engine (risk unknown -> both cases).
+    Pregnancy / immunodeficiency named in the question are facts, not unknowns: the engine then
+    answers "OKP pays with a doctor's order" (GEN-03 / GEN-05; e.g. HZ-06, RSV-04 weeks 32-36)."""
     def run(risk: bool) -> str | None:
-        p = T.Facts(birth_date=date(2000, 1, 1), canton="ZH", risk={key: risk})
+        p = T.Facts(birth_date=date(2000, 1, 1), canton="ZH", risk={key: risk},
+                    pregnant=True if pregnant else None, immunodeficiency=True if immunodeficiency else None)
         return T._insurance(key, p, age, T.Medical("due_now", "on_request"), [])
     without, with_risk = run(False), run(True)
     if without == "okp":
@@ -140,7 +143,7 @@ def _rule(rid: str) -> dict | None:
 
 
 def coverage(vaccines: list[str], age: int | None, canton: str | None, lang: str,
-             today: date | None = None) -> list[dict]:
+             today: date | None = None, pregnant: bool = False, immunodeficiency: bool = False) -> list[dict]:
     """One entry per vaccine asked about: OKP, pharmacy in the canton, what to ask, sources."""
     t = TEXT.get(lang, TEXT["German"])
     today = today or date.today()
@@ -152,12 +155,13 @@ def coverage(vaccines: list[str], age: int | None, canton: str | None, lang: str
             continue
         ask = []
         # 1. OKP (federal): if the answer is not the same at every age, the age is needed
-        by_age = {okp_status(key, a) for a in SAMPLE_AGES}
+        facts = {"pregnant": pregnant, "immunodeficiency": immunodeficiency}
+        by_age = {okp_status(key, a, **facts) for a in SAMPLE_AGES}
         if age is None and len(by_age) > 1:
             okp = "ask_age"
             ask.append(t["ask_age"])
         else:
-            okp = okp_status(key, age if age is not None else SAMPLE_AGES[-1])
+            okp = okp_status(key, age if age is not None else SAMPLE_AGES[-1], **facts)
         # 2. pharmacy (cantonal)
         if canton and (canton, key) in T.CANTON:
             ph, row = pharmacy_status(key, canton, age)
@@ -194,14 +198,15 @@ SHORT = {
 }
 
 
-def short_summary(cov: list[dict]) -> str:
+def short_summary(cov: list[dict], refer_all: bool = False) -> str:
     """One line for the short answer, e.g. "Influenza: OKP nur mit Risikoerkrankung, Apotheke darf
-    impfen | Herpes zoster (shingles): selbst bezahlen, Apotheke darf impfen"."""
+    impfen | Herpes zoster (shingles): selbst bezahlen, Apotheke darf impfen".
+    refer_all: pregnancy / immunodeficiency stated, so never "pharmacy may vaccinate" (GEN-03 / GEN-05)."""
     lang = cov[0].get("lang", "German")
     s = SHORT.get(lang, SHORT["German"])
     parts = []
     for c in cov:
-        ph = c["pharmacy"] if c["pharmacy"] in ("allowed", "ask_canton") else "other"
+        ph = "other" if refer_all else c["pharmacy"] if c["pharmacy"] in ("allowed", "ask_canton") else "other"
         parts.append(f"{c['vaccine']}: {s[c['okp']]}, {s[ph]}")
     return " | ".join(parts)
 

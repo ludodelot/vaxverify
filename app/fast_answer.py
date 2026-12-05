@@ -44,8 +44,8 @@ UNSUPPORTED_RE = re.compile(r"nebenwirk|effets? (?:secondaires?|ind[ée]sirables
                             # timing and earlier illness ("when after an infection?"): not in the rules
                             r"\bwann\b|\bquand\b|\bwhen\b|\bquando\b|infekt|infection|infezion|erkrankung|"
                             r"nach einer|apr[eè]s une|after an?\b|dopo un", re.I)
-PREGNANT_RE = re.compile(r"schwanger|enceinte|incinta|gravidanza|grossesse|pregnan", re.I)
-IMMUNO_RE = re.compile(r"immunschw|immunsuppr|immunod[ée]fici|immunodepr|immunocompromis|hiv|leuk[äae]m|chemo", re.I)
+# one detector for the fast answer and the model path (model/step1.py), so both see the same facts
+PREGNANT_RE, IMMUNO_RE = step1.PREGNANT_RE, step1.IMMUNO_RE
 
 DT = rulesheet.DT  # "Diphtheria-tetanus-pertussis booster (± polio)"
 # vaccine -> localized name for the point texts
@@ -70,6 +70,12 @@ TEXT = {
         "rec_risk": "{v}: für Alter {a} nur bei Risikofaktor/Risikogruppe empfohlen, sonst nicht.",
         "rec_no": "{v}: für Alter {a} nicht empfohlen.",
         "rec_see": "{v}: Empfehlung (Alter, Risiko) laut Zitat.",
+        "rec_immuno": "{v}: bei Immunschwäche empfohlen (Risikogruppe).",
+        "rec_immuno_zoster": "{v}: bei Immunschwäche ab 50 Jahren empfohlen (sonst ab 65).",
+        "rec_immuno_severe": "{v}: für Alter {a} nur bei schwerer Immunschwäche empfohlen (ab 18 Jahren).",
+        "rec_preg": "{v}: in der Schwangerschaft empfohlen{w}.",
+        "preg_when": {"rsv": " (SSW 32+0 bis 36+0, wenn der Geburtstermin zwischen Anfang Oktober und Ende März liegt)",
+                      "dt": " (dTpa in jeder Schwangerschaft, ab der 13. SSW)", "covid19": " (2. oder 3. Trimester)"},
         "facts": "Kanton {c} · Alter {a} · {v}", "no_canton": "kein Kanton", "no_age": "Alter unbekannt",
         "safety": "Schwangerschaft/Immunschwäche: Impfung nur nach ärztlicher Verordnung, an Arzt/Ärztin verweisen.",
         "together_yes": "Gleichzeitige Gabe: laut Quelle möglich.",
@@ -81,6 +87,12 @@ TEXT = {
         "rec_risk": "{v} : à l'âge de {a} ans, recommandé seulement avec un facteur de risque / groupe à risque, sinon non.",
         "rec_no": "{v} : non recommandé à l'âge de {a} ans.",
         "rec_see": "{v} : recommandation (âge, risque) selon la citation.",
+        "rec_immuno": "{v} : recommandé en cas d'immunodéficience (groupe à risque).",
+        "rec_immuno_zoster": "{v} : recommandé dès 50 ans en cas d'immunodéficience (sinon dès 65 ans).",
+        "rec_immuno_severe": "{v} : à l'âge de {a} ans, recommandé seulement en cas d'immunodéficience sévère (dès 18 ans).",
+        "rec_preg": "{v} : recommandé pendant la grossesse{w}.",
+        "preg_when": {"rsv": " (semaines 32+0 à 36+0, si le terme prévu est entre début octobre et fin mars)",
+                      "dt": " (dTpa à chaque grossesse, dès la 13e semaine)", "covid19": " (2e ou 3e trimestre)"},
         "facts": "Canton {c} · âge {a} · {v}", "no_canton": "aucun canton", "no_age": "âge inconnu",
         "safety": "Grossesse / immunodéficience : vaccination seulement sur prescription médicale, adresser au médecin.",
         "together_yes": "Administration simultanée : possible selon la source.",
@@ -92,6 +104,12 @@ TEXT = {
         "rec_risk": "{v}: all'età di {a} anni raccomandato solo con fattore di rischio / gruppo a rischio, altrimenti no.",
         "rec_no": "{v}: non raccomandato all'età di {a} anni.",
         "rec_see": "{v}: raccomandazione (età, rischio) secondo la citazione.",
+        "rec_immuno": "{v}: raccomandato in caso di immunodeficienza (gruppo a rischio).",
+        "rec_immuno_zoster": "{v}: raccomandato dai 50 anni in caso di immunodeficienza (altrimenti dai 65 anni).",
+        "rec_immuno_severe": "{v}: all'età di {a} anni raccomandato solo in caso di immunodeficienza grave (dai 18 anni).",
+        "rec_preg": "{v}: raccomandato in gravidanza{w}.",
+        "preg_when": {"rsv": " (settimane 32+0–36+0, se il parto è previsto tra inizio ottobre e fine marzo)",
+                      "dt": " (dTpa in ogni gravidanza, dalla 13a settimana)", "covid19": " (2° o 3° trimestre)"},
         "facts": "Cantone {c} · età {a} · {v}", "no_canton": "nessun cantone", "no_age": "età sconosciuta",
         "safety": "Gravidanza / immunodeficienza: vaccinazione solo con prescrizione medica, inviare dal medico.",
         "together_yes": "Somministrazione simultanea: possibile secondo la fonte.",
@@ -103,6 +121,12 @@ TEXT = {
         "rec_risk": "{v}: at age {a} recommended only with a risk factor / risk group, otherwise not.",
         "rec_no": "{v}: not recommended at age {a}.",
         "rec_see": "{v}: recommendation (age, risk) as per the quote.",
+        "rec_immuno": "{v}: recommended with immunodeficiency (risk group).",
+        "rec_immuno_zoster": "{v}: recommended from age 50 with immunodeficiency (otherwise from 65).",
+        "rec_immuno_severe": "{v}: at age {a} recommended only with severe immunodeficiency (from 18).",
+        "rec_preg": "{v}: recommended in pregnancy{w}.",
+        "preg_when": {"rsv": " (weeks 32+0 to 36+0, if the due date is between early October and end of March)",
+                      "dt": " (dTpa in every pregnancy, from week 13)", "covid19": " (2nd or 3rd trimester)"},
         "facts": "Canton {c} · age {a} · {v}", "no_canton": "no canton", "no_age": "age unknown",
         "safety": "Pregnancy / immunodeficiency: vaccination only on a doctor's order, refer to a doctor.",
         "together_yes": "Given at the same time: possible according to the source.",
@@ -131,6 +155,20 @@ ZOSTER_COADMIN = {
     "text": "Die Impfung gegen Herpes Zoster mit dem adjuvantierten Subunit-Impfstoff kann gleichzeitig mit anderen "
             "inaktivierten Lebendimpfstoffen verabreicht werden, möglichst an unterschiedlichen Körperstellen.",
 }
+
+
+IMPFPLAN = {k: ZOSTER_COADMIN[k] for k in ("date", "version", "url")}
+# Pregnancy (rule G2): the pharmacy refers (GEN-05), but the answer still names what the plan recommends
+# in pregnancy. Word for word from the Swiss vaccination plan 2026 (checked in tests/test_fast_answer.py).
+RSV_PREGNANCY = {**IMPFPLAN, "title": "Schweizerischer Impfplan 2026 (BAG/EKIF), S. 10",
+                 "text": "Die Impfung soll zwischen Schwangerschaftswoche (SSW) 32+0 und 36+0 verabreicht werden, "
+                         "wenn der errechnete Geburtstermin zwischen Anfang Oktober und Ende März liegt."}
+DTPA_PREGNANCY = {**IMPFPLAN, "title": "Schweizerischer Impfplan 2026 (BAG/EKIF), S. 26",
+                  "text": "1 Dosis einer Pertussisimpfung (dTpa) wird schwangeren Frauen in jeder Schwangerschaft ab dem "
+                          "2. Trimenon (13. SSW) empfohlen, unabhängig vom Zeitpunkt der letzten Pertussis-Impfung oder Infektion"}
+PREGNANCY_REC = {"rsv": [RSV_PREGNANCY], "dt": [DTPA_PREGNANCY], "influenza": ["FLU-05"], "covid19": ["COV-06"]}
+# Vaccines whose risk-group rule names immunodeficiency explicitly: the stated fact overrides the age cut-off
+IMMUNO_REC = {"zoster": "HZ-05", "influenza": "FLU-04", "pneumococcal": "PN-04"}
 
 
 class _Sources:
@@ -167,8 +205,24 @@ def _make_point(text: str, reasoning: str, srcs: list[dict], reg: _Sources) -> d
             "check": "supported", "kind": "rules"}
 
 
-def _recommendation(key: str, age: int | None) -> tuple[str, list[str]]:
-    """(yes | risk | no | see, rule ids) for "is it recommended at this age", decided by the team's engine."""
+def _src(s) -> dict | None:
+    return s if isinstance(s, dict) else _rule_source(s)
+
+
+def _recommendation(key: str, age: int | None, pregnant: bool = False, immuno: bool = False) -> tuple[str, list]:
+    """(kind, rule ids or source dicts) for "is it recommended", decided by the team's engine.
+
+    Facts stated in the question come first: pregnancy names the pregnancy recommendation (G2),
+    immunodeficiency is a risk group that overrides the standard age (HZ-05: shingles from 50)."""
+    if pregnant and key in PREGNANCY_REC:
+        return "preg", PREGNANCY_REC[key]
+    if immuno and key in IMMUNO_REC:
+        if key != "zoster":
+            return "immuno", [IMMUNO_REC[key]]
+        if age is None or age >= 50:
+            return "immuno_zoster", [IMMUNO_REC[key]]
+        if age >= 18:
+            return "immuno_severe", [IMMUNO_REC[key]]
     headline = rulesheet.headline_rule_id({v: k for k, v in cov.KEY.items()}[key])
     extra = RISK_RULE.get(key)
     if key not in AGE_DRIVEN or age is None:
@@ -199,13 +253,14 @@ def _canton_rule_ids(canton: str, key: str) -> list[str]:
     return ids
 
 
-def _short(coverage: list[dict], lang: str) -> str:
-    """One line like cov.short_summary, with the vaccine named in the question's language."""
+def _short(coverage: list[dict], lang: str, refer_all: bool = False) -> str:
+    """One line like cov.short_summary, with the vaccine named in the question's language.
+    refer_all: pregnancy / immunodeficiency stated, so never "pharmacy may vaccinate" (GEN-03 / GEN-05)."""
     sh = cov.SHORT[lang]
     sep = " : " if lang == "French" else ": "
     parts = []
     for c in coverage:
-        ph = c["pharmacy"] if c["pharmacy"] in ("allowed", "ask_canton") else "other"
+        ph = "other" if refer_all else c["pharmacy"] if c["pharmacy"] in ("allowed", "ask_canton") else "other"
         parts.append(f"{VNAME[lang][c['vaccine']]}{sep}{sh[c['okp']]}, {sh[ph]}")
     return " | ".join(parts)
 
@@ -227,7 +282,8 @@ def answer_fast(question: str, canton: str | None = None, lang: str | None = Non
 
     age = step1.question_age(question)
     ref = date.fromisoformat(step1.REFERENCE_DATE)
-    coverage = cov.coverage(vaccines, age, canton, lang, ref)
+    pregnant, immuno = step1.question_facts(question)
+    coverage = cov.coverage(vaccines, age, canton, lang, ref, pregnant=pregnant, immunodeficiency=immuno)
     if not coverage:
         return None
     t = TEXT[lang]
@@ -262,16 +318,16 @@ def answer_fast(question: str, canton: str | None = None, lang: str | None = Non
             if pt:
                 points.append(pt)
         # 3. is it recommended at this age, and why
-        kind, ids = _recommendation(key, age)
-        text = t["rec_" + kind].format(v=vn, a=age_s)
-        pt = _make_point(text, facts, [_rule_source(i) for i in ids], reg)
+        kind, ids = _recommendation(key, age, pregnant, immuno)
+        text = t["rec_" + kind].format(v=vn, a=age_s, w=t["preg_when"].get(key, ""))
+        pt = _make_point(text, facts, [_src(i) for i in ids], reg)
         if pt:
             points.append(pt)
         if c["pharmacy"] in DOCTOR_PH or c["okp"] == "doctor_order":
             refer = True
 
     # pregnancy / immunodeficiency mentioned: the rule sheet says a doctor must order it
-    gate_ids = (["GEN-05"] if PREGNANT_RE.search(low) else []) + (["GEN-03"] if IMMUNO_RE.search(low) else [])
+    gate_ids = (["GEN-05"] if pregnant else []) + (["GEN-03"] if immuno else [])
     if gate_ids:
         pt = _make_point(t["safety"], "", [_rule_source(i) for i in gate_ids], reg)
         if pt:
@@ -296,7 +352,7 @@ def answer_fast(question: str, canton: str | None = None, lang: str | None = Non
 
     asks = list(dict.fromkeys(a for c in coverage for a in c["ask"]))[:2]
     return {
-        "short_answer": _short(coverage, lang), "points": points, "not_in_sources": not_in_sources,
+        "short_answer": _short(coverage, lang, refer_all=bool(gate_ids)), "points": points, "not_in_sources": not_in_sources,
         "questions": asks, "refer_to_doctor": refer, "sources": reg.items, "caveats": [], "dropped_points": [],
         "critic": "off", "canton": canton, "vaccines": vaccines, "language": lang, "age": age,
         "coverage": coverage, "moved_to_coverage": [], "mode": "rules",
