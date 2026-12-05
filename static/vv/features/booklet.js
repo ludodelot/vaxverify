@@ -144,7 +144,10 @@
     for (let file of selected) {
       if (isHeic(file) && file.size > 0 && file.size <= 25 * 1024 * 1024) {
         file = (await heicToJpeg(file)) || file;
-        if (upload !== pendingUpload) return;
+        if (upload !== pendingUpload) {
+          pages.forEach(dispose);
+          return;
+        }
       }
       if (
         (!/^image\/(jpeg|png|webp)$/.test(file.type) &&
