@@ -136,9 +136,10 @@
     if (!S.requestedVaccines.length) return "";
     const { SC, T } = window.VV;
     const safety = [...new Set(S.requestedVaccines.flatMap(safetyKeys))];
-    const facts = SC.facts.filter((fact) =>
-      fact.affects.some((vaccine) => S.requestedVaccines.includes(vaccine)),
-    );
+    // per-vaccine questions from the decision tree (features/tree-questions.js)
+    const age = S.person.birth ? window.VV.ageOn(S.person.birth, S.person.ref) : null;
+    const doses = (v) => S.entries.some((e) => e.review !== "excluded" && (e.antigens || []).includes(v));
+    const treeQuestions = window.VV_TREE_Q.forVaccines(S.requestedVaccines, { age, doses, facts: S.treeFacts || {} });
     const questions = [
       ...safety.map((key) => [
         T("s_" + key),
@@ -152,13 +153,19 @@
         key,
         S.extraSafety[key],
       ]),
-      ...facts.map(({ key }) => [
-        T("q_" + key),
-        "home-fact",
-        key,
-        S.facts[key],
-      ]),
     ];
+    const TQ = window.VV_TREE_Q;
+    const treeRows = treeQuestions.map((q) => {
+      const value = S.treeFacts?.[q.fact];
+      const options = q.options === "kidney"
+        ? [["", t("unknown")], ["none", TQ.label("kidney_none", S.lang)], ["3", TQ.label("kidney_3", S.lang)], ["4", TQ.label("kidney_4", S.lang)]]
+        : [["", t("unknown")], ["false", t("no")], ["true", t("yes")]];
+      return `<label class="home-question">
+        <span>${esc(TQ.label(q.id, S.lang))}</span>
+        <select class="input" data-tree-fact="${q.fact}">${options.map(([val, text]) =>
+          `<option value="${val}" ${String(value ?? "") === val ? "selected" : ""}>${esc(text)}</option>`).join("")}</select>
+      </label>`;
+    }).join("");
     return `<fieldset class="home-questions">
       <legend>${esc(t("consultationQuestions"))}</legend>
       ${questions
@@ -180,6 +187,7 @@
       </label>`,
         )
         .join("")}
+      ${treeRows}
       <label class="notes-reviewed" ${S.patientNotes ? "" : "hidden"}><input type="checkbox" data-notes-reviewed ${S.notesReviewed ? "checked" : ""} ${S.patientNotes ? "" : "disabled"}>${esc(t("notesReviewed"))}</label>
     </fieldset>`;
   }
@@ -417,11 +425,11 @@
     ];
     const safetyBlock = safetyValues.some((value) => value === true);
     const safetyKnown = safetyValues.every((value) => value === false);
-    const vaccineFacts = (V.SC.facts || []).filter((fact) =>
-      fact.affects.includes(v),
-    );
+    const age = S.person.birth ? V.ageOn(S.person.birth, S.person.ref) : null;
+    const doses = (x) => S.entries.some((e) => e.review !== "excluded" && (e.antigens || []).includes(x));
+    const vaccineFacts = window.VV_TREE_Q.forVaccines([v], { age, doses, facts: S.treeFacts || {} });
     const factsKnown = vaccineFacts.every(
-      (fact) => typeof S.facts?.[fact.key] === "boolean",
+      (q) => S.treeFacts?.[q.fact] != null,
     );
     const historyKnown =
       S.entries.some(

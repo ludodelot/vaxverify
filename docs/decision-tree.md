@@ -164,7 +164,7 @@ flowchart TD
   D1 -->|no| D2{≥3 stamped doses?}
   D2 -->|fewer| DD2[🔴 basic catch-up = doctor]
   D2 -->|3+ but copied / lt. Pat.| DC[🟠 CONFIRM Q16]
-  D2 -->|yes| D3[next = from LAST dose: <16 → 25th birthday · 16-24 → +10y · 25-64 → +20y Q1 · ≥65 → +10y]
+  D2 -->|yes| D3[next = from LAST dose: <16 → 25th birthday · 16-24 → +10y · 25-54 → +20y · 55-64 → +10y · ≥65 → +10y]
   D3 --> D4{next ≤ today?}
   D4 -->|yes| DG[🟢 1 booster · dTpa at 25]
   D4 -->|no| DU[🟢 up to date]
@@ -190,6 +190,8 @@ flowchart TD
   P2 -->|none| PG[🟢 PCV20 or PCV21]
   P1 -->|no| P3{18-64 non-immune risk?}
   P3 -->|yes| PG2[🟢 PCV20 or PCV21]
+  P3 -->|kidney stage 4+| PG3[🟢 PCV20 or PCV21 · covered]
+  P3 -->|kidney stage 3| PK[🟠 CONFIRM indication · covered Q11]
   P3 -->|unknown| PQ2[⚪ ASK]
   P3 -->|16-17 risk| PD2[🔴 DOCTOR]
   P3 -->|no| PN[⚫ not indicated]
@@ -236,7 +238,11 @@ flowchart TD
 - **Canton:** allowed only in BE, BL, BS, GE, LU, NW, SO, SZ, TI, VS and ZH (11 of 26).
 - **OKP:** never pays for non-pregnant adults. (D02 4.20, D05 p.11)
 
-## 4. Around the tree
+## 4. Questions the screens ask
+
+`static/vv/features/tree-questions.js` lists, per vaccine, the questions this tree can use, under the fact name `app/tree.py` reads. The counter and the kiosk show only the questions of the selected vaccines, and only when the branch can use them (for example no risk question for flu from 65, no tick question once TBE doses are in the booklet). Gate questions are asked once for any vaccine. Whatever the engine still needs afterwards appears under "Facts still needed".
+
+## 5. Around the tree
 - **Booklet reading:**
   - Two-digit years are expanded with lower confidence.
   - EXP and batch numbers are not vaccination dates.
@@ -256,7 +262,7 @@ flowchart TD
 - **Receipt:** today's vaccines, next dose dates, due soon, see your doctor (why + what to bring), bring booklet/prescription, cost line, warning signs → 144, pharmacy place, sources.
 - **Offline:** nothing is stored and nothing leaves the device. The booklet photo shows pages only, never a face, and the session auto-wipes.
 
-## 5. Show calculation examples (public booklets B1–B5, today 05.12.2026)
+## 6. Show calculation examples (public booklets B1–B5, today 05.12.2026)
 
 | Case | Steps | Result |
 |---|---|---|
@@ -267,18 +273,18 @@ flowchart TD
 | B3 pneumo (BE, 78) | only PPV23 09.10.2013 → +12 months ≤ today | 🟢 1 PCV20/21 |
 | dT conflict | born 01.01.1960, last dose at 50 on 01.06.2010: rule sheet gives 01.06.2030, code gives 01.01.2025 | 🟠 decide (Q1) |
 
-## 6. Open questions (defaults in brackets)
-- **Q1** dT: +20 y (rule sheet) or the 45/65 milestone (code)? [+20 y]
+## 7. Open questions (defaults in brackets)
+- **Q1** dT: ruled 05.12.2026 (team, with mentors): last dose at 25–54 → +20 y; at 55–64 or 65+ → +10 y (50 → 70, 56 → 66). Differs from D01 p.15 read literally.
 - **Q2** Insurance answers: 2026 law or 2027 rules? [2027 + banner]
 - **Q3** NE pneumo/meningo: are they allowed? [CONFIRM, refer]
 - **Q4** NE shingles "over 65": does that mean ≥65? [≥65]
-- **Q5** Tetanus after a wound without a doctor's order? [CONFIRM]
+- **Q5** Tetanus after a wound: ruled 05.12.2026: the pharmacist judges the wound. Serious → doctor or emergency. Minor and basic series complete → a dose is possible without a doctor's order (D03 p.4), CONFIRM. "Wound" and "contact with a sick person" are separate questions.
 - **Q6** Season start: 1 Sep or 1 Aug? [1 Sep]
 - **Q7** Do chronic-illness target groups fit the cantonal wording "healthy persons"? [yes if not immune-related]
 - **Q8** No booklet for flu/COVID: is the patient's word enough? [yes medically]
 - **Q9** GR follow-up only for single-dose vaccines? [refer]
 - **Q10** TBE dose-3 interval, and is an overdue booster 1 dose? [CONFIRM; 1 dose]
-- **Q11** Pneumo kidney failure: stage 3 or 4? [KLV for cost]
+- **Q11** Pneumo kidney disease 18–64: ruled 05.12.2026: ask the stage/GFR. Stage 3 (GFR < 60): covered (D02 p.11), pharmacist confirms the indication (D01 recommends from stage 4). Stage 4+ (GFR < 30): recommended and covered.
 - **Q12** Can RSV Table 3 be judged at the counter? [CONFIRM]
 - **Q13** Does a prescription lift cantonal exclusions? [CONFIRM]
 - **Q14** Allergy and fever rules? [doctor / postpone]

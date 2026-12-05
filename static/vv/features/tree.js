@@ -79,7 +79,11 @@ const REASONS = {
   G5a: ["Fever today", "Heute Fieber", "Fièvre aujourd'hui", "Febbre oggi"],
   G5b: ["Severe vaccine allergy", "Schwere Impfallergie", "Allergie vaccinale sévère", "Grave allergia vaccinale"],
   G6a: ["Contact with a case", "Kontakt mit einem Fall", "Contact avec un cas", "Contatto con un caso"],
-  G6b: ["Wound today: check tetanus", "Wunde heute: Tetanus prüfen", "Plaie : vérifier le tétanos", "Ferita: verificare il tetano"],
+  G6b: ["Wound today: pharmacist judges it. Serious wound: doctor or emergency. Minor wound and basic series complete: a dose is possible without a doctor's order",
+    "Wunde heute: Apotheke beurteilt sie. Schwere Wunde: Arzt oder Notfall. Kleine Wunde und Grundimmunisierung vollständig: Dosis ohne ärztliche Verordnung möglich",
+    "Plaie : le pharmacien l'évalue. Plaie grave : médecin ou urgences. Petite plaie et primovaccination complète : dose possible sans ordonnance",
+    "Ferita: la valuta il farmacista. Ferita grave: medico o pronto soccorso. Ferita lieve e ciclo di base completo: dose possibile senza prescrizione"],
+  Q11_kidney_stage_3: ["Kidney disease stage 3: covered, pharmacist confirms the indication", "Nierenerkrankung Stadium 3: gedeckt, Apotheke bestätigt die Indikation", "Maladie rénale stade 3 : remboursé, le pharmacien confirme l'indication", "Malattia renale stadio 3: coperto, il farmacista conferma l'indicazione"],
   G7: ["No vaccination record", "Kein Impfnachweis", "Aucun carnet", "Nessun libretto"],
   Q10_tbe_product_interval: ["Dose 3 timing depends on the product", "Zeitpunkt Dosis 3 produktabhängig", "La date de la 3e dose dépend du produit", "La data della 3a dose dipende dal prodotto"],
   Q16_copied_or_patient_reported: ["Some doses are copied or patient-reported", "Teils übertragene oder gemeldete Dosen", "Doses recopiées ou déclarées", "Dosi ricopiate o riferite"],
@@ -261,10 +265,12 @@ VVX.tree = {
     const results = (data?.results || []).filter((r) => !vaccines || vaccines.includes(r.vaccine));
     const asked = [...new Set([...results.flatMap((r) => r.ask), ...Object.keys(S.treeFacts || {})])];
     if (!asked.length) return "";
-    const label = (k) => (k.startsWith("risk.") ? `${t("risk")} ${TT("v", k.slice(5))}?` : t(k));
+    const TQ = window.VV_TREE_Q;
+    const label = (k) => (TQ?.byFact(k) ? TQ.label(TQ.byFact(k).id, S.lang) : k.startsWith("risk.") ? `${t("risk")} ${TT("v", k.slice(5))}?` : t(k));
     const row = (k) => {
       if (k === "record") return `<li><label>${esc(t("record"))} <select class="input" data-tree-fact="record">${[["", "will_bring"], ["booklet", "seen_empty"], ["none", "no_record"]].map(([val, l]) => `<option value="${val}" ${(S.treeFacts?.record ?? "") === val ? "selected" : ""}>${esc(t(l))}</option>`).join("")}</select></label></li>`;
       if (["pneumococcal_type", "meningococcal_serogroup"].includes(k)) return `<li>${esc(label(k))}</li>`;
+      if (k === "kidney_stage") return `<li><label>${esc(label(k))} <select class="input" data-tree-fact="kidney_stage">${[["", t("unknown")], ["none", TQ.label("kidney_none", S.lang)], ["3", TQ.label("kidney_3", S.lang)], ["4", TQ.label("kidney_4", S.lang)]].map(([val, l]) => `<option value="${val}" ${String(S.treeFacts?.kidney_stage ?? "") === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label></li>`;
       const value = S.treeFacts?.[k];
       const options = [["", "unknown"], ["true", "yes"], ["false", "no"], ...(/^risk\.(zoster|pneumococcal|rsv)$/.test(k) ? [["immune", "immune"]] : [])];
       return `<li><label>${esc(label(k))} <select class="input" data-tree-fact="${k}">${options.map(([val, l]) => `<option value="${val}" ${String(value ?? "") === val ? "selected" : ""}>${esc(t(l))}</option>`).join("")}</select></label></li>`;
@@ -278,7 +284,9 @@ document.addEventListener("change", (ev) => {
   const { S } = window.VV;
   S.treeFacts ||= {};
   if (ev.target.value === "") delete S.treeFacts[key];
-  else S.treeFacts[key] = ["immune", "booklet", "none"].includes(ev.target.value) ? ev.target.value : ev.target.value === "true";
-  assess().then(() => window.VV.render());
+  else S.treeFacts[key] = ["immune", "booklet", "none", "3", "4"].includes(ev.target.value) ? ev.target.value : ev.target.value === "true";
+  const focus = ev.target.closest("#intake-form") ? `#intake-form [data-tree-fact="${key}"]` : null;
+  if (focus) window.VVX.invalidateAssessment?.();
+  assess().then(() => { window.VV.render(); if (focus) document.querySelector(focus)?.focus(); });
 });
 })();

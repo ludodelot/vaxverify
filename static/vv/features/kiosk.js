@@ -117,11 +117,14 @@
   function questions() {
     const safety = ["immuno", "pregnant", "postexp"];
     if (selected.includes("dt")) safety.push("basic_dt", "wound");
-    const relevant = window.SCENARIO.facts.filter(({ affects }) => affects.some((vaccine) => selected.includes(vaccine)));
+    // the selected vaccines' questions from the decision tree; yes/no ones only (the counter asks the rest)
+    const age = ageNow();
+    const facts = Object.fromEntries(Object.entries(answers).map(([key, value]) => [window.VV_TREE_Q.byKiosk(key)?.fact || key, value === "yes" ? true : value === "no" ? false : null]));
+    const tree = window.VV_TREE_Q.forVaccines(selected, { age, facts }).filter((q) => q.kiosk);
     return [
       ["allergy", intake("allergy")], ["acute", intake("acute")],
       ...safety.map((key) => [key, t("s_" + key)]),
-      ...relevant.map(({ key }) => [key, t("q_" + key)]),
+      ...tree.map((q) => [q.kiosk, window.VV_TREE_Q.label(q.id, languagePicker.value)]),
       ...(prescriptionNeeded() ? [["prescription", window.VV_PRESCRIPTION.text(languagePicker.value).question]] : []),
     ];
   }
@@ -130,11 +133,16 @@
   const PRESCRIPTION_TRIGGERS = ["immuno", "pregnant", "postexp", "basic_dt"];
   function prescriptionNeeded() {
     if (answers.prescription === "yes" || PRESCRIPTION_TRIGGERS.some((key) => answers[key] === "yes")) return true;
-    if (!birth) return false;
+    const age = ageNow();
+    return age != null && age < 16;
+  }
+  function ageNow() {
+    if (!birth) return null;
     const [y, m, d] = birth.split("-").map(Number);
     const [ry, rm, rd] = REFERENCE_DATE.split("-").map(Number);
-    return ry - y - (rm < m || (rm === m && rd < d) ? 1 : 0) < 16;
+    return ry - y - (rm < m || (rm === m && rd < d) ? 1 : 0);
   }
+  const questionSet = () => questions().map(([key]) => key).join();
 
   function renderPreparation() {
     const rx = window.VV_PRESCRIPTION.details(languagePicker.value, REFERENCE_DATE);
@@ -223,14 +231,14 @@
 
   content.addEventListener("input", ({ target }) => {
     if (target.name === "birth") {
-      const before = prescriptionNeeded();
+      const before = prescriptionNeeded() + questionSet();
       birth = target.value;
-      if (before !== prescriptionNeeded()) renderPreparation(), content.querySelector('input[name="birth"]')?.focus();
+      if (before !== prescriptionNeeded() + questionSet()) renderPreparation(), content.querySelector('input[name="birth"]')?.focus();
     }
     if (target.dataset.answer) {
-      const before = prescriptionNeeded();
+      const before = prescriptionNeeded() + questionSet();
       answers[target.dataset.answer] = target.value;
-      if (before !== prescriptionNeeded()) {
+      if (before !== prescriptionNeeded() + questionSet()) {
         renderPreparation();
         content.querySelector(`input[name="${target.name}"][value="${target.value}"]`)?.focus();
       }
