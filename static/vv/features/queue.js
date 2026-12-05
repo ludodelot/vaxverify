@@ -251,13 +251,16 @@
   // Opening the consultation is the staff review: the ticket leaves "waiting"
   // and shows as ready, so the queue row offers "Mark collected" afterwards.
   async function markTaken(ticket) {
-    if (ticket.status !== "waiting") return;
+    if (ticket.status !== "waiting" || updateInFlight) return;
     if (ticket.demo) {
       ticket.status = "approved";
       ticket.approved_at = new Date(Date.now() + relativeTimeOffset).toISOString();
       render(true);
       return;
     }
+    updateInFlight = true;
+    request++;
+    busy = false;
     try {
       const changed = await call("queue", {
         method: "PATCH", key: operatorKey, signal: AbortSignal.timeout(5000),
@@ -267,6 +270,9 @@
       render(true);
     } catch (error) {
       X.toast?.(error.message || t("updateError"));
+    } finally {
+      updateInFlight = false;
+      void refresh();
     }
   }
 
