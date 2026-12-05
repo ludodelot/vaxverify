@@ -31,7 +31,8 @@ GLARE_LEVEL = 250  # grey level counted as blown out
 GLARE_CELL_SHARE = 0.80  # a grid cell this blown out is a glare spot...
 GLARE_PAGE_MEDIAN = 235  # ...when the page itself is not blown out overall
 GLARE_HOTSPOT_GRID = 16
-GLARE_HOTSPOT_CELL_SHARE = 0.95
+GLARE_HOTSPOT_LEVEL = 252
+GLARE_HOTSPOT_CELL_SHARE = 0.80
 
 
 def _order_corners(pts: np.ndarray) -> np.ndarray:
@@ -148,7 +149,7 @@ def glare_share(gray: np.ndarray, grid: int = 8) -> float:
                 gx * w // GLARE_HOTSPOT_GRID:(gx + 1) * w // GLARE_HOTSPOT_GRID,
             ]
             fine_hot[gy, gx] = bool(
-                cell.size and float((cell >= GLARE_LEVEL).mean()) >= GLARE_HOTSPOT_CELL_SHARE
+                cell.size and float((cell >= GLARE_HOTSPOT_LEVEL).mean()) >= GLARE_HOTSPOT_CELL_SHARE
             )
     adjacent = (
         np.any(fine_hot[:, :-1] & fine_hot[:, 1:])
