@@ -47,6 +47,7 @@
   X.cancelBookletWork = () => {
     pendingUpload++;
     X.cancelBookletScan();
+    X.closeBookletCamera?.();
   };
 
   async function addPhotos(files, replace = false) {
@@ -93,6 +94,8 @@
     }
     render();
   }
+
+  X.addBookletPhotos = addPhotos;
 
   X.removeBookletPage = () => {
     const { S, render } = app();

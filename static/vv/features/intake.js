@@ -158,6 +158,8 @@
     event.target.closest("[data-manual-done]")?.closest("dialog").close();
   });
 
+  X.bookletText = t;
+
   function bookletPanel() {
     const S = state();
     const { T } = window.VV;
@@ -167,6 +169,7 @@
       Boolean(S.notes) || pending.some(window.VVX.requiresPhotoReview);
     const canConfirm = !needsReview && pending.length > 0;
     const accept = "image/jpeg,image/png,image/webp";
+    const camera = `<button type="button" class="btn btn-secondary" data-booklet-camera>${esc(t("camera"))}</button>`;
     const file = (label, mode, css = "", attributes = "") =>
       `<label class="btn ${css}">${esc(label)}<input type="file" accept="${accept}" class="sr-only" data-booklet-file="${mode}" ${attributes}></label>`;
 
@@ -181,6 +184,7 @@
           !reading
             ? `<div class="upload-actions photo-controls">
           ${file(t("addPage"), "add", "btn-secondary", "multiple")}
+          ${camera}
           ${file(t("replace"), "replace", "btn-secondary")}
           <button type="button" class="btn btn-secondary" data-remove-booklet>${esc(t("removePage"))}</button>
         </div>`
@@ -188,7 +192,7 @@
         }`
       : `<div class="booklet-drop" id="drop">
           <img src="assets/booklet-neutral.svg" alt="" width="64" height="72">
-          <div class="upload-actions">${file(t("upload"), "add", "", "multiple")}${file(t("camera"), "add", "btn-secondary", 'capture="environment"')}${manualButton()}</div>
+          <div class="upload-actions">${file(t("upload"), "add", "", "multiple")}${camera}${manualButton()}</div>
           <small>${esc(t("drop"))}</small>
         </div>`;
 

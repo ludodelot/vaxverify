@@ -1,0 +1,174 @@
+{
+  "en": {
+    "brand": "Pharmacy check-in",
+    "kiosk": "Kiosk",
+    "language": "Language",
+    "listen": "Listen",
+    "audioError": "Audio unavailable. You can continue on screen.",
+    "welcome": "What are you here for?",
+    "choose": "Choose the vaccines you want to discuss",
+    "join": "Join the queue",
+    "required": "Choose at least one vaccine.",
+    "queueError": "Please try again or speak to pharmacy staff.",
+    "number": "Your queue number",
+    "next": "Keep this number for the counter. You can clear this screen while you wait.",
+    "viewReceipt": "View receipt",
+    "done": "Done",
+    "status": {
+      "waiting": "Waiting for staff review",
+      "approved": "Approved for collection",
+      "collected": "Collected",
+      "declined": "Speak to pharmacy staff"
+    },
+    "vaccines": {
+      "influenza": "Influenza",
+      "covid19": "COVID-19",
+      "tbe": "Tick-borne encephalitis",
+      "zoster": "Shingles",
+      "dt": "Diphtheria and tetanus",
+      "pneumococcal": "Pneumococcal",
+      "meningococcal": "Meningococcal",
+      "rsv": "RSV"
+    },
+    "receipt": {
+      "title": "Collection receipt",
+      "requested": "Requested items",
+      "registered": "Registered",
+      "approved": "Approved by pharmacy staff",
+      "collected": "Collected",
+      "number": "Queue number",
+      "note": "Collection record only. Payment and administration are handled at the counter.",
+      "print": "Print receipt",
+      "close": "Close"
+    }
+  },
+  "de": {
+    "brand": "Anmeldung in der Apotheke",
+    "kiosk": "Terminal",
+    "language": "Sprache",
+    "listen": "Anhören",
+    "audioError": "Audio nicht verfügbar. Sie können am Bildschirm fortfahren.",
+    "welcome": "Wofür sind Sie hier?",
+    "choose": "Wählen Sie die Impfungen, zu denen Sie Fragen haben",
+    "join": "Anmelden",
+    "required": "Wählen Sie mindestens eine Impfung.",
+    "queueError": "Versuchen Sie es erneut oder fragen Sie das Apothekenteam.",
+    "number": "Ihre Wartenummer",
+    "next": "Zeigen Sie diese Nummer am Schalter. Während Sie warten, können Sie den Bildschirm freigeben.",
+    "viewReceipt": "Beleg anzeigen",
+    "done": "Fertig",
+    "status": {
+      "waiting": "Warten auf Prüfung",
+      "approved": "Zur Abholung freigegeben",
+      "collected": "Abgeholt",
+      "declined": "Bitte wenden Sie sich an das Apothekenteam"
+    },
+    "vaccines": {
+      "influenza": "Grippe",
+      "covid19": "COVID-19",
+      "tbe": "FSME",
+      "zoster": "Gürtelrose",
+      "dt": "Diphtherie und Tetanus",
+      "pneumococcal": "Pneumokokken",
+      "meningococcal": "Meningokokken",
+      "rsv": "RSV"
+    },
+    "receipt": {
+      "title": "Abholbeleg",
+      "requested": "Angefragte Impfungen",
+      "registered": "Angemeldet",
+      "approved": "Vom Apothekenteam freigegeben",
+      "collected": "Abgeholt",
+      "number": "Wartenummer",
+      "note": "Abholbeleg. Bezahlung und Verabreichung erfolgen am Schalter.",
+      "print": "Beleg drucken",
+      "close": "Schliessen"
+    }
+  },
+  "fr": {
+    "brand": "Accueil à la pharmacie",
+    "kiosk": "Borne",
+    "language": "Langue",
+    "listen": "Écouter",
+    "audioError": "Audio indisponible. Vous pouvez continuer à l’écran.",
+    "welcome": "Que souhaitez-vous faire ?",
+    "choose": "Sélectionnez les vaccins dont vous souhaitez parler",
+    "join": "Prendre un ticket",
+    "required": "Sélectionnez au moins un vaccin.",
+    "queueError": "Réessayez ou adressez-vous à l’équipe de la pharmacie.",
+    "number": "Votre numéro d’attente",
+    "next": "Présentez ce numéro au comptoir. Vous pouvez libérer l’écran pendant l’attente.",
+    "viewReceipt": "Voir le reçu",
+    "done": "Terminer",
+    "status": {
+      "waiting": "En attente de vérification",
+      "approved": "Retrait autorisé",
+      "collected": "Retiré",
+      "declined": "Adressez-vous à l’équipe de la pharmacie"
+    },
+    "vaccines": {
+      "influenza": "Grippe",
+      "covid19": "COVID-19",
+      "tbe": "Encéphalite à tiques",
+      "zoster": "Zona",
+      "dt": "Diphtérie et tétanos",
+      "pneumococcal": "Pneumocoques",
+      "meningococcal": "Méningocoques",
+      "rsv": "VRS"
+    },
+    "receipt": {
+      "title": "Reçu de retrait",
+      "requested": "Vaccins demandés",
+      "registered": "Ticket pris",
+      "approved": "Validé par l’équipe de la pharmacie",
+      "collected": "Retiré",
+      "number": "Numéro d’attente",
+      "note": "Reçu de retrait. Le paiement et l’administration se font au comptoir.",
+      "print": "Imprimer le reçu",
+      "close": "Fermer"
+    }
+  },
+  "it": {
+    "brand": "Accoglienza in farmacia",
+    "kiosk": "Totem",
+    "language": "Lingua",
+    "listen": "Ascolta",
+    "audioError": "Audio non disponibile. Puoi continuare sullo schermo.",
+    "welcome": "Che cosa desideri fare?",
+    "choose": "Seleziona i vaccini di cui vuoi parlare",
+    "join": "Mettiti in coda",
+    "required": "Seleziona almeno un vaccino.",
+    "queueError": "Riprova o rivolgiti al personale della farmacia.",
+    "number": "Il tuo numero di attesa",
+    "next": "Mostra questo numero al banco. Puoi liberare lo schermo mentre aspetti.",
+    "viewReceipt": "Visualizza ricevuta",
+    "done": "Fine",
+    "status": {
+      "waiting": "In attesa di verifica",
+      "approved": "Ritiro autorizzato",
+      "collected": "Ritirato",
+      "declined": "Rivolgiti al personale della farmacia"
+    },
+    "vaccines": {
+      "influenza": "Influenza",
+      "covid19": "COVID-19",
+      "tbe": "Encefalite da zecche",
+      "zoster": "Herpes zoster",
+      "dt": "Difterite e tetano",
+      "pneumococcal": "Pneumococco",
+      "meningococcal": "Meningococco",
+      "rsv": "VRS"
+    },
+    "receipt": {
+      "title": "Ricevuta di ritiro",
+      "requested": "Vaccini richiesti",
+      "registered": "Ingresso in coda",
+      "approved": "Approvato dal personale della farmacia",
+      "collected": "Ritirato",
+      "number": "Numero di attesa",
+      "note": "Ricevuta di ritiro. Il pagamento e la somministrazione avvengono al banco.",
+      "print": "Stampa ricevuta",
+      "close": "Chiudi"
+    }
+  }
+}

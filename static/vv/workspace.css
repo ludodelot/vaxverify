@@ -273,3 +273,31 @@ body.kiosk-body {
   #topbar .top-actions { gap: 6px; }
   #topbar .pharmacy-profile { margin-top: auto; padding-block: 7px 0; }
 }
+
+.kiosk-settings:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.kiosk-settings .input { width: auto; min-height: 44px; }
+#kiosk-listen { gap: 7px; }
+#kiosk-listen[aria-pressed="true"] { background: var(--color-forest); color: var(--color-white); }
+#kiosk-audio-message { width: 100%; color: var(--color-muted); }
+#kiosk-audio-message:empty { margin: 0; }
+
+.camera-sheet { display: grid; gap: 10px; }
+.camera-message { margin: 0; }
+.camera-message:empty { display: none; }
+.camera-view:not([hidden]) {
+  display: block;
+  margin-inline: auto;
+  width: 100%;
+  height: min(50vh, 460px);
+  min-height: 120px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--color-deep);
+}
+.camera-file:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }

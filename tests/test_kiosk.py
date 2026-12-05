@@ -76,3 +76,49 @@ def test_kiosk_operator_access_on_shared_network(local, monkeypatch):
     assert remote.post("/api/kiosk/register", json={
         "vaccines": ["tbe"], "kiosk": "C", "registration_key": uuid4().hex,
     }).status_code == 422
+
+
+def test_optional_audio_is_unavailable_without_configuration(local, monkeypatch):
+    from app import kiosk_audio
+
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    monkeypatch.delenv("BOOKLET_KIOSK_VOICE_ID", raising=False)
+    monkeypatch.setattr(
+        kiosk_audio.httpx, "post", lambda *args, **kwargs: pytest.fail("Unexpected external request"),
+    )
+    assert local.get("/api/kiosk/audio/en/start").status_code == 503
+    assert local.get("/api/kiosk/audio/en/patient-record").status_code == 422
+    assert local.get("/api/kiosk/audio/xx/ticket").status_code == 422
+
+
+def test_kiosk_audio_only_sends_localized_instructions_and_reuses_clip(local, monkeypatch):
+    import httpx
+    from app import kiosk_audio
+
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "fixture-key")
+    monkeypatch.setenv("BOOKLET_KIOSK_VOICE_ID", "fixture-voice")
+    requests = []
+
+    def synthesize(url, *, params, headers, json, timeout):
+        requests.append((url, headers, json))
+        return httpx.Response(
+            200, headers={"content-type": "audio/mpeg"}, content=b"fixture-mp3",
+            request=httpx.Request("POST", url, params=params),
+        )
+
+    kiosk_audio.synthesize.cache_clear()
+    monkeypatch.setattr(kiosk_audio.httpx, "post", synthesize)
+    for _ in range(2):
+        response = local.get("/api/kiosk/audio/fr/start?patient=example")
+        assert response.status_code == 200
+        assert response.content == b"fixture-mp3"
+    assert len(requests) == 1
+    url, headers, body = requests[0]
+    assert url.host == "api.elevenlabs.io"
+    assert url.path == "/v1/text-to-speech/fixture-voice"
+    assert headers["xi-api-key"] == "fixture-key"
+    assert body == {
+        "text": "Sélectionnez les vaccins dont vous souhaitez parler. Prendre un ticket.",
+        "model_id": "eleven_multilingual_v2",
+    }
+    kiosk_audio.synthesize.cache_clear()

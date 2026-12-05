@@ -33,6 +33,14 @@ Open `/kiosk?station=A` or `/kiosk?station=B` on each device. Both kiosks and th
 
 The queue is a single-process prototype held in memory. Tickets expire after 12 hours and clear on server restart. For a shared network, configure `BOOKLET_KIOSK_OPERATOR_KEY` and serve over HTTPS with one FastAPI worker. Enter that key in the staff browser to unlock the queue and operational metrics. Keep kiosk access on the pharmacy network.
 
+## Camera and kiosk audio
+
+On the consultation page, **Take photo** opens the camera on localhost or HTTPS. Allow browser camera access, align the page, then capture, retake or use the photo. If the camera is unavailable, **Choose photo** opens the device picker. A photo goes through the existing local booklet flow after acceptance. Select **Read booklet** to start extraction.
+
+The kiosk starts silent. **Listen** reads instructions in the selected language. It turns off on **Done**, after inactivity and on navigation away. The kiosk still shows the full instructions and works without audio.
+
+To enable ElevenLabs, set `ELEVENLABS_API_KEY` and `BOOKLET_KIOSK_VOICE_ID` on the server before starting FastAPI. Only fixed instruction phrases are sent to ElevenLabs. The service generates each language and screen clip on first use and reuses it in memory. The photo, chosen vaccines and queue number are never sent to the speech service.
+
 ## Validation
 
 - `python -m pytest -q tests/test_rules.py tests/test_vaxverify_ui.py tests/test_kiosk.py`

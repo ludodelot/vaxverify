@@ -634,7 +634,10 @@ function setView(view, { push = true, focus = true } = {}) {
   if (view === "results" && !S.results) view = S.entries.length ? "facts" : "photo";
   if (!VIEWS.includes(view)) view = "photo";
   const changing = S.view !== view;
-  if (changing) S.asOpen = false;
+  if (changing) {
+    S.asOpen = false;
+    X().closeBookletCamera?.();
+  }
   S.view = view; document.body.className = "v-" + view + (document.documentElement.classList.contains("presenter") ? " presenter" : "");
   VIEWS.forEach((v) => { const el = $(`#view-${v}`); if (el) el.hidden = v !== view; });
   if (push && location.hash !== "#" + view) history.replaceState(null, "", "#" + view);

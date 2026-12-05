@@ -497,5 +497,25 @@
     bookletNotReviewed:
       "Conferma le voci del libretto prima della valutazione.",
   });
+  Object.assign(E, {
+    cameraStarting: "Allow camera access if your browser asks.", cameraFrame: "Fit the whole booklet page in the frame.",
+    cameraUnavailable: "Camera unavailable. Check your browser permission or choose a photo.",
+    cameraCapture: "Capture", cameraRetake: "Retake", cameraUse: "Use photo", cameraFile: "Choose photo", cameraPage: "Booklet photo",
+  });
+  Object.assign(labels.de, {
+    cameraStarting: "Erlauben Sie den Kamerazugriff, wenn der Browser danach fragt.", cameraFrame: "Richten Sie die Kamera auf die ganze Seite.",
+    cameraUnavailable: "Kamera nicht verfügbar. Prüfen Sie die Browserberechtigung oder wählen Sie ein Foto.",
+    cameraCapture: "Aufnehmen", cameraRetake: "Erneut aufnehmen", cameraUse: "Foto verwenden", cameraFile: "Foto auswählen", cameraPage: "Impfausweisfoto",
+  });
+  Object.assign(labels.fr, {
+    cameraStarting: "Autorisez l’accès à la caméra si le navigateur le demande.", cameraFrame: "Cadrez toute la page du carnet.",
+    cameraUnavailable: "Caméra indisponible. Vérifiez l’autorisation du navigateur ou choisissez une photo.",
+    cameraCapture: "Prendre la photo", cameraRetake: "Reprendre", cameraUse: "Utiliser la photo", cameraFile: "Choisir une photo", cameraPage: "Photo du carnet",
+  });
+  Object.assign(labels.it, {
+    cameraStarting: "Consenti l’accesso alla fotocamera se il browser lo richiede.", cameraFrame: "Inquadra tutta la pagina del libretto.",
+    cameraUnavailable: "Fotocamera non disponibile. Controlla l’autorizzazione del browser o scegli una foto.",
+    cameraCapture: "Scatta", cameraRetake: "Riprova", cameraUse: "Usa foto", cameraFile: "Scegli foto", cameraPage: "Foto del libretto",
+  });
   window.VV_INTAKE_I18N = { en: E, ...labels };
 })();

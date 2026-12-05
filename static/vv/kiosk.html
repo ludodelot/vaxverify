@@ -8,16 +8,30 @@
   <link rel="stylesheet" href="/static/vv/app.css?v=20261205">
   <link rel="stylesheet" href="/static/vv/emerald-tokens.css?v=20261205">
   <link rel="stylesheet" href="/static/vv/emerald.css?v=20261205">
-  <link rel="stylesheet" href="/static/vv/workspace.css?v=20261205">
+  <link rel="stylesheet" href="/static/vv/workspace.css?v=20261205a">
 </head>
 <body class="kiosk-body">
   <main id="kiosk-main">
     <header class="kiosk-brand"><span class="pharmacy-avatar"><span class="pharmacy-mark" aria-hidden="true"></span></span> <span id="kiosk-brand-label">Pharmacy check-in</span></header>
+    <div id="kiosk-settings" class="kiosk-settings" hidden>
+      <label for="kiosk-language" class="sr-only" id="kiosk-language-label">Language</label>
+      <select id="kiosk-language" class="input">
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="it" lang="it">Italiano</option>
+      </select>
+      <button id="kiosk-listen" class="btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+        <span>Listen</span>
+      </button>
+      <p id="kiosk-audio-message" role="status"></p>
+    </div>
     <section id="kiosk-content" class="kiosk-card" aria-labelledby="kiosk-heading"></section>
   </main>
   <dialog id="collection-receipt" class="receipt" aria-labelledby="collection-receipt-heading"></dialog>
   <script src="/static/vv/vendor/qrcode-generator.js?v=20261205"></script>
-  <script src="/static/vv/features/kiosk-shared.js?v=20261205"></script>
-  <script src="/static/vv/features/kiosk.js?v=20261205"></script>
+  <script src="/static/vv/features/kiosk-shared.js?v=20261205a"></script>
+  <script src="/static/vv/features/kiosk.js?v=20261205a"></script>
 </body>
 </html>

@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from . import extract as X
 from . import rules as R
 from .kiosk import router as kiosk_router
+from .kiosk_audio import router as kiosk_audio_router
 from .vaccines import match_vaccine
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,13 +29,14 @@ MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
 class WorkspaceStaticFiles(StaticFiles):
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
-        if path.startswith("vv/") and Path(path).suffix in {".html", ".js", ".css"}:
+        if path.startswith("vv/") and Path(path).suffix in {".html", ".js", ".css", ".json"}:
             response.headers["Cache-Control"] = "no-cache"
         return response
 
 
 app = FastAPI(title="Booklet reader (offline)")
 app.include_router(kiosk_router)
+app.include_router(kiosk_audio_router)
 app.mount("/static", WorkspaceStaticFiles(directory=ROOT / "static"), name="static")
 
 
