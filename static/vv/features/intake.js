@@ -219,6 +219,28 @@
     event.target.closest("[data-manual-done]")?.closest("dialog").close();
   });
 
+  // No booklet with the patient: show the advice, in the patient's language, to hand over at the counter.
+  function openNoBooklet(lang) {
+    const dialog = document.querySelector("#no-booklet-dialog");
+    const nb = window.VV_NO_BOOKLET;
+    const names = { de: "Deutsch", fr: "Français", it: "Italiano", en: "English" };
+    dialog.innerHTML = `<div class="sheet-in">
+      <label class="no-booklet-lang">${esc(nb.text(lang).language)}
+        <select class="input" data-no-booklet-lang>${Object.entries(names).map(([code, name]) => `<option value="${code}" ${code === lang ? "selected" : ""}>${name}</option>`).join("")}</select>
+      </label>
+      ${nb.html(lang, "h2", 'id="no-booklet-heading"')}
+      <div class="sheet-actions"><button type="button" class="btn btn-primary" data-no-booklet-close>${esc(nb.text(lang).close)}</button></div>
+    </div>`;
+    if (!dialog.open) dialog.showModal();
+  }
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-no-booklet]")) openNoBooklet(state().lang);
+    if (event.target.closest("[data-no-booklet-close]")) document.querySelector("#no-booklet-dialog").close();
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target.matches("[data-no-booklet-lang]")) openNoBooklet(event.target.value);
+  });
+
   X.bookletText = t;
 
   function bookletPanel() {
@@ -256,7 +278,8 @@
           <img src="assets/booklet-neutral.svg" alt="" width="64" height="72">
           <div class="upload-actions">${file(t("upload"), "add", "", "multiple")}${camera}${manualButton()}</div>
           <small>${esc(t("drop"))}</small>
-        </div>`;
+        </div>
+        <button type="button" class="link-btn no-booklet-link" data-no-booklet>${esc(window.VV_NO_BOOKLET.text(S.lang).counterLink)}</button>`;
 
     const check = canConfirm
       ? `<ul class="scan-entries">${pending.map((entry) => `<li><span>${esc(entry.product_name || entry.raw_text)}</span><time datetime="${esc(entry.date)}">${esc(window.VV.fmtDate(entry.date, "day"))}</time></li>`).join("")}</ul>`

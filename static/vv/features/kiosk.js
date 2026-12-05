@@ -33,6 +33,8 @@
   let answers = {};
   let busy = false;
   let visit = 0;
+  let hasBooklet = "";
+  const noBooklet = () => window.VV_NO_BOOKLET.text(languagePicker.value);
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" }).format(new Date());
   const REFERENCE_DATE = "2027-01-04"; // rules in force: same date as the counter (rules.json reference_date)
   const intake = (key) => window.VV_INTAKE_I18N[languagePicker.value]?.[key] || window.VV_INTAKE_I18N.en[key];
@@ -61,7 +63,7 @@
   }
 
   async function readInstructions() {
-    if (!voice || document.hidden) return;
+    if (!voice || document.hidden || stage === "lost") return;
     const request = ++audioRequest;
     voiceMessage.textContent = "";
     audio.src = `/api/kiosk/audio/${languagePicker.value}/${stage}`;
@@ -90,7 +92,25 @@
         `<label><input type="checkbox" name="vaccine" value="${key}" ${chosen.includes(key) ? "checked" : ""}><span>${esc(value)}</span></label>`,
       ).join("")}</div></fieldset>
       <p id="kiosk-error" role="alert" hidden></p>
-      <button class="btn btn-primary" type="submit">${esc(copy.continue)}</button></form>`;
+      <button class="btn btn-primary" type="submit">${esc(copy.continue)}</button></form>
+      <button class="btn kiosk-lost-booklet" type="button" data-kiosk-lost>${esc(noBooklet().button)}</button>`;
+  }
+
+  function renderLost() {
+    content.innerHTML = `${window.VV_NO_BOOKLET.html(languagePicker.value, "h1", 'id="kiosk-heading" tabindex="-1"')}
+      <div class="kiosk-actions"><button class="btn btn-primary" type="button" data-kiosk-lost-back>${esc(copy.back)}</button></div>`;
+    animateStage();
+  }
+
+  function bookletQuestion() {
+    const nb = noBooklet();
+    return `<fieldset class="kiosk-question kiosk-booklet-question">
+        <legend>${esc(nb.question)}</legend>
+        <div class="kiosk-answers">${[["yes", nb.yes], ["no", nb.no]].map(([answer, label]) =>
+          `<label class="kiosk-answer"><input class="sr-only" type="radio" name="has_booklet" value="${answer}" ${hasBooklet === answer ? "checked" : ""}><span>${esc(label)}</span></label>`,
+        ).join("")}</div>
+      </fieldset>
+      ${hasBooklet === "no" ? window.VV_NO_BOOKLET.html(languagePicker.value, "h2") : `<p class="kiosk-counter-note"><img src="/static/vv/assets/booklet-neutral.svg" alt="" width="26" height="30"> ${esc(copy.scanAtCounter)}</p>`}`;
   }
 
   function questions() {
@@ -120,7 +140,7 @@
     <p class="kiosk-privacy">${esc(copy.privacy)}</p>` : `<p class="kiosk-privacy">${esc(copy.secureNotice)}</p>`;
     content.innerHTML = `${step(2)}<h1 id="kiosk-heading" tabindex="-1">${esc(copy.prepare)}</h1>
       <p class="kiosk-selection">${selected.map((vaccine) => esc(copy.vaccines[vaccine])).join(" · ")}</p>
-      <p class="kiosk-counter-note"><img src="/static/vv/assets/booklet-neutral.svg" alt="" width="26" height="30"> ${esc(copy.scanAtCounter)}</p>
+      ${bookletQuestion()}
       <section class="prescription-info" aria-label="${esc(rx.title)}">
         <div class="term-label"><strong>${esc(rx.title)}</strong> ${window.VV_TERMS.button("prescription", languagePicker.value)}</div><p>${esc(rx.bring)}</p><p>${esc(rx.coverageNote)}</p>
       </section>
@@ -145,6 +165,7 @@
     selected = [];
     birth = "";
     answers = {};
+    hasBooklet = "";
     busy = false;
     languagePicker.disabled = false;
     setVoice(false);
@@ -192,6 +213,11 @@
   content.addEventListener("input", ({ target }) => {
     if (target.name === "birth") birth = target.value;
     if (target.dataset.answer) answers[target.dataset.answer] = target.value;
+    if (target.name === "has_booklet") {
+      hasBooklet = target.value;
+      renderPreparation();
+      content.querySelector(`input[name="has_booklet"][value="${hasBooklet}"]`)?.focus();
+    }
   });
   content.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -255,6 +281,7 @@
     setLanguage();
     if (ticket) showTicket();
     else if (stage === "prepare") renderPreparation();
+    else if (stage === "lost") renderLost();
     else showForm(chosen);
     armIdle();
     void readInstructions();
@@ -274,6 +301,19 @@
       animateStage();
       focusHeading();
       void readInstructions();
+    }
+    if (event.target.closest("[data-kiosk-lost]")) {
+      selected = [...content.querySelectorAll('input[name="vaccine"]:checked')].map((input) => input.value);
+      stopAudio();
+      stage = "lost";
+      renderLost();
+      focusHeading();
+    }
+    if (event.target.closest("[data-kiosk-lost-back]")) {
+      stage = "start";
+      showForm(selected);
+      animateStage();
+      focusHeading();
     }
     if (event.target.closest("[data-kiosk-done],[data-kiosk-cancel]")) registration(true);
     if (event.target.closest("[data-kiosk-receipt]")) {
