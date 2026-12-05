@@ -301,7 +301,7 @@
     const sub = { green: f.greenSub, amber: f.amberSub, red: f.redSub };
     const cards = rows.map((r) => {
       const reasons = r.reasons.map((code) => reasonText(code, canton));
-      const shown = reasons.slice(0, 3);
+      const shown = reasons.slice(0, 1);
       return `<li class="kx-result" data-color="${r.color}"><span class="kx-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICON[r.color]}</svg></span>
         <div><h2>${esc(vaccineName(r.vaccine))}</h2><p class="kx-status">${esc(label[r.color])}</p>
         ${shown.length ? `<ul class="kx-reasons">${shown.map((text) => `<li>${esc(text)}</li>`).join("")}${reasons.length > shown.length ? `<li>+${reasons.length - shown.length}</li>` : ""}</ul>` : `<p class="kx-sub">${esc(sub[r.color])}</p>`}

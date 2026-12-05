@@ -1,8 +1,8 @@
 /* Patient kiosk: step-by-step with Dosi. Touch first, readable from 1 m, tokens from emerald-tokens.css.
    Works on a portrait totem (1080x1920) and a landscape one (1920x1080). */
-/* portrait totem first: 1080 wide -> rem 26 px (body ~28 px, headline ~68 px); landscape is the laptop fallback */
-html:has(.kiosk-body) { font-size: clamp(16px, 2.4vmin, 34px); }
-@media (min-aspect-ratio: 5/4) { html:has(.kiosk-body) { font-size: clamp(16px, 2vmin, 30px); } }
+/* Keep kiosk typography readable while leaving room for all controls at both target sizes. */
+html:has(.kiosk-body) { font-size: clamp(16px, 1.8vmin, 24px); }
+@media (min-aspect-ratio: 5/4) { html:has(.kiosk-body) { font-size: clamp(16px, 2vmin, 20px); } }
 .kiosk-body { --kx-h1: 2.6rem; }
 @media (min-aspect-ratio: 5/4) { .kiosk-body { --kx-h1: 2.1rem; } }
 body.kiosk-body {
@@ -36,14 +36,17 @@ body.kiosk-body {
 .kiosk-body { --kx-dosi: 38vmin; }
 @media (min-aspect-ratio: 5/4) and (min-width: 900px) {
   .kx-stage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; }
+  .kx-stage[data-stage="result"] { grid-template-columns: minmax(0, 2fr) minmax(0, 10fr); gap: 1rem; }
+  .kx-stage[data-stage="result"] { --kx-dosi: min(18vmin, 10rem); }
   .kx-dosi { justify-self: center; }
   .kiosk-body { --kx-dosi: min(40vmin, 24rem); }
 }
 
 /* Dosi is the hero on the landing and a companion on the other screens */
-.kx-stage:not([data-stage="welcome"]) { --kx-dosi: 21vmin; gap: 1rem; }
-@media (min-aspect-ratio: 5/4) and (min-width: 900px) { .kx-stage:not([data-stage="welcome"]) { --kx-dosi: min(30vmin, 17rem); } }
-.kiosk-body .kiosk-card { padding: clamp(1.2rem, 3vmin, 2.4rem); border-radius: 2rem; min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 1.1rem; }
+.kx-stage:not([data-stage="welcome"]) { --kx-dosi: min(50vmin, 32vh, 34rem); gap: 1rem; }
+@media (min-aspect-ratio: 5/4) and (min-width: 900px) { .kx-stage:not([data-stage="welcome"]) { --kx-dosi: min(28vmin, 17rem); } }
+.kiosk-body .kiosk-card { padding: clamp(1.2rem, 3vmin, 2.4rem); border-radius: 2rem; min-width: 0; width: min(100%, 720px); display: flex; flex-direction: column; gap: 1.1rem; }
+.kx-stage[data-stage="result"] .kiosk-card { width: min(100%, 1040px); }
 .kiosk-body .kiosk-card[data-stage="welcome"] { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
 .kiosk-body .kiosk-card h1 { font-size: calc(var(--kx-h1) * .85); line-height: 1.12; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
 .kiosk-body .kiosk-card h2 { font-size: 1.3rem; margin: 0; }
@@ -113,13 +116,13 @@ body.kiosk-body {
 .kx-answer[aria-pressed="true"] { background: var(--color-forest); color: var(--color-white); border-color: var(--color-forest); }
 
 /* result: traffic light */
-.kx-results { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
-.kx-result { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 1.2rem; border-radius: 1.3rem; border: 2px solid; }
-.kx-result h2 { font-size: 1.35rem; }
-.kx-status { font-weight: 700; font-size: 1.2rem !important; margin-top: .15rem !important; }
-.kx-reasons { margin: .4rem 0 0; padding-inline-start: 1.1rem; font-size: 1rem; line-height: 1.35; }
-.kx-sub { margin-top: .35rem !important; font-size: 1rem !important; }
-.kx-badge { flex: none; width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center; color: var(--color-white); }
+.kx-results { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.kx-result { display: flex; gap: .7rem; align-items: center; min-width: 0; padding: .65rem .8rem; border-radius: 1rem; border: 2px solid; }
+.kx-result h2 { font-size: 1.05rem; line-height: 1.2; }
+.kx-status { font-weight: 700; font-size: .95rem !important; line-height: 1.25; margin-top: .15rem !important; }
+.kx-reasons { margin: .25rem 0 0; padding-inline-start: 1.1rem; font-size: .85rem; line-height: 1.25; }
+.kx-sub { margin-top: .25rem !important; font-size: .85rem !important; line-height: 1.25; }
+.kx-badge { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; color: var(--color-white); }
 .kx-result[data-color="green"] { background: oklch(95% 0.05 160); border-color: oklch(49% 0.12 165); }
 .kx-result[data-color="green"] .kx-badge { background: oklch(42% 0.11 165); }
 .kx-result[data-color="green"] .kx-status { color: oklch(34% 0.09 165); }
@@ -145,6 +148,7 @@ body.kiosk-body {
 @media (prefers-reduced-motion: reduce) { .kiosk-body *, .kiosk-body *::before { transition: none !important; animation: none !important; } }
 @media (max-width: 560px) {
   .kx-tiles, .kx-answers { grid-template-columns: 1fr; }
+  .kx-results { grid-template-columns: 1fr; }
   .kx-langs { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -197,12 +201,35 @@ body.kiosk-body {
 
 /* landscape laptop: keep the whole step on one screen */
 @media (min-aspect-ratio: 5/4) and (min-width: 900px) {
-  .kiosk-body .kiosk-card { gap: .9rem; }
+  .kiosk-body #kiosk-main { padding-bottom: 1rem; }
+  .kiosk-body .kiosk-card { padding: 1rem; gap: .7rem; }
+  .kx-progress { margin-bottom: .8rem; }
   .kx-tiles, .kx-answers { gap: .7rem; }
   .kx-tile { min-height: 3.8rem; padding: .7rem 1.1rem; }
   .kx-answer { min-height: 4.2rem; }
   .kx-key { min-height: 3.3rem; font-size: 1.6rem; }
   .kx-pad { gap: .55rem; }
-  .kx-year span { height: 3.9rem; font-size: 2.3rem; }
+  .kx-year span { height: 3.2rem; font-size: 2rem; }
+}
+@media (min-aspect-ratio: 5/4) and (min-width: 900px) and (max-height: 900px) {
+  .kx-stage[data-stage="result"] .kx-sub,
+  .kx-stage[data-stage="result"] .kx-reasons { display: none; }
+  .kx-stage[data-stage="result"] .kx-results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .kx-no-all { align-self: flex-start; font-size: 1rem; }
+
+/* Touch targets stay at least 56 px, including controls compacted for laptop height. */
+.kiosk-body #kiosk-listen,
+.kx-lang-picker select,
+.kx-link,
+.kx-key { min-height: 56px; }
+
+@media (max-aspect-ratio: 5/4) {
+  .kx-stage:not([data-stage="welcome"]) { --kx-dosi: min(50vmin, 32vh, 34rem); }
+}
+@media (max-width: 560px) and (max-aspect-ratio: 5/4) {
+  .kx-stage:not([data-stage="welcome"]) { --kx-dosi: min(56vmin, 32vh, 34rem); }
+}
+@media (max-aspect-ratio: 5/4) {
+  .kx-stage[data-stage="result"] { --kx-dosi: min(38vmin, 22vh, 22rem); }
+}
