@@ -35,7 +35,7 @@
     return response.json();
   };
 
-  function receipt(dialog, ticket, pharmacy = "START Pharma", copy) {
+  function receipt(dialog, ticket, pharmacy = "START Pharmacy", copy) {
     const labelsForReceipt = copy?.vaccines || labels;
     const text = (key, fallback) => esc(copy?.receipt[key] || fallback);
     const lines = [
@@ -44,7 +44,7 @@
       [text("collected", "Collected"), ticket.collected_at],
     ].filter(([, value]) => value);
     const qr = window.qrcode(0, "M");
-    qr.addData(`START Pharma ${ticket.demo ? "sample " : ""}queue number ${ticket.number}`);
+    qr.addData(`START Pharmacy ${ticket.demo ? "sample " : ""}queue number ${ticket.number}`);
     qr.make();
     dialog.innerHTML = `<div class="ticket-paper">
       <header class="ticket-head"><div class="ticket-brand">${esc(pharmacy)}<span class="ticket-date">${esc(ticket.number)}</span></div>

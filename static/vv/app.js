@@ -126,7 +126,7 @@ const isStale = (item) => demoResult(SC.results.find((r) => r.vaccine === item.v
 // ---------------- chrome: topbar, stepper, service ----------------
 function renderChrome() {
   document.documentElement.lang = S.lang;
-  const viewTitle = { analytics: "Analytics", pharmacy: "Pharmacy profile", learning: X().learningLabel() };
+  const viewTitle = { analytics: "Analytics", pharmacy: T("pharmacy_settings"), learning: X().learningLabel() };
   document.title = `Vax Verify Switzerland · ${viewTitle[S.view] || T("step_" + S.view)}`;
   $$("[data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
   $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
@@ -142,7 +142,10 @@ function renderChrome() {
     + `<li class="tab-ask"><a href="#ask" aria-label="${esc(T("tab_ask"))}" ${S.view === "ask" ? 'aria-current="step"' : ""}>${ic("ask", "ic ic-s")}<span class="lbl">${esc(T("tab_ask"))}</span>${S.view === "ask" ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`;
   $("#steps").insertAdjacentHTML("beforeend",
     `<li class="tab-learning"><a href="#learning" aria-label="${esc(X().learningLabel())}" ${S.view === "learning" ? 'aria-current="page"' : ""}>${ic("sources", "ic ic-s")}<span class="lbl">${esc(X().learningLabel())}</span></a></li>
-    <li class="tab-analytics"><a href="#analytics" aria-label="Analytics" ${S.view === "analytics" ? 'aria-current="step"' : ""}>${ic("calculation", "ic ic-s")}<span class="lbl">Analytics</span></a></li>`);
+    <li class="tab-analytics"><a href="#analytics" aria-label="Analytics" ${S.view === "analytics" ? 'aria-current="step"' : ""}>${ic("calculation", "ic ic-s")}<span class="lbl">Analytics</span></a></li>
+    <li class="tab-settings"><a href="#pharmacy" aria-label="${esc(T("pharmacy_settings"))}" title="${esc(T("pharmacy_settings"))}" ${S.view === "pharmacy" ? 'aria-current="page"' : ""}>
+      <svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5l.7 2.8 2 .9 2.5-.9 2 3.5-1.9 1.9v2l1.9 1.9-2 3.5-2.5-.9-2 .9-.7 2.4h-5l-.7-2.4-2-.9-2.5.9-2-3.5 1.9-1.9v-2L2.3 9.3l2-3.5 2.5.9 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="lbl">${esc(T("settings"))}</span></a></li>`);
   const np = $("#btn-next"); if (np) np.hidden = false;
   const langSelect = $("#ui-language"); if (langSelect) langSelect.value = S.lang;
   X().renderProfile?.();

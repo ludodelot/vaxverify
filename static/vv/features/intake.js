@@ -582,7 +582,7 @@
       V = window.VV;
     const p = document.getElementById("pharmacy-profile");
     if (!p) return;
-    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><img class="pharmacy-emblem" src="assets/brand/start-pharma.svg?v=2" alt="" width="48" height="48"></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><div class="pharmacy-location">${icon("canton")}<a href="#pharmacy" data-edit-canton class="pharmacy-canton-txt" aria-label="${esc(t("changeCanton"))}">${esc(V.CANTON_NAMES[S.pharmacyCanton]?.split(" / ")[0] || S.pharmacyCanton)}</a></div></div>`;
+    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><img class="pharmacy-emblem" src="assets/brand/start-pharmacy.svg" alt="" width="48" height="48"></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharmacy")}</a><div class="pharmacy-location">${icon("canton")}<a href="#pharmacy" data-edit-canton class="pharmacy-canton-txt" aria-label="${esc(t("changeCanton"))}">${esc(V.CANTON_NAMES[S.pharmacyCanton]?.split(" / ")[0] || S.pharmacyCanton)}</a></div></div>`;
   };
   const oldInit = X.init;
   X.init = () => {

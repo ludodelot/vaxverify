@@ -2,6 +2,7 @@
   "use strict";
   const X = window.VVX;
   const storageKey = "vaxverify.pharmacy.v1";
+  const defaultName = "START Pharmacy";
   const fields = [
     "name",
     "address",
@@ -12,14 +13,19 @@
     "hours",
   ];
   let saved = {
-    profile: { name: "START Pharma", city: "Zürich" },
+    profile: { name: defaultName, city: "Zürich" },
     totals: {},
     plans: {},
   };
   try {
     const previous = JSON.parse(localStorage.getItem(storageKey));
-    if (previous?.profile && previous.totals && previous.plans)
+    if (previous?.profile && previous.totals && previous.plans) {
       saved = previous;
+      if (["START Pharma", "Fictional QA Pharmacy"].includes(saved.profile.name)) {
+        saved.profile.name = defaultName;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+      }
+    }
   } catch {
     /* The dashboard remains usable for this visit. */
   }
@@ -360,7 +366,7 @@
     phone: "Phone",
     hours: "Hours",
   };
-  X.profileName = () => saved.profile.name || "START Pharma";
+  X.profileName = () => saved.profile.name || defaultName;
   X.savedCanton = () => saved.profile.canton;
   X.profileInfo = () => ({ ...saved.profile });
   X.saveCanton = (canton) => {
@@ -369,7 +375,7 @@
   };
   X.pharmacy = (root) => {
     root.innerHTML = `<div class="page pharmacy-settings">
-      <header class="analytics-header"><div><h1 id="h-pharmacy">Pharmacy profile</h1><p>${e(X.profileName())} · ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">Analytics ${ic("next-action")}</a></header>
+      <header class="analytics-header"><div><h1 id="h-pharmacy">${e(V().T("pharmacy_settings"))}</h1><p>${e(X.profileName())} · ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">Analytics ${ic("next-action")}</a></header>
       <form class="card analytics-card" id="profile-form"><div class="profile-fields"><label>Canton<select class="input" id="pharmacy-canton" name="canton">${V().CANTONS.map((c) => `<option value="${c}" ${V().S.pharmacyCanton === c ? "selected" : ""}>${c} · ${e(V().CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></label>${fields
         .map(
           (field) =>

@@ -4,7 +4,7 @@ The counter UI reads uploaded booklets through the loopback server when a local 
 
 - **Open it:** `uvicorn app.main:app --port 8000`, then go to <http://localhost:8000/static/vv/index.html>. Double-clicking `static/vv/index.html` also works.
 - **Languages:** DE · FR · IT · EN. All state lives in memory; there is no storage, telemetry or network.
-- **Brand:** VaxVerify / START Pharma, forest green and sage glass, IBM Plex Sans. The additive theme lives in `emerald-tokens.css` and `emerald.css`; original `tokens.css` remains intact.
+- **Brand:** Vax Verify Switzerland / START Pharmacy, forest green and sage glass, IBM Plex Sans. The additive theme lives in `emerald-tokens.css` and `emerald.css`; original `tokens.css` remains intact.
 
 ## What is real and what is demo
 

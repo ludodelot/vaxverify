@@ -4,11 +4,17 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
-function fixture() {
+function fixture(pharmacy) {
+  const key = "vaxverify.pharmacy.v1";
+  const storage = new Map(pharmacy ? [[key, JSON.stringify(pharmacy)]] : []);
   const window = { VVX: {} };
   const context = vm.createContext({
     window,
     document: { addEventListener() {} },
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+    },
     setTimeout,
     clearTimeout,
     Blob,
@@ -53,6 +59,7 @@ function fixture() {
     S,
     V: window.VV,
     X: window.VVX,
+    readProfile: () => JSON.parse(storage.get(key) || "null"),
     check: () => window.VVX.requestCheck("influenza"),
   };
 }
@@ -201,4 +208,17 @@ test("planned incoming stock offsets a buffered demand target", () => {
   assert.equal(plan.expected, null);
   assert.equal(plan.target, 33);
   assert.equal(plan.gap, 8);
+});
+
+
+test("START Pharmacy replaces legacy and sample names while keeping saved pharmacy data", () => {
+  const totals = { "2026-12": { influenza: 8 } };
+  for (const name of ["Fictional QA Pharmacy", "START Pharma", "Bellevue Pharmacy"]) {
+    const data = { profile: { name, canton: "ZH" }, totals, plans: {} };
+    const { X, readProfile } = fixture(data);
+    const expected = name === "Bellevue Pharmacy" ? name : "START Pharmacy";
+    assert.equal(X.profileName(), expected);
+    assert.deepEqual(readProfile(), { ...data, profile: { ...data.profile, name: expected } });
+  }
+  assert.equal(fixture().X.profileName(), "START Pharmacy");
 });

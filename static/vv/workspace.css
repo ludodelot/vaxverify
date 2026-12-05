@@ -378,3 +378,17 @@ body.kiosk-body {
 @media (prefers-reduced-motion: reduce) {
   .pharmacy-avatar:is(:hover, :focus-visible) .pharmacy-emblem { transform: none; }
 }
+
+#pharmacy-profile .pharmacy-avatar {
+  background: linear-gradient(140deg, #e0fafb, #9bced5);
+}
+.topbar .stepper .tab-settings a { min-height: 44px; padding-inline-start: var(--space-md); }
+html[data-sidebar-collapsed] .topbar .stepper .tab-settings a { padding-inline-start: var(--space-xs); }
+@media (max-width: 600px) {
+  .topbar .stepper .tab-settings a { min-height: 36px; padding-inline: var(--space-xs); }
+}
+@media (min-width: 601px) and (max-height: 540px) {
+  #topbar .stepper a { min-height: 32px; padding-block: 2px; }
+  #topbar .stepper .num { min-width: 24px; height: 24px; }
+  #topbar .stepper ol { gap: 1px; }
+}

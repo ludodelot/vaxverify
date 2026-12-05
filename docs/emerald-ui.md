@@ -1,8 +1,8 @@
-# START Pharma consultation workspace
+# START Pharmacy consultation workspace
 
 Open the application at `/` to see the new default interface. The previous extraction interface remains available at `/legacy`. The consultation adds a shared kiosk queue.
 
-The home page pairs patient details on the left with the booklet upload on the right. Deep forest glass surfaces, soft sage backgrounds and locally bundled IBM Plex Sans are shared across the workflow. START Pharma's canton selector lives in the workspace profile at the bottom left, starts in Zürich, and survives “Next patient” within the session. Changing it invalidates an existing assessment.
+The home page pairs patient details on the left with the booklet upload on the right. Deep forest glass surfaces, soft sage backgrounds and locally bundled IBM Plex Sans are shared across the workflow. START Pharmacy's canton selector lives in the workspace profile at the bottom left, starts in Zürich, and survives “Next patient” within the session. Changing it invalidates an existing assessment.
 
 ## Review the experience
 
@@ -23,7 +23,7 @@ The neutral booklet illustration uses no Swiss cross or coat of arms, and UI con
 
 ## Pharmacy analytics
 
-Open the pharmacy profile using its name or capsule icon. Pharmacy contact details, counts by vaccine and month, and stock plans are kept in this browser. Patient photos, notes and assessment details stay in the consultation session.
+Open **Settings** from the sidebar to edit the pharmacy profile and canton. Pharmacy contact details, counts by vaccine and month, and stock plans are kept in this browser. Patient photos, notes and assessment details stay in the consultation session.
 
 Analytics compares matching months year over year and shows the mix of recorded vaccinations. Enter a monthly total from pharmacy records, including an explicit zero when applicable. The stock planner uses previous months and the same month last year when records exist. Its target uses the higher of estimated demand and staff-confirmed follow-ups. Add a stock buffer and subtract on-hand and incoming doses to estimate the stock gap. The three-month table helps compare vaccines. Enter expected follow-up doses as a monthly aggregate. The pilot card shows recent check-ins from A and B, median time to review and collection rate. Collection is an operational event. Staff record administration separately. Sample charts and check-ins use fictional data.
 
@@ -61,7 +61,7 @@ To enable ElevenLabs, set `ELEVENLABS_API_KEY` and `BOOKLET_KIOSK_VOICE_ID` on t
 
 ## Screenshots
 
-![START Pharma home](screenshots/emerald/01-home.jpg)
+![START Pharmacy home](screenshots/emerald/01-home.jpg)
 
 ![Home assessment with receipt action](screenshots/emerald/02-home-result.jpg)
 

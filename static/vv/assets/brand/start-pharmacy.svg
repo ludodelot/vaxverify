@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none">
+  <title>START Pharmacy</title>
+  <defs>
+    <linearGradient id="deep-aqua" x1="0" y1="16" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#147E8B"/>
+      <stop offset=".47" stop-color="#09566B"/>
+      <stop offset="1" stop-color="#053448"/>
+    </linearGradient>
+    <linearGradient id="light-aqua" x1="0" y1="16" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E0FFFF"/>
+      <stop offset=".44" stop-color="#9EE6EB"/>
+      <stop offset="1" stop-color="#42A9BB"/>
+    </linearGradient>
+    <linearGradient id="glint" x1="0" y1="19" x2="0" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body">
+      <rect x="3" y="16" width="50" height="24" rx="12"/>
+    </clipPath>
+  </defs>
+  <g transform="rotate(-35 28 28)">
+    <g clip-path="url(#body)">
+      <path d="M3 16h25v24H3z" fill="url(#deep-aqua)"/>
+      <path d="M28 16h25v24H28z" fill="url(#light-aqua)"/>
+      <path d="M28 16v24" stroke="#115A70" stroke-opacity=".62"/>
+      <rect x="7" y="18.5" width="42" height="7" rx="3.5" fill="url(#glint)" opacity=".58"/>
+    </g>
+    <rect x="3.5" y="16.5" width="49" height="23" rx="11.5" stroke="#246F80"/>
+  </g>
+  <path d="m13 38.4 5.9-11.2 5.9 11.2h-2.1l-3.8-7.2-3.8 7.2Z" fill="#FFFFFF"/>
+</svg>

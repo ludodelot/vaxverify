@@ -2,6 +2,7 @@
 (() => {
 const X = {
 de: {
+  settings: "Einstellungen", pharmacy_settings: "Apothekeneinstellungen",
   tab_ask: "Schnellfrage", tab_more: "Mehr", menu_ops: "Regelpaket", menu_quality: "Qualität", menu_demo: "Beispielfälle", presenter: "Präsentationsmodus",
   pharmacy: "Apotheke", pharmacy_canton: "Kanton der Apotheke", pharmacist_ok: "Apotheker:in mit Impfberechtigung (FPH / eidg. Diplom ab 2022)",
   next_person: "Nächste Person", new_session: "Neue Sitzung gestartet.", idle_warn: "Keine Aktivität – Sitzung wird in {s} s gelöscht.", idle_keep: "Weiterarbeiten", idle_cleared: "Sitzung wegen Inaktivität gelöscht.",
@@ -46,6 +47,7 @@ de: {
   layers_note: "Kanton aus echter Tabelle des Teams; medizinischer Status und OKP sind Demo.",
 },
 fr: {
+  settings: "Paramètres", pharmacy_settings: "Paramètres de la pharmacie",
   tab_ask: "Question rapide", tab_more: "Plus", menu_ops: "Paquet de règles", menu_quality: "Qualité", menu_demo: "Cas d'exemple", presenter: "Mode présentation",
   pharmacy: "Pharmacie", pharmacy_canton: "Canton de la pharmacie", pharmacist_ok: "Pharmacien·ne habilité·e à vacciner (FPH / diplôme fédéral dès 2022)",
   next_person: "Personne suivante", new_session: "Nouvelle session démarrée.", idle_warn: "Aucune activité – la session sera effacée dans {s} s.", idle_keep: "Continuer", idle_cleared: "Session effacée pour inactivité.",
@@ -90,6 +92,7 @@ fr: {
   layers_note: "Canton issu du tableau réel de l'équipe ; statut médical et AOS sont en démo.",
 },
 it: {
+  settings: "Impostazioni", pharmacy_settings: "Impostazioni della farmacia",
   tab_ask: "Domanda rapida", tab_more: "Altro", menu_ops: "Pacchetto regole", menu_quality: "Qualità", menu_demo: "Casi di esempio", presenter: "Modalità presentazione",
   pharmacy: "Farmacia", pharmacy_canton: "Cantone della farmacia", pharmacist_ok: "Farmacista abilitato/a a vaccinare (FPH / diploma federale dal 2022)",
   next_person: "Persona successiva", new_session: "Nuova sessione avviata.", idle_warn: "Nessuna attività – la sessione verrà cancellata tra {s} s.", idle_keep: "Continua", idle_cleared: "Sessione cancellata per inattività.",
@@ -134,6 +137,7 @@ it: {
   layers_note: "Cantone dalla tabella reale del team; stato medico e AOMS sono demo.",
 },
 en: {
+  settings: "Settings", pharmacy_settings: "Pharmacy settings",
   tab_ask: "Quick question", tab_more: "More", menu_ops: "Rule pack", menu_quality: "Quality", menu_demo: "Sample cases", presenter: "Presenter mode",
   pharmacy: "Pharmacy", pharmacy_canton: "Pharmacy canton", pharmacist_ok: "Pharmacist entitled to vaccinate (FPH / federal diploma from 2022)",
   next_person: "Next person", new_session: "New session started.", idle_warn: "No activity – the session will be cleared in {s} s.", idle_keep: "Keep working", idle_cleared: "Session cleared after inactivity.",
