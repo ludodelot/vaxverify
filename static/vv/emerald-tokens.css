@@ -1,32 +1,4 @@
 /* Hallmark · macrostructure: Consultation workspace · theme: custom · anchor hue: forest green */
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("assets/fonts/ibm-plex-sans-400.ttf") format("truetype");
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("assets/fonts/ibm-plex-sans-500.ttf") format("truetype");
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("assets/fonts/ibm-plex-sans-600.ttf") format("truetype");
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("assets/fonts/ibm-plex-sans-700.ttf") format("truetype");
-}
 :root {
   --color-paper: oklch(96% 0.012 160);
   --color-surface: oklch(99% 0.004 160);
@@ -47,7 +19,7 @@
   --color-warning: oklch(48% 0.09 65);
   --color-warning-bg: oklch(96% 0.035 80);
   --color-focus: oklch(49% 0.12 165);
-  --font-body: "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-body);
   --space-xs: 4px;
   --space-sm: 8px;

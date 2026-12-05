@@ -16,7 +16,7 @@
       rules: "Computed from the official rules · under 1 s", deepBtn: "Explain more (AI, ~20 s)", waiting: "Reading the sources…", sec: "s", notIn: "Not in the sources", doctor: "Please refer this to a doctor.",
       offline: "I can't check the sources right now; use the library on the right.",
       voiceOn: "Voice on", voiceOff: "Voice off", voiceLabel: "Read answers aloud", answerLabel: "Answer", dropped: "Some points were left out because they could not be backed by a quote.",
-      pageAbbr: "p.", doc: "Document", ruleNote: "Rule texts are shown in the language of the rule sheet.",
+      num: ["One.", "Two.", "Three.", "Four."], pageAbbr: "p.", doc: "Document", ruleNote: "Rule texts are shown in the language of the rule sheet.",
     },
     de: {
       title: "Dosi", hello: "Hallo, ich bin Dosi. Ich helfe dir, die Impfregeln zu lernen.",
@@ -28,7 +28,7 @@
       rules: "Mit den offiziellen Regeln berechnet · unter 1 s", deepBtn: "Mehr erklären (KI, ~20 s)", waiting: "Ich lese die Quellen…", sec: "s", notIn: "Steht nicht in den Quellen", doctor: "Bitte an eine Ärztin oder einen Arzt verweisen.",
       offline: "Ich kann die Quellen gerade nicht abfragen; nutze die Bibliothek rechts.",
       voiceOn: "Stimme an", voiceOff: "Stimme aus", voiceLabel: "Antworten vorlesen", answerLabel: "Antwort", dropped: "Einige Punkte wurden weggelassen, weil sie sich nicht mit einem Zitat belegen liessen.",
-      pageAbbr: "S.", doc: "Dokument", ruleNote: "Die Regeltexte stehen in der Sprache des Regelblatts.",
+      num: ["Eins.", "Zwei.", "Drei.", "Vier."], pageAbbr: "S.", doc: "Dokument", ruleNote: "Die Regeltexte stehen in der Sprache des Regelblatts.",
     },
     fr: {
       title: "Dosi", hello: "Salut, je suis Dosi. Je t'aide à apprendre les règles de vaccination.",
@@ -40,7 +40,7 @@
       rules: "Calculé avec les règles officielles · moins d'1 s", deepBtn: "Expliquer plus (IA, ~20 s)", waiting: "Je lis les sources…", sec: "s", notIn: "Ne figure pas dans les sources", doctor: "À orienter vers un médecin.",
       offline: "Je ne peux pas consulter les sources pour le moment ; utilise la bibliothèque à droite.",
       voiceOn: "Voix activée", voiceOff: "Voix coupée", voiceLabel: "Lire les réponses à voix haute", answerLabel: "Réponse", dropped: "Certains points ont été omis faute de citation pour les appuyer.",
-      pageAbbr: "p.", doc: "Document", ruleNote: "Les textes des règles sont dans la langue de la fiche de règles.",
+      num: ["Un.", "Deux.", "Trois.", "Quatre."], pageAbbr: "p.", doc: "Document", ruleNote: "Les textes des règles sont dans la langue de la fiche de règles.",
     },
     it: {
       title: "Dosi", hello: "Ciao, sono Dosi. Ti aiuto a imparare le regole sulle vaccinazioni.",
@@ -52,14 +52,27 @@
       rules: "Calcolato con le regole ufficiali · meno di 1 s", deepBtn: "Spiega di più (IA, ~20 s)", waiting: "Sto leggendo le fonti…", sec: "s", notIn: "Non è nelle fonti", doctor: "Da indirizzare a un medico.",
       offline: "Ora non posso consultare le fonti; usa la biblioteca a destra.",
       voiceOn: "Voce attiva", voiceOff: "Voce spenta", voiceLabel: "Leggi le risposte ad alta voce", answerLabel: "Risposta", dropped: "Alcuni punti sono stati omessi perché non supportati da una citazione.",
-      pageAbbr: "p.", doc: "Documento", ruleNote: "I testi delle regole sono nella lingua del foglio regole.",
+      num: ["Uno.", "Due.", "Tre.", "Quattro."], pageAbbr: "p.", doc: "Documento", ruleNote: "I testi delle regole sono nella lingua del foglio regole.",
     },
   };
   const lang = () => (M[window.VV?.S?.lang] ? window.VV.S.lang : "en");
   const t = (k, ...a) => { const v = (M[lang()][k] ?? M.en[k] ?? k); return typeof v === "function" ? v(...a) : v; };
 
 
-  // ---- Voice: /api/voice (ElevenLabs, text written by the app) with the browser voice as fallback ----
+  // ---- Voice -----------------------------------------------------------------------
+  // 1. Offline voice pack: Dosi's fixed lines (greeting, quiz, feedback, rule texts), recorded ONCE
+  //    with ElevenLabs by tools/build_voice.py and shipped as mp3 files. Playing them sends nothing anywhere.
+  // 2. A line without a recording: /api/voice (screen text only, when the server has a key), else the browser voice.
+  // Free-question answers are always read by the browser voice (localOnly), never sent out.
+  // A spoken text is a string or a list of segments [{ text, lang }] (rule texts are English in every UI language).
+  const PACK_URL = "/static/vv/assets/voice/";
+  const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+  let pack = null, packLoad = null;
+  const packReady = () => (packLoad ||= (typeof fetch === "function" ? fetch(PACK_URL + "manifest.json") : Promise.reject())
+    .then((r) => (r.ok ? r.json() : null)).then((j) => { pack = j && j.clips ? j : null; }).catch(() => {}));
+  const segsOf = (input, l) => (Array.isArray(input) ? input : [{ text: input, lang: l }]).map((s) => ({ text: norm(s.text), lang: s.lang || l })).filter((s) => s.text);
+  const plain = (segs) => segs.map((s) => s.text).join(" ").slice(0, 700);
+  const clipUrl = (s) => { const f = pack?.clips?.[`${s.lang}|${s.text}`]; return f ? PACK_URL + f : null; };
   const LOCALES = { de: "de-DE", fr: "fr-FR", it: "it-IT", en: "en-GB" };
   let audio = null, utter = null, voiceDownUntil = 0, speakToken = 0;
   function stopSpeaking() {
@@ -79,11 +92,29 @@
     u.onend = u.onerror = () => { if (my === speakToken) cb.onEnd?.(); };
     synth.speak(u);
   }
-  async function speak(text, l, cb = {}) {
-    const clean = String(text || "").trim().slice(0, 700);
+  function playClips(urls, fallback, l, my, cb) {
+    let i = 0, started = false;
+    const next = () => {
+      if (my !== speakToken) return;
+      if (i >= urls.length) { audio = null; cb.onEnd?.(); return; }
+      const a = (audio = new Audio(urls[i++]));
+      a.onplaying = () => { if (!started && my === speakToken) { started = true; cb.onStart?.(); } };
+      a.onended = next;
+      a.onerror = () => { if (my !== speakToken || audio !== a) return; audio = null; browserVoice(fallback, l, my, started ? { onEnd: cb.onEnd } : cb); };
+      a.play().catch(() => a.onerror());
+    };
+    next();
+  }
+  async function speak(input, l, cb = {}) {
+    const segs = segsOf(input, l), clean = plain(segs);
     if (!clean) { cb.onEnd?.(); return; }
     stopSpeaking();
     const my = speakToken;
+    if (cb.localOnly) { browserVoice(clean, l, my, cb); return; }
+    await packReady();
+    if (my !== speakToken) return;
+    const urls = segs.map(clipUrl);
+    if (urls.every(Boolean)) { playClips(urls, clean, l, my, cb); return; }
     if (Date.now() >= voiceDownUntil) {
       try {
         const r = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang: l }) });
@@ -166,15 +197,16 @@
 
   // Speak (or just animate) a text the app wrote. talk=false keeps the current expression.
   let spokenToken = 0;
-  function say(text, { talk = true, then } = {}) {
+  function say(text, { talk = true, then, localOnly = false } = {}) {
     const my = ++spokenToken, l = lang();
+    const shown = plain(segsOf(text, l));
     X.speak?.stop();
     const done = () => { if (my !== spokenToken) return; if (talk && chat.mood === "talking") setMood("idle"); then?.(); };
     if (chat.voice && X.speak) {
-      X.speak(text, l, { onStart: () => { if (my === spokenToken && talk) setMood("talking"); }, onEnd: done });
+      X.speak(text, l, { localOnly, onStart: () => { if (my === spokenToken && talk) setMood("talking"); }, onEnd: done });
     } else if (talk) {
       // no voice: keep the current expression (listening, happy, oops...) instead of fake talking
-      setTimeout(done, Math.min(5000, 900 + String(text).length * 28));
+      setTimeout(done, Math.min(5000, 900 + shown.length * 28));
     } else { then && then(); }
   }
 
@@ -192,7 +224,7 @@
     let fb = "";
     if (picked) {
       const ok = picked === e.q.correctId, correct = ruleById(e.q.correctId), pr = ruleById(picked);
-      fb = `<div class="lc-feedback ${ok ? "ok" : "bad"}"><strong>${esc(ok ? t("right") : t("wrong"))}</strong>${!ok && pr ? ` ${esc(t("wrongFrom", vacName(pr.vaccine)))}` : ""}${ruleBox(correct)}${last ? `<button type="button" class="btn lc-next" data-lc="quiz">${esc(t("next"))}</button>` : ""}</div>`;
+      fb = `<div class="lc-feedback ${ok ? "ok" : "bad"}"><strong>${ok ? "🎉" : "❌"} ${esc(ok ? t("right") : t("wrong"))}</strong>${!ok && pr ? ` ${esc(t("wrongFrom", vacName(pr.vaccine)))}` : ""}${ruleBox(correct)}${last ? `<button type="button" class="btn lc-next" data-lc="quiz">${esc(t("next"))}</button>` : ""}</div>`;
     }
     return `<div class="lc-msg lc-bot"><p>${esc(t("quizQ", vacName(e.q.vaccine), layerName(e.q.layer)))}</p><div class="lc-opts" role="group">${opts}</div>${fb}</div>`;
   }
@@ -242,6 +274,30 @@
     renderThread();
   }
 
+  // ---- Spoken lines (also listed for the offline voice pack) ----------------------------
+  const RULE_LANG = "en"; // the rule sheet is written in English
+  const quizSegments = (q, L = lang()) => [
+    { text: t("quizQ", vacName(q.vaccine), layerName(q.layer)), lang: L },
+    ...q.options.flatMap((id, i) => [{ text: (M[L].num || M.en.num)[i], lang: L }, { text: ruleText(ruleById(id)), lang: RULE_LANG }]),
+  ];
+  // Every fixed line Dosi can say, per language: input for tools/build_voice.py (see tools/voice_phrases.js).
+  function voicePhrases() {
+    const S = window.VV.S, keep = S.lang, out = [], add = (text, l) => { text = norm(text); if (text) out.push({ lang: l, text }); };
+    const rules = window.TEAM.rules.filter((r) => ruleText(r));
+    const vaccines = [...new Set(rules.map((r) => r.vaccine))];
+    try {
+      for (const L of Object.keys(M)) {
+        S.lang = L;
+        ["hello", "askPrompt", "noQuiz", "offline", "right", "wrong"].forEach((k) => add(t(k), L));
+        (M[L].num || []).forEach((n) => add(n, L));
+        for (const v of vaccines) for (const layer of [...new Set(rules.filter((r) => r.vaccine === v).map((r) => r.layer))]) add(t("quizQ", vacName(v), layerName(layer)), L);
+      }
+    } finally { S.lang = keep; }
+    rules.forEach((r) => add(ruleText(r), RULE_LANG));
+    const seen = new Set();
+    return out.filter((p) => { const k = `${p.lang}|${p.text}`; return !seen.has(k) && seen.add(k); });
+  }
+
   // ---- Actions -----------------------------------------------------------------------
   function startQuiz() {
     abortAsk();
@@ -253,7 +309,7 @@
     $(".lc-form")?.setAttribute("hidden", "");
     setMood("listening");
     renderThread();
-    say(`${t("quizQ", vacName(q.vaccine), layerName(q.layer))} ${q.options.map((id, i) => `${i + 1}. ${ruleText(ruleById(id))}`).join(" ")}`.slice(0, 700), { talk: chat.voice });
+    say(quizSegments(q), { talk: chat.voice });
   }
   function pick(i, id) {
     const e = chat.thread[i];
@@ -266,7 +322,7 @@
     setMood(ok ? (chat.score.streak >= 3 ? "celebrate" : "happy") : "oops", 2800);
     renderThread();
     $(".lc-next")?.focus({ preventScroll: true });
-    say(`${ok ? t("right") : t("wrong")} ${ruleText(ruleById(e.q.correctId))}`.slice(0, 700), { talk: false });
+    say([{ text: ok ? t("right") : t("wrong"), lang: lang() }, { text: ruleText(ruleById(e.q.correctId)), lang: RULE_LANG }], { talk: false });
   }
   function openAsk() {
     chat.mode = "ask";
@@ -306,7 +362,7 @@
       renderThread();
       if (status === "off") { setMood("unsure"); say(t("offline"), { talk: false }); return; }
       const after = data.not_in_sources ? "unsure" : data.refer_to_doctor ? "careful" : "idle";
-      say(spokenAnswer(data), { then: () => setMood(after) });
+      say(spokenAnswer(data), { localOnly: true, then: () => setMood(after) });
       if (!data.short_answer) setMood(after);
     };
     fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ question: question.slice(0, 1000), canton: null, deep }) })
@@ -350,5 +406,5 @@
     } else setMood(chat.ctl ? "thinking" : chat.mood === "talking" ? "idle" : chat.mood);
   }
 
-  X.learningChat = { mount, makeQuiz, similarity, SIMILAR, messages: M };
+  X.learningChat = { mount, makeQuiz, similarity, SIMILAR, messages: M, voicePhrases };
 })();

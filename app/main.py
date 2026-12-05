@@ -27,6 +27,8 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 
+from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
+
 from . import extract as X
 from . import rules as R
 from . import tree as T
@@ -96,6 +98,7 @@ def health():
     info = {"mock": MOCK, "ollama": False}
     tags = []
     try:
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:12b"), OLLAMA_HOST)
         tags = [m.get("name", "") for m in httpx.get(f"{OLLAMA_HOST}/api/tags", timeout=2).json().get("models", [])]
         info["ollama"] = True
     except Exception:
@@ -108,12 +111,18 @@ def health():
 
 def _java_health() -> dict:
     """Java has no health endpoint: any HTTP answer from its base URL (even 404/405) means up."""
+    if not _is_local_url(JAVA_URL):
+        return {"up": False, "model": None}
     u = urlsplit(JAVA_URL)
     try:
         httpx.get(f"{u.scheme}://{u.netloc}/", timeout=1)
         return {"up": True, "model": None}
     except httpx.HTTPError:
         return {"up": False, "model": None}
+
+
+def _is_local_url(url: str) -> bool:
+    return is_local_url(url)
 
 
 @app.get("/api/sources")
@@ -232,6 +241,8 @@ async def ask(body: AskIn, deep: bool = False):
     try:
         import step1  # lazy: chromadb / ollama are heavy and optional
 
+        check_local_ollama(os.environ.get("STEP1_MODEL", "gemma4:12b"))
+
         def run() -> dict:
             out = _stringify_keys(step1.ask(body.question, body.canton))
             out["mode"] = "llm"
@@ -245,6 +256,9 @@ async def ask(body: AskIn, deep: bool = False):
     except asyncio.TimeoutError:
         log.warning("ask timed out after %ss", limit)
         return {"unavailable": True, "reason": f"timeout after {limit:g} s"}
+    except LocalOnlyError as e:
+        log.warning("ask blocked by local-only policy: %s", e)
+        return {"unavailable": True, "reason": str(e)}
     except Exception as e:  # noqa: BLE001 - the UI must keep working
         log.exception("ask failed")
         return {"unavailable": True, "reason": type(e).__name__}
@@ -321,6 +335,8 @@ async def _read_with_java(blobs: list[tuple[str, bytes, str]], promptText: str |
 
     Returns the merged result, or a JSONResponse with the Java error. Java down -> 503: there is no
     second reader, the pharmacist can still enter the rows by hand."""
+    if not _is_local_url(JAVA_URL):
+        raise HTTPException(400, "BOOKLET_JAVA_URL must point to localhost or a loopback IP; nothing may leave the device.")
     data = {"promptText": promptText} if promptText else None
     entries, notes, models = [], [], []
     try:

@@ -69,6 +69,23 @@ def test_java_errors_pass_through(monkeypatch, status):
     assert res.json() == {"detail": "boom", "title": "T"}
 
 
+@pytest.mark.parametrize("url", [
+    "https://example.com/api/booklet",
+    "http://127.0.0.1.evil.example/api/booklet",
+])
+def test_remote_java_service_is_rejected_before_upload(monkeypatch, url):
+    monkeypatch.setattr(main, "JAVA_URL", url)
+    res = TestClient(main.app).post("/api/booklet", files=FILES[:1])
+    assert res.status_code == 400
+    assert "BOOKLET_JAVA_URL must point to localhost" in res.json()["detail"]
+
+
+def test_java_health_does_not_probe_remote_hosts(monkeypatch):
+    monkeypatch.setattr(main, "JAVA_URL", "https://example.com/api/booklet")
+    monkeypatch.setattr(main.httpx, "get", lambda *a, **kw: pytest.fail("unexpected remote request"))
+    assert main._java_health() == {"up": False, "model": None}
+
+
 def test_mock_uses_samples(monkeypatch):
     monkeypatch.setattr(main, "MOCK", False)
     img = next(SAMPLES.glob("*.jpg"))
@@ -112,3 +129,11 @@ def test_gutter_duplicates_are_removed():
             {"page": 1, "date_text": "12.9.97", "raw_text": "mmr "},
             {"page": 2, "date_text": "12.9.97", "raw_text": "MMR"}]
     assert len(M._dedupe(rows)) == 2
+
+
+def test_nonlocal_java_url_is_refused(monkeypatch):
+    monkeypatch.setattr(main, "MOCK", False)
+    monkeypatch.setattr(main, "JAVA_URL", "https://java.example/api/booklet")
+    monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kw: pytest.fail("unexpected network call"))
+    res = TestClient(main.app).post("/api/booklet", files=FILES)
+    assert res.status_code == 400 and "localhost" in res.json()["detail"]

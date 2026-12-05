@@ -9,3 +9,7 @@ chromadb
 ollama
 pymupdf
 openpyxl
+# fastapi 0.165 calls opentelemetry get_logger() positionally; opentelemetry 1.46 made those arguments
+# keyword-only, so every request fails with 500. Remove the pins once fastapi is fixed.
+opentelemetry-api<1.46
+opentelemetry-sdk<1.46

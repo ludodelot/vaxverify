@@ -16,6 +16,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator
 from starlette.concurrency import run_in_threadpool
 
+from . import kiosk_check
+
 Vaccine = Literal["influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"]
 Kiosk = Literal["A", "B"]
 Stage = Literal["waiting", "approved", "collected", "declined"]
@@ -164,6 +166,25 @@ def operator(request: Request, x_vv_operator_key: str | None = Header(default=No
     if is_loopback(request):
         return
     raise HTTPException(403, "Staff access requires an operator key when used over the network.")
+
+
+class CheckRequest(BaseModel):
+    """Facts from the kiosk, used once and dropped: nothing here is stored, logged or tied to a ticket."""
+    model_config = ConfigDict(extra="forbid")
+    vaccines: list[Vaccine] = Field(min_length=1, max_length=8)
+    canton: str | None = Field(default=None, max_length=2)
+    birth_year: int | None = Field(default=None, ge=1900, le=2100)
+    answers: dict[Question, StrictBool | None] = Field(default_factory=dict)
+    has_booklet: StrictBool | None = None
+
+
+@router.post("/check")
+def check(body: CheckRequest, request: Request) -> dict:
+    """Green / amber / red per vaccine before the ticket (rules in app/kiosk_check.py)."""
+    if body.birth_year is not None or any(answer is not None for answer in body.answers.values()):
+        secure_intake(request)  # health answers: same HTTPS rule as /prepare
+    return kiosk_check.check(body.vaccines, canton=body.canton, birth_year=body.birth_year,
+                             answers=body.answers, has_booklet=body.has_booklet)
 
 
 @router.post("/register", status_code=201)

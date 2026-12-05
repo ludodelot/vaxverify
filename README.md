@@ -10,7 +10,8 @@ for the 6 core vaccines (flu, COVID-19, TBE/FSME, shingles, dT/dTpa, pneumococca
 "Show calculation" and the exact cited passage (DE + FR, document, version, page, link, date).
 
 Nothing is stored: no database, no files written, the image stays in memory and only goes
-to Ollama on `localhost`. The code refuses a non-local Ollama host or a `*-cloud` model.
+to local services on `localhost` (the optional Java reader and Ollama). The code refuses
+non-local reader or Ollama hosts and `*-cloud` models.
 
 ## Start the app
 
@@ -72,7 +73,7 @@ The workspace also has a **Run demo** button that plays two fictional kiosk chec
 | `BOOKLET_KIOSK_VOICE_ID` | unset | Voice of the kiosk instructions |
 | `BOOKLET_KIOSK_OPERATOR_KEY` | unset | Required when the kiosks reach the server over the network |
 
-What goes to ElevenLabs: only fixed kiosk phrases and texts Dosi says in learning mode (general knowledge). No photo, no patient answers, no question typed by the pharmacist.
+What goes to ElevenLabs: only fixed kiosk phrases and generic learning-mode greeting/quiz/feedback text. Answers to typed questions use the browser's local speech. Demo mode disables ElevenLabs. No photo, patient answer, or typed question is sent.
 
 ### Tests
 

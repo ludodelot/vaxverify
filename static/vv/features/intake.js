@@ -351,11 +351,16 @@
     view.innerHTML = `<div class="intake">
       <header class="intake-header">
         <h1 id="h-photo">${esc(t("title"))}</h1>
+        <div class="intake-header-actions">
+        <div class="queue-float">
+          <button type="button" id="queue-bubble" class="queue-bubble" aria-expanded="false" aria-controls="pharmacy-queue" aria-label="Clients waiting" title="Clients waiting">${window.VV.ic("person", "ic")}<span class="queue-bubble-count" data-queue-bubble-count>0</span></button>
+          <section id="pharmacy-queue" class="queue-panel queue-popover" aria-labelledby="queue-title" hidden></section>
+        </div>
         <button class="btn-demo" type="button" data-intake-demo title="${esc(t("demo"))}" aria-label="${esc(t("demo"))}" ${locked ? "disabled" : ""}>${icon("reading")}</button>
+        </div>
       </header>
       ${homeResult()}
       <div id="software-update-notice"></div>
-      <section id="pharmacy-queue" class="queue-panel" aria-labelledby="queue-title"></section>
       <div class="intake-grid${S.photo ? " has-photo" : ""}">
         <form class="intake-panel" id="intake-form">
           <h2>${esc(t("patient"))}</h2>

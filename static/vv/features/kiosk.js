@@ -1,11 +1,15 @@
 (async () => {
   "use strict";
+  // Step-by-step patient kiosk with Dosi. One thing per screen:
+  // welcome -> vaccines -> birth year -> safety questions (one each) -> booklet -> traffic-light result -> ticket.
+  // The colours come from POST /api/kiosk/check (app/kiosk_check.py): red only when certain, amber = pharmacist decides.
   const { call, esc, receipt } = window.VV_KIOSK;
   const content = document.querySelector("#kiosk-content");
   const dialog = document.querySelector("#collection-receipt");
   const languagePicker = document.querySelector("#kiosk-language");
   const voiceButton = document.querySelector("#kiosk-listen");
   const voiceMessage = document.querySelector("#kiosk-audio-message");
+  const dosiHost = document.querySelector("#kiosk-dosi");
   const kiosk = new URLSearchParams(location.search).get("station") === "B" ? "B" : "A";
   let translations;
   try {
@@ -17,110 +21,115 @@
     return;
   }
 
-  const audio = new Audio();
-  audio.preload = "none";
   let voice = false;
-  let audioRequest = 0;
   let copy = translations.en;
   let ticket;
   let poll;
   let idle;
+  let attract;
   let requestKey;
-  let stage = "start";
+  let stage = "welcome";
   let renderedStage = "";
   let selected = [];
-  let birth = "";
+  let birthYear = null;
+  let birthSkipped = false;
+  let yearDraft = "";
   let answers = {};
+  let qKey = "";
   let busy = false;
   let visit = 0;
   let hasBooklet = "";
+  let result = null; // { results: [{vaccine,color,reasons,notes}] }
+  let preRed = new Set();
+  let lostFrom = "welcome";
   let ticketNeedsPrescription = false;
+  let ticketed = [];
+  let retryFn = null;
+  let baseState = "hello";
   const noBooklet = () => window.VV_NO_BOOKLET.text(languagePicker.value);
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" }).format(new Date());
   const REFERENCE_DATE = "2027-01-04"; // rules in force: same date as the counter (rules.json reference_date)
+  const REF_YEAR = Number(REFERENCE_DATE.slice(0, 4));
   const intake = (key) => window.VV_INTAKE_I18N[languagePicker.value]?.[key] || window.VV_INTAKE_I18N.en[key];
   const strings = () => window.I18N[languagePicker.value];
   const t = (key) => strings()[key] || window.I18N.en[key];
-  const focusHeading = () => content.querySelector("h1").focus();
+  const flow = () => copy.flow;
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+  const secure = () => window.isSecureContext;
+  const focusHeading = () => content.querySelector("h1")?.focus({ preventScroll: true });
+  const vaccineName = (key) => copy.vaccines[key];
+
+  // The pharmacy canton comes from the pharmacy settings (same browser), ?canton= for a dedicated kiosk, else ZH.
+  function pharmacyCanton() {
+    const fromUrl = (new URLSearchParams(location.search).get("canton") || "").toUpperCase();
+    if (/^[A-Z]{2}$/.test(fromUrl)) return fromUrl;
+    try {
+      const saved = JSON.parse(localStorage.getItem("vaxverify.pharmacy.v1") || "{}")?.profile?.canton;
+      if (/^[A-Z]{2}$/.test(saved || "")) return saved;
+    } catch { /* no saved settings */ }
+    return "ZH";
+  }
+
   function animateStage() {
     if (renderedStage === stage) return;
     renderedStage = stage;
     window.VV_MOTION?.enter(content, "kiosk");
   }
-  const step = (current) => `<p class="kiosk-step"><span>${current} / 2</span></p>`;
 
-  function stopAudio() {
-    audioRequest++;
-    audio.pause();
-    audio.removeAttribute("src");
-    audio.load();
+  // ---- Dosi ----
+  function setDosi(state, base = true) {
+    if (base) baseState = state;
+    window.VVX?.mascot?.set(dosiHost, state);
+  }
+  function mountDosi() {
+    if (!window.VVX?.mascot) return;
+    dosiHost.innerHTML = window.VVX.mascot.html("hello", { size: 300, label: "Dosi" });
   }
 
+  // ---- voice: only the text on the screen (data-speak), never the patient's answers ----
+  function speakText() {
+    return [...content.querySelectorAll("[data-speak]")].map((node) => node.textContent.trim()).filter(Boolean).join(". ");
+  }
+  function stopAudio() {
+    window.VVX?.speak?.stop?.();
+    setDosi(baseState, false);
+  }
   function setVoice(enabled) {
     voice = enabled;
     voiceButton.setAttribute("aria-pressed", String(voice));
-    voiceMessage.textContent = "";
+    voiceMessage.textContent = enabled ? flow().listenHint : "";
     if (!enabled) stopAudio();
   }
-
-  async function readInstructions() {
-    if (!voice || document.hidden || stage === "lost") return;
-    const request = ++audioRequest;
-    voiceMessage.textContent = "";
-    audio.src = `/api/kiosk/audio/${languagePicker.value}/${stage}`;
-    try {
-      await audio.play();
-    } catch {
-      if (request !== audioRequest) return;
-      setVoice(false);
-      voiceMessage.textContent = copy.audioError;
-    }
+  function readInstructions() {
+    if (!voice || document.hidden || !window.VVX?.speak) return;
+    const text = speakText();
+    if (!text) return;
+    window.VVX.speak(text, languagePicker.value, {
+      onStart: () => setDosi("talking", false),
+      onEnd: () => setDosi(baseState, false),
+    });
   }
 
   function setLanguage() {
     copy = translations[languagePicker.value];
     document.documentElement.lang = languagePicker.value;
-    document.querySelector("#kiosk-brand-label").textContent = `${copy.brand} · ${copy.kiosk} ${kiosk}`;
+    document.querySelector("#kiosk-brand-label").textContent = `${copy.kiosk} ${kiosk}`;
     document.querySelector("#kiosk-language-label").textContent = copy.language;
     voiceButton.querySelector("span").textContent = copy.listen;
-    voiceMessage.textContent = "";
+    document.querySelectorAll("#kiosk-seg [data-lang]").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.lang === languagePicker.value)));
+    voiceMessage.textContent = voice ? flow().listenHint : "";
   }
 
-  function showForm(chosen = []) {
-    content.innerHTML = `${step(1)}<h1 id="kiosk-heading" tabindex="-1">${esc(copy.welcome)}</h1>
-      <form id="kiosk-form"><fieldset><legend>${esc(copy.choose)}</legend>
-      <div class="kiosk-vaccines">${Object.entries(copy.vaccines).map(([key, value]) =>
-        `<label><input type="checkbox" name="vaccine" value="${key}" ${chosen.includes(key) ? "checked" : ""}><span>${esc(value)}</span></label>`,
-      ).join("")}</div></fieldset>
-      <p id="kiosk-error" role="alert" hidden></p>
-      <button class="btn btn-primary" type="submit">${esc(copy.continue)}</button></form>
-      <button class="btn kiosk-lost-booklet" type="button" data-kiosk-lost>${esc(noBooklet().button)}</button>`;
-  }
-
-  function renderLost() {
-    content.innerHTML = `${window.VV_NO_BOOKLET.html(languagePicker.value, "h1", 'id="kiosk-heading" tabindex="-1"')}
-      <div class="kiosk-actions"><button class="btn btn-primary" type="button" data-kiosk-lost-back>${esc(copy.back)}</button></div>`;
-    animateStage();
-  }
-
-  function bookletQuestion() {
-    const nb = noBooklet();
-    return `<fieldset class="kiosk-question kiosk-booklet-question">
-        <legend>${esc(nb.question)}</legend>
-        <div class="kiosk-answers">${[["yes", nb.yes], ["no", nb.no]].map(([answer, label]) =>
-          `<label class="kiosk-answer"><input class="sr-only" type="radio" name="has_booklet" value="${answer}" ${hasBooklet === answer ? "checked" : ""}><span>${esc(label)}</span></label>`,
-        ).join("")}</div>
-      </fieldset>
-      ${hasBooklet === "no" ? window.VV_NO_BOOKLET.html(languagePicker.value, "h2") : `<p class="kiosk-counter-note"><img src="/static/vv/assets/booklet-neutral.svg" alt="" width="26" height="30"> ${esc(copy.scanAtCounter)}</p>`}`;
-  }
-
+  // ---- questions: same keys and order as before (contract with app/kiosk.py) ----
+  const activeVaccines = () => selected.filter((vaccine) => !preRed.has(vaccine));
   function questions() {
     const safety = ["immuno", "pregnant", "postexp"];
-    if (selected.includes("dt")) safety.push("basic_dt", "wound");
+    const chosen = activeVaccines();
+    if (chosen.includes("dt")) safety.push("basic_dt", "wound");
     // the selected vaccines' questions from the decision tree; yes/no ones only (the counter asks the rest)
     const age = ageNow();
     const facts = Object.fromEntries(Object.entries(answers).map(([key, value]) => [window.VV_TREE_Q.byKiosk(key)?.fact || key, value === "yes" ? true : value === "no" ? false : null]));
-    const tree = window.VV_TREE_Q.forVaccines(selected, { age, facts }).filter((q) => q.kiosk);
+    const tree = window.VV_TREE_Q.forVaccines(chosen, { age, facts }).filter((q) => q.kiosk);
     return [
       ["allergy", intake("allergy")], ["acute", intake("acute")],
       ...safety.map((key) => [key, t("s_" + key)]),
@@ -136,42 +145,198 @@
     const age = ageNow();
     return age != null && age < 16;
   }
+  // Only the birth year is known: take the youngest possible age so that no age-dependent question is hidden by mistake.
   function ageNow() {
-    if (!birth) return null;
-    const [y, m, d] = birth.split("-").map(Number);
-    const [ry, rm, rd] = REFERENCE_DATE.split("-").map(Number);
-    return ry - y - (rm < m || (rm === m && rd < d) ? 1 : 0);
+    return birthYear ? REF_YEAR - birthYear - 1 : null;
   }
-  const questionSet = () => questions().map(([key]) => key).join();
 
-  function renderPreparation() {
-    const rx = window.VV_PRESCRIPTION.details(languagePicker.value, REFERENCE_DATE);
-    const fields = window.isSecureContext ? `
-      <fieldset class="kiosk-health"><legend>${esc(intake("patient"))} <small>${esc(copy.optional)}</small></legend>
-        <label class="kiosk-field"><span>${esc(copy.birth)}</span><input type="date" class="input" name="birth" min="1900-01-01" max="${today}" value="${esc(birth)}"></label>
-        <div class="kiosk-question-grid">${questions().map(([key, label]) => `<fieldset class="kiosk-question">
-          <legend>${esc(label)}</legend>
-          <div class="kiosk-answers">${[["yes", t("yes")], ["no", t("no")], ["unsure", copy.unsure]].map(([answer, label]) =>
-            `<label class="kiosk-answer"><input class="sr-only" type="radio" name="${key}" value="${answer}" data-answer="${key}" ${answers[key] === answer ? "checked" : ""}><span>${esc(label)}</span></label>`,
-          ).join("")}</div>
-        </fieldset>`).join("")}</div>
-      </fieldset>
-    <p class="kiosk-privacy">${esc(copy.privacy)}</p>` : `<p class="kiosk-privacy">${esc(copy.secureNotice)}</p>`;
-    content.innerHTML = `${step(2)}<h1 id="kiosk-heading" tabindex="-1">${esc(copy.prepare)}</h1>
-      <p class="kiosk-selection">${selected.map((vaccine) => esc(copy.vaccines[vaccine])).join(" · ")}</p>
-      ${bookletQuestion()}
-      ${prescriptionNeeded() ? `<section class="prescription-info" aria-label="${esc(rx.title)}">
-        <div class="term-label"><strong>${esc(rx.title)}</strong> ${window.VV_TERMS.button("prescription", languagePicker.value)}</div><p>${esc(rx.bring)}</p><p>${esc(rx.coverageNote)}</p>
-      </section>` : ""}
-      <form id="kiosk-prepare">${fields}
-        <p id="kiosk-error" role="alert" hidden></p>
-        <div class="kiosk-actions"><button class="btn" type="button" data-kiosk-back>${esc(copy.back)}</button>
-          <button class="btn" type="button" data-kiosk-cancel>${esc(t("cancel"))}</button>
-          <button class="btn btn-primary" type="submit">${esc(copy.join)}</button></div>
-      </form>`;
+  // ---- progress / navigation ----
+  function stepList() {
+    if (!secure()) return ["vaccines", "booklet"];
+    return ["vaccines", "age", ...questions().map(([key]) => "q:" + key), "booklet"];
+  }
+  function stepNow() {
+    return stage === "question" ? "q:" + qKey : stage;
+  }
+  function shell(inner, { back = true, cancel = true, why = "", whyState = "" } = {}) {
+    const list = stepList();
+    const at = list.indexOf(stepNow());
+    const progress = at >= 0 ? `<div class="kx-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${list.length}" aria-valuenow="${at + 1}"
+        aria-label="${esc(fill(flow().step, { n: at + 1, total: list.length }))}"><span style="width:${((at + 1) / list.length) * 100}%"></span>
+        <small>${esc(fill(flow().step, { n: at + 1, total: list.length }))}</small></div>` : "";
+    const bubble = why ? `<p class="kx-why" data-speak>${esc(why)}</p>` : "";
+    const body = bubble && inner.includes("</h1>") ? inner.replace("</h1>", `</h1>${bubble}`) : inner + bubble;
+    return `${progress}${body}
+      <div class="kx-nav">${back ? `<button class="btn kx-btn" type="button" data-act="back">${esc(flow().back)}</button>` : "<span></span>"}
+      ${cancel ? `<button class="btn kx-btn" type="button" data-act="cancel">${esc(flow().cancel)}</button>` : ""}</div>`;
+  }
+  function paint(html, state, focus = true) {
+    content.innerHTML = html;
+    content.dataset.stage = stage;
+    content.closest(".kx-stage").dataset.stage = stage;
+    setDosi(state);
     animateStage();
+    if (focus) focusHeading();
+    readInstructions();
+    content.scrollTop = 0;
   }
 
+  // ---- screens ----
+  function renderWelcome(focus = false) {
+    const f = flow();
+    const lock = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    paint(`<div class="kx-landing" data-welcome>
+      <h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(f.landingTitle)}</h1>
+      <p class="kx-sub" data-speak>${esc(f.sub)}</p>
+      <ol class="kx-steps" data-speak>${f.steps.map((text) => `<li><span class="kx-step-text">${esc(text)}</span></li>`).join("")}</ol>
+      <div class="kx-cta"><button class="btn btn-primary kx-start" type="button" data-act="start">${esc(f.start)}</button>
+        <span class="kx-tap">${esc(f.tap)}</span></div>
+      <p class="kx-trust" data-speak>${lock}<span>${esc(f.trust)}</span></p>
+      <div class="kx-foot"><p class="kx-scope" aria-label="${esc(f.scope)}">${Object.values(copy.vaccines).map(esc).join(" · ")}</p>
+        <button class="kx-link" type="button" data-act="lost">${esc(noBooklet().button)}</button></div>
+    </div>`, "hello", focus);
+    startAttract();
+  }
+
+  // Attract loop: every ~20 s without use Dosi waves or smiles; touching Dosi makes it say hello.
+  function startAttract() {
+    clearInterval(attract);
+    let turn = 0;
+    attract = setInterval(() => {
+      if (stage !== "welcome" || voice) return;
+      setDosi(turn++ % 2 ? "happy" : "hello", false);
+    }, 20000);
+  }
+
+  function renderLost() {
+    paint(`${window.VV_NO_BOOKLET.html(languagePicker.value, "h1", 'id="kiosk-heading" tabindex="-1"')}
+      <div class="kx-nav"><button class="btn btn-primary kx-btn" type="button" data-act="lost-back">${esc(flow().back)}</button></div>`, "curious");
+  }
+
+  function renderVaccines() {
+    paint(shell(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(flow().vaccinesTitle)}</h1>
+      <div class="kx-tiles">${Object.entries(copy.vaccines).map(([key, name]) =>
+        `<button type="button" class="kx-tile" data-act="vacc" data-v="${key}" aria-pressed="${selected.includes(key)}"><span class="kx-check" aria-hidden="true"></span><span>${esc(name)}</span></button>`).join("")}</div>
+      <p id="kiosk-error" role="alert" hidden></p>
+      <button class="btn btn-primary kx-btn kx-next" type="button" data-act="vaccines-next" ${selected.length ? "" : "disabled"}>${esc(flow().next)}</button>`,
+    { why: flow().vaccinesWhy }), "pointing");
+  }
+
+  function renderAge() {
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    paint(shell(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(flow().ageTitle)}</h1>
+      <output class="kx-year" id="kx-year" aria-live="polite">${yearMarkup()}</output>
+      <div class="kx-pad" role="group" aria-label="${esc(flow().ageHint)}">${keys.map((k) => `<button type="button" class="kx-key" data-act="digit" data-d="${k}">${k}</button>`).join("")}
+        <button type="button" class="kx-key kx-key-wide" data-act="del">${esc(flow().ageClear)}</button><button type="button" class="kx-key" data-act="digit" data-d="0">0</button>
+        <button type="button" class="kx-key kx-key-go" data-act="age-next" ${yearValid() ? "" : "disabled"}>${esc(flow().next)}</button></div>
+      <button class="btn kx-btn kx-skip" type="button" data-act="age-skip">${esc(flow().ageSkip)}</button>`,
+    { why: flow().ageWhy }), "curious");
+  }
+  const yearMarkup = () => Array.from({ length: 4 }, (_, i) => `<span class="${yearDraft[i] ? "on" : ""}">${esc(yearDraft[i] || "")}</span>`).join("");
+  const yearValid = () => yearDraft.length === 4 && Number(yearDraft) >= 1900 && Number(yearDraft) <= Number(today.slice(0, 4));
+
+  function renderQuestion() {
+    const list = questions();
+    const entry = list.find(([key]) => key === qKey);
+    if (!entry) return goAfter(qKey);
+    const [key, label] = entry;
+    const why = flow().why[key] || flow().why.other;
+    const prescription = key === "prescription"
+      ? `<p class="kx-note">${esc(window.VV_PRESCRIPTION.details(languagePicker.value, REFERENCE_DATE).bring)}</p>` : "";
+    paint(shell(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(label)}</h1>${prescription}
+      <div class="kx-answers" role="group" aria-labelledby="kiosk-heading">${[["yes", flow().yes], ["no", flow().no], ["unsure", flow().unsure]].map(([value, text]) =>
+        `<button type="button" class="kx-answer" data-act="answer" data-value="${value}" aria-pressed="${answers[key] === value}">${esc(text)}</button>`).join("")}</div>`,
+    { why }), "listening");
+  }
+
+  function renderBooklet() {
+    const nb = noBooklet();
+    paint(shell(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(nb.question)}</h1>
+      <div class="kx-answers kx-two" role="group" aria-labelledby="kiosk-heading">${[["yes", nb.yes], ["no", nb.no]].map(([value, text]) =>
+        `<button type="button" class="kx-answer" data-act="booklet" data-value="${value}" aria-pressed="${hasBooklet === value}">${esc(text)}</button>`).join("")}</div>
+      ${hasBooklet === "no" ? window.VV_NO_BOOKLET.html(languagePicker.value, "h2") : `<p class="kiosk-counter-note"><img src="/static/vv/assets/booklet-neutral.svg" alt="" width="26" height="30"> ${esc(copy.scanAtCounter)}</p>`}
+      <button class="btn btn-primary kx-btn kx-next" type="button" data-act="booklet-next" ${hasBooklet ? "" : "disabled"}>${esc(flow().next)}</button>`,
+    { why: flow().bookletWhy }), "listening");
+  }
+
+  function renderChecking() {
+    paint(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(flow().checking)}</h1>`, "thinking");
+  }
+
+  function renderError() {
+    paint(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(flow().checkError)}</h1>
+      <p>${esc(copy.queueError)}</p>
+      <div class="kx-nav kx-nav-end"><button class="btn btn-primary kx-btn" type="button" data-act="retry">${esc(flow().retry)}</button>
+      <button class="btn kx-btn" type="button" data-act="anyway">${esc(flow().takeNumberAnyway)}</button>
+      <button class="btn kx-btn" type="button" data-act="cancel">${esc(flow().cancel)}</button></div>`, "oops");
+  }
+
+  // ---- result ----
+  const ICON = {
+    green: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    amber: '<path d="M12 7v6"/><path d="M12 17.2v.1"/>',
+    red: '<path d="M6 6l12 12M18 6 6 18"/>',
+  };
+  function reasonText(code, canton) {
+    const f = flow();
+    if (f.reason[code]) return fill(f.reason[code], { canton });
+    const unknown = code.endsWith("_unknown");
+    const key = unknown ? code.slice(0, -8) : code;
+    if (f.topic[key]) return fill(unknown ? f.reasonUnknown : f.reasonYes, { topic: f.topic[key] });
+    return code;
+  }
+  const colorOrder = { green: 0, amber: 1, red: 2 };
+  function renderResult() {
+    const f = flow();
+    const canton = result.canton;
+    const rows = [...result.results].sort((a, b) => colorOrder[a.color] - colorOrder[b.color]);
+    const anyGreen = rows.some((r) => r.color === "green");
+    const keep = rows.filter((r) => r.color !== "red");
+    const lost = rows.filter((r) => r.color === "red");
+    const ageNote = rows.some((r) => r.notes?.includes("age_unknown")) ? `<p class="kx-note">${esc(f.ageUnknown)}</p>` : "";
+    const label = { green: f.green, amber: f.amber, red: f.red };
+    const sub = { green: f.greenSub, amber: f.amberSub, red: f.redSub };
+    const cards = rows.map((r) => {
+      const reasons = r.reasons.map((code) => reasonText(code, canton));
+      const shown = reasons.slice(0, 3);
+      return `<li class="kx-result" data-color="${r.color}"><span class="kx-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICON[r.color]}</svg></span>
+        <div><h2>${esc(vaccineName(r.vaccine))}</h2><p class="kx-status">${esc(label[r.color])}</p>
+        ${shown.length ? `<ul class="kx-reasons">${shown.map((text) => `<li>${esc(text)}</li>`).join("")}${reasons.length > shown.length ? `<li>+${reasons.length - shown.length}</li>` : ""}</ul>` : `<p class="kx-sub">${esc(sub[r.color])}</p>`}
+        </div></li>`;
+    }).join("");
+    const action = keep.length
+      ? `<p class="kx-note">${esc(fill(f.ticketNote, { list: keep.map((r) => vaccineName(r.vaccine)).join(", ") }))}${lost.length ? ` ${esc(fill(f.ticketSkipped, { list: lost.map((r) => vaccineName(r.vaccine)).join(", ") }))}` : ""}</p>
+        <button class="btn btn-primary kx-btn kx-next" type="button" data-act="get-ticket">${esc(f.getNumber)}</button>`
+      : `<button class="btn btn-primary kx-btn kx-next" type="button" data-act="no-ticket">${esc(f.next)}</button>`;
+    paint(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(f.resultTitle)}</h1><p class="kx-intro" data-speak>${esc(f.resultIntro)}</p>
+      <p hidden data-speak>${esc(f.legend)}</p><p hidden data-speak>${esc(f.voiceResult)}</p>
+      ${ageNote}<ul class="kx-results">${cards}</ul>${rows.some((r) => r.color === "amber") ? `<p class="kx-note">${esc(sub.amber)}</p>` : ""}${action}
+      <div class="kx-nav"><button class="btn kx-btn" type="button" data-act="back">${esc(f.back)}</button><button class="btn kx-btn" type="button" data-act="cancel">${esc(f.cancel)}</button></div>`,
+    anyGreen ? "happy" : "careful");
+  }
+
+  function renderNoTicket() {
+    const f = flow();
+    const canton = result.canton;
+    paint(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(f.noTicketTitle)}</h1><p class="kx-intro" data-speak>${esc(f.noTicketText)}</p>
+      <section id="kx-summary" class="kx-summary" aria-label="${esc(f.summaryTitle)}"><h2>${esc(f.summaryTitle)}</h2><p>${esc(today)} · ${esc(canton)}</p>
+        <ul>${result.results.map((r) => `<li><strong>${esc(vaccineName(r.vaccine))}</strong> ${esc(fill(f.summaryReason, { canton }))}</li>`).join("")}</ul>
+        <p>${esc(f.summaryNote)}</p></section>
+      <div class="kx-nav kx-nav-end"><button class="btn kx-btn" type="button" data-act="print">${esc(f.print)}</button>
+        <button class="btn btn-primary kx-btn" type="button" data-act="done">${esc(f.finish)}</button></div>`, "careful");
+  }
+
+  function showTicket(focus = false) {
+    const rx = window.VV_PRESCRIPTION.text(languagePicker.value);
+    paint(`<h1 id="kiosk-heading" tabindex="-1" data-speak>${esc(copy.number)}</h1>
+      <output class="kiosk-number">${esc(ticket.number)}</output>
+      <p role="status" class="collection-status" data-status="${esc(ticket.status)}">${esc(copy.status[ticket.status])}</p>
+      <p data-speak>${esc(copy.next)}</p>${ticketNeedsPrescription ? `<p>${esc(rx.bring)}</p>` : ""}
+      <div class="kx-nav kx-nav-end">${ticket.approved_at ? `<button type="button" class="btn kx-btn" data-act="receipt">${esc(copy.viewReceipt)}</button>` : ""}
+      <button type="button" class="btn btn-primary kx-btn" data-act="done">${esc(copy.done)}</button></div>`, "celebrate", focus);
+  }
+
+  // ---- flow control ----
   function registration(focus = false) {
     const help = document.querySelector("#term-help[open]");
     if (help) help.close();
@@ -180,31 +345,23 @@
     visit++;
     ticket = null;
     requestKey = null;
-    stage = "start";
+    stage = "welcome";
     selected = [];
-    birth = "";
+    birthYear = null;
+    birthSkipped = false;
+    yearDraft = "";
     answers = {};
+    qKey = "";
     hasBooklet = "";
+    result = null;
+    preRed = new Set();
+    ticketed = [];
     busy = false;
     languagePicker.disabled = false;
     setVoice(false);
     languagePicker.value = "en";
     setLanguage();
-    showForm();
-    animateStage();
-    if (focus) focusHeading();
-  }
-
-  function showTicket(focus = false) {
-    const rx = window.VV_PRESCRIPTION.text(languagePicker.value);
-    content.innerHTML = `<h1 id="kiosk-heading" tabindex="-1">${esc(copy.number)}</h1>
-      <output class="kiosk-number">${esc(ticket.number)}</output>
-      <p role="status" class="collection-status" data-status="${esc(ticket.status)}">${esc(copy.status[ticket.status])}</p>
-      <p>${esc(copy.next)}</p>${ticketNeedsPrescription ? `<p>${esc(rx.bring)}</p>` : ""}
-      <div class="kiosk-actions">${ticket.approved_at ? `<button type="button" class="btn" data-kiosk-receipt>${esc(copy.viewReceipt)}</button>` : ""}
-      <button type="button" class="btn btn-primary" data-kiosk-done>${esc(copy.done)}</button></div>`;
-    animateStage();
-    if (focus) focusHeading();
+    renderWelcome(focus);
   }
 
   function armIdle() {
@@ -213,6 +370,134 @@
       if (dialog.open) dialog.close();
       registration(true);
     }, ticket ? 45000 : 120000);
+    if (stage === "welcome" && !ticket) clearTimeout(idle); // the landing is the resting screen
+  }
+
+  function render() {
+    ({ welcome: renderWelcome, lost: renderLost, vaccines: renderVaccines, age: renderAge, question: renderQuestion,
+      booklet: renderBooklet, checking: renderChecking, error: renderError, result: renderResult, noticket: renderNoTicket,
+      ticket: showTicket }[stage])();
+  }
+  function go(next, key = "") {
+    stage = next;
+    qKey = key;
+    render();
+    armIdle();
+  }
+
+  // After the question `key`, go to the next question or to the booklet question.
+  function goAfter(key) {
+    const list = questions().map(([k]) => k);
+    const next = list[list.indexOf(key) + 1];
+    if (key && next) return go("question", next);
+    return go("booklet");
+  }
+  function goBack() {
+    const list = questions().map(([k]) => k);
+    if (stage === "vaccines") return go("welcome");
+    if (stage === "age") return go("vaccines");
+    if (stage === "question") return go(list.indexOf(qKey) > 0 ? "question" : "age", list[list.indexOf(qKey) - 1]);
+    if (stage === "booklet") return list.length && secure() && !allRed() ? go("question", list[list.length - 1]) : go(secure() ? "age" : "vaccines");
+    if (stage === "result") return go("booklet");
+    return go("vaccines");
+  }
+  const allRed = () => selected.length > 0 && selected.every((vaccine) => preRed.has(vaccine));
+
+  function checkBody(withAnswers) {
+    const body = { vaccines: selected, canton: pharmacyCanton() };
+    if (!withAnswers) return { ...body, birth_year: birthYear ?? undefined };
+    const relevant = new Set(questions().map(([key]) => key));
+    const sent = {};
+    for (const [key, value] of Object.entries(answers)) {
+      if (!relevant.has(key)) continue;
+      sent[key] = value === "yes" ? true : value === "no" ? false : null;
+    }
+    return { ...body, birth_year: birthYear ?? undefined, answers: sent, has_booklet: hasBooklet ? hasBooklet === "yes" : undefined };
+  }
+
+  async function runCheck(withAnswers) {
+    const activeVisit = visit;
+    renderChecking();
+    try {
+      const out = await call("check", { method: "POST", body: checkBody(withAnswers), signal: AbortSignal.timeout(8000) });
+      if (visit !== activeVisit) return null;
+      return out;
+    } catch {
+      if (visit !== activeVisit) return null;
+      retryFn = withAnswers ? finalCheck : afterAge;
+      stage = "error";
+      render();
+      return null;
+    }
+  }
+
+  // After the birth year: anything certainly refused (under 16, vaccine not allowed here for that age) skips its questions.
+  async function afterAge() {
+    const out = await runCheck(false);
+    if (!out) return;
+    preRed = new Set(out.results.filter((r) => r.color === "red").map((r) => r.vaccine));
+    if (allRed()) return showResult(out);
+    go("question", questions()[0][0]);
+  }
+
+  async function finalCheck() {
+    const out = await runCheck(true);
+    if (!out) return;
+    if (!secure()) {
+      for (const r of out.results) if (r.color !== "red") { r.color = "amber"; r.reasons = ["no_secure"]; }
+    }
+    showResult(out);
+  }
+  function showResult(out) {
+    result = out;
+    go("result");
+  }
+
+  async function beforeQuestions() {
+    if (!secure()) return go("booklet");
+    go("age");
+  }
+
+  async function takeNumber(vaccinesForTicket) {
+    if (busy) return;
+    const activeVisit = visit;
+    busy = true;
+    languagePicker.disabled = true;
+    content.querySelectorAll("button").forEach((node) => { node.disabled = true; });
+    try {
+      requestKey ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const body = { vaccines: vaccinesForTicket, registration_key: requestKey, kiosk };
+      // answers go with the ticket only on a secure connection, only for the ticketed vaccines, as before
+      const saved = selected;
+      selected = vaccinesForTicket;
+      const relevant = new Set(questions().map(([key]) => key));
+      const known = Object.fromEntries(Object.entries(answers).filter(([key, answer]) => relevant.has(key) && ["yes", "no"].includes(answer))
+        .map(([key, answer]) => [key, answer === "yes"]));
+      ticketNeedsPrescription = prescriptionNeeded();
+      selected = saved;
+      if (secure() && Object.keys(known).length) body.intake = { birth: null, answers: known };
+      const out = await call(body.intake ? "prepare" : "register", { method: "POST", body, signal: AbortSignal.timeout(10000) });
+      if (visit !== activeVisit) return;
+      ticket = out;
+      ticketed = vaccinesForTicket;
+      stage = "ticket";
+      answers = {};
+      birthYear = null;
+      result = null;
+      showTicket(true);
+      armIdle();
+      poll = setInterval(() => void refresh(), 4000);
+    } catch {
+      if (visit !== activeVisit) return;
+      retryFn = () => takeNumber(vaccinesForTicket);
+      stage = "error";
+      render();
+    } finally {
+      if (visit === activeVisit) {
+        busy = false;
+        languagePicker.disabled = false;
+      }
+    }
   }
 
   async function refresh() {
@@ -229,134 +514,100 @@
     }
   }
 
-  content.addEventListener("input", ({ target }) => {
-    if (target.name === "birth") {
-      const before = prescriptionNeeded() + questionSet();
-      birth = target.value;
-      if (before !== prescriptionNeeded() + questionSet()) renderPreparation(), content.querySelector('input[name="birth"]')?.focus();
-    }
-    if (target.dataset.answer) {
-      const before = prescriptionNeeded() + questionSet();
-      answers[target.dataset.answer] = target.value;
-      if (before !== prescriptionNeeded() + questionSet()) {
-        renderPreparation();
-        content.querySelector(`input[name="${target.name}"][value="${target.value}"]`)?.focus();
-      }
-    }
-    if (target.name === "has_booklet") {
-      hasBooklet = target.value;
-      renderPreparation();
-      content.querySelector(`input[name="has_booklet"][value="${hasBooklet}"]`)?.focus();
-    }
+  // ---- events ----
+  function answerQuestion(value) {
+    answers[qKey] = value;
+    const key = qKey;
+    content.querySelectorAll(".kx-answer").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.value === value)));
+    setTimeout(() => { if (stage === "question" && qKey === key) goAfter(key); }, 220);
+  }
+  const actions = {
+    start: () => go("vaccines"),
+    lang: (node) => { languagePicker.value = node.dataset.lang; languagePicker.dispatchEvent(new Event("change")); },
+    lost: () => { lostFrom = stage; stopAudio(); go("lost"); },
+    "lost-back": () => go(lostFrom === "lost" ? "welcome" : lostFrom),
+    vacc: (node) => {
+      const key = node.dataset.v;
+      selected = selected.includes(key) ? selected.filter((v) => v !== key) : [...selected, key];
+      node.setAttribute("aria-pressed", String(selected.includes(key)));
+      content.querySelector('[data-act="vaccines-next"]').disabled = !selected.length;
+    },
+    "vaccines-next": () => { preRed = new Set(); void beforeQuestions(); },
+    digit: (node) => {
+      if (yearDraft.length < 4) yearDraft += node.dataset.d;
+      content.querySelector("#kx-year").innerHTML = yearMarkup();
+      content.querySelector('[data-act="age-next"]').disabled = !yearValid();
+    },
+    del: () => {
+      yearDraft = yearDraft.slice(0, -1);
+      content.querySelector("#kx-year").innerHTML = yearMarkup();
+      content.querySelector('[data-act="age-next"]').disabled = !yearValid();
+    },
+    "age-next": () => { if (!yearValid()) return; birthYear = Number(yearDraft); birthSkipped = false; void afterAge(); },
+    "age-skip": () => { birthYear = null; birthSkipped = true; yearDraft = ""; void afterAge(); },
+    answer: (node) => answerQuestion(node.dataset.value),
+    booklet: (node) => {
+      hasBooklet = node.dataset.value;
+      renderBooklet();
+    },
+    "booklet-next": () => void finalCheck(),
+    back: () => goBack(),
+    cancel: () => registration(true),
+    "get-ticket": () => void takeNumber(result.results.filter((r) => r.color !== "red").map((r) => r.vaccine)),
+    "no-ticket": () => go("noticket"),
+    print: () => {
+      document.body.classList.add("print-summary");
+      try { window.print(); } finally { document.body.classList.remove("print-summary"); }
+    },
+    done: () => registration(true),
+    receipt: () => { stopAudio(); receipt(dialog, ticket, undefined, copy); },
+    retry: () => void retryFn?.(),
+    anyway: () => void takeNumber(selected),
+  };
+  content.addEventListener("click", (event) => {
+    const node = event.target.closest("[data-act]");
+    if (node && !node.disabled) actions[node.dataset.act]?.(node);
   });
-  content.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.target;
-    const message = document.querySelector("#kiosk-error");
-    if (stage === "start") {
-      selected = new FormData(form).getAll("vaccine");
-      if (!selected.length) {
-        message.hidden = false;
-        message.textContent = copy.required;
-        return;
-      }
-      stage = "prepare";
-      renderPreparation();
-      focusHeading();
-      void readInstructions();
-      return;
-    }
-    if (stage !== "prepare" || busy) return;
-    const activeVisit = visit;
-    busy = true;
-    languagePicker.disabled = true;
-    form.querySelectorAll("button, input, select").forEach((node) => { node.disabled = true; });
-    try {
-      requestKey ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-      const body = { vaccines: selected, registration_key: requestKey, kiosk };
-      const relevant = new Set(questions().map(([key]) => key));
-      const known = Object.fromEntries(Object.entries(answers).filter(([key, answer]) => relevant.has(key) && ["yes", "no"].includes(answer))
-        .map(([key, answer]) => [key, answer === "yes"]));
-      if (window.isSecureContext && (birth || Object.keys(known).length)) {
-        body.intake = { birth: birth || null, answers: known };
-      }
-      const result = await call(body.intake ? "prepare" : "register", {
-        method: "POST", body, signal: AbortSignal.timeout(10000),
-      });
-      if (visit !== activeVisit) return;
-      ticket = result;
-      ticketNeedsPrescription = prescriptionNeeded();
-      stage = "ticket";
-      selected = [];
-      birth = "";
-      answers = {};
-      showTicket(true);
-      armIdle();
-      poll = setInterval(() => void refresh(), 4000);
-      void readInstructions();
-    } catch {
-      if (visit !== activeVisit) return;
-      message.hidden = false;
-      message.textContent = copy.queueError;
-      form.querySelectorAll("button, input, select").forEach((node) => { node.disabled = false; });
-    } finally {
-      if (visit === activeVisit) {
-        busy = false;
-        languagePicker.disabled = false;
-      }
-    }
+  // The whole welcome screen is a start button, except the controls on it.
+  document.querySelector("main").addEventListener("click", (event) => {
+    if (stage !== "welcome" || event.target.closest("button, select, a, #kiosk-settings, #kiosk-dosi, dialog")) return;
+    go("vaccines");
   });
-
-  languagePicker.addEventListener("change", () => {
-    const chosen = [...content.querySelectorAll('input[name="vaccine"]:checked')].map((input) => input.value);
-    setLanguage();
-    if (ticket) showTicket();
-    else if (stage === "prepare") renderPreparation();
-    else if (stage === "lost") renderLost();
-    else showForm(chosen);
+  dosiHost.addEventListener("click", () => {
+    setDosi("hello", false);
     armIdle();
-    void readInstructions();
+  });
+  dosiHost.style.cursor = "pointer";
+  dosiHost.setAttribute("aria-hidden", "true");
+
+  document.querySelector("#kiosk-seg").addEventListener("click", (event) => {
+    const node = event.target.closest("[data-lang]");
+    if (!node || languagePicker.disabled || languagePicker.value === node.dataset.lang) return;
+    languagePicker.value = node.dataset.lang;
+    languagePicker.dispatchEvent(new Event("change"));
+  });
+  languagePicker.addEventListener("change", () => {
+    setLanguage();
+    render();
+    armIdle();
   });
   voiceButton.addEventListener("click", () => {
     setVoice(!voice);
-    if (voice) void readInstructions();
+    if (voice) readInstructions();
     armIdle();
   });
   for (const event of ["pointerdown", "keydown"]) {
-    document.querySelector("main").addEventListener(event, armIdle);
+    document.querySelector("main").addEventListener(event, () => {
+      armIdle();
+      if (stage === "welcome") startAttract();
+    });
   }
-  content.addEventListener("click", (event) => {
-    if (event.target.closest("[data-kiosk-back]")) {
-      stage = "start";
-      showForm(selected);
-      animateStage();
-      focusHeading();
-      void readInstructions();
-    }
-    if (event.target.closest("[data-kiosk-lost]")) {
-      selected = [...content.querySelectorAll('input[name="vaccine"]:checked')].map((input) => input.value);
-      stopAudio();
-      stage = "lost";
-      renderLost();
-      focusHeading();
-    }
-    if (event.target.closest("[data-kiosk-lost-back]")) {
-      stage = "start";
-      showForm(selected);
-      animateStage();
-      focusHeading();
-    }
-    if (event.target.closest("[data-kiosk-done],[data-kiosk-cancel]")) registration(true);
-    if (event.target.closest("[data-kiosk-receipt]")) {
-      stopAudio();
-      receipt(dialog, ticket, undefined, copy);
-    }
-  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopAudio();
     else void refresh();
   });
   window.addEventListener("pagehide", () => registration());
+  mountDosi();
   registration();
   document.querySelector("#kiosk-settings").hidden = false;
 })();
