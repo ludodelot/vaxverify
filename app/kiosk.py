@@ -24,7 +24,7 @@ EXPIRATION = timedelta(hours=12)
 INTAKE_EXPIRATION = timedelta(minutes=30)
 MAX_INTAKE_BODY = 4096
 Question = Literal[
-    "immuno", "pregnant", "basic_dt", "postexp", "allergy", "acute",
+    "immuno", "pregnant", "basic_dt", "wound", "postexp", "allergy", "acute",
     "chronic_condition", "close_contact_risk", "tick_exposure", "covid_infection_6m", "prescription",
 ]
 
