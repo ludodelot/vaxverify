@@ -1,16 +1,18 @@
 """Shared, short-lived collection queue for a single pharmacy process."""
 from __future__ import annotations
 
+import os
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from ipaddress import ip_address
+from ipaddress import ip_address, ip_network
 from secrets import compare_digest, token_hex
 from statistics import median
 from zoneinfo import ZoneInfo
 from threading import Lock
+from time import monotonic
 from typing import Literal
 from uuid import UUID
-import os
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator, model_validator
@@ -26,6 +28,10 @@ MAX_HISTORY = 200
 EXPIRATION = timedelta(hours=12)
 INTAKE_EXPIRATION = timedelta(minutes=30)
 MAX_INTAKE_BODY = 4096
+MAX_REGISTRATION_BODY = 4096
+REGISTRATION_WINDOW_SECONDS = 60.0
+MAX_REGISTRATIONS_PER_WINDOW = 30
+MAX_REGISTRATION_RATE_BUCKETS = 1024
 Question = Literal[
     "immuno", "pregnant", "basic_dt", "wound", "postexp", "allergy", "acute",
     "chronic_condition", "close_contact_risk", "tick_exposure", "covid_infection_6m", "prescription",
@@ -126,6 +132,7 @@ class Ticket:
 
 lock = Lock()
 tickets: dict[str, Ticket] = {}
+registration_rate: OrderedDict[str, tuple[float, int]] = OrderedDict()
 
 
 def now() -> datetime:
@@ -167,6 +174,41 @@ def is_loopback(request: Request) -> bool:
 def secure_intake(request: Request) -> None:
     if request.url.scheme != "https" and not is_loopback(request):
         raise HTTPException(403, "A secure connection is required for patient details.")
+
+
+def kiosk_client(request: Request) -> None:
+    """Allow local demos and explicitly allow-listed kiosk devices to create tickets."""
+    try:
+        source = ip_address(request.client.host if request.client else "")
+    except ValueError:
+        raise HTTPException(403, "Kiosk registration is not available from this device.") from None
+    if source.is_loopback:
+        return
+
+    configured = os.environ.get("BOOKLET_KIOSK_ALLOWED_IPS", "")
+    try:
+        networks = [ip_network(value.strip(), strict=False) for value in configured.split(",") if value.strip()]
+    except ValueError:
+        raise HTTPException(503, "Kiosk registration is not configured correctly.") from None
+    if any(source.version == network.version and source in network for network in networks):
+        return
+    raise HTTPException(403, "This device is not allowed to register kiosk tickets.")
+
+
+def _limit_new_registration(source: str) -> None:
+    at = monotonic()
+    for key, (started, _) in list(registration_rate.items()):
+        if at - started >= REGISTRATION_WINDOW_SECONDS:
+            del registration_rate[key]
+    started, count = registration_rate.get(source, (at, 0))
+    if at - started >= REGISTRATION_WINDOW_SECONDS:
+        started, count = at, 0
+    if count >= MAX_REGISTRATIONS_PER_WINDOW:
+        raise HTTPException(429, "Too many kiosk tickets from this device. Please try again shortly.")
+    registration_rate[source] = (started, count + 1)
+    registration_rate.move_to_end(source)
+    while len(registration_rate) > MAX_REGISTRATION_RATE_BUCKETS:
+        registration_rate.popitem(last=False)
 
 
 def operator(request: Request, x_vv_operator_key: str | None = Header(default=None)) -> None:
@@ -216,11 +258,12 @@ def check(body: CheckRequest, request: Request) -> dict:
 
 
 @router.post("/register", status_code=201)
-def register(body: Registration) -> dict:
-    return register_ticket(body)
+def register(body: Registration, request: Request) -> dict:
+    kiosk_client(request)
+    return register_ticket(body, source=request.client.host if request.client else "unknown")
 
 
-def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
+def register_ticket(body: Registration, intake: Intake | None = None, source: str | None = None) -> dict:
     with lock:
         joined_at = now()
         prune(joined_at)
@@ -230,6 +273,8 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
                 if intake is not None and joined_at < ticket.joined_at + INTAKE_EXPIRATION:
                     ticket.intake = intake
                 return ticket.public()
+        if source is not None:
+            _limit_new_registration(source)
         active = sum(ticket.status in {"waiting", "approved"} for ticket in tickets.values())
         if active >= MAX_QUEUE:
             raise HTTPException(429, "Queue is full. Please speak to pharmacy staff.")
@@ -243,22 +288,22 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
         return ticket.public()
 
 
-def prepare_registration(raw: bytearray) -> dict:
+def prepare_registration(raw: bytearray, source: str) -> dict:
     try:
         body = PreparedRegistration.model_validate_json(raw)
     except ValidationError:
         raise HTTPException(422, "Check the patient details.") from None
-    return register_ticket(body, body.intake)
+    return register_ticket(body, body.intake, source=source)
 
 
-@router.post("/prepare", status_code=201, dependencies=[Depends(secure_intake)])
+@router.post("/prepare", status_code=201, dependencies=[Depends(kiosk_client), Depends(secure_intake)])
 async def prepare(request: Request) -> dict:
     raw = bytearray()
     async for chunk in request.stream():
         if len(raw) + len(chunk) > MAX_INTAKE_BODY:
             raise HTTPException(413, "Patient intake is too large.")
         raw.extend(chunk)
-    return await run_in_threadpool(prepare_registration, raw)
+    return await run_in_threadpool(prepare_registration, raw, request.client.host if request.client else "unknown")
 
 
 @router.post("/intake", dependencies=[Depends(operator), Depends(secure_intake)])

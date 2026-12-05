@@ -12,6 +12,8 @@ from app.main import app
 def local(monkeypatch):
     monkeypatch.setattr(kiosk, "tickets", {})
     monkeypatch.delenv("BOOKLET_KIOSK_OPERATOR_KEY", raising=False)
+    monkeypatch.delenv("BOOKLET_KIOSK_ALLOWED_IPS", raising=False)
+    kiosk.registration_rate.clear()
     return TestClient(app, client=("127.0.0.1", 4000))
 
 
@@ -88,6 +90,51 @@ def test_active_queue_limit_still_rejects_the_201st_open_ticket(local):
     assert response.status_code == 429
 
 
+def test_network_ticket_creation_requires_an_allowlisted_kiosk(local, monkeypatch):
+    remote = TestClient(app, client=("192.0.2.4", 4000), base_url="https://testserver")
+    payload = {"vaccines": ["tbe"], "registration_key": uuid4().hex}
+    assert remote.post("/api/kiosk/register", json=payload).status_code == 403
+    assert remote.post("/api/kiosk/prepare", json={**payload, "intake": {"answers": {}}}).status_code == 403
+    assert kiosk.tickets == {}
+
+    monkeypatch.setenv("BOOKLET_KIOSK_ALLOWED_IPS", "192.0.2.4")
+    registered = remote.post("/api/kiosk/register", json=payload, headers={"X-Forwarded-For": "198.51.100.9"})
+    assert registered.status_code == 201
+    prepared_payload = {"vaccines": ["influenza"], "registration_key": uuid4().hex, "intake": {"answers": {}}}
+    prepared = remote.post("/api/kiosk/prepare", json=prepared_payload)
+    assert prepared.status_code == 201
+
+
+def test_kiosk_registration_rate_limit_preserves_idempotent_retries(local, monkeypatch):
+    monkeypatch.setenv("BOOKLET_KIOSK_ALLOWED_IPS", "192.0.2.0/24")
+    monkeypatch.setattr(kiosk, "MAX_REGISTRATIONS_PER_WINDOW", 2)
+    clock = [100.0]
+    monkeypatch.setattr(kiosk, "monotonic", lambda: clock[0])
+    remote = TestClient(app, client=("192.0.2.4", 4000))
+    first = {"vaccines": ["tbe"], "registration_key": uuid4().hex}
+    second = {"vaccines": ["influenza"], "registration_key": uuid4().hex}
+    assert remote.post("/api/kiosk/register", json=first).status_code == 201
+    second_response = remote.post("/api/kiosk/register", json=second)
+    assert second_response.status_code == 201
+    assert remote.post("/api/kiosk/register", json=second).json() == second_response.json()
+    blocked = remote.post("/api/kiosk/register", json={
+        "vaccines": ["covid19"], "registration_key": uuid4().hex,
+    }, headers={"X-Forwarded-For": "203.0.113.20"})
+    assert blocked.status_code == 429
+
+    clock[0] += kiosk.REGISTRATION_WINDOW_SECONDS
+    assert remote.post("/api/kiosk/register", json={
+        "vaccines": ["covid19"], "registration_key": uuid4().hex,
+    }).status_code == 201
+
+
+def test_kiosk_register_rejects_oversized_body(local):
+    remote = TestClient(app, client=("192.0.2.4", 4000))
+    response = remote.post("/api/kiosk/register", content=" " * (kiosk.MAX_REGISTRATION_BODY + 1),
+                           headers={"Content-Type": "application/json"})
+    assert response.status_code == 413
+
+
 def test_kiosk_operator_access_on_shared_network(local, monkeypatch):
     remote = TestClient(app, client=("192.0.2.4", 4000))
     assert remote.get("/api/kiosk/queue").status_code == 403
@@ -99,8 +146,8 @@ def test_kiosk_operator_access_on_shared_network(local, monkeypatch):
     assert remote.get("/api/kiosk/queue", headers=headers).status_code == 200
     assert remote.get("/api/kiosk/insights", headers=headers).status_code == 200
     assert remote.post("/api/kiosk/register", json={
-        "vaccines": ["tbe"], "kiosk": "C", "registration_key": uuid4().hex,
-    }).status_code == 422
+        "vaccines": ["tbe"], "kiosk": "A", "registration_key": uuid4().hex,
+    }).status_code == 403
 
 
 def test_optional_audio_is_unavailable_without_configuration(local, monkeypatch):

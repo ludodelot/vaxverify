@@ -32,7 +32,7 @@ Analytics compares matching months year over year and shows the mix of recorded 
 
 Open `/kiosk?station=A` or `/kiosk?station=B` on each device. Both kiosks and the staff browser must use the same server. Pick vaccines and join the queue. The consultation home shows requested items, time since check-in and status. A staff member reviews the request, sets the collection status and can view or print its QR receipt. The QR carries the displayed queue number. The receipt includes no patient name or date of birth.
 
-The queue is a single-process prototype held in memory. Tickets expire after 12 hours and clear on server restart. For a shared network, configure `BOOKLET_KIOSK_OPERATOR_KEY` and serve over HTTPS with one FastAPI worker. Enter that key in the staff browser to unlock the queue and operational metrics. Keep kiosk access on the pharmacy network.
+The queue is a single-process prototype held in memory. Tickets expire after 12 hours and clear on server restart. For a shared network, configure `BOOKLET_KIOSK_OPERATOR_KEY` for staff access and `BOOKLET_KIOSK_ALLOWED_IPS` with the fixed IP addresses or CIDR ranges of the kiosk devices. Ticket registration is limited to loopback by default; the allowlist is required for network kiosks. Serve over HTTPS with one FastAPI worker. Enter the operator key in the staff browser to unlock the queue and operational metrics. Keep kiosk access on the pharmacy network.
 
 ## Patient intake at the kiosk
 

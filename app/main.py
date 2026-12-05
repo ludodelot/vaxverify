@@ -33,7 +33,7 @@ from . import extract as X
 from . import rules as R
 from . import tree as T
 from .analytics import MAX_ANALYTICS_BODY_BYTES, router as analytics_router
-from .kiosk import purge_expired
+from .kiosk import MAX_REGISTRATION_BODY, purge_expired
 from .kiosk import router as kiosk_router
 from .kiosk_audio import router as kiosk_audio_router
 from .software_update import router as update_router
@@ -65,6 +65,8 @@ class UploadBodyLimitMiddleware:
             return MAX_BOOKLET_BYTES + MAX_MULTIPART_OVERHEAD
         if path == "/api/analytics":
             return MAX_ANALYTICS_BODY_BYTES
+        if path == "/api/kiosk/register":
+            return MAX_REGISTRATION_BODY
         return None
 
     async def __call__(self, scope, receive, send):
