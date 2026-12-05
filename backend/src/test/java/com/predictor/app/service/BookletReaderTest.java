@@ -29,6 +29,24 @@ class BookletReaderTest {
     }
 
     @Test
+    void stampedMonthNamesBecomeDdMmYyyy() {   // mirrors tests/test_month_names.py
+        String[][] cases = {
+                {"02. JUNI 1996", "02.06.1996", "1996-06-02"}, {"15. JULI 1998", "15.07.1998", "1998-07-15"},
+                {"03. FEB. 1997", "03.02.1997", "1997-02-03"}, {"11. NOV. 1996", "11.11.1996", "1996-11-11"},
+                {"12. JUIN 2005", "12.06.2005", "2005-06-12"}, {"08. LUG. 2010", "08.07.2010", "2010-07-08"},
+                {"02. MÄRZ 1999", "02.03.1999", "1999-03-02"}, {"5 déc. 2001", "05.12.2001", "2001-12-05"},
+        };
+        for (String[] c : cases) {
+            assertEquals(c[1], SwissDateParser.normalizeMonthNames(c[0]), c[0]);
+            assertEquals(new SwissDateParser.Parsed(LocalDate.parse(c[2]), "day"), SwissDateParser.parse(c[0], TODAY), c[0]);
+        }
+        assertEquals(new SwissDateParser.Parsed(LocalDate.of(1996, 6, 1), "month"), SwissDateParser.parse("JUNI 1996", TODAY));
+        assertNull(SwissDateParser.parse("12. JUI 2005", TODAY).date());    // juin or juillet: never a guess
+        assertNull(SwissDateParser.parse("31. FEB. 1997", TODAY).date());
+        assertEquals("4.4.96", SwissDateParser.normalizeMonthNames("4.4.96"));
+    }
+
+    @Test
     void ourChecksOnlyLowerTheModelsConfidence() {
         var out = new ModelOutput(List.of(
                 new RawEntry(1, 1, "Tetanus", "Td-pur", "02.03.98", "1", "A12", 0.95, 0.95, 0.9, 0.8),

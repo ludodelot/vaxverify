@@ -7,6 +7,7 @@ app/main.py forwards uploads there. This module has no model of its own: it turn
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date
 
 from .vaccines import match_vaccine
@@ -15,6 +16,53 @@ LOW_CONFIDENCE = 0.75
 
 
 # ---------- date parsing (Swiss formats) ----------
+# Month names as stamped/written in DE/FR/IT (and EN) booklets, accents folded, lowercase.
+# An abbreviation is any prefix of >= 3 letters that points to ONE month ("Juni", "JUN.", "Juil",
+# "Lug"); "Jui" (juin/juillet) stays unreadable. Same table in SwissDateParser.java and app.js.
+MONTH_NAMES = {
+    1: ["januar", "janvier", "gennaio", "january", "janv"],
+    2: ["februar", "fevrier", "febbraio", "february", "fevr"],
+    3: ["marz", "maerz", "mars", "marzo", "march"],
+    4: ["april", "avril", "aprile"],
+    5: ["mai", "maggio", "may"],
+    6: ["juni", "juin", "giugno", "june"],
+    7: ["juli", "juillet", "luglio", "july"],
+    8: ["august", "aout", "agosto"],
+    9: ["september", "septembre", "settembre", "sept"],
+    10: ["oktober", "octobre", "ottobre", "october"],
+    11: ["november", "novembre"],
+    12: ["dezember", "decembre", "dicembre", "december"],
+}
+
+
+def _fold(s: str) -> str:
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+
+
+def month_number(word: str) -> int | None:
+    w = _fold(word).strip(". ")
+    if len(w) < 3 or not w.isalpha():
+        return None
+    hits = {n for n, names in MONTH_NAMES.items() for name in names if name.startswith(w)}
+    return hits.pop() if len(hits) == 1 else None
+
+
+_NAMED = re.compile(r"(?:(\d{1,2})\s*[./-]?\s*)?([^\W\d_]+)\.?\s*[./-]?\s*(\d{4}|\d{2})")
+
+
+def normalize_month_names(text: str | None) -> str | None:
+    """'02. JUNI 1996' -> '02.06.1996', 'Juli 98' -> '07.98'; anything else is returned unchanged."""
+    if not text:
+        return text
+    m = _NAMED.fullmatch(text.strip())
+    if not m:
+        return text
+    mo = month_number(m[2])
+    if not mo:
+        return text
+    return f"{int(m[1]):02d}.{mo:02d}.{m[3]}" if m[1] else f"{mo:02d}.{m[3]}"
+
+
 def parse_date(text: str | None, today: date | None = None) -> tuple[str | None, str | None]:
     """'12.03.19' -> ('2019-03-12','day'); '3/2021' -> ('2021-03-01','month'); '2015' -> ('2015-01-01','year').
     Year-only/month-only dates are set to the EARLIEST possible day (conservative: a booster
@@ -22,7 +70,7 @@ def parse_date(text: str | None, today: date | None = None) -> tuple[str | None,
     if not text:
         return None, None
     today = today or date.today()
-    t = text.strip().replace(" ", "")
+    t = normalize_month_names(text).strip().replace(" ", "")
     def yy(y: str) -> int:
         y = int(y)
         if y < 100:

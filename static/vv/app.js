@@ -75,19 +75,8 @@ const openEntries = () => S.entries.filter((e) => e.review === "open");
 const stIcon = { pending: "state-pending", plain: "state-pending", corrected: "state-corrected", confirmed: "state-confirmed", excluded: "state-unknown" };
 const stLabel = (st) => T({ pending: "st_pending", plain: "st_plain", corrected: "st_corrected", confirmed: "st_confirmed", excluded: "st_excluded" }[st]);
 
-function parseDateInput(txt) {
-  const t = (txt || "").trim().replace(/\s/g, "");
-  if (!t) return { ok: false, empty: true };
-  let m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
-  const yy = (y) => { y = +y; return y < 100 ? (y <= +REF_TODAY.slice(2, 4) ? 2000 + y : 1900 + y) : y; };
-  const valid = (y, mo, d) => { const dt = new Date(Date.UTC(y, mo - 1, d)); return dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d && `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` <= REF_TODAY; };
-  if (m) { const y = yy(m[3]), mo = +m[2], d = +m[1]; if (valid(y, mo, d)) return { ok: true, iso: `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`, prec: "day" }; return { ok: false }; }
-  m = t.match(/^(\d{1,2})[./-](\d{4})$/);
-  if (m && +m[1] >= 1 && +m[1] <= 12) return { ok: true, iso: `${m[2]}-${String(+m[1]).padStart(2, "0")}-01`, prec: "month" };
-  m = t.match(/^(19|20)\d{2}$/);
-  if (m) return { ok: true, iso: `${t}-01-01`, prec: "year" };
-  return { ok: false };
-}
+// date parser: features/swiss-date.js (same rules as app/extract.py parse_date)
+const parseDateInput = (txt) => X().parseDateInput(txt, REF_TODAY);
 // matcher: features/vaccine-match.js (same rules as app/vaccines.py)
 const matchVaccine = (txt) => X().matchVaccine(txt, SC.dictionary);
 
@@ -331,7 +320,7 @@ function entryHtml(e, i) {
           </div>
           ${!e.antigens.length || isEdited(e) ? `<div class="recog" aria-live="polite">${e.antigens.length ? e.antigens.map((a) => `<span class="tag">${esc(TT("ag", a))}</span>`).join("") : `<span class="tag bad">${esc(T("not_recognised"))}</span>`}</div>` : ""}</div>
         <div class="field"><label for="f-date-${e.row}">${esc(T("field_date"))}<span class="written-val">${e.date_text && o.date !== e.date ? `«${esc(e.date_text)}»` : ""}</span></label>
-          <input class="input data ${o.date !== e.date ? "changed" : ""}" id="f-date-${e.row}" data-k="date" data-i="${i}" data-fk="date-${e.row}" value="${esc(dateVal)}" placeholder="${esc(T("field_date_ph"))}" inputmode="numeric" autocomplete="off" ${e._dateErr ? `aria-invalid="true" aria-describedby="err-${e.row}"` : ""} ${e.date_precision === null && !e._dateText ? "" : ""}>
+          <input class="input data ${o.date !== e.date ? "changed" : ""}" id="f-date-${e.row}" data-k="date" data-i="${i}" data-fk="date-${e.row}" value="${esc(dateVal)}" placeholder="${esc(T("field_date_ph"))}" inputmode="text" autocomplete="off" spellcheck="false" ${e._dateErr ? `aria-invalid="true" aria-describedby="err-${e.row}"` : ""} ${e.date_precision === null && !e._dateText ? "" : ""}>
           ${e._dateErr ? `<p class="err-text" id="err-${e.row}">${ic("warning", "ic ic-s")}${esc(T("field_date_err"))}</p>` : ""}
         </div>
       </div>
@@ -942,7 +931,7 @@ function prepConfirmed() {
 }
 window.__proto = { S };
 window.VV = { S, SC, SIM, T, TT, esc, ic, $, $$, fmtDate, ageOn, render, renderChrome, setView, select, announce, openDialog, entryState, isEdited, stLabel, openEntries,
-  computeResults, clone, storeManualDose, matchVaccine, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
+  computeResults, clone, storeManualDose, matchVaccine, parseDateInput, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
 X().init?.();
 const P = new URLSearchParams(location.search);
 if (["en", "de", "fr", "it"].includes(P.get("lang"))) S.lang = P.get("lang");
