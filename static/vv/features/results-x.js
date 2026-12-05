@@ -181,7 +181,7 @@ function whatIfPanel(base) {
   const { S, T, esc, CANTONS, CANTON_NAMES, TT } = window.VV;
   const w = S.whatIf || {};
   const alt = S.whatIf ? VVX.tree.hypothetical(w) : null; // null: not asked, loading or unavailable
-  const changes = (alt || []).filter((L) => base.some((x) => x.v === L.v && x.tree && x.verdict !== L.verdict));
+  const changes = (Array.isArray(alt) ? alt : []).filter((L) => base.some((x) => x.v === L.v && x.tree && x.verdict !== L.verdict));
   const c = ctxNow();
   const ageDelta = clampAgeDelta(w.ageDelta);
   const minAgeReached = c.age == null || c.age + ageDelta <= 16;
@@ -193,7 +193,7 @@ function whatIfPanel(base) {
       <label class="wi-check"><input type="checkbox" data-wi="immuno" ${(w.immuno ?? c.safety.immuno) ? "checked" : ""}>${esc(T("wi_immuno"))}</label>
       ${S.whatIf ? `<button type="button" class="btn btn-ghost" data-wireset>${esc(T("whatif_reset"))}</button>` : ""}
     </div>
-    <div class="wi-out" aria-live="polite">${S.whatIf ? (!alt ? `<p class="muted">…</p>` : changes.length ? `<p><strong>${esc(T("whatif_n", { n: changes.length }))}</strong></p><ul class="wi-list">${changes.map((L) => { const b = base.find((x) => x.v === L.v);
+    <div class="wi-out" aria-live="polite">${S.whatIf ? (!alt ? `<p class="muted">…</p>` : alt.error ? `<p class="muted">${esc(T("whatif_unavailable"))}</p><button type="button" class="btn btn-ghost" data-wiretry>${esc(T("whatif_retry"))}</button>` : changes.length ? `<p><strong>${esc(T("whatif_n", { n: changes.length }))}</strong></p><ul class="wi-list">${changes.map((L) => { const b = base.find((x) => x.v === L.v);
       return `<li>${VVX.agTag(L.v)} ${stampV(b.verdict)} <span aria-hidden="true">→</span> ${stampV(L.verdict)}</li>`; }).join("")}</ul>` : `<p class="muted">${esc(T("whatif_none"))}</p>`) : ""}
       <p class="same-dec">${window.VV.ic("state-confirmed", "ic ic-s")}${esc(T("same_dec"))}</p></div>
   </section>`;
@@ -207,6 +207,7 @@ document.addEventListener("click", (ev) => {
   const { S } = window.VV || {}; if (!S) return;
   const a = ev.target.closest("[data-wiage]"); if (a) { S.whatIf = { ...(S.whatIf || {}), ageDelta: clampAgeDelta(clampAgeDelta((S.whatIf || {}).ageDelta) + +a.dataset.wiage) }; window.VV.render(); document.querySelector(`[data-wiage="${a.dataset.wiage}"]`)?.focus(); return; }
   if (ev.target.closest("[data-wireset]")) { S.whatIf = null; window.VV.render(); return; }
+  if (ev.target.closest("[data-wiretry]")) { VVX.tree.retryHypothetical(S.whatIf); window.VV.render(); return; }
   const r = ev.target.closest("[data-vres]"); if (r) { S.resSel = r.dataset.vres; window.VV.render(); document.querySelector(`[data-vres="${r.dataset.vres}"]`)?.focus(); }
   const h = ev.target.closest("[data-handoff]"); if (h) VVX.openHandoff?.(h.dataset.handoff);
   if (ev.target.closest("[data-patient]")) VVX.openPatient?.();

@@ -199,14 +199,19 @@ function hypothetical(change) {
   }
   const key = JSON.stringify(body);
   if (hypo?.key !== key) {
-    const mine = (hypo = { key, results: null });
-    fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: key, cache: "no-store" })
+    const mine = (hypo = { key, results: null, error: false });
+    const timeout = typeof AbortSignal !== "undefined" && AbortSignal.timeout
+      ? { signal: AbortSignal.timeout(12000) }
+      : {};
+    fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: key, cache: "no-store", ...timeout })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.status))))
       .then((data) => { if (hypo === mine) { mine.results = data.results; window.VV.render(); } })
-      .catch(() => {});
+      .catch(() => { if (hypo === mine) { mine.error = true; window.VV.render(); } });
   }
+  if (hypo.error) return { error: true };
   return hypo.results && hypo.results.map((r) => ({ v: r.vaccine, verdict: verdictOf(r) }));
 }
+function retryHypothetical(change) { if (hypo?.error) hypo = null; return hypothetical(change); }
 VVX.demoLayers = demoLayers; // quick question only: canton permission from the team's table
 VVX.layers = (v, ctx) => {
   const base = demoLayers(v, ctx);
@@ -263,7 +268,7 @@ const PATIENT = {
 };
 
 VVX.tree = {
-  assess, result, all, why, hypothetical,
+  assess, result, all, why, hypothetical, retryHypothetical,
   loadTrainingCase(fixture) {
     if (!window.VV_TOUR_FRAME) return;
     const key = JSON.stringify(request());
