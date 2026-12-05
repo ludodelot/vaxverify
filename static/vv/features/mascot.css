@@ -1,5 +1,5 @@
 /* Dosi: 3D mascot, one WebP per expression plus 8-frame sprite sheets (static/vv/assets/mascot, see tools/cut_strips.py).
-   The PNGs keep their baked floor shadow, so Dosi sits on a stage of the grid background (#F0F6F4). */
+   The PNGs keep their baked floor shadow, and transparent backgrounds, so Dosi stands on the card itself (no grey stage box). */
 .dosi { --dosi-w: 150px; position: relative; display: block; width: var(--dosi-w); aspect-ratio: 350 / 420; }
 .dosi-body { position: absolute; inset: 0; transform-origin: 50% 96%; }
 /* stills and sprite frames share one canvas, scale and ground line, so state changes do not jump */
@@ -26,7 +26,7 @@
 .learning-layout .learning-library { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
 .learning-chat { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface); }
 .lc-stage { display: flex; gap: 14px; align-items: flex-end; }
-.lc-mascot { flex: none; display: grid; place-items: end center; padding: 10px 14px 4px; background: #F0F6F4; border-radius: 22px; } /* stage: same colour as the Dosi grid background, also in dark mode */
+.lc-mascot { flex: none; display: grid; place-items: end center; padding: 10px 14px 4px; background: transparent; } /* no stage box: the WebPs are transparent, Dosi stands straight on the card */
 .lc-meta { display: grid; gap: 6px; min-width: 0; padding-bottom: 14px; }
 .lc-meta h2 { margin: 0; font-size: 1.2rem; }
 .lc-score { margin: 0; font-size: 13px; color: var(--color-muted); }
