@@ -680,3 +680,40 @@ dialog[open]::backdrop { animation: curtain-arrive 160ms ease both; }
 .no-booklet-dialog .sheet-in { max-height: 80vh; overflow: auto; }
 .no-booklet-lang { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: .85rem; margin-bottom: 6px; }
 .no-booklet-lang .input { width: auto; }
+
+/* Clients waiting: floating bubble top right (next to the demo button), queue opens as a popover. Kiosk links live in the sidebar ("Kiosk view"). */
+.intake-header-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.queue-float { position: relative; }
+.queue-bubble {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-surface, #fff);
+  color: var(--color-forest); box-shadow: 0 4px 16px var(--color-shadow); cursor: pointer;
+  transition: transform var(--dur-short, 150ms), box-shadow var(--dur-short, 150ms);
+}
+.queue-bubble .ic { width: 20px; height: 20px; }
+.queue-bubble:is(:hover, :focus-visible), .queue-bubble[aria-expanded="true"] { transform: translateY(-1px); box-shadow: 0 6px 20px var(--color-shadow); }
+.queue-bubble-count {
+  position: absolute; top: -5px; right: -5px; display: inline-grid; place-items: center; min-width: 21px; height: 21px;
+  padding-inline: 5px; border-radius: 99px; border: 2px solid var(--color-paper, #fff);
+  background: #d5eade; color: var(--color-forest); font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.queue-bubble:not([data-count=""]):not([data-count="0"]) .queue-bubble-count { background: var(--color-forest); color: #fff; }
+.queue-bubble.is-new { animation: queue-bubble-pop 900ms ease-out 2; }
+@keyframes queue-bubble-pop { 0% { box-shadow: 0 0 0 0 rgba(46, 155, 95, .55); } 70% { box-shadow: 0 0 0 14px rgba(46, 155, 95, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 155, 95, 0); } }
+@media (prefers-reduced-motion: reduce) { .queue-bubble.is-new { animation: none; } }
+.queue-panel.queue-popover {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: min(680px, calc(100vw - 32px));
+  margin: 0; max-height: min(70vh, 560px); overflow: auto; box-shadow: 0 18px 48px var(--color-shadow);
+}
+.queue-panel.queue-popover[hidden] { display: none; }
+.queue-popover .queue-row { grid-template-columns: minmax(150px, auto) minmax(0, 1fr); }
+.queue-popover .queue-actions { grid-column: 1 / -1; justify-content: flex-end; }
+.queue-popover .queue-list { max-height: none; }
+.topbar .stepper .tab-kiosk { position: relative; }
+.topbar .stepper .tab-kiosk .kiosk-b-link {
+  position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: flex !important; align-items: center; justify-content: center; grid-template-columns: none;
+  width: 26px; height: 26px; min-height: 0 !important; padding: 0 !important; gap: 0; border: 1px solid currentColor; line-height: 1; border-radius: 50%;
+  font-size: .72rem; font-weight: 700; opacity: .7; text-decoration: none;
+}
+.topbar .stepper .tab-kiosk .kiosk-b-link:is(:hover, :focus-visible) { opacity: 1; }
+html[data-sidebar-collapsed] .topbar .stepper .tab-kiosk .kiosk-b-link { display: none; }
