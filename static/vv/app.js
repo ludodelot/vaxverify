@@ -6,7 +6,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const SC = window.SCENARIO, SIM = window.BOOKLET_SIM, I18N = window.I18N;
 const CANTONS = ["AG","AI","AR","BE","BL","BS","FR","GE","GL","GR","JU","LU","NE","NW","OW","SG","SH","SO","SZ","TG","TI","UR","VD","VS","ZG","ZH"];
-const REF_TODAY = "2026-12-05";
+const REF_TODAY = "2027-01-04";
 // Official cantonal names (own language of the canton). Arms: assets/cantons/<code>.svg (Wikimedia Commons, public domain; see assets/LICENSES.md).
 const CANTON_NAMES = { AG: "Aargau", AI: "Appenzell Innerrhoden", AR: "Appenzell Ausserrhoden", BE: "Bern / Berne", BL: "Basel-Landschaft", BS: "Basel-Stadt",
   FR: "Fribourg / Freiburg", GE: "Genève", GL: "Glarus", GR: "Graubünden / Grischun / Grigioni", JU: "Jura", LU: "Luzern", NE: "Neuchâtel", NW: "Nidwalden",
@@ -79,7 +79,7 @@ function parseDateInput(txt) {
   const t = (txt || "").trim().replace(/\s/g, "");
   if (!t) return { ok: false, empty: true };
   let m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
-  const yy = (y) => { y = +y; return y < 100 ? (y <= 26 ? 2000 + y : 1900 + y) : y; };
+  const yy = (y) => { y = +y; return y < 100 ? (y <= +REF_TODAY.slice(2, 4) ? 2000 + y : 1900 + y) : y; };
   const valid = (y, mo, d) => { const dt = new Date(Date.UTC(y, mo - 1, d)); return dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d && `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` <= REF_TODAY; };
   if (m) { const y = yy(m[3]), mo = +m[2], d = +m[1]; if (valid(y, mo, d)) return { ok: true, iso: `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`, prec: "day" }; return { ok: false }; }
   m = t.match(/^(\d{1,2})[./-](\d{4})$/);
@@ -541,6 +541,8 @@ function triHtml(k, scope) {
 }
 function botHtml(m) {
   const R = S.assessmentDirty ? null : S.results;
+  const connected = R && X().tree?.chat(m.kind, m.vaccine);
+  if (connected) return connected;
   switch (m.kind) {
     case "brand": return X().brandComparison(m.vaccine, m.id);
     case "hello": return `<p>${esc(T("as_hello"))}</p>`;

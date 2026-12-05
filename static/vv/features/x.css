@@ -297,3 +297,8 @@ textarea { font: inherit; }
 @media (pointer: coarse) { .topbar .stepper a { min-height: 44px; } .mbtn { min-height: 44px; } }
 
 .canton-note { display: flex; gap: 6px; align-items: center; margin: 10px 0 0; font-size: 13px; color: var(--br-color-ink-2); }
+
+/* questions the decision API still needs: readable on the dark intake panel too */
+.tree-questions { background: #fff; color: #10231c; }
+.tree-questions h2, .tree-questions label, .tree-questions li { color: #10231c; }
+.tree-questions select.input { background: #fff; color: #10231c; border: 1px solid #9bb3a8; }

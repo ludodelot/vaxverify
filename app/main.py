@@ -195,6 +195,7 @@ class FactsIn(BaseModel):
     infant_contact_under_6m: bool | None = None
     travel_or_occupational: bool | None = None
     active_shingles: bool | None = None
+    basic_dt_needed: bool | None = None
     covid_infection: bool | None = None
     covid_infection_date: date | None = None
     record: Literal["booklet", "will_bring", "none"] = "booklet"

@@ -94,7 +94,8 @@ def test_unanswered_facts_never_give_go():
 
 def test_canton_layer():
     assert run(p=facts(canton="AG"))["pneumococcal"]["reason"] == "not_listed"
-    assert run(p=facts(canton="NE"))["pneumococcal"]["outcome"] == "CONFIRM"
+    ne = run(p=facts(canton="NE"))["pneumococcal"]
+    assert ne["outcome"] == "GO" and ne["layers"]["canton"]["reason"] == "pharmasuisse_followed"
     assert run(p=facts("1962-01-01", "NE"))["zoster"]["reason"] == "below_cantonal_age"
     assert run(p=facts(canton="VD"))["zoster"]["reason"] == "follow_up_only"
     assert run([dose("2026-01-01", V.ZOSTER_RZV)], facts(canton="VD"))["zoster"]["layers"]["canton"]["outcome"] != "DOCTOR"
@@ -128,3 +129,48 @@ def test_api():
     assert r.status_code == 200 and len(r.json()["results"]) == 8
     for bad in ({"canton": "XX"}, {"pregnent": False}, {"birth_date": "nope"}):
         assert c.post("/api/decision", json={**body, "person": {**body["person"], **bad}}).status_code == 422
+
+
+def test_every_rule_id_exists_in_the_rule_sheet():
+    bundle = (T.DATA.parents[1] / "static/vv/data/team-data.js").read_text(encoding="utf-8")
+    ids = {i for by in T.RULES_BY_REASON.values() for v in by.values() for i in v}
+    ids |= {i for m in (T.GATE_RULES, T.OKP_RULES) for v in m.values() for i in v}
+    ids |= {"GEN-02", "CAN-02", "CAN-03", "CAN-04", "CAN-05"}
+    assert not [i for i in sorted(ids) if f'"id": "{i}"' not in bundle and f'"id":"{i}"' not in bundle]
+
+
+def test_results_cite_their_rules():
+    r = run([dose("2013-10-09", V.PPSV23)], facts("1948-01-01", "BE"))["pneumococcal"]
+    assert {"PN-03", "GEN-02", "PN-05"} <= set(r["rules"])
+
+
+JAN = date(2027, 1, 4)
+
+
+def test_default_date_is_january_2027_without_banner():
+    out = T.evaluate([], facts())
+    assert out["ref_date"] == "2027-01-04" and out["insurance_banner"] is None
+
+
+def cover(v, doses=(), p=None):
+    return run(doses, p, JAN)[v]["layers"]["insurance"]["cover"]
+
+
+def test_2027_insurance_rules():
+    assert cover("influenza") == "okp"
+    assert cover("rsv", p=facts("1945-01-01")) == "self_pay"
+    assert cover("dt") == "doctor_order"                                    # basic catch-up
+    assert cover("influenza", p=facts(case_contact=True)) == "doctor_order"
+    assert cover("tbe", p=facts(record="none")) == "doctor_order"
+    assert cover("meningococcal", p=facts(travel_or_occupational=True)) == "self_pay"
+    assert cover("pneumococcal", [dose("2019-06-15", V.PCV13)]) == "self_pay"   # before the SC-06 window
+    assert cover("pneumococcal", [dose("2024-06-15", V.PCV13)]) == "okp"
+
+
+def test_flu_season_across_new_year():
+    assert run([dose("2026-10-20", V.FLU)], ref=JAN)["influenza"]["layers"]["medical"]["next_due"] == "2027-10-15"
+    assert run([dose("2025-10-20", V.FLU)], ref=JAN)["influenza"]["outcome"] == "GO"
+
+
+def test_intake_basic_dt_answer_refers():
+    assert run(dt3("2020-01-01"), facts(basic_dt_needed=True), JAN)["dt"]["outcome"] == "DOCTOR"
