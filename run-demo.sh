@@ -1,0 +1,70 @@
+#!/bin/bash
+# Start everything for the demo: Ollama models warm, Java reader on :8080, web app on :8791.
+# Ctrl-C stops what this script started. Nothing leaves the machine.
+#
+#   ./run-demo.sh                  # normal
+#   BOOKLET_PY=/path/to/python ./run-demo.sh
+#   APP_PORT=8000 ./run-demo.sh
+set -uo pipefail
+cd "$(dirname "$0")"
+
+APP_PORT="${APP_PORT:-8791}"
+JAVA_PORT="${JAVA_PORT:-8080}"
+# reading: gemma4:26b-a4b, one page per call (measured on B1-B5: 93 % vaccine, 93 % date, 90 % batch)
+READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:26b-a4b}"
+ASK_MODEL="${STEP1_MODEL:-gemma4:12b}"
+# chromadb needs Python <= 3.13; prefer a 3.12 venv if one exists
+for c in "${BOOKLET_PY:-}" "$HOME/Dev/booklet-venv/bin/python" ".venv/bin/python"; do
+  [ -n "$c" ] && [ -x "$c" ] && PY="$c" && break
+done
+[ -n "${PY:-}" ] || { echo "No Python venv found. Create one: uv venv --python 3.12 && uv pip install -r requirements.txt"; exit 1; }
+
+say() { printf '\033[1m%s\033[0m\n' "$*"; }
+port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
+PIDS=()
+cleanup() { for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; done; }
+trap cleanup EXIT INT TERM
+
+# 1. Ollama + models
+curl -s -m 2 http://127.0.0.1:11434/api/tags >/dev/null || { echo "Ollama is not running. Start it: ollama serve"; exit 1; }
+for m in "$READ_MODEL" "$ASK_MODEL" bge-m3; do
+  ollama list | awk '{print $1}' | grep -qx "$m" || ollama list | awk '{print $1}' | grep -qx "$m:latest" \
+    || { echo "Model $m missing. Run: ollama pull $m"; exit 1; }
+done
+say "Warming models (first answer is otherwise slow)…"
+for m in "$ASK_MODEL" "$READ_MODEL"; do
+  curl -s -m 180 http://127.0.0.1:11434/api/generate -d "{\"model\":\"$m\",\"prompt\":\"ok\",\"keep_alive\":\"60m\",\"options\":{\"num_predict\":1}}" >/dev/null &
+done
+curl -s -m 60 http://127.0.0.1:11434/api/embed -d '{"model":"bge-m3","input":"Impfung","keep_alive":"60m"}' >/dev/null &
+wait
+
+# 2. RAG index
+[ -d model/chroma_db ] || { say "Building the source index…"; (cd model && "$PY" prepare.py && "$PY" matrix_to_chunks.py && "$PY" rag.py build) || echo "!! RAG build failed: the assistant will answer from rules only"; }
+
+# 3. Java reader (optional: the app falls back to the Python reader)
+JAR=$(ls backend/target/app-*.jar 2>/dev/null | head -1)
+JAVA_BIN="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}/bin/java"
+if port_busy "$JAVA_PORT"; then
+  say "Java reader already running on :$JAVA_PORT"
+elif [ -n "$JAR" ] && [ -x "$JAVA_BIN" ]; then
+  say "Starting Java reader on :$JAVA_PORT"
+  "$JAVA_BIN" -jar "$JAR" --server.port="$JAVA_PORT" --server.address=127.0.0.1 --booklet.model="$READ_MODEL" >/tmp/booklet-java.log 2>&1 &
+  PIDS+=($!)
+  for _ in $(seq 1 60); do curl -s -o /dev/null -m 1 "http://127.0.0.1:$JAVA_PORT/" && break; perl -e 'select(undef,undef,undef,0.5)'; done
+else
+  echo "!! Java reader not built (cd backend && ./mvnw package -DskipTests) - using the Python reader"
+fi
+
+# 4. Web app
+port_busy "$APP_PORT" && { echo "Port $APP_PORT is busy. Use APP_PORT=… ./run-demo.sh"; exit 1; }
+say "Starting web app on :$APP_PORT"
+BOOKLET_JAVA_URL="http://127.0.0.1:$JAVA_PORT/api/booklet" STEP1_MODEL="$ASK_MODEL" BOOKLET_MODEL="$READ_MODEL" \
+  "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$APP_PORT" &
+PIDS+=($!)
+for _ in $(seq 1 40); do curl -s -o /dev/null -m 1 "http://127.0.0.1:$APP_PORT/api/health" && break; perl -e 'select(undef,undef,undef,0.5)'; done
+
+say "Health:"
+curl -s "http://127.0.0.1:$APP_PORT/api/health"; echo
+open "http://127.0.0.1:$APP_PORT/" 2>/dev/null
+say "Ready: http://127.0.0.1:$APP_PORT/   (Ctrl-C to stop)"
+wait

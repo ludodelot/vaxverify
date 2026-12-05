@@ -302,3 +302,5 @@ textarea { font: inherit; }
 .tree-questions { background: #fff; color: #10231c; }
 .tree-questions h2, .tree-questions label, .tree-questions li { color: #10231c; }
 .tree-questions select.input { background: #fff; color: #10231c; border: 1px solid #9bb3a8; }
+
+.llm { margin-top: 12px; } .llm-pts { margin: 8px 0 0; padding-left: 18px; } .llm-pts li { margin-bottom: 8px; } .llm-off { margin-top: 12px; }

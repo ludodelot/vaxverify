@@ -31,11 +31,14 @@ NAMES: dict[str, list[str]] = {
     "dTpa-IPV": [D, T, P, POLIO], "DTPa": [D, T, P], "DTPa-IPV": [D, T, P, POLIO],
     "DTPa-IPV-Hib": [D, T, P, POLIO, HIB], "DTPa-IPV-Hib-HBV": [D, T, P, POLIO, HIB, HEPB],
     "dT-IPV": [D, T, POLIO], "Tetanus": [T], "Tetanos": [T], "Tetano": [T], "Starrkrampf": [T],
+    # older Swiss handwritten abbreviations ("DiTePer + Polio", "DTP-Polio", "DiTe Polio")
+    "DiTe": [D, T], "DiTePer": [D, T, P], "DiTePol": [D, T, POLIO], "DiTePerPol": [D, T, P, POLIO],
+    "DTP": [D, T, P], "DTC": [D, T, P],
     "Diphtherie": [D], "Diphterie": [D], "Diphtheria": [D], "Difterite": [D],
     "Pertussis": [P], "Keuchhusten": [P], "Coqueluche": [P], "Polio": [POLIO], "IPV": [POLIO],
     "Kinderlahmung": [POLIO], "Poliomyelite": [POLIO], "Hib": [HIB],
     # --- MMR / varicella ---
-    "M-M-RVaxPro": [MMR], "MMR II": [MMR], "Priorix": [MMR], "Priorix-Tetra": [MMR, VAR], "ProQuad": [MMR, VAR],
+    "M-M-RVaxPro": [MMR], "MMR II": [MMR], "MMR-Vax": [MMR], "MMR Vax": [MMR], "Priorix": [MMR], "Priorix-Tetra": [MMR, VAR], "ProQuad": [MMR, VAR],
     "MMR": [MMR], "MMRV": [MMR, VAR], "ROR": [MMR], "RORV": [MMR, VAR], "MPR": [MMR], "MPRV": [MMR, VAR],
     "Masern": [MMR], "Rougeole": [MMR], "Morbillo": [MMR], "Measles": [MMR],
     "Varilrix": [VAR], "Varivax": [VAR], "Varizellen": [VAR], "Windpocken": [VAR], "Varicelle": [VAR],
@@ -63,7 +66,10 @@ NAMES: dict[str, list[str]] = {
     "Encepur": [TBE], "FSME-Immun": [TBE], "FSME": [TBE], "TBE": [TBE], "Zecken": [TBE],
     "Bexsero": [MEN, MEN_B], "MenQuadfi": [MEN, MEN_ACWY], "Menveo": [MEN, MEN_ACWY],
     "Nimenrix": [MEN, MEN_ACWY], "Trumenba": [MEN, MEN_B], "MenACWY": [MEN, MEN_ACWY], "MCV-ACWY": [MEN, MEN_ACWY],
-    "MenB": [MEN, MEN_B], "4CMenB": [MEN, MEN_B],
+    "MenB": [MEN, MEN_B], "4CMenB": [MEN, MEN_B], "Mencevax": [MEN, MEN_ACWY], "ACWY": [MEN, MEN_ACWY],
+    "Menjugate": [MEN], "NeisVac-C": [MEN],  # serogroup C only
+    "Dukoral": ["cholera"], "Vivotif": ["typhoid"], "Typhim": ["typhoid"], "Stamaril": ["yellow_fever"],
+    "Ixiaro": ["japanese_encephalitis"], "Rabipur": ["rabies"], "Verorab": ["rabies"],
     "Meningokokken": [MEN], "Meningocoques": [MEN],  # serogroup unknown
     "Pneumokokken": [PCV13],  # generation unknown -> treated as "older/unknown" PCV
     "Pneumocoques": [PCV13],
@@ -91,12 +97,21 @@ def match_vaccine(text: str, section: str | None = None) -> dict:
     if n in _INDEX:
         k, v = _INDEX[n]
         return {"canonical": k, "antigens": v, "score": 1.0}
-    # longest known name contained in the text, e.g. "Boostrix Ch.-B. AC37B..."
-    contained = [key for key in _INDEX if len(key) >= 3 and key in n]
+    # known names contained in the text, e.g. "Boostrix Ch.-B. AC37B..." or "DiTePer + Polio":
+    # take the longest first, then every other name that does not overlap it, and join their antigens
+    contained = sorted((key for key in _INDEX if len(key) >= 3 and key in n), key=len, reverse=True)
     if contained:
-        best = max(contained, key=len)
-        k, v = _INDEX[best]
-        return {"canonical": k, "antigens": v, "score": 0.9}
+        taken: list[tuple[int, int]] = []
+        antigens: list[str] = []
+        for key in contained:
+            for start in (m.start() for m in re.finditer(re.escape(key), n)):
+                span = (start, start + len(key))
+                if any(span[0] < b and a < span[1] for a, b in taken):
+                    continue
+                taken.append(span)
+                antigens += [x for x in _INDEX[key][1] if x not in antigens]
+                break
+        return {"canonical": _INDEX[contained[0]][0], "antigens": antigens, "score": 0.9}
     close = difflib.get_close_matches(n, _INDEX.keys(), n=1, cutoff=0.75) if n else []
     if close:
         k, v = _INDEX[close[0]]

@@ -405,6 +405,8 @@
     scanEmpty:
       "No doses were found. Try a clearer photo or enter doses manually.",
     scanFailed: "Couldn’t read the booklet. Try again or enter doses manually.",
+    scanTooLarge: "Photos are too large. Use fewer or smaller photos.",
+    scanTimeout: "Reading took too long. Try again with fewer photos.",
     backToIntake: "Back to consultation",
     expandSidebar: "Expand sidebar",
     collapseSidebar: "Collapse sidebar",
@@ -433,6 +435,8 @@
       "Keine Impfdosen gefunden. Nutzen Sie ein schärferes Foto oder erfassen Sie die Dosen manuell.",
     scanFailed:
       "Impfausweis konnte nicht gelesen werden. Erneut versuchen oder Dosen manuell erfassen.",
+    scanTooLarge: "Die Fotos sind zu gross. Weniger oder kleinere Fotos verwenden.",
+    scanTimeout: "Das Lesen dauerte zu lange. Mit weniger Fotos erneut versuchen.",
     backToIntake: "Zurück zur Beratung",
     expandSidebar: "Seitenleiste öffnen",
     collapseSidebar: "Seitenleiste einklappen",
@@ -461,6 +465,8 @@
       "Aucune dose trouvée. Essayez une photo plus nette ou saisissez les doses.",
     scanFailed:
       "Impossible de lire le carnet. Réessayez ou saisissez les doses.",
+    scanTooLarge: "Les photos sont trop lourdes. Utilisez moins de photos ou des photos plus petites.",
+    scanTimeout: "La lecture a pris trop de temps. Réessayez avec moins de photos.",
     backToIntake: "Retour à la consultation",
     expandSidebar: "Déplier le menu",
     collapseSidebar: "Replier le menu",
@@ -487,6 +493,8 @@
     scanEmpty:
       "Nessuna dose trovata. Prova con una foto più nitida o inserisci le dosi.",
     scanFailed: "Impossibile leggere il libretto. Riprova o inserisci le dosi.",
+    scanTooLarge: "Le foto sono troppo grandi. Usa meno foto o foto più piccole.",
+    scanTimeout: "La lettura ha richiesto troppo tempo. Riprova con meno foto.",
     backToIntake: "Torna alla consulenza",
     expandSidebar: "Espandi il menu",
     collapseSidebar: "Comprimi il menu",
