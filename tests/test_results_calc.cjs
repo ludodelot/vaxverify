@@ -48,3 +48,43 @@ test("every vaccine outcome has a calculation, including when the rule tree has 
   assert.match(panels[0], /No individual coverage check/);
   assert.match(window.VVX.calculationPanel({ v: "influenza", verdict: "due", tree: { outcome: "GO" } }, null, {}), /tree calculation/);
 });
+
+test("decision-tree calculations show their source, interval, canton, and insurance in all four languages", () => {
+  const window = {
+    VVX: { calcMonthsBetween: () => 3, srcLink: () => ' <a href="https://example.org/rule">Source ↗</a>' },
+    TEAM: { cantonal_conflicts: [], rules: [] },
+    VV: {
+      S: { lang: "en", entries: [], person: { ref: "2026-12-05", birth: "1957-12-05", canton: "ZH" } },
+      esc: (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;"),
+      fmtDate: (value) => value || "–",
+      ageOn: () => 69,
+      ic: () => "",
+    },
+  };
+  const context = vm.createContext({ window, document: { addEventListener() {} } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/tree.js"), "utf8"), context);
+  window.VVX.tree.rules = () => [{ id: "FLU-01", rule: "Age-based rule", doc: "D01", page: "15" }];
+  const vaccine = {
+    v: "influenza",
+    canton: { k: "allowed" },
+    tree: {
+      doses_found: [{ date: "2025-09-01", precision: "day", name: "Fluarix" }],
+      layers: { medical: { next_due: "2026-10-15" }, insurance: { cover: "okp" } },
+      reason: "age_65", outcome: "GO", action_due: true,
+    },
+  };
+  const expected = {
+    en: ["Show calculation", "Rule", "FLU-01", "Time since last dose", "Next dose", "Canton", "Insurance layer", "OKP covered"],
+    de: ["Berechnung zeigen", "Regel", "FLU-01", "Zeit seit letzter Dosis", "Nächste Dosis", "Kanton", "Versicherungsebene", "Von der OKP gedeckt"],
+    fr: ["Afficher le calcul", "Règle", "FLU-01", "Temps depuis la dernière dose", "Prochaine dose", "Canton", "Couverture d'assurance", "Pris en charge par l’AOS"],
+    it: ["Mostra il calcolo", "Regola", "FLU-01", "Tempo dall'ultima dose", "Prossima dose", "Cantone", "Copertura assicurativa", "Coperto dall’AOMS"],
+  };
+  for (const [lang, labels] of Object.entries(expected)) {
+    window.VV.S.lang = lang;
+    const panel = window.VVX.tree.calc(vaccine);
+    for (const label of labels) assert.ok(panel.includes(label), `${lang} calculation missing ${label}`);
+    assert.match(panel, /https:\/\/example\.org\/rule/);
+    assert.match(panel, /ZH · /);
+    assert.match(panel, /2026-10-15/);
+  }
+});

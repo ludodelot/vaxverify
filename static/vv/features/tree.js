@@ -245,7 +245,7 @@ VVX.tree = {
     const elapsed = last?.date ? window.VVX.calcMonthsBetween?.(last.date, S.person.ref) : null;
     const ruleRows = VVX.tree.rules(L.v).map((x) => {
       const link = window.VVX.srcLink?.(x.doc, x.page) || "";
-      return row(labels[5], `<span class="data">${esc(x.id)}</span> · ${esc(x.rule)}${link}`, true);
+      return row(labels[5], `<span class="data">${esc(x.id)}</span>${link}`, true);
     }).join("");
     const cover = r.layers.insurance?.cover;
     const coverText = w.cover[cover] || w.cover.unknown;

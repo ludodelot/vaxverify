@@ -160,7 +160,7 @@ function calcPanel(L, it, ctx) {
       ${row(c.last, last ? `<span class="data">${esc(fmtDate(last.date, last.date_precision))}</span> · ${esc(last.product_name || "")} (${esc(T("row"))} ${last.row})${doses.length > 1 ? ` · ${doses.length}×` : ""}` : esc(c.none))}
       ${row(c.today, `<span class="data">${esc(fmtDate(S.person.ref, "day"))}</span>${since !== null ? ` → <span class="data">${since}</span> ${esc(c.months)} ${esc(c.since)}` : ""}`)}
       ${row(c.age, `<span class="data">${esc(String(ctx.age ?? "–"))}</span> ${esc(c.years)}`)}
-      ${r1 ? row(c.rule, `<span class="data">${esc(r1.id)}</span> · ${esc(r1.rule)}${VVX.srcLink?.(r1.doc, r1.page) || ""}`) : ""}
+      ${r1 ? row(c.rule, `<span class="data">${esc(r1.id)}</span>${VVX.srcLink?.(r1.doc, r1.page) || ""}`) : ""}
       ${row(c.interval, last ? `${Math.max(0, since)} ${esc(c.months)} ${esc(c.since)}` : esc(c.noInterval))}
       ${it?.next_due && !["refer", "missing"].includes(L.verdict) ? row(c.next, `<span class="data">${esc(fmtDate(it.next_due, "day"))}</span>`) : ""}
       ${row(c.canton, esc(L.canton.k === "allowed" || L.canton.k === "follow_up" ? `${ctx.canton} ✓` : `${ctx.canton} ✗`))}
