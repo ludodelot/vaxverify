@@ -34,7 +34,7 @@ Without `ref_date` the API uses `reference_date` from `rules.json` (2027-01-04),
 `insurance.cover` (2027 rules): `okp`, `self_pay`, `doctor_order` or `null`.
 
 ## Choices made here, to be checked by the team
-- Q1: +20 years before 65. Q6: season starts 1 September.
+- Q1: +20 years before 65. Q6: uses the project rule-sheet default of 1 September pending team confirmation.
 - Unknown allergy, fever, autoimmune, case contact and wound are asked too (the tree only says this for pregnancy and immunodeficiency).
 - A doctor gate beats the tetanus-wound confirmation (the dT diagram shows the wound first).
 - A medical referral (for example dT basic series missing) is returned without asking further questions.
