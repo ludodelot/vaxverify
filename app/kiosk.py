@@ -205,9 +205,8 @@ def register_ticket(body: Registration, intake: Intake | None = None) -> dict:
         prune(joined_at)
         for ticket in tickets.values():
             if ticket.registration_key == body.registration_key:
-                # A retry can arrive as /prepare after an earlier /register response was lost.
-                # Keep the same ticket, but attach the private details that were omitted before.
-                if intake is not None:
+                # A retry can provide private intake after the first ticket response was lost.
+                if intake is not None and joined_at < ticket.joined_at + INTAKE_EXPIRATION:
                     ticket.intake = intake
                 return ticket.public()
         active = sum(ticket.status in {"waiting", "approved"} for ticket in tickets.values())

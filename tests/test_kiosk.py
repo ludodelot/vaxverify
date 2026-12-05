@@ -200,6 +200,9 @@ def test_prepared_kiosk_intake_is_private_and_expires_separately(local, monkeypa
     kiosk.purge_expired()
     assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
     assert local.post("/api/kiosk/ticket", json=lookup).status_code == 200
+    replay = local.post("/api/kiosk/prepare", json=payload)
+    assert replay.status_code == 201 and replay.json() == public
+    assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
 
 
 def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(local):
