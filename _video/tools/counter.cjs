@@ -1,0 +1,20 @@
+const { chromium } = require('/Users/ludovicdelotbravo/Dev/career-ops/node_modules/playwright');
+const OUT = __dirname + '/cap/';
+(async () => {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 })).newPage();
+  const btns = async tag => console.log(tag, JSON.stringify([...new Set(await p.$$eval('button,a[href],[role=button],[role=tab],select', els => els.filter(e => e.offsetParent && !e.disabled).map(e => (e.tagName === 'SELECT' ? 'SELECT:' + (e.id || e.name) : (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 50))).filter(Boolean)))]).slice(0, 1400));
+  const shot = async n => { await p.waitForTimeout(900); await p.screenshot({ path: OUT + n + '.png' }); console.log('shot', n, p.url().split('#')[1] || ''); };
+  const tap = async (re, i = 0) => { for (const role of ['button', 'link', 'tab']) { const l = p.getByRole(role, { name: re }).nth(i); if (await l.count() && await l.isVisible() && await l.isEnabled()) { await l.click(); return true } } console.log('miss', re); return false; };
+  await p.goto('http://127.0.0.1:8795/');
+  await shot('c0-empty');
+  await tap(/^Run demo$/); await p.waitForTimeout(2600); await shot('c1-arriving'); await p.waitForTimeout(9000); await shot('c2-queue');
+  await tap(/^Review request$/); await shot('c3-request'); await btns('request');
+  await tap(/^Close$/);
+  await tap(/^Open review$/); await shot('c4-review');
+  await tap(/^Confirm$/); await shot('c5-confirmed');
+  await btns('review');
+  await tap(/Back to consultation/); await shot('c6-consult');
+  await tap(/^Show assessment$/); await p.waitForTimeout(1500); await shot('c7-outcome'); await btns('outcome');
+  await b.close();
+})();

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vax Verify Film Storyboard</title>
+<style>
+@font-face{font-family:Plex;src:url(plex-400.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(plex-600.ttf);font-weight:600}
+@font-face{font-family:Plex;src:url(plex-700.ttf);font-weight:700}
+:root{--bg:#f4f6f3;--card:#fff;--ink:#0d1f17;--muted:#5d6e66;--line:#e2e8e3;--g1:#0b3d2e;--g2:#14a37a;--g3:#7fd6a8;--orange:#ED5B20}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1210;--card:#141b18;--ink:#e9f1ec;--muted:#93a49b;--line:#24302b}}
+:root[data-theme="dark"]{--bg:#0c1210;--card:#141b18;--ink:#e9f1ec;--muted:#93a49b;--line:#24302b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Plex,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45}
+header{max-width:1180px;margin:0 auto;padding:56px 16px 24px}
+header h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.035em;line-height:1.02;font-weight:700}
+header p{color:var(--muted);max-width:760px;margin-top:14px;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted)}
+.journey{max-width:1180px;margin:8px auto 0;padding:0 16px;display:flex;gap:0;overflow-x:auto}
+.journey div{flex:1;min-width:110px;font-size:12px;color:var(--muted);border-top:3px solid var(--line);padding-top:8px}
+.journey div b{display:block;color:var(--ink);font-size:13px}
+.journey div.on{border-color:var(--g2)}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:28px}
+.scene{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
+@media (max-width:860px){.scene{grid-template-columns:1fr}}
+.info .t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--g2);font-weight:600}
+.info h2{font-size:24px;letter-spacing:-.02em;margin:6px 0 12px;line-height:1.15}
+.info .row{font-size:14px;margin-top:10px}
+.info .row b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:3px}
+.vo{font-size:15.5px;border-left:3px solid var(--g2);padding-left:12px}
+.replay{margin-top:14px;font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+
+/* ---------- the 16:9 frame (video content, always white) ---------- */
+.f{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#fbfcfa;container-type:inline-size;color:#0d1f17;isolation:isolate}
+.f .cap{position:absolute;left:50%;bottom:5.5cqw;transform:translateX(-50%);font-size:1.7cqw;background:rgba(10,20,16,.72);color:#fff;padding:.5cqw 1.2cqw;border-radius:.6cqw;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;z-index:9}
+.f .tag{position:absolute;left:2.4cqw;top:2.4cqw;font-size:1.25cqw;padding:.45cqw 1cqw;border-radius:99px;z-index:9;color:#0d1f17;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.7)}
+.f .tc{position:absolute;right:2.4cqw;top:2.4cqw;font-size:1.2cqw;color:#7d8c84;z-index:9;font-variant-numeric:tabular-nums}
+.grad{background:linear-gradient(100deg,var(--g1) 0%,var(--g2) 45%,var(--g3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-weight:700;letter-spacing:-.045em;line-height:.98}
+.mesh{position:absolute;inset:-20%;z-index:-1;background:
+  radial-gradient(35% 45% at 20% 30%,rgba(127,214,168,.55),transparent 70%),
+  radial-gradient(40% 50% at 80% 70%,rgba(20,163,122,.35),transparent 70%),
+  radial-gradient(30% 40% at 60% 20%,rgba(200,240,215,.8),transparent 70%);
+  filter:blur(2cqw);animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.38));backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.9);box-shadow:0 1.5cqw 4cqw rgba(11,61,46,.14),inset 0 1px 0 #fff}
+.w{display:inline-block;opacity:0;transform:translateY(.6em);filter:blur(6px)}
+.play .w{animation:wordin .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes wordin{to{opacity:1;transform:none;filter:none}}
+.media{position:absolute;border-radius:1.6cqw;overflow:hidden;box-shadow:0 2.5cqw 6cqw rgba(11,61,46,.22)}
+.media img{width:100%;height:100%;object-fit:cover;display:block}
+.play .kb{animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.12)}}
+.play .rise{animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8%) scale(.96)}to{opacity:1;transform:none}}
+.play .fade{animation:fade 1s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.d1{animation-delay:.4s!important}.d2{animation-delay:1.1s!important}.d3{animation-delay:1.8s!important}.d4{animation-delay:2.5s!important}.d5{animation-delay:3.2s!important}.d6{animation-delay:3.9s!important}
+
+/* scene specifics */
+.s1 .ttl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:6.4cqw}
+.s2 .num{position:absolute;left:7cqw;top:20cqw;font-size:17cqw}
+.s2 .lbl{position:absolute;left:7.6cqw;top:38cqw;font-size:2.4cqw;width:36cqw;font-weight:600;letter-spacing:-.02em}
+.s2 .src{position:absolute;left:7.6cqw;bottom:2.4cqw;font-size:1.05cqw;color:#7d8c84}
+.s2 .map{position:absolute;right:3cqw;top:9cqw;width:52cqw}
+.s2 .map img{width:100%}
+.s3 .media{left:30cqw;top:7cqw;width:40cqw;height:31cqw}
+.s3 .ttl{position:absolute;left:0;right:0;bottom:8cqw;text-align:center;font-size:3.6cqw;font-weight:600;letter-spacing:-.03em}
+.s4 .q{position:absolute;top:13cqw;left:6cqw;right:6cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
+.s4 .q div{border-radius:1.6cqw;padding:2cqw 1.6cqw;font-size:2.2cqw;font-weight:600;letter-spacing:-.02em}
+.s4 .q small{display:block;font-size:1.15cqw;font-weight:400;color:#5d6e66;margin-top:.6cqw;letter-spacing:0}
+.s4 .grid{position:absolute;left:6cqw;top:30cqw;display:grid;grid-template-columns:repeat(26,1fr);gap:.42cqw;width:44cqw}
+.s4 .grid i{aspect-ratio:1;border-radius:50%;background:#14a37a;opacity:0;transform:scale(.3)}
+.play.s4 .grid i{animation:pop .4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes pop{to{opacity:.85;transform:none}}
+.s4 .gl{position:absolute;left:53cqw;top:30cqw;font-size:6cqw}
+.s4 .gl small{display:block;font-size:1.6cqw;color:#5d6e66;font-weight:400;letter-spacing:0;margin-top:.8cqw}
+.split .media.a{left:4cqw;top:6cqw;width:50cqw;height:34cqw}
+.split .media.b{left:46cqw;top:9cqw;width:50cqw;height:30cqw;border:.4cqw solid #fff}
+.split .ttl{position:absolute;left:5cqw;bottom:10.5cqw;font-size:3.4cqw;font-weight:600;letter-spacing:-.03em}
+.s6 .media{left:6cqw;top:8cqw;width:40cqw;height:38cqw}
+.s6 .ttl{position:absolute;left:52cqw;top:14cqw;font-size:6cqw}
+.s6 .two{position:absolute;left:52cqw;top:28cqw;display:grid;gap:1.2cqw;width:40cqw}
+.s6 .two div{border-radius:1.4cqw;padding:1.4cqw 1.6cqw;font-size:1.7cqw}
+.s6 .two b{display:block;font-size:1.1cqw;letter-spacing:.12em;text-transform:uppercase;color:#14a37a;margin-bottom:.3cqw}
+.ui .media{left:9cqw;top:5cqw;width:82cqw;height:44cqw;border-radius:1.2cqw}
+.ui .media img{object-position:top left}
+.ui .call{position:absolute;border-radius:1.6cqw;padding:1.6cqw 2cqw;font-size:2.6cqw;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.ui .call small{display:block;font-size:1.3cqw;font-weight:400;color:#5d6e66;letter-spacing:0;margin-top:.5cqw}
+.s7 .media img{transform-origin:40% 20%}
+.play.s7 .media img{animation:zq 6s ease-in-out forwards}
+@keyframes zq{to{transform:scale(1.6) translate(-6%,0)}}
+.s9 .media img{transform-origin:70% 20%}
+.play.s9 .media img{animation:zr 7s ease-in-out forwards}
+@keyframes zr{to{transform:scale(1.9) translate(-10%,2%)}}
+.ring{position:absolute;border:.3cqw solid var(--orange);border-radius:1cqw;box-shadow:0 0 0 .8cqw rgba(237,91,32,.15);opacity:0}
+.play .ring{animation:fade .5s ease forwards}
+.s10 .layers{position:absolute;left:6cqw;right:6cqw;top:16cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
+.s10 .layers div{border-radius:1.6cqw;padding:2cqw 1.6cqw;font-size:2cqw;font-weight:600}
+.s10 .layers span{display:block;margin-top:1cqw;font-size:1.3cqw;font-weight:600;color:#14a37a}
+.s10 .layers span.o{color:#b5531b}
+.s10 .chain{position:absolute;left:6cqw;right:6cqw;top:35cqw;height:.35cqw;background:var(--orange);transform-origin:left;transform:scaleX(0)}
+.play.s10 .chain{animation:grow 2.4s 2.6s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+.s10 .ends{position:absolute;left:6cqw;right:6cqw;top:37cqw;display:flex;justify-content:space-between;font-size:1.4cqw;color:#5d6e66}
+.s10 .ttl{position:absolute;left:0;right:0;top:4.5cqw;text-align:center;font-size:4.4cqw}
+.s11 .langs{position:absolute;left:52cqw;top:16cqw;font-size:5.6cqw;line-height:1.08}
+.s11 .media{left:6cqw;top:8cqw;width:40cqw;height:40cqw}
+.s12 .bars{position:absolute;left:8cqw;right:8cqw;bottom:12cqw;height:20cqw;display:flex;align-items:flex-end;gap:1.2cqw}
+.s12 .bars i{flex:1;border-radius:.8cqw .8cqw .2cqw .2cqw;background:linear-gradient(#7fd6a8,#14a37a);transform-origin:bottom;transform:scaleY(0)}
+.play.s12 .bars i{animation:bar .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes bar{to{transform:scaleY(1)}}
+.s12 .ttl{position:absolute;left:8cqw;top:7cqw;font-size:4.6cqw}
+.s12 .sub{position:absolute;left:8cqw;top:14.5cqw;font-size:1.6cqw;color:#5d6e66}
+.s13 .ttl{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.s13 .mark{width:8cqw;margin:0 auto 2cqw}
+.s13 .l1{font-size:4.6cqw}.s13 .l2{font-size:4.6cqw;margin-top:.4cqw}
+.s13 .l0{font-size:1.8cqw;color:#5d6e66;margin-bottom:3cqw}
+@media (prefers-reduced-motion:reduce){.w{opacity:1;transform:none;filter:none}.play *{animation-duration:.01s!important}}
+</style></head>
+<body>
+<header>
+  <h1>Vax Verify · product film<br><span class="grad">storyboard for approval</span></h1>
+  <p>3:00 film for minutes 1–4 of the pitch. White, airy, green gradients, word-by-word type, voice-over with subtitles. Every scene below plays its motion on a loop; press replay to see it again. Gemini clips carry the customer journey; the real current UI carries the proof.</p>
+  <div class="meta"><span class="chip">1920×1080 · 25 fps</span><span class="chip">English VO + burned-in subtitles</span><span class="chip">IBM Plex Sans</span><span class="chip">13 scenes · 3:00</span><span class="chip">Built in After Effects</span></div>
+</header>
+<div class="journey" aria-label="Customer journey">
+  <div class="on"><b>Problem</b>0:00–0:48</div><div class="on"><b>Arrive</b>kiosk</div><div class="on"><b>Dosi</b>guide</div><div class="on"><b>Counter</b>queue · scan</div><div class="on"><b>Review</b>nothing guessed</div><div class="on"><b>Evidence</b>4 layers</div><div class="on"><b>Patient</b>ticket · language</div><div class="on"><b>Pharmacy</b>planning</div><div class="on"><b>Close</b>2:50–3:00</div>
+</div>
+<main id="m"></main>
+
+<template id="tpl">
+<section class="scene"><div class="f"></div><div class="info"></div></section>
+</template>
+
+<script>
+const S=[
+{c:'s1',tc:'0:00–0:08',t:'Cold open',h:'Silence, then one line',
+ f:`<div class="mesh"></div><div class="ttl big"><div class="ww">Every vaccine conversation</div><div class="ww grad">starts with a booklet.</div></div>`,
+ m:'White with a slow-breathing green mesh. Words rise one by one with a soft blur-in. Soft piano note, no beat yet.',
+ vo:'In Switzerland, every vaccine conversation starts with a small paper booklet.'},
+{c:'s2',tc:'0:08–0:20',t:'Data · the trust gap',h:'63% — the only statistic',
+ f:`<div class="mesh"></div><div class="map fade d1"><img src="img/switzerland-people-63.svg" alt=""></div><div class="num big grad" data-count="63">0%</div><div class="lbl ww">find it hard to judge if vaccine information can be trusted.</div><div class="src">BAG-commissioned study, 2,058 adults in Switzerland, 2024 · map is illustrative</div>`,
+ m:'Number counts 0 → 63 with gradient fill while the people-shaped Swiss map lights up 63% of its dots, west to east.',
+ vo:'And sixty-three percent of adults say it is hard to judge whether vaccine information can be trusted.'},
+{c:'s3',tc:'0:20–0:30',t:'Gemini · booklet',h:'The paper reality',
+ f:`<div class="mesh"></div><div class="tag">Concept film</div><div class="media rise"><img class="kb" src="img/booklet-open.jpg" alt=""></div><div class="ttl ww">Handwritten. Stamped. Decades old.</div>`,
+ m:'Booklet clip floats in a rounded card on white, slow push-in. Background match-cuts (Zurich → lake → alps) stay inside the card.',
+ vo:'Handwritten, stamped, sometimes decades old. And at the counter, the pharmacist has a minute to read it.'},
+{c:'s4',tc:'0:30–0:48',t:'Data · the complexity',h:'Four questions × 208 combinations',
+ f:`<div class="mesh"></div><div class="q"><div class="glass rise d1">Safety<small>Is it safe today?</small></div><div class="glass rise d2">Clinical<small>Is it due?</small></div><div class="glass rise d3">Canton<small>May we give it here?</small></div><div class="glass rise d4">Insurance<small>Is it covered?</small></div></div><div class="grid"></div><div class="gl big"><span class="grad" data-count="208">0</span><small>8 vaccines × 26 cantons, each with its own rules and sources.</small></div>`,
+ m:'Four glass cards drop in, one per beat of the VO. Then a 26×8 dot grid fills cell by cell and the counter lands on 208.',
+ vo:'Behind every booklet sit four separate questions. Safety. Clinical need. What the canton allows. What insurance covers. Eight vaccines, twenty-six cantons — two hundred and eight combinations, each with its own source.'},
+{c:'split s5',tc:'0:48–1:02',t:'Journey · arrive',h:'Gemini kiosk → real kiosk UI',
+ f:`<div class="mesh"></div><div class="tag">Concept film</div><div class="media a rise"><img class="kb" src="img/kiosk-use.jpg" alt=""></div><div class="media b rise d3"><img src="img/ui-12-kiosk.jpg" alt=""></div><div class="ttl ww">Ready before the counter.</div>`,
+ m:'Gemini kiosk shot, then the real kiosk screen slides over it in a white bezel: "Get ready here in 2 minutes". Language picker flicks EN → DE → FR → IT.',
+ vo:'Meet Vax Verify. The visit starts at the kiosk. Choose the vaccine, answer a few questions in your own language, and take a number.'},
+{c:'s6',tc:'1:02–1:14',t:'Journey · Dosi',h:'One guide, two sides',
+ f:`<div class="mesh"></div><div class="tag">Concept film</div><div class="media rise"><img class="kb" src="img/dosi.jpg" alt=""></div><div class="ttl big"><span class="ww grad">Meet Dosi.</span></div><div class="two"><div class="glass rise d3"><b>For the patient</b>A clear next step, in their language.</div><div class="glass rise d4"><b>For the pharmacist</b>The rule and the source, one tap away.</div></div>`,
+ m:'Dosi clip bounces in on white (its own background matches). Two glass cards slide in on the VO.',
+ vo:'Dosi guides both sides. For the patient, a clear next step. For the pharmacist, the rule and the source — while the pharmacist always decides.'},
+{c:'ui s7',tc:'1:14–1:26',t:'Real UI · queue',h:'The request is already waiting',
+ f:`<div class="mesh"></div><div class="media rise"><img src="img/ui-02-demo-done.jpg" alt=""></div><div class="ring d5" style="left:19cqw;top:9.5cqw;width:56cqw;height:9cqw"></div><div class="call glass rise d4" style="right:4cqw;bottom:11cqw">Already in the queue.<small>Kiosk A and B check-ins, live at the counter.</small></div>`,
+ m:'Screen recording of Run demo: check-ins A-021 and B-014 slide into "Clients waiting". Camera eases in on the queue; orange ring locks on.',
+ vo:'At the counter, the request is already waiting — with the patient\'s answers attached.'},
+{c:'split s8',tc:'1:26–1:38',t:'Journey · scan',h:'Gemini FPV → match cut to the real app',
+ f:`<div class="mesh"></div><div class="tag">Concept film</div><div class="media a rise"><img class="kb" src="img/fpv-scan.jpg" alt=""></div><div class="media b rise d3"><img src="img/ui-04-review.jpg" alt=""></div><div class="ttl ww">One photo. Read on the laptop.</div>`,
+ m:'FPV clip glides to the monitor; on the monitor we match-cut into the real booklet card in the app, filling the frame.',
+ vo:'One photo of the booklet. A local model reads every entry — right here, on the pharmacy laptop.'},
+{c:'ui s9',tc:'1:38–2:00',t:'Real UI · review',h:'Nothing is guessed',
+ f:`<div class="mesh"></div><div class="media rise"><img src="img/ui-04-review.jpg" alt=""></div><div class="call glass rise d4" style="left:4cqw;bottom:11cqw"><span class="ww">Unsure? It stays visible.</span><small>The pharmacist confirms every uncertain row.</small></div><div class="call glass rise d6" style="right:4cqw;top:4cqw"><span class="grad">Nothing is guessed.</span></div>`,
+ m:'Macro push into the original page beside the extracted rows. An uncertain date pulses; cursor confirms it. Type lands word by word.',
+ vo:'If a date is blurred or an entry unclear, it stays flagged. The pharmacist confirms it. Nothing is guessed.'},
+{c:'s10',tc:'2:00–2:25',t:'Real UI · evidence',h:'One assessment, four layers, one chain',
+ f:`<div class="mesh"></div><div class="ttl big"><span class="ww">One assessment.</span> <span class="ww grad">Four visible layers.</span></div><div class="layers"><div class="glass rise d2">Safety<span>✓ ok</span></div><div class="glass rise d3">Clinical<span class="o">→ booster due</span></div><div class="glass rise d4">Canton<span>✓ allowed</span></div><div class="glass rise d5">Insurance<span>✓ covered</span></div></div><div class="chain"></div><div class="ends"><span>Booklet row</span><span>Rule</span><span>Cited passage · DE / FR</span></div>`,
+ m:'The four layer cards lift out of the real result screen in 3D and line up. Then the orange evidence line draws from the booklet row to the rule to the cited passage. Statuses stay labelled "Demo", as in the app.',
+ vo:'Then the four answers — each kept separate, each with its own status. And every status shows its proof: the booklet row, the rule, and the exact passage it comes from.'},
+{c:'s11',tc:'2:25–2:40',t:'Journey · patient',h:'Clarity for the patient',
+ f:`<div class="mesh"></div><div class="media rise"><img class="kb" src="img/ui-09-learning.jpg" alt=""></div><div class="langs big"><div class="ww">Clear.</div><div class="ww grad">Klar.</div><div class="ww">Clair.</div><div class="ww grad">Chiaro.</div></div>`,
+ m:'Patient view and ticket with QR. The headline word cycles through EN/DE/FR/IT; read-aloud waveform pulses under it.',
+ vo:'The patient leaves with a ticket and a plain explanation — in German, French, Italian or English, read aloud if they want.'},
+{c:'s12',tc:'2:40–2:50',t:'Data · the pharmacy',h:'From visits to planning',
+ f:`<div class="mesh"></div><div class="ttl big grad ww">Plan the season.</div><div class="sub fade d2">Doses by month, kiosk activity, stock gap · sample data</div><div class="bars"></div>`,
+ m:'Analytics page: monthly bars grow in sequence, demand line traces over them. Labelled sample data.',
+ vo:'And for the pharmacy, every visit feeds the plan for next season.'},
+{c:'s13',tc:'2:50–3:00',t:'Close',h:'Privacy, then the promise',
+ f:`<div class="mesh"></div><div class="ttl"><img class="mark fade" src="img/vaxverify-mark.svg" alt=""><div class="l0 ww">Runs on one laptop. The photo never leaves it.</div><div class="l1 big ww">Evidence for the pharmacist.</div><div class="l2 big ww grad">Clarity for the patient.</div></div>`,
+ m:'UI collapses into the mark. Last two lines rise word by word; music resolves on "patient".',
+ vo:'It all runs on one laptop. Evidence for the pharmacist. Clarity for the patient. Vax Verify.'}
+];
+const m=document.getElementById('m'),tpl=document.getElementById('tpl');
+function wordify(root){root.querySelectorAll('.ww').forEach(el=>{if(el.dataset.done)return;el.dataset.done=1;const g=el.classList.contains('grad');el.classList.remove('grad');el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>`<span class="w${g?' grad':''}">${w}</span>`).join(' ')})}
+function delays(f){let i=0;f.querySelectorAll('.w').forEach(w=>{w.style.animationDelay=(0.35+i++*0.16)+'s'})}
+function count(f){f.querySelectorAll('[data-count]').forEach(el=>{const n=+el.dataset.count,pct=el.textContent.includes('%');let t0=null;const step=ts=>{t0??=ts;const k=Math.min(1,(ts-t0)/1800),e=1-Math.pow(1-k,3);el.textContent=Math.round(n*e)+(pct?'%':'');if(k<1&&f.classList.contains('play'))requestAnimationFrame(step)};el.textContent='0'+(pct?'%':'');setTimeout(()=>requestAnimationFrame(step),500)})}
+function gradLine(f){f.querySelectorAll('.w.grad').forEach(w=>{const p=w.parentElement,pr=p.getBoundingClientRect(),r=w.getBoundingClientRect();w.style.backgroundSize=pr.width+'px 100%';w.style.backgroundPosition=(pr.left-r.left)+'px 0'})}
+function play(f){f.classList.remove('play');void f.offsetWidth;gradLine(f);f.classList.add('play');count(f)}
+addEventListener('resize',()=>document.querySelectorAll('.f').forEach(gradLine));
+S.forEach((s,i)=>{const n=tpl.content.cloneNode(true),f=n.querySelector('.f'),info=n.querySelector('.info');
+ f.className='f '+s.c;f.innerHTML=s.f+`<div class="tc">${s.tc}</div><div class="cap">${s.vo}</div>`;
+ if(s.c==='s4'){const g=f.querySelector('.grid');for(let k=0;k<208;k++){const d=document.createElement('i');d.style.animationDelay=(2.9+k*0.012)+'s';g.appendChild(d)}}
+ if(s.c==='s12'){const b=f.querySelector('.bars');[38,30,26,22,24,40,55,70,92,100,84,60].forEach((h,k)=>{const d=document.createElement('i');d.style.height=h+'%';d.style.animationDelay=(1+k*.12)+'s';b.appendChild(d)})}
+ wordify(f);delays(f);
+ info.innerHTML=`<div class="t">Scene ${i+1} ·${s.tc} · ${s.t}</div><h2>${s.h}</h2><div class="row"><b>Voice-over / subtitle</b><div class="vo">${s.vo}</div></div><div class="row"><b>Motion</b>${s.m}</div><button class="replay" type="button">Replay</button>`;
+ info.querySelector('.replay').onclick=()=>play(f);m.appendChild(n)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){play(e.target);e.target._iv=setInterval(()=>play(e.target),11000)}else{clearInterval(e.target._iv);e.target.classList.remove('play')}}),{threshold:.4});
+document.querySelectorAll('.f').forEach(f=>io.observe(f));
+</script>
+</body></html>

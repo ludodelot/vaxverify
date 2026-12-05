@@ -1,0 +1,7 @@
+audio/
+film/footage/
+film/vo/*.wav
+film/vo/takeA.mp3
+review/
+*.tmp.mp4
+.DS_Store

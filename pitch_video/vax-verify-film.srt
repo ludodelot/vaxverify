@@ -1,0 +1,172 @@
+1
+00:00:01,320 --> 00:00:02,399
+This is Anna.
+
+2
+00:00:02,600 --> 00:00:06,470
+Sixty-nine. Zürich. Today, she’d like her flu shot.
+
+3
+00:00:07,600 --> 00:00:11,551
+Simple enough. Except Anna isn’t sure what she still needs.
+
+4
+00:00:12,600 --> 00:00:13,637
+And she isn’t alone.
+
+5
+00:00:13,677 --> 00:00:16,490
+Sixty-three percent of adults in Switzerland say it’s
+
+6
+00:00:16,530 --> 00:00:19,744
+hard to tell whether vaccine information can be trusted.
+
+7
+00:00:22,600 --> 00:00:25,480
+Yet Anna has carried her answer for years.
+
+8
+00:00:27,300 --> 00:00:28,240
+Right here.
+
+9
+00:00:29,250 --> 00:00:32,559
+Handwritten. Stamped. Decades of entries.
+
+10
+00:00:34,300 --> 00:00:38,174
+For the pharmacist, it raises four questions. Is it safe? Is it due?
+
+11
+00:00:38,214 --> 00:00:40,946
+Is it allowed in this canton? Is it covered?
+
+12
+00:00:41,026 --> 00:00:45,082
+Eight vaccines. Twenty-six cantons. Every answer needs a source.
+
+13
+00:00:45,162 --> 00:00:46,684
+This is Vax Verify.
+
+14
+00:00:46,764 --> 00:00:51,075
+It starts at the kiosk, in English, Deutsch, français or italiano.
+
+15
+00:00:51,155 --> 00:00:54,725
+Anna picks the flu shot, answers a few questions and takes a number.
+
+16
+00:00:54,765 --> 00:00:56,133
+No name on the ticket.
+
+17
+00:00:57,600 --> 00:00:58,912
+Two kiosks, one queue.
+
+18
+00:00:58,952 --> 00:01:03,025
+When Anna reaches the counter, her answers are already waiting.
+
+19
+00:01:05,950 --> 00:01:09,493
+One photo of the booklet, read by a model on this laptop.
+
+20
+00:01:10,950 --> 00:01:13,950
+The original page stays beside every entry it read.
+
+21
+00:01:15,900 --> 00:01:19,228
+A smudged date stays flagged until the pharmacist confirms it.
+
+22
+00:01:19,268 --> 00:01:20,500
+Nothing is guessed.
+
+23
+00:01:25,900 --> 00:01:28,283
+It asks only what matters for this vaccine.
+
+24
+00:01:28,323 --> 00:01:30,833
+A missing fact becomes the next question.
+
+25
+00:01:32,600 --> 00:01:36,862
+And when a case isn’t for the pharmacy, it says so: refer to a doctor.
+
+26
+00:01:44,250 --> 00:01:47,531
+Then the answer: a status for all eight vaccines.
+
+27
+00:01:47,611 --> 00:01:51,829
+Each one in four parts: safety, clinical need, canton, insurance.
+
+28
+00:01:51,869 --> 00:01:54,296
+Never blended into one green tick.
+
+29
+00:01:54,376 --> 00:01:56,256
+Each part traces to its source:
+
+30
+00:01:56,296 --> 00:01:59,292
+the booklet row, the rule, and the exact passage,
+
+31
+00:01:59,332 --> 00:02:02,443
+with document and page, quoted in the original.
+
+32
+00:02:02,523 --> 00:02:04,733
+Switch to French. One tap.
+
+33
+00:02:04,813 --> 00:02:08,501
+Anna leaves with her next step in plain words, in her language.
+
+34
+00:02:08,541 --> 00:02:10,220
+Read aloud, if she wants.
+
+35
+00:02:10,300 --> 00:02:14,176
+And a printed summary: what she asked for, and what comes next.
+
+36
+00:02:14,256 --> 00:02:15,617
+Dosi guides both sides:
+
+37
+00:02:15,657 --> 00:02:20,304
+Anna, in her language, and the pharmacist, with answers and their source.
+
+38
+00:02:20,384 --> 00:02:23,840
+Any of the twenty-six cantons. A plan for next season.
+
+39
+00:02:23,920 --> 00:02:26,070
+And the rules, to learn with Dosi.
+
+40
+00:02:26,150 --> 00:02:29,965
+It all runs on one laptop. Local models. No database.
+
+41
+00:02:32,600 --> 00:02:35,588
+Next patient, and nothing about Anna is kept.
+
+42
+00:02:35,900 --> 00:02:39,355
+Evidence for the pharmacist. Clarity for the patient.
+
+43
+00:02:41,400 --> 00:02:43,013
+Vax Verify.
+

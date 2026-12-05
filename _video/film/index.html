@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vax Verify Film</title>
+<style>
+@font-face{font-family:InterV;src:url(inter-opsz.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+:root{--ink:#1d1d1f;--sub:#6e6e73;--src:#86868b;--orange:#ED5B20}
+html,body{height:100%;background:#e8e8ed;font-family:InterV,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
+#wrap{position:fixed;inset:0 0 64px 0;display:grid;place-items:center}
+body.render #wrap{inset:0;display:block}
+#stage{position:relative;width:1920px;height:1080px;background:#fff;overflow:hidden;transform-origin:center;color:var(--ink)}
+body.render #stage{transform:none!important;transform-origin:0 0}
+#scenes,.scene{position:absolute;inset:0}
+.scene{display:none;overflow:hidden}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.txt{position:absolute;white-space:nowrap;font-feature-settings:"ss02" 0,"cv11" 1}
+.w{display:inline-block;opacity:0;will-change:transform,opacity,filter}
+.grad{background-image:linear-gradient(95deg,#0a5c43 0%,#14a37a 50%,#6fd3a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-repeat:no-repeat}
+.pic{position:absolute;left:0;top:0;overflow:hidden;will-change:transform}
+.pic img{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:auto}
+.foot{position:absolute;inset:0;overflow:hidden;background:#000}
+.foot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foot .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(10,14,12,.30) 70%,rgba(10,14,12,.58) 100%);opacity:0}
+.mark{position:absolute;left:96px;top:56px;font-size:15px;font-weight:500;letter-spacing:.01em;color:rgba(255,255,255,.7);z-index:3}
+.tap{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:rgba(29,29,31,.12);pointer-events:none;z-index:20;visibility:hidden}
+.veil{position:absolute;box-shadow:0 0 0 6000px rgba(255,255,255,.55);pointer-events:none;z-index:10;visibility:hidden}
+svg.ev{position:absolute;left:0;top:0;overflow:visible;z-index:12}
+.evline{fill:none;stroke:var(--orange);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.evdot{fill:var(--orange)}
+.onfoot{text-shadow:0 2px 28px rgba(0,0,0,.28)}
+.src{position:absolute;font-size:17px;color:var(--src);white-space:nowrap}
+.label{position:absolute;font-size:20px;font-weight:600;letter-spacing:.02em;color:var(--sub);white-space:nowrap}
+#cap{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:30px;font-weight:500;color:var(--sub);letter-spacing:-.01em;line-height:1.3;max-width:900px;margin:0 auto;text-wrap:balance;z-index:50}
+#band{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.93) 38%,#fff 62%);z-index:49;pointer-events:none}
+#cap.dark{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;gap:14px;align-items:center;padding:0 16px;background:#fff;border-top:1px solid #d2d2d7;font:14px InterV,system-ui}
+#bar button{font:inherit;font-weight:600;border:0;background:#1d1d1f;color:#fff;border-radius:99px;padding:9px 20px;cursor:pointer}
+#bar input{flex:1}
+#bar span{font-variant-numeric:tabular-nums;color:#6e6e73;min-width:120px}
+body.render #bar{display:none}
+</style></head><body>
+<div id="wrap"><div id="stage"><div id="scenes"></div><div id="band"></div><div id="cap"></div></div></div>
+<div id="bar"><button id="pp" type="button">Play with music</button><input id="scrub" type="range" min="0" max="166.7" step="0.04" value="0" aria-label="Timeline"><span id="tc">0:00.00</span></div>
+<audio id="au" src="../audio/song.mp3" preload="auto"></audio>
+<script>
+const Q=new URLSearchParams(location.search);
+if(Q.has('render'))document.body.classList.add('render');
+(async()=>{
+  window.__BEATS__=await (await fetch('../audio-beats.json')).json();
+  window.__PEOPLE__=await (await fetch('../storyboard/people.json')).json();
+  try{const r=await fetch('caps.json?v='+Date.now());if(r.ok)window.__CAPS__=await r.json()}catch(e){}
+  for(const s of ['engine.js','scenes.js']){await new Promise((ok,ko)=>{const e=document.createElement('script');e.src=s+'?v='+Date.now();e.onload=ok;e.onerror=ko;document.body.appendChild(e)})}
+  await document.fonts.load('700 100px InterV');await document.fonts.ready;
+  Words.all.forEach(w=>w.layout());
+  await Promise.all(Pic.all.map(p=>p.ready));
+  window.__LOADED=true;
+  const t0=+(Q.get('t')||0);render(t0);
+  if(!Q.has('render'))player(t0);
+})();
+function player(t0){
+  const au=document.getElementById('au'),pp=document.getElementById('pp'),sc=document.getElementById('scrub'),tc=document.getElementById('tc');
+  au.currentTime=t0;
+  const show=t=>{render(t);sc.value=t;tc.textContent=`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}  ·  f${Math.round(t*25)}`};
+  function loop(){show(au.currentTime);if(!au.paused)requestAnimationFrame(loop)}
+  pp.onclick=()=>{if(au.paused){au.play();pp.textContent='Pause';requestAnimationFrame(loop)}else{au.pause();pp.textContent='Play with music'}};
+  sc.oninput=()=>{au.currentTime=+sc.value;show(+sc.value)};
+  addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();pp.click()}if(e.key==='ArrowRight'){au.currentTime+=e.shiftKey?1:.04;show(au.currentTime)}if(e.key==='ArrowLeft'){au.currentTime-=e.shiftKey?1:.04;show(au.currentTime)}});
+  function fit(){const W=innerWidth,H=innerHeight-64;document.getElementById('stage').style.transform=`scale(${Math.min(W/1920,H/1080)})`}
+  addEventListener('resize',fit);fit();show(t0);
+}
+</script>
+</body></html>

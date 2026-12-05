@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vax Verify Opening</title>
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#e8e8ed;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#wrap{position:fixed;inset:0 0 64px 0;display:grid;place-items:center}
+#stage{position:relative;width:1920px;height:1080px;background:#fff;overflow:hidden;transform-origin:center;color:#1d1d1f}
+canvas{position:absolute;inset:0}
+.txt{position:absolute;white-space:nowrap}
+.w{display:inline-block;opacity:0;will-change:transform,opacity,filter}
+.grad{background:linear-gradient(95deg,#0a5c43 0%,#14a37a 50%,#6fd3a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cap{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:30px;font-weight:500;color:#6e6e73;letter-spacing:-.01em}
+#src{position:absolute;left:96px;bottom:40px;font-size:17px;color:#86868b;opacity:0}
+#film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;gap:14px;align-items:center;padding:0 16px;background:#fff;border-top:1px solid #d2d2d7;font:14px Inter,system-ui}
+#bar button{font:inherit;font-weight:600;border:0;background:#1d1d1f;color:#fff;border-radius:99px;padding:9px 20px;cursor:pointer}
+#bar input{flex:1}
+#bar span{font-variant-numeric:tabular-nums;color:#6e6e73;min-width:90px}
+</style></head><body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv" width="1920" height="1080"></canvas>
+  <video id="film" src="booklet.mp4" muted playsinline preload="auto"></video>
+  <div id="layer"></div>
+  <div id="src">BAG-commissioned study, 2,058 adults in Switzerland, 2024. Illustrative: 63 of 100 people.</div>
+  <div id="cap"></div>
+</div></div>
+<div id="bar"><button id="pp" type="button">Play with music</button><input id="scrub" type="range" min="0" max="34" step="0.01" value="0" aria-label="Timeline"><span id="tc">0:00.00</span></div>
+<audio id="au" src="../audio/song.mp3" preload="auto"></audio>
+<script>
+/* ---------- timing: bars of the song (downbeats) ---------- */
+const BAR=[1.32,3.0,4.67,6.34,8.01,9.66,11.33,13.0,14.65,16.32,18.0,19.67,21.32,22.99,24.66,26.33,28.0];
+const BEAT=0.418, DROP=27.17, END=34;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;          // in-out cubic
+const out=t=>1-Math.pow(1-t,4);                              // out quart
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+
+/* ---------- words: each line has a start bar and a word cadence ---------- */
+const LINES=[
+ {id:'anna', t:BAR[0], end:BAR[3]+.8, x:960,y:760, size:84, w:700, center:true, words:['Anna.','69.','Zürich.']},
+ {id:'flu',  t:BAR[2], end:BAR[4], x:960,y:880, size:40, w:500, center:true, color:'#6e6e73', words:['Today,','she','wants','her','flu','shot.']},
+ {id:'n63',  t:BAR[9], end:BAR[13]-.5, x:96, y:200, size:300, w:700, words:['63%'], grad:true, count:true},
+ {id:'n63l', t:BAR[10], end:BAR[13]-.5, x:104,y:530, size:46, w:600, words:['find','it','hard','to','judge'], lead:true},
+ {id:'n63m', t:BAR[10]+5*BEAT/2, end:BAR[13]-.5, x:104,y:588, size:46, w:600, words:['which','vaccine','information'], lead:true},
+ {id:'n63n', t:BAR[11]+BEAT, end:BAR[13]-.5, x:104,y:646, size:46, w:600, words:['they','can','trust.'], grad:true},
+ {id:'h1',   t:BAR[13]+.45, end:DROP, x:960,y:430, size:120, w:700, center:true, words:['Her','answer'], },
+ {id:'h2',   t:BAR[14], end:DROP, x:960,y:570, size:120, w:700, center:true, words:['is','in','her','pocket.'], grad:true},
+];
+const CAPS=[
+ [BAR[0],BAR[4],'This is Anna. She is sixty-nine, she lives in Zürich, and today she wants her flu shot.'],
+ [BAR[4],BAR[8],'She is one of millions of people in Switzerland facing the same question.'],
+ [BAR[8],BAR[13],'And like sixty-three percent of adults here, she finds it hard to judge which vaccine information to trust.'],
+ [BAR[13],DROP,'But her answer is already in her pocket.'],
+ [DROP,END,'A small paper booklet, filled in by hand over decades.'],
+];
+const layer=document.getElementById('layer');
+LINES.forEach(L=>{const d=document.createElement('div');d.className='txt';d.style.cssText=`font-size:${L.size}px;font-weight:${L.w};letter-spacing:${L.size>100?'-.05em':'-.025em'};line-height:1;${L.color?'color:'+L.color:''}`;
+ d.innerHTML=L.words.map(w=>`<span class="w">${w}</span>`).join(L.size>200?'':' ');layer.appendChild(d);L.el=d;L.spans=[...d.children];
+ if(L.grad){L.spans.forEach(s=>s.classList.add('grad'))}});
+function placeText(){LINES.forEach(L=>{const r=L.el.offsetWidth;L.el.style.left=(L.center?L.x-r/2:L.x)+'px';L.el.style.top=L.y+'px';
+ if(L.grad){const W=L.el.offsetWidth;L.spans.forEach(s=>{s.style.backgroundSize=W+'px 100%';s.style.backgroundPosition=(-s.offsetLeft)+'px 0'})}})}
+document.fonts.ready.then(()=>{placeText();render(+new URLSearchParams(location.search).get('t')||0)});
+
+/* ---------- people ---------- */
+let P=[];const ANNA=0, N=100, LIT=63;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const MAP={s:1.3,ox:1920-1000*1.3-20,oy:540-320*1.3+30};   // final map placement (right side)
+let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
+fetch('../storyboard/people.json').then(r=>r.json()).then(d=>{
+ // 100 people spread evenly over the Swiss outline (farthest-point sampling from Anna in Zürich)
+ const all=d.map(([x,y])=>({x,y}));const pick=[all[24]];const dist=all.map(p=>Math.hypot(p.x-all[24].x,p.y-all[24].y));
+ while(pick.length<N){let j=0;for(let k=1;k<all.length;k++)if(dist[k]>dist[j])j=k;pick.push(all[j]);all.forEach((p,k)=>{dist[k]=Math.min(dist[k],Math.hypot(p.x-all[j].x,p.y-all[j].y))})}
+ // exactly 63 of 100 highlighted, Anna among them, spread at random (illustrative, not geographic)
+ const order=pick.slice(1).map((p,k)=>[rnd(),k+1]).sort((a,b)=>a[0]-b[0]).slice(0,LIT-1).map(x=>x[1]);
+ P=pick.map((p,i)=>({x:p.x,y:p.y,i,h:i===0||order.includes(i)?1:0}));
+ const a=P[ANNA];P.forEach(p=>{p.d=Math.hypot(p.x-a.x,p.y-a.y);p.r=rnd()});
+ const maxD=Math.max(...P.map(p=>p.d));P.forEach(p=>{p.appear=BAR[4]+(p.d/maxD)*(BAR[7]-BAR[4])*.92+p.r*.25;p.lit=BAR[9]+((p.x-5)/990)*(BAR[11]-BAR[9])+p.r*.3});
+ render(+new URLSearchParams(location.search).get('t')||0)});
+const G0=[10,92,67],G1=[20,163,122],G2=[111,211,160];
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+function green(x){const k=(x-5)/990;return k<.5?mix(G0,G1,k*2):mix(G1,G2,(k-.5)*2)}
+function person(x,y,s,col,alpha){cx.globalAlpha=alpha;cx.fillStyle=col;cx.beginPath();cx.arc(x,y-2.4*s,1.45*s,0,7);cx.fill();
+ cx.beginPath();cx.moveTo(x-3.4*s,y+5.4*s);cx.lineTo(x-3.4*s,y+4.1*s);cx.arc(x,y+4.1*s,3.4*s,Math.PI,0);cx.lineTo(x+3.4*s,y+5.4*s);cx.closePath();cx.fill()}
+
+/* ---------- camera: start tight on Anna (centre), pull back to the whole map on the right ---------- */
+function camera(t){const a=P[ANNA];
+ const tight={s:40,ox:960-a.x*40,oy:470-a.y*40};
+ const mid={s:MAP.s*1.15,ox:960-500*MAP.s*1.15,oy:540-320*MAP.s*1.15+10};
+ if(t<BAR[4])return tight;
+ if(t<BAR[7]){const k=ease(prog(t,BAR[4],BAR[7]));return lerpCam(tight,mid,k,true)}
+ if(t<BAR[9]){const k=ease(prog(t,BAR[8],BAR[9]));return lerpCam(mid,MAP,k)}
+ if(t<BAR[13])return MAP;
+ const k=ease(prog(t,BAR[13],BAR[13]+1.4));return lerpCam(MAP,{s:MAP.s*1.25,ox:MAP.ox-120,oy:MAP.oy-60},k)}
+function lerpCam(A,B,k,log){const s=log?Math.exp(Math.log(A.s)+(Math.log(B.s)-Math.log(A.s))*k):A.s+(B.s-A.s)*k;
+ // keep Anna's screen position interpolating smoothly while zooming
+ const a=P[ANNA];const ax=(A.ox+a.x*A.s)+((B.ox+a.x*B.s)-(A.ox+a.x*A.s))*k,ay=(A.oy+a.y*A.s)+((B.oy+a.y*B.s)-(A.oy+a.y*A.s))*k;
+ return {s,ox:ax-a.x*s,oy:ay-a.y*s}}
+
+function render(t){
+ cx.clearRect(0,0,1920,1080);
+ if(P.length){const c=camera(t);const icon=Math.min(c.s*4.2,36);
+  const fadeAll=1-prog(t,BAR[13]-.4,BAR[13]+.3)*.94;
+  P.forEach(p=>{if(p.i===ANNA)return;const ap=out(prog(t,p.appear,p.appear+.55));if(ap<=0)return;
+   const X=c.ox+p.x*c.s,Y=c.oy+p.y*c.s;if(X<-40||X>1960||Y<-40||Y>1120)return;
+   let col='#d2d2d7';if(p.h){const l=prog(t,p.lit,p.lit+.5);if(l>0){const g=green(p.x),gr=[210,210,215];col=`rgb(${mix(gr,g,l)})`}}
+   person(X,Y+(1-ap)*14,icon*(.6+.4*ap),col,ap*fadeAll)});
+  const a=P[ANNA];const X=c.ox+a.x*c.s,Y=c.oy+a.y*c.s;
+  const ap=out(prog(t,.2,1.32));const annaS=icon;const al=prog(t,a.lit,a.lit+.5);const annaCol=al>0?`rgb(${mix([29,29,31],green(a.x),al)})`:'#1d1d1f';
+  const hl=t>BAR[13]?ease(prog(t,BAR[13],BAR[13]+1)):0;
+  if(t>BAR[4]&&t<BAR[13]+2){cx.globalAlpha=.9*(1-prog(t,BAR[6],BAR[7]))+(hl*.9);cx.strokeStyle='#14a37a';cx.lineWidth=3;cx.beginPath();cx.arc(X,Y+.5*annaS,annaS*7.5*(1-prog(t,BAR[4],BAR[6])*.4)+hl*8,0,7);cx.stroke()}
+  person(X,Y+(1-ap)*30,annaS,annaCol,ap*(1-prog(t,DROP-.3,DROP)));}
+ cx.globalAlpha=1;
+ // words
+ LINES.forEach(L=>{const vis=t<L.end+.5;L.spans.forEach((s,i)=>{const st=L.t+i*(L.lead?BEAT/2:BEAT);const k=out(prog(t,st,st+.6));const o=k*(1-prog(t,L.end,L.end+.45));
+   s.style.opacity=vis?o:0;s.style.transform=`translateY(${(1-k)*28}px)`;s.style.filter=`blur(${(1-k)*10}px)`});
+  if(L.count){const k=ease(prog(t,L.t,L.t+2.4));L.spans[0].textContent=Math.round(63*k)+'%'}});
+ document.getElementById('src').style.opacity=prog(t,BAR[10],BAR[10]+.6)*(1-prog(t,BAR[13],BAR[13]+.4));
+ // film on the drop
+ const f=document.getElementById('film');const fo=t>=DROP?1:0;f.style.opacity=fo;
+ if(fo){const ft=t-DROP+.2;if(Math.abs(f.currentTime-ft)>.25)f.currentTime=ft;f.style.transform=`scale(${1.04+.05*prog(t,DROP,END)})`}
+ // caption
+ const c=CAPS.find(c=>t>=c[0]&&t<c[1]);const cap=document.getElementById('cap');cap.textContent=c?c[2]:'';cap.style.color=t>=DROP?'#fff':'#6e6e73';cap.style.textShadow=t>=DROP?'0 1px 12px rgba(0,0,0,.5)':'none';
+ document.getElementById('tc').textContent=`0:${t.toFixed(2).padStart(5,'0')}`;document.getElementById('scrub').value=t}
+window.render=render;
+
+/* ---------- playback ---------- */
+const au=document.getElementById('au'),pp=document.getElementById('pp'),sc=document.getElementById('scrub'),film=document.getElementById('film');
+function loop(){render(au.currentTime);if(!au.paused){if(au.currentTime>=DROP&&film.paused)film.play().catch(()=>{});if(au.currentTime>END)au.pause();requestAnimationFrame(loop)}else film.pause()}
+pp.onclick=()=>{if(au.paused){if(au.currentTime>=END)au.currentTime=0;au.play();pp.textContent='Pause';requestAnimationFrame(loop)}else{au.pause();pp.textContent='Play with music'}};
+sc.oninput=()=>{au.currentTime=+sc.value;render(+sc.value)};
+function fit(){const W=innerWidth,H=innerHeight-64;document.getElementById('stage').style.transform=`scale(${Math.min(W/1920,H/1080)})`}
+addEventListener('resize',fit);fit();
+</script>
+</body></html>
