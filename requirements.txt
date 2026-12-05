@@ -8,3 +8,4 @@ pandas
 chromadb
 ollama
 pymupdf
+openpyxl

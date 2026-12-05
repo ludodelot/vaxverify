@@ -71,10 +71,10 @@ def build(batch_size: int = 16) -> None:
     print(f"Done: {len(chunks)} chunks in {time.time() - t0:.1f}s -> {DB_PATH}/")
 
 
-def retrieve(question: str, k: int = TOP_K) -> list[dict]:
-    """Return the k chunks closest in meaning to the question."""
+def retrieve(question: str, k: int = TOP_K, where: dict | None = None) -> list[dict]:
+    """Return the k chunks closest in meaning to the question (optional metadata filter)."""
     col = _collection()
-    res = col.query(query_embeddings=embed([question]), n_results=k)
+    res = col.query(query_embeddings=embed([question]), n_results=k, where=where)
     return [
         {"id": id_, "text": doc, "distance": round(dist, 3), **meta}
         for id_, doc, meta, dist in zip(
