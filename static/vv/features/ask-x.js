@@ -9,22 +9,32 @@ const VAC = { pneumococcal: /pneumo/i, zoster: /zoster|g[uü]rtel|zona|shingles|
   dt: /tetan|t[ée]tanos|diphth|dipht|difter|pertuss|coquel|\bdtpa?\b/i, meningococcal: /mening/i, rsv: /\brsv\b|\bvrs\b/i };
 VVX.parseQuestion = (q) => {
   const canton = Object.keys(NAMES).find((k) => NAMES[k].test(q)) || "";
-  const am = q.match(/(\d{1,3})\s*(?:-?\s*j[aä]hrig|\s*jahre?|\s*j\.|\s*ans?\b|\s*anni\b|\s*years?\b|-year|\s*y\b)/i) || q.match(/(?:mit|à|a|at)\s+(\d{2,3})\b/i);
-  const vaccine = Object.keys(VAC).find((k) => VAC[k].test(q)) || "";
+  const am = q.match(/(\d{1,3})\s*(?:-?\s*j[aä]hrig|\s*jahre?|\s*j\.|\s*ans?\b|\s*anni\b|\s*years?\b|-year|\s*y\b)/i) || q.match(/(?:mit|à|a|at)\s+(\d{2,3})\b/i)
+    || q.match(/\b(?:patient(?:in|e)?|person|personne|persona|paziente)(?:\s+de)?\s*,?\s+(\d{1,3})\b/i); // "Patient 55", "patiente de 55"
+  // every vaccine named in the question ("Grippe und Gürtelrose" -> both); `vaccine` stays the first one
+  const vaccines = Object.keys(VAC).filter((k) => VAC[k].test(q));
+  const vaccine = vaccines[0] || "";
   const topics = [];
   if (/darf|d[uü]rfen|erlaubt|puis|peut|autoris|posso|pu[oò]|consent|may|can|allowed/i.test(q)) topics.push("permit");
   if (/zahlt|kosten|okp|lamal|paie|paye|rembours|paga|costo|pays|cost|cover/i.test(q)) topics.push("cost");
   if (/f[aä]llig|d[uû]\b|dovut|due\b/i.test(q)) topics.push("due");
-  return { canton, age: am ? +am[1] : null, vaccine, topics: topics.length ? topics : ["permit"] };
+  return { canton, age: am ? +am[1] : null, vaccine, vaccines, topics: topics.length ? topics : ["permit"] };
 };
 let state = { q: "", p: null };
 VVX.resetQuestion = () => { state = { q: "", p: null }; };
 VVX.askPrefill = (q) => { state = { q, p: VVX.parseQuestion(q) }; window.VV.render(); };
 function answer(p) {
-  const { T, TT, esc, CANTON_NAMES } = window.VV; const TEAM = window.TEAM;
-  const need = [!p.canton && T("canton"), !p.vaccine && T("col_vac")].filter(Boolean);
+  const { T, esc } = window.VV;
+  const list = (p.vaccines?.length ? p.vaccines : [p.vaccine]).filter(Boolean);
+  const need = [!p.canton && T("canton"), !list.length && T("col_vac")].filter(Boolean);
   if (need.length) return `<div class="ans warn">${window.VV.ic("state-unknown", "ic ic-s")}<p>${esc(T("ans_need", { what: need.join(", ") }))}</p></div>`;
-  const L = (VVX.demoLayers || VVX.layers)(p.vaccine, { canton: p.canton, age: p.age, safety: { immuno: false, pregnant: false, postexp: false, basic_dt: false } });
+  // one block of answers per vaccine asked about, then the safety line once
+  return list.map((v) => answerOne({ ...p, vaccine: v })).join("")
+    + `<p class="ans-safety">${window.VV.ic("warning", "ic ic-s")}${esc(T("ans_safety"))}</p>`;
+}
+function answerOne(p) {
+  const { T, TT, esc, CANTON_NAMES } = window.VV; const TEAM = window.TEAM;
+  const L = VVX.layers(p.vaccine, { canton: p.canton, age: p.age, safety: { immuno: false, pregnant: false, postexp: false, basic_dt: false } });
   let html = "";
   if (p.topics.includes("permit")) {
     const ok = L.canton.k === "allowed" || L.canton.k === "follow_up";
@@ -41,7 +51,6 @@ function answer(p) {
     html += `<article class="ans neu"><h3>${window.VV.ic("coverage", "ic")}${esc(T("t_cost"))}</h3>${rules.map((r) => `<p>${esc(T("ans_cost", { id: r.id, out: r.output }))}</p>${quote(r)}`).join("") || `<p>${esc(T("ans_unknown"))}</p>`}</article>`;
   }
   if (p.topics.includes("due")) html += `<article class="ans neu"><h3>${window.VV.ic("calculation", "ic")}${esc(T("t_due"))}</h3><p>${esc(T("ans_due"))}</p><a class="btn" href="#photo">${window.VV.ic("capture", "ic ic-s")}${esc(T("ans_scan"))}</a></article>`;
-  html += `<p class="ans-safety">${window.VV.ic("warning", "ic ic-s")}${esc(T("ans_safety"))}</p>`;
   return html;
 }
 function quote(r) {
@@ -71,6 +80,7 @@ document.addEventListener("submit", (ev) => { if (ev.target.id !== "ask-form") r
 document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ex]"); if (!b) return; const q = window.VV.T(b.dataset.ex); state = { q, p: VVX.parseQuestion(q) }; window.VV.render(); });
 document.addEventListener("change", (ev) => {
   const t = ev.target; if (!state.p) return;
+  if (t.dataset.uc === "vaccine") state.p.vaccines = t.value ? [t.value] : []; // picking one vaccine by hand replaces the list
   if (t.dataset.uc) { state.p[t.dataset.uc] = t.dataset.uc === "age" ? (t.value ? +t.value : null) : t.value; window.VV.render(); document.querySelector(`[data-uc="${t.dataset.uc}"]`)?.focus(); }
   if (t.dataset.uct) { const s = new Set(state.p.topics); t.checked ? s.add(t.dataset.uct) : s.delete(t.dataset.uct); state.p.topics = [...s]; window.VV.render(); document.querySelector(`[data-uct="${t.dataset.uct}"]`)?.focus(); }
 });

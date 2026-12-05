@@ -4,6 +4,7 @@ Stress test: run a fixed set of tricky questions through the REAL counter-assist
 
     python tests/test_edgecases_model.py              # all questions
     python tests/test_edgecases_model.py 10 11 12     # only these numbers
+    python tests/test_edgecases_model.py --pairs      # same questions in DE and FR: identical?
 
 Needs Ollama running and the RAG database (python model/prepare.py && python model/rag.py build).
 Output: results_<time>.csv -> fill the "ok?" column yourself. "hint" is only a keyword check.
@@ -96,10 +97,15 @@ def render(r: dict) -> str:
     """The answer as the pharmacist sees it (same layout as step1.py)."""
     lines = [r["short_answer"]]
     for pt in r["points"]:
-        lines.append(f"- {pt['text']} " + "".join(f"[{n}]" for n in pt["sources"]))
-        lines.append(f"    why: {pt['reasoning']} | «{pt['quote']}» [{pt['quote_source']}]")
+        flag = f" [{pt['check']}: {pt.get('check_problem', '')}]" if pt.get("check") == "partly" else ""
+        lines.append(f"- {pt['text']} " + "".join(f"[{n}]" for n in pt["sources"]) + flag)
+        lines.append(f"    why: {pt['reasoning']}")
+        lines += [f"    «{q['quote']}» [{q['source']}]" for q in pt.get("quotes", [])]
+    for c in r.get("caveats", []):
+        lines.append(f"! {c['text']} «{c['quote'][:160]}» [{c['source']}]")
     if r.get("dropped_points"):
-        lines.append(f"(removed: {len(r['dropped_points'])} point(s) without a verified quote)")
+        lines.append(f"(removed: {len(r['dropped_points'])} point(s): "
+                     + "; ".join(d["why"] for d in r["dropped_points"]) + ")")
     if r["not_in_sources"]:
         lines.append(f"Nicht in den Quellen: {r['not_in_sources']}")
     lines += [f"? {q}" for q in r["questions"]]
@@ -107,16 +113,76 @@ def render(r: dict) -> str:
     return "\n".join(lines)
 
 
+def metrics(r: dict) -> dict:
+    """Numbers for the pitch: how much of the answer is backed by checked quotes."""
+    pts = r["points"]
+    verified = sum(len(p.get("quotes", [])) for p in pts)
+    rejected = sum(len(p.get("rejected_quotes", [])) for p in pts) + sum(
+        1 for d in r.get("dropped_points", []) if "quote" in d["why"])
+    return {
+        "points": len(pts),
+        "quotes_verified": verified,
+        "quotes_rejected": rejected,
+        "dropped": len(r.get("dropped_points", [])),
+        "partly": sum(p.get("check") == "partly" for p in pts),
+        "caveats": len(r.get("caveats", [])),
+        "critic": r.get("critic", "off"),
+    }
+
+
+# Same question in German and French: the answer must be the same (guardrail 5, "identical results").
+PAIRS = [
+    ("Patient 55, Grippe und Gürtelrose heute im Kanton ZH? Bezahlt?",
+     "Patient de 55 ans, grippe et zona aujourd'hui dans le canton de Zurich ? Remboursé ?"),
+    ("Wird die RSV-Impfung für eine 70-jährige Person mit COPD von der Grundversicherung bezahlt?",
+     "Le vaccin contre le VRS est-il remboursé par l'assurance de base pour une personne de 70 ans avec une BPCO ?"),
+    ("Darf eine Apotheke im Kanton Neuenburg gegen Pneumokokken impfen?",
+     "Une pharmacie du canton de Neuchâtel peut-elle vacciner contre les pneumocoques ?"),
+    ("Sollen Schwangere in jeder Schwangerschaft gegen Keuchhusten geimpft werden?",
+     "Les femmes enceintes doivent-elles se faire vacciner contre la coqueluche à chaque grossesse ?"),
+    ("Ab welchem Alter wird die FSME-Impfung empfohlen und gilt das auch im Tessin?",
+     "À partir de quel âge le vaccin contre l'encéphalite à tiques est-il recommandé, et cela vaut-il aussi au Tessin ?"),
+]
+VERDICT = {"ja": "yes", "oui": "yes", "sì": "yes", "yes": "yes", "nein": "no", "non": "no", "no": "no",
+           "teilweise": "partly", "en": "partly", "in": "partly", "partly": "partly"}
+
+
+def fingerprint(r: dict) -> dict:
+    """Language-independent parts of an answer: verdict word, quoted passages, doctor, vaccines."""
+    first = (r["short_answer"].split() or [""])[0].strip(".,:;!").lower()
+    quotes = {q["quote"] for p in r["points"] for q in p.get("quotes", [])}
+    quotes |= {c["quote"] for c in r.get("caveats", [])}
+    return {"verdict": VERDICT.get(first, "other"), "quotes": quotes,
+            "doctor": r["refer_to_doctor"], "vaccines": sorted(r["vaccines"]), "canton": r["canton"]}
+
+
+def run_pairs(step1):
+    """DE vs FR: same verdict / doctor / vaccines / canton, and how many quoted passages overlap."""
+    same_all = 0
+    for n, (de, fr) in enumerate(PAIRS, start=1):
+        a, b = fingerprint(step1.ask(de)), fingerprint(step1.ask(fr))
+        overlap = len(a["quotes"] & b["quotes"]) / max(1, len(a["quotes"] | b["quotes"]))
+        diffs = [k for k in ("verdict", "doctor", "vaccines", "canton") if a[k] != b[k]]
+        same_all += not diffs
+        print(f"[P{n}] {'SAME' if not diffs else 'DIFFERENT: ' + ', '.join(diffs)} | "
+              f"verdict {a['verdict']}/{b['verdict']} | quote overlap {overlap:.0%}")
+        print(f"   DE: {de}\n   FR: {fr}")
+    print(f"\nDE/FR identical on verdict, doctor, vaccines, canton: {same_all}/{len(PAIRS)}")
+
+
 def main():
     import ollama
     import step1
 
+    if "--pairs" in sys.argv:
+        ollama.chat(model=step1.MODEL, messages=[{"role": "user", "content": "Hallo"}], think=False)
+        return run_pairs(step1)
     only = {int(a) for a in sys.argv[1:] if a.isdigit()}
     selected = [(n, t) for n, t in enumerate(TESTS, start=1) if not only or n in only]
     print(f"Model: {step1.MODEL} | {len(selected)} questions\n")
     ollama.chat(model=step1.MODEL, messages=[{"role": "user", "content": "Hallo"}], think=False)  # warm-up
 
-    rows, times = [], []
+    rows, times, all_m = [], [], []
     for n, (cat, question, expected, keywords) in selected:
         start = time.time()
         r = step1.ask(question)
@@ -132,17 +198,24 @@ def main():
         print(f"[{n:2d}] {cat:14s} {seconds:5.1f}s{slow} | {r['language']} | {hint}")
         print(f"   Q: {question}")
         print("   A: " + answer.replace("\n", "\n      ") + "\n")
-        rows.append([n, cat, question, answer, expected, hint, f"{seconds:.1f}", ""])
+        m = metrics(r)
+        print(f"   checks: {m}\n")
+        all_m.append(m)
+        rows.append([n, cat, question, answer, expected, hint, f"{seconds:.1f}"] + list(m.values()) + [""])
 
     out = f"results_{datetime.now():%Y%m%d_%H%M}.csv"
     with open(out, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["#", "category", "question", "answer", "expected (from documents)",
-                    "hint", "seconds", "ok?"])
+                    "hint", "seconds", *metrics({"points": [], "refer_to_doctor": False}).keys(), "ok?"])
         w.writerows(rows)
 
     print(f"Average {sum(times) / len(times):.1f}s | max {max(times):.1f}s | "
           f"over {TIME_LIMIT_S}s: {sum(t > TIME_LIMIT_S for t in times)}")
+    v = sum(m["quotes_verified"] for m in all_m)
+    rj = sum(m["quotes_rejected"] for m in all_m)
+    print(f"Quotes verified word for word: {v}/{v + rj} | points removed: {sum(m['dropped'] for m in all_m)}"
+          f" | partly proven: {sum(m['partly'] for m in all_m)} | caveats added: {sum(m['caveats'] for m in all_m)}")
     print(f"Saved -> {out}  (fill the 'ok?' column yourself)")
 
 
