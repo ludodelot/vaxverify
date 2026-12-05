@@ -30,6 +30,7 @@ MIN_BRIGHTNESS = 50.0  # mean grey level (0-255)
 GLARE_LEVEL = 250  # grey level counted as blown out
 GLARE_CELL_SHARE = 0.80  # a grid cell this blown out is a glare spot...
 GLARE_PAGE_MEDIAN = 235  # ...when the page itself is not blown out overall
+GLARE_PAGE_CLIPPED_SHARE = 0.30  # a globally bright page with this much clipping is unreadable
 GLARE_HOTSPOT_GRID = 16
 GLARE_HOTSPOT_LEVEL = 252
 GLARE_HOTSPOT_CELL_SHARE = 0.80
@@ -128,7 +129,10 @@ def sharpness(gray: np.ndarray) -> float:
 def glare_share(gray: np.ndarray, grid: int = 8) -> float:
     """Share of blown-out cells, including compact adjacent cells (a local reflection)."""
     if float(np.median(gray)) >= GLARE_PAGE_MEDIAN:
-        return 0.0  # evenly bright page (white paper under strong light), not a hotspot
+        clipped = float((gray >= GLARE_LEVEL).mean())
+        # Distinguish a bright paper background from a globally overexposed page: the
+        # latter loses detail across a substantial share of the image.
+        return clipped if clipped >= GLARE_PAGE_CLIPPED_SHARE else 0.0
     h, w = gray.shape
     hot = 0
     for gy in range(grid):

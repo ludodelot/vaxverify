@@ -68,6 +68,18 @@ def test_booklet_scan_rejects_small_text_obscuring_glare(area_share):
     assert result["ok"] is False and result["reason"] == "glare"
 
 
+@pytest.mark.parametrize("brightness", [1.2, 3.0])
+def test_booklet_scan_rejects_globally_overexposed_pages(brightness):
+    client = TestClient(app)
+    im = Image.open("samples/booklets/case-07/page-01.jpg").convert("RGB")
+    overexposed = _jpeg_bytes(ImageEnhance.Brightness(im).enhance(brightness))
+
+    result = client.post("/api/booklet/scan", files={
+        "image": ("overexposed.jpg", overexposed, "image/jpeg"),
+    }).json()
+    assert result["ok"] is False and result["reason"] == "glare"
+
+
 def test_clean_booklet_samples_are_not_misclassified_as_glare():
     for sample in Path("samples/booklets").rglob("*.jpg"):
         result = clean_frame(sample.read_bytes())
