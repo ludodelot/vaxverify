@@ -193,6 +193,13 @@ def test_evaluate_rejects_invalid_dates_as_validation_errors():
     assert client.post("/api/evaluate", json={**base, "entries": [entry]}).status_code == 422
 
 
+def test_evaluate_rejects_birth_date_after_reference_date():
+    body = {"entries": [], "person": {"birth_date": "2032-01-04"}, "ref_date": "2027-01-04"}
+    response = TestClient(app).post("/api/evaluate", json=body)
+    assert response.status_code == 422
+    assert "after the reference date" in response.json()["detail"]
+
+
 
 def test_all_8_mandatory_vaccines_are_evaluated():
     res = R.evaluate([], R.Person(birth_date=d("1958-04-12")), REF)

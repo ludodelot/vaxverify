@@ -653,9 +653,11 @@ def _doses_from(entries: list[EntryIn]):
 
 @app.post("/api/evaluate")
 def evaluate(body: EvalIn):
+    ref = body.ref_date or date.today()
+    if body.person.birth_date > ref:
+        raise HTTPException(422, "Date of birth cannot be after the reference date.")
     doses, skipped = _doses_from(body.entries)
     person = R.Person(**body.person.model_dump())
-    ref = body.ref_date or date.today()
     out = R.evaluate(doses, person, ref)
     out["skipped_entries"] = skipped
     return out
