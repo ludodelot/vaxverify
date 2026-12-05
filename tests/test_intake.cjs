@@ -19,7 +19,9 @@ function fixture() {
     "features/intake-i18n.js",
     "vendor/qrcode-generator.js",
     "features/results-x.js",
+    "features/booklet.js",
     "features/intake.js",
+    "features/analytics.js",
   ])
     vm.runInContext(
       fs.readFileSync(path.join(__dirname, "../static/vv", file), "utf8"),
@@ -59,8 +61,8 @@ test("a fully reviewed fictional scenario is a demo discussion candidate, never 
   assert.equal(check().kind, "candidate");
   assert.ok(check().checks.every((x) => x.ok));
 });
-test("unknown safety answers always need information", () => {
-  for (const key of ["immuno", "pregnant", "postexp", "basic_dt"]) {
+test("unknown safety answers for a selected vaccine need information", () => {
+  for (const key of ["immuno", "pregnant", "postexp"]) {
     const { S, check } = fixture();
     S.safety[key] = null;
     assert.equal(check().kind, "missing", key);
@@ -130,4 +132,63 @@ test("editing an assessed patient invalidates the demo medical outcome", () => {
   const { S, check } = fixture();
   S.assessmentDirty = true;
   assert.equal(check().kind, "missing");
+});
+
+test("a tetanus-only safety question does not block influenza", () => {
+  const { S, check } = fixture();
+  S.safety.basic_dt = null;
+  assert.equal(check().kind, "candidate");
+});
+
+test("inline confirmation requires a legible date and known vaccine without reader warnings", () => {
+  const { X } = fixture();
+  const clean = {
+    date: "2022-10-19",
+    date_precision: "day",
+    antigens: ["influenza"],
+    confidence: 0.92,
+    flags: [],
+  };
+  assert.equal(X.requiresPhotoReview(clean), false);
+  for (const change of [
+    { date: null },
+    { date_precision: "year" },
+    { antigens: [] },
+    { confidence: 0.68 },
+    { flags: ["undocumented"] },
+    { _traps: [{ kind: "exp" }] },
+  ]) {
+    assert.equal(X.requiresPhotoReview({ ...clean, ...change }), true);
+  }
+});
+
+test("stock planning combines seasonal and recent records without counting follow-ups twice", () => {
+  const { X } = fixture();
+  const totals = {
+    "2025-01": { influenza: 30 },
+    "2025-10": { influenza: 18 },
+    // Blank November must not be interpreted as zero.
+    "2025-12": { influenza: 22 },
+  };
+  const plan = X.demandPlan(totals, "2026-01", "influenza", {
+    followUps: 27,
+    stock: 12,
+  });
+  assert.equal(plan.recentCount, 2);
+  assert.equal(plan.expected, 25);
+  assert.equal(plan.target, 27);
+  assert.equal(plan.gap, 15);
+});
+
+test("demand planning distinguishes a missing record from a confirmed zero", () => {
+  const { X } = fixture();
+  assert.equal(X.demandPlan({}, "2026-01", "influenza").target, null);
+  const zero = X.demandPlan(
+    { "2025-12": { influenza: 0 } },
+    "2026-01",
+    "influenza",
+    { stock: 0 },
+  );
+  assert.equal(zero.expected, 0);
+  assert.equal(zero.gap, 0);
 });

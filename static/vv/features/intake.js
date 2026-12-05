@@ -42,21 +42,159 @@
         ${basic ? "" : `<small id="${prefix}-note-hint">${esc(t("notesHint"))}</small>`}
       </div>`;
   }
-  X.capture = (v) => {
+  function safetyKeys(vaccine) {
+    return ["immuno", "pregnant", vaccine === "dt" ? "basic_dt" : "postexp"];
+  }
+
+  function homeQuestions() {
     const S = state();
+    if (!S.requestedVaccines.length) return "";
+    const { SC, T } = window.VV;
+    const safety = [...new Set(S.requestedVaccines.flatMap(safetyKeys))];
+    const facts = SC.facts.filter((fact) =>
+      fact.affects.some((vaccine) => S.requestedVaccines.includes(vaccine)),
+    );
+    const questions = [
+      ...safety.map((key) => [
+        T("s_" + key),
+        "home-safety",
+        key,
+        S.safety[key],
+      ]),
+      ...["allergy", "acute"].map((key) => [
+        t(key),
+        "extra-safety",
+        key,
+        S.extraSafety[key],
+      ]),
+      ...facts.map(({ key }) => [
+        T("q_" + key),
+        "home-fact",
+        key,
+        S.facts[key],
+      ]),
+    ];
+    return `<fieldset class="home-questions">
+      <legend>${esc(t("consultationQuestions"))}</legend>
+      ${questions
+        .map(
+          ([label, attribute, key, value]) => `<label class="home-question">
+        <span>${esc(label)}</span>
+        <select class="input" data-${attribute}="${key}">
+          ${[
+            [null, "unknown"],
+            [false, "no"],
+            [true, "yes"],
+          ]
+            .map(
+              ([answer, text]) =>
+                `<option value="${answer}" ${answer === value ? "selected" : ""}>${esc(t(text))}</option>`,
+            )
+            .join("")}
+        </select>
+      </label>`,
+        )
+        .join("")}
+      <label class="notes-reviewed" ${S.patientNotes ? "" : "hidden"}><input type="checkbox" data-notes-reviewed ${S.notesReviewed ? "checked" : ""} ${S.patientNotes ? "" : "disabled"}>${esc(t("notesReviewed"))}</label>
+    </fieldset>`;
+  }
+
+  function bookletPanel() {
+    const S = state();
+    const { T } = window.VV;
     const reading = S.phase === "reading";
-    v.innerHTML = `<div class="intake"><header class="intake-header"><h1 id="h-photo">${esc(t("title"))}</h1><button class="btn-demo" type="button" data-intake-demo>${icon("reading")}<span>${esc(t("demo"))}</span></button></header>
- ${homeResult()}
- <div class="intake-grid${S.photo ? " has-photo" : ""}"><button type="button" data-manual-entry data-act="manual" hidden></button><form class="intake-panel" id="intake-form"><h2>${esc(t("patient"))}</h2>${contextFields("start")}
- <div class="intake-cta"><button class="btn btn-primary" type="submit">${esc(t("continue"))}${icon("next-action")}</button></div></form>
- <div class="intake-right"><section class="booklet-module" aria-labelledby="upload-title"><h2 id="upload-title">${esc(t("booklet"))}</h2>
- ${
-   S.photo
-     ? `<div class="booklet-drop loaded" id="drop"><img src="${esc(S.photo)}" alt="${esc(S.ownPhoto ? S.photoName : t("sample"))}">${reading ? `<span class="scan-beam" aria-hidden="true"></span><div class="scan-message" role="status">${esc(t("reading"))}<button type="button" class="btn btn-s" data-cancel-intake-demo>${esc(t("readingCancel"))}</button></div>` : ""}</div><div class="photo-caption"><span>${esc(S.ownPhoto ? S.photoName : t("sample"))}</span><div class="upload-actions"><label class="btn btn-secondary">${esc(t("addPage"))}<input type="file" accept="image/*" class="sr-only" data-file-add></label><button type="button" class="btn btn-secondary" data-act="retake">${esc(t("replace"))}</button><button type="button" class="btn" ${S.ownPhoto ? "data-intake-review" : "data-intake-demo"} ${reading ? "disabled" : ""}>${esc(t(S.ownPhoto ? "manual" : "scan"))}</button></div></div>`
-     : `<div class="booklet-drop" id="drop"><img src="assets/booklet-neutral.svg" alt="" width="64" height="72"><div class="upload-actions"><label class="btn">${icon("upload")}${esc(t("upload"))}<input type="file" accept="image/*" class="sr-only" data-file></label><label class="btn btn-secondary">${icon("capture")}${esc(t("camera"))}<input type="file" accept="image/*" capture="environment" class="sr-only" data-file></label></div><small>${esc(t("drop"))}</small></div>`
- }
- </section>${S.ownPhoto ? `<p class="inline-note">${esc(t("ownNote"))}</p>` : ""}${S.pages.length > 1 ? `<ol class="page-thumbs" aria-label="${esc(window.VV.T("pages"))}">${S.pages.map((p, i) => `<li><button type="button" data-page="${i}" aria-pressed="${i === S.page}"><img src="${esc(p.url)}" alt=""><span>${i + 1}</span></button></li>`).join("")}</ol>` : ""}</div></div><p class="intake-disclaimer">${esc(window.VV.T("disclaimer"))}</p></div>`;
+    const pending = S.entries.filter((entry) => entry.review === "open");
+    const needsReview =
+      Boolean(S.notes) || pending.some(window.VVX.requiresPhotoReview);
+    const canConfirm = !needsReview && pending.length > 0;
+    const accept = "image/jpeg,image/png,image/webp";
+    const file = (label, mode, css = "", attributes = "") =>
+      `<label class="btn ${css}">${esc(label)}<input type="file" accept="${accept}" class="sr-only" data-booklet-file="${mode}" ${attributes}></label>`;
+
+    const drop = S.photo
+      ? `<div class="booklet-drop loaded" id="drop">
+          <img src="${esc(S.photo)}" alt="${esc(S.ownPhoto ? S.photoName : t("sample"))}">
+          ${reading ? `<span class="scan-beam" aria-hidden="true"></span><div class="scan-message" role="status">${esc(t("readingBooklet"))}<button type="button" class="btn btn-s" data-cancel-intake-demo>${esc(T("cancel"))}</button></div>` : ""}
+        </div>
+        <div class="photo-caption"><span>${esc(S.ownPhoto ? S.photoName : t("sample"))}</span></div>
+        ${S.pages.length > 1 ? `<ol class="page-thumbs" aria-label="${esc(T("pages"))}">${S.pages.map((page, index) => `<li><button type="button" data-page="${index}" aria-pressed="${index === S.page}" aria-label="${esc(T("page_n", { n: index + 1 }))}"><img src="${esc(page.url)}" alt=""><span>${index + 1}</span></button></li>`).join("")}</ol>` : ""}
+        ${
+          !reading
+            ? `<div class="upload-actions photo-controls">
+          ${file(t("addPage"), "add", "btn-secondary", "multiple")}
+          ${file(t("replace"), "replace", "btn-secondary")}
+          <button type="button" class="btn btn-secondary" data-remove-booklet>${esc(t("removePage"))}</button>
+        </div>`
+            : ""
+        }`
+      : `<div class="booklet-drop" id="drop">
+          <img src="assets/booklet-neutral.svg" alt="" width="64" height="72">
+          <div class="upload-actions">${file(t("upload"), "add", "", "multiple")}${file(t("camera"), "add", "btn-secondary", 'capture="environment"')}</div>
+          <small>${esc(t("drop"))}</small>
+        </div>`;
+
+    const check = canConfirm
+      ? `<ul class="scan-entries">${pending.map((entry) => `<li><span>${esc(entry.product_name || entry.raw_text)}</span><time datetime="${esc(entry.date)}">${esc(window.VV.fmtDate(entry.date, "day"))}</time></li>`).join("")}</ul>`
+      : "";
+    const showReview = (!reading && S.photo) || S.entries.length > 0;
+    return `<div class="intake-right">
+      <section class="booklet-module" aria-labelledby="upload-title">
+        <h2 id="upload-title">${esc(t("booklet"))}</h2>
+        ${drop}
+      </section>
+      ${S.photoMessage ? `<p class="inline-note" role="alert">${esc(t(S.photoMessage))}</p>` : ""}
+      ${
+        showReview && !reading
+          ? `<div class="booklet-check">
+        ${pending.length && needsReview ? `<p>${esc(t("reviewRequired"))}</p>` : ""}
+        ${check}
+        <div class="summary-actions">
+          ${canConfirm ? `<button type="button" class="btn btn-primary" data-accept-booklet>${esc(t("confirmEntries"))}</button>` : ""}
+          ${S.ownPhoto && !S.entries.length ? `<button type="button" class="btn btn-primary" data-scan-booklet>${esc(t("readBooklet"))}</button>` : ""}
+          ${!S.ownPhoto && !S.entries.length ? `<button type="button" class="btn btn-primary" data-intake-demo>${esc(t("scan"))}</button>` : ""}
+          ${S.entries.length || S.ownPhoto ? `<button type="button" class="btn" data-intake-review>${esc(t(S.entries.length ? "openReview" : "manualEntry"))}</button>` : ""}
+        </div>
+      </div>`
+          : ""
+      }
+    </div>`;
+  }
+
+  X.capture = (view) => {
+    const S = state();
+    const V = window.VV;
+    const locked = S.phase === "reading";
+    view.innerHTML = `<div class="intake">
+      <header class="intake-header">
+        <h1 id="h-photo">${esc(t("title"))}</h1>
+        <button class="btn-demo" type="button" data-intake-demo ${locked ? "disabled" : ""}>${icon("reading")}<span>${esc(t("demo"))}</span></button>
+      </header>
+      ${homeResult()}
+      <div class="intake-grid${S.photo ? " has-photo" : ""}">
+        <form class="intake-panel" id="intake-form">
+          <h2>${esc(t("patient"))}</h2>
+          ${contextFields("start")}
+          ${homeQuestions()}
+          <p id="select-vaccine-note" class="inline-note" hidden>${esc(t("emptyRequest"))}</p>
+          <div class="intake-cta">${!S.photo && !S.entries.length ? `<button type="button" class="btn btn-ghost" data-intake-review>${esc(t("manualEntry"))}</button>` : ""}<button class="btn btn-primary" type="submit" ${locked ? "disabled" : ""}>${esc(t("showAssessment"))}${icon("next-action")}</button></div>
+        </form>
+        ${bookletPanel()}
+      </div>
+      <p class="intake-disclaimer">${esc(V.T("disclaimer"))}</p>
+      <div class="intake-map" aria-hidden="true">${V.swissMap(null, "bg")}</div>
+    </div>`;
   };
+  X.backToIntakeLabel = () => t("backToIntake");
+  function renderSidebarToggle() {
+    const button = document.getElementById("sidebar-toggle");
+    const collapsed = document.documentElement.hasAttribute(
+      "data-sidebar-collapsed",
+    );
+    const label = t(collapsed ? "expandSidebar" : "collapseSidebar");
+    button.setAttribute("aria-expanded", String(!collapsed));
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
   X.factsExtras = (v) => {
     const S = state();
     const panel = document.createElement("section");
@@ -93,11 +231,17 @@
       safety: S.safety,
     });
     const safetyValues = [
-      ...Object.values(S.safety),
+      ...safetyKeys(v).map((key) => S.safety[key]),
       ...Object.values(S.extraSafety),
     ];
-    const safetyBlock = safetyValues.some((x) => x === true);
-    const safetyKnown = safetyValues.every((x) => x === false);
+    const safetyBlock = safetyValues.some((value) => value === true);
+    const safetyKnown = safetyValues.every((value) => value === false);
+    const vaccineFacts = (V.SC.facts || []).filter((fact) =>
+      fact.affects.includes(v),
+    );
+    const factsKnown = vaccineFacts.every(
+      (fact) => typeof S.facts?.[fact.key] === "boolean",
+    );
     const historyKnown =
       S.entries.some(
         (e) => e.review === "confirmed" && e.date && e.antigens?.length,
@@ -115,6 +259,7 @@
         ? "refer"
         : !safetyKnown ||
             !historyKnown ||
+            !factsKnown ||
             !contextKnown ||
             !cantonKnown ||
             !medicalKnown
@@ -130,6 +275,9 @@
         { label: t("confirmAge"), ok: !!S.person.birth && !!S.person.canton },
         { label: t("history"), ok: historyKnown },
         { label: t("safety"), ok: safetyKnown },
+        ...(vaccineFacts.length
+          ? [{ label: V.T("questions"), ok: factsKnown }]
+          : []),
         { label: t("location"), ok: cantonKnown },
         { label: t("context"), ok: contextKnown },
         { label: V.T("l_medical") + " · " + V.T("demo"), ok: medicalKnown },
@@ -149,7 +297,7 @@
     const S = state();
     if (!S.results || !S.requestedVaccines.length || S.assessmentDirty)
       return "";
-    return `<section class="home-result" aria-labelledby="home-result-title"><h2 id="home-result-title">${esc(t("homeResult"))}</h2><div class="home-result-vaccines">${S.requestedVaccines
+    return `<section class="home-result" aria-labelledby="home-result-title"><h2 id="home-result-title" tabindex="-1">${esc(t("homeResult"))}</h2><div class="home-result-vaccines">${S.requestedVaccines
       .map((v) => {
         const r = X.requestCheck(v);
         return `<article class="home-vaccine is-${r.kind}"><div><h3>${esc(window.VV.TT("v", v))}</h3><p>${icon(r.kind === "candidate" || r.kind === "notNeeded" ? "state-confirmed" : r.kind === "refer" ? "warning" : "state-unknown")}<strong>${esc(t(r.kind === "candidate" ? "homeEligible" : r.kind))}</strong></p></div><span>${esc(r.kind === "candidate" ? t("homeConfirm") : r.next)}</span></article>`;
@@ -164,7 +312,8 @@
     const S = state();
     const section = document.createElement("section");
     section.className = "requested-summary";
-    section.innerHTML = `<h2>${esc(t("requested"))}</h2><p>${esc(t("demoNote"))}</p>${S.requestedVaccines.length ? S.requestedVaccines.map((x) => checkHtml(X.requestCheck(x))).join("") : `<p>${esc(t("emptyRequest"))}</p>`}<div class="summary-actions"><a class="btn" href="#facts">${esc(t("forms"))}</a><button type="button" class="btn" data-open-receipt ${S.requestedVaccines.length ? "" : "disabled"}>${icon("coverage")}${esc(t("receipt"))}</button></div>`;
+    section.innerHTML = `<h2>${esc(t("requested"))}</h2><p>${esc(t("demoNote"))}</p>${S.requestedVaccines.length ? S.requestedVaccines.map((x) => checkHtml(X.requestCheck(x))).join("") : `<p>${esc(t("emptyRequest"))}</p>`}<div class="summary-actions"><a class="btn" href="#photo">${esc(t("forms"))}</a><button type="button" class="btn" data-open-receipt ${S.requestedVaccines.length ? "" : "disabled"}>${icon("coverage")}${esc(t("receipt"))}</button></div>`;
+    section.insertAdjacentHTML("beforeend", planHtml(true));
     v.querySelector(".page")?.prepend(section);
   };
   const originalAsk = X.ask;
@@ -198,6 +347,55 @@
       .join("")}`;
     v.querySelector(".page")?.append(panel);
   };
+  function followUpPlan() {
+    const S = state();
+    return S.requestedVaccines
+      .map((vaccine) => {
+        const result = X.requestCheck(vaccine);
+        const item = S.results?.items.find(
+          (entry) => entry.vaccine === vaccine,
+        );
+        // Existing example dates are shown only with a completed demo assessment.
+        const date =
+          S.demoFlow && ["candidate", "notNeeded"].includes(result.kind)
+            ? item?.next_due || null
+            : null;
+        return { ...result, date };
+      })
+      .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+  }
+
+  function dateLabel(item) {
+    return t(
+      item.date
+        ? "exampleDate"
+        : item.kind === "notNeeded"
+          ? "noDateNeeded"
+          : "dateNeeded",
+    );
+  }
+
+  function planHtml(planningLink = false) {
+    const V = window.VV;
+    const entries = followUpPlan();
+    if (!entries.length) return "";
+    return `<section class="follow-up-plan">
+      <h2>${esc(t("planTitle"))}</h2>
+      <ul>${entries
+        .map(
+          (entry) => `<li>
+        <div class="plan-date">${
+          entry.date
+            ? `<time datetime="${esc(entry.date)}">${esc(V.fmtDate(entry.date, "day"))}</time><small>${esc(dateLabel(entry))}</small>`
+            : `<span>${esc(dateLabel(entry))}</span>`
+        }</div>
+        <div><h3>${esc(V.TT("v", entry.v))}</h3><p class="plan-status">${esc(t(entry.kind))}</p><p>${esc(entry.next)}</p>${planningLink ? `<button type="button" class="link-btn" data-plan-vaccine="${entry.v}" data-plan-month="${esc(entry.date?.slice(0, 7) || "")}">Plan stock</button>` : ""}</div>
+      </li>`,
+        )
+        .join("")}</ul>
+    </section>`;
+  }
+
   function receiptText() {
     const S = state(),
       V = window.VV;
@@ -210,10 +408,13 @@
       `${t("birth")}: ${S.person.birth || "—"}`,
       `${t("canton")}: ${S.person.canton || "—"}`,
       "",
-      ...S.requestedVaccines.flatMap((v) => {
-        const r = X.requestCheck(v);
+      t("planTitle"),
+      ...followUpPlan().flatMap((r) => {
         return [
-          V.TT("v", v),
+          V.TT("v", r.v),
+          r.date
+            ? `${V.fmtDate(r.date, "day")} · ${dateLabel(r)}`
+            : dateLabel(r),
           t(r.kind),
           ...r.checks.map(
             (c) => `• ${c.label}: ${t(c.ok ? "confirmed" : "missing")}`,
@@ -286,10 +487,11 @@
     }
     d.innerHTML = `<div class="ticket-paper"><header class="ticket-head"><div class="ticket-brand"><img src="assets/brand/vaxverify-mark-on-navy.svg" alt="" width="28" height="28"><span>VaxVerify</span><span class="ticket-date">${esc(V.fmtDate(S.person.ref, "day"))}</span></div><h2 id="receipt-title">${esc(t("receiptTitle"))}</h2><div class="ticket-meta"><div><span>${esc(t("birth"))}</span><strong>${esc(V.fmtDate(S.person.birth, "day") || "—")}</strong></div><div><span>${esc(t("canton"))}</span><strong>${esc(S.person.canton || "—")}</strong></div><div><span>${esc(copy.count)}</span><strong>${S.requestedVaccines.length}</strong></div></div></header>
     <div class="ticket-body"><p class="ticket-disclaimer">${icon("info")}${esc(t("receiptHint"))} ${esc(t("receiptDemo"))}</p>
+    ${planHtml()}
     ${S.requestedVaccines
       .map((v) => {
         const r = X.requestCheck(v);
-        return `<section class="ticket-vaccine"><div class="ticket-vaccine-heading">${X.agGlyph(v, "ic ic-l")}<h3>${esc(V.TT("v", v))}</h3></div><p class="ticket-verdict">${esc(t(r.kind))}</p><div class="ticket-checks">${r.checks.map((c) => `<span class="ticket-check ${c.ok ? "is-reviewed" : ""}">${icon(c.ok ? "state-confirmed" : "state-unknown")}<span>${esc(c.label)}<small>${esc(c.ok ? copy.ready : copy.pending)}</small></span></span>`).join("")}</div><div class="ticket-next"><strong>${esc(t("next"))}</strong><p>${esc(r.next)}</p></div></section>`;
+        return `<section class="ticket-vaccine"><div class="ticket-vaccine-heading">${X.agGlyph(v, "ic ic-l")}<h3>${esc(V.TT("v", v))}</h3></div><p class="ticket-verdict">${esc(t(r.kind))}</p><div class="ticket-checks">${r.checks.map((c) => `<span class="ticket-check ${c.ok ? "is-reviewed" : ""}">${icon(c.ok ? "state-confirmed" : "state-unknown")}<span>${esc(c.label)}<small>${esc(c.ok ? copy.ready : copy.pending)}</small></span></span>`).join("")}</div></section>`;
       })
       .join("")}
     ${S.patientNotes ? `<section class="ticket-notes"><h3>${esc(t("notes"))}</h3><p>${esc(S.patientNotes)}</p></section>` : ""}
@@ -299,16 +501,20 @@
     d.scrollTop = 0;
   }
   X.renderProfile = () => {
+    renderSidebarToggle();
     const S = state(),
       V = window.VV;
     const p = document.getElementById("pharmacy-profile");
     if (!p) return;
-    p.innerHTML = `<div class="pharmacy-avatar" aria-hidden="true">SP</div><div class="pharmacy-identity"><strong>START Pharma</strong><label for="pharmacy-canton" class="sr-only">${esc(t("changeCanton"))}</label><div class="pharmacy-location">${icon("canton")}<select id="pharmacy-canton" title="${esc(t("changeCanton"))}">${V.CANTONS.map((c) => `<option value="${c}" ${S.pharmacyCanton === c ? "selected" : ""}>${esc(V.CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></div></div>`;
+    p.innerHTML = `<a class="pharmacy-avatar" href="#pharmacy" data-profile-settings aria-label="Edit pharmacy profile"><span class="pharmacy-mark" aria-hidden="true"></span></a><div class="pharmacy-identity"><a href="#pharmacy" class="pharmacy-name" data-profile-settings>${esc(X.profileName?.() || "START Pharma")}</a><label for="pharmacy-canton" class="sr-only">${esc(t("changeCanton"))}</label><div class="pharmacy-location">${icon("canton")}<select id="pharmacy-canton" title="${esc(t("changeCanton"))}">${V.CANTONS.map((c) => `<option value="${c}" ${S.pharmacyCanton === c ? "selected" : ""}>${esc(V.CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></div></div>`;
   };
   const oldInit = X.init;
   X.init = () => {
     oldInit?.();
-    state();
+    const S = state();
+    const canton = X.savedCanton?.();
+    if (window.VV.CANTONS.includes(canton))
+      S.pharmacyCanton = S.person.canton = canton;
     Object.assign(window.I18N.en, {
       step_photo: "Patient intake",
       step_facts: "Safety & details",
@@ -319,9 +525,7 @@
     for (const lang of ["de", "fr", "it"]) {
       window.I18N[lang].step_ask = window.I18N[lang].tab_ask;
     }
-    Object.assign(window.I18N.de, {});
-    Object.assign(window.I18N.fr, {});
-    Object.assign(window.I18N.it, {});
+
     const nav = document.querySelector(".stepper");
     if (nav) {
       nav.setAttribute("aria-label", "Consultation steps");
@@ -335,6 +539,7 @@
   };
   X.resetIntake = () => {
     X.resetQuestion?.();
+    X.cancelBookletWork();
     clearTimeout(demoTimer);
     demoTimer = null;
     learning = false;
@@ -372,18 +577,18 @@
     if (reviewed) {
       reviewed.checked = false;
       reviewed.disabled = !target.value;
+      reviewed.closest("label").hidden = !target.value;
     }
   });
   document.addEventListener("change", (ev) => {
     const q = ev.target,
       S = state(),
       V = window.VV;
-    if (q.matches("[data-file],[data-file-add]")) {
-      S.demoFlow = false;
-    }
+
     if (q.id === "pharmacy-canton") {
       X.invalidateAssessment();
       S.pharmacyCanton = q.value;
+      X.saveCanton?.(q.value);
       S.person.canton = q.value;
       V.render();
       document.getElementById("pharmacy-canton")?.focus();
@@ -391,12 +596,13 @@
     }
     if (q.id === "ui-language") {
       S.lang = q.value;
+      renderSidebarToggle();
       V.render();
       return;
     }
     const k = q.dataset.intake;
     if (k === "birth") {
-      if (q.validity.valid) S.person.birth = q.value;
+      S.person.birth = q.validity.valid ? q.value : "";
       return;
     }
     if (k === "canton") {
@@ -404,10 +610,21 @@
       return;
     }
     if (k === "vaccine" && q.value) {
+      X.invalidateAssessment();
       if (!S.requestedVaccines.includes(q.value))
         S.requestedVaccines.push(q.value);
       V.render();
       document.querySelector(`[data-intake="vaccine"]`)?.focus();
+      return;
+    }
+    if (q.dataset.homeSafety) {
+      S.safety[q.dataset.homeSafety] = JSON.parse(q.value);
+      X.invalidateAssessment();
+      return;
+    }
+    if (q.dataset.homeFact) {
+      S.facts[q.dataset.homeFact] = JSON.parse(q.value);
+      X.invalidateAssessment();
       return;
     }
     if (q.dataset.extraSafety) {
@@ -444,12 +661,41 @@
     if (ev.target.id !== "intake-form") return;
     ev.preventDefault();
     const S = state();
-    S.manualIntake = true;
-    window.VV.setView("facts");
+    const V = window.VV;
+    if (!S.requestedVaccines.length) {
+      V.announce(t("emptyRequest"));
+      const error = document.querySelector("#select-vaccine-note");
+      error.hidden = false;
+      document.querySelector("#start-vaccine").focus();
+      return;
+    }
+
+    if (S.phase === "reading") return;
+    if (S.entries.some((entry) => entry.review === "open")) {
+      V.announce(t("bookletNotReviewed"));
+      (
+        document.querySelector("[data-accept-booklet]") ||
+        document.querySelector("[data-intake-review]")
+      )?.focus();
+      return;
+    }
+    S.manualIntake = !S.photo && !S.demoFlow;
+    V.computeResults();
+    V.render();
+    V.announce(t("homeResult"));
+    document.querySelector("#home-result-title")?.focus();
   });
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest("#sidebar-toggle")) {
+      document.documentElement.toggleAttribute("data-sidebar-collapsed");
+      renderSidebarToggle();
+      if (window.VV.S.view === "review") {
+        setTimeout(window.VV.fitReview, 200);
+      }
+      return;
+    }
     const b = ev.target.closest(
-      "[data-intake-demo],[data-cancel-intake-demo],[data-intake-review],[data-remove-vaccine],[data-open-receipt],[data-receipt-download],[data-receipt-print]",
+      "[data-intake-demo],[data-cancel-intake-demo],[data-intake-review],[data-scan-booklet],[data-remove-booklet],[data-accept-booklet],[data-remove-vaccine],[data-open-receipt],[data-receipt-download],[data-receipt-print]",
     );
     if (!b) return;
     const S = state(),
@@ -468,7 +714,7 @@
         () => {
           if (S.phase !== "reading") return;
           V.loadEntries();
-          V.setView("review");
+          V.render();
           V.announce(t("demoLoaded"));
         },
         matchMedia("(prefers-reduced-motion:reduce)").matches ? 700 : 3200,
@@ -477,17 +723,45 @@
     }
     if (b.hasAttribute("data-cancel-intake-demo")) {
       clearTimeout(demoTimer);
+      X.cancelBookletScan();
       S.phase = "loaded";
       V.render();
       return;
     }
     if (b.hasAttribute("data-intake-review")) {
-      S.demoFlow = false;
-      S.manualIntake = true;
-      document.querySelector("[data-manual-entry]")?.click();
+      if (S.entries.length) V.setView("review");
+      else V.addManualEntry();
+      return;
+    }
+    if (b.hasAttribute("data-scan-booklet")) {
+      void X.scanBooklet();
+      return;
+    }
+    if (b.hasAttribute("data-remove-booklet")) {
+      X.removeBookletPage();
+      (
+        document.querySelector("[data-remove-booklet]") ||
+        document.querySelector("[data-booklet-file]")
+      )?.focus();
+      return;
+    }
+    if (b.hasAttribute("data-accept-booklet")) {
+      if (
+        S.notes ||
+        !S.entries.length ||
+        S.entries.some(
+          (entry) => entry.review === "open" && X.requiresPhotoReview(entry),
+        )
+      )
+        return;
+      for (const entry of S.entries)
+        if (entry.review === "open") entry.review = "confirmed";
+      V.render();
+      document.querySelector("#intake-form button[type=submit]")?.focus();
       return;
     }
     if (b.dataset.removeVaccine) {
+      X.invalidateAssessment();
       S.requestedVaccines = S.requestedVaccines.filter(
         (x) => x !== b.dataset.removeVaccine,
       );

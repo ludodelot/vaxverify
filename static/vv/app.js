@@ -21,20 +21,9 @@ function swissMap(sel, mode = "bg") {
   const label = sel && mode === "picker" && M.centers[sel] ? `<text class="sel-label" x="${M.centers[sel][0]}" y="${M.centers[sel][1] + 7}" text-anchor="middle">${sel}</text>` : "";
   return `<svg class="swiss-map map-${mode}" viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true" focusable="false">${groups}${outline}${label}</svg>`;
 }
-const SECTION_SUB = {
-  "Tetanus · Diphtherie · Pertussis": "Tétanos · Diphtérie · Coqueluche · Tetano · Difterite · Pertosse",
-  "Grippe / Influenza": "Grippe saisonnière · Influenza stagionale",
-  "FSME": "Encéphalite à tiques · Encefalite da zecche",
-  "Pneumokokken": "Pneumocoques · Pneumococchi",
-  "Herpes zoster": "Zona · Fuoco di Sant'Antonio",
-  "Covid-19": "Covid-19",
-};
-function stampHtml(e, st) {
-  const d = fmtDate(REF_TODAY, "day").replace(/\.(\d{2})(\d{2})$/, ".$2");
-  if (st === "confirmed") return `<span class="stamp ok${S.justStamped === e.row ? " just" : ""}">${esc(T("stamp_ok"))}<small>${d}${isEdited(e) ? " · " + esc(T("stamp_fix")) : ""}</small></span>`;
-  if (st === "excluded") return `<span class="stamp ex">${esc(T("stamp_ex"))}</span>`;
-  if (st === "corrected") return `<span class="stamp todo fix">${esc(T("stamp_fix"))}<small>${esc(T("stamp_todo"))}</small></span>`;
-  return `<span class="stamp todo">${esc(T("stamp_todo"))}</span>`;
+function entryBadge(state) {
+  const key = { confirmed: "st_confirmed", excluded: "st_excluded", corrected: "st_corrected", pending: "st_pending", plain: "st_plain" }[state];
+  return `<span class="review-badge is-${state}">${esc(T(key))}</span>`;
 }
 const cantonBadge = (c, big = false) => c ? `<span class="canton${big ? " big" : ""}"><img src="assets/cantons/${c}.svg" alt="" width="${big ? 26 : 18}" height="${big ? 32 : 22}"><span>${c} · ${CANTON_NAMES[c]}</span></span>` : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -51,7 +40,7 @@ const S = {
   chat: [{ role: "bot", kind: "hello" }], asOpen: false,
   safety: { immuno: null, pregnant: null, postexp: null, basic_dt: null }, pharmacyCanton: "ZH", pharmacistOk: true, pages: [], page: 0, whatIf: null,
 };
-const VIEWS = ["photo", "review", "facts", "results", "ask", "ops", "quality"];
+const VIEWS = ["photo", "review", "facts", "results", "ask", "analytics", "pharmacy", "ops", "quality"];
 const X = () => window.VVX || {};
 SC.facts.forEach((f) => (S.facts[f.key] = null));
 
@@ -85,7 +74,6 @@ function isEdited(e) {
 const openEntries = () => S.entries.filter((e) => e.review === "open");
 const stIcon = { pending: "state-pending", plain: "state-pending", corrected: "state-corrected", confirmed: "state-confirmed", excluded: "state-unknown" };
 const stLabel = (st) => T({ pending: "st_pending", plain: "st_plain", corrected: "st_corrected", confirmed: "st_confirmed", excluded: "st_excluded" }[st]);
-function confBand(v) { return v >= 0.85 ? ["conf_high", 3] : v >= 0.6 ? ["conf_mid", 2] : ["conf_low", 1]; }
 
 function parseDateInput(txt) {
   const t = (txt || "").trim().replace(/\s/g, "");
@@ -138,7 +126,8 @@ const isStale = (item) => demoResult(SC.results.find((r) => r.vaccine === item.v
 // ---------------- chrome: topbar, stepper, service ----------------
 function renderChrome() {
   document.documentElement.lang = S.lang;
-  document.title = `VaxVerify · ${T("step_" + S.view)}`;
+  const viewTitle = { analytics: "Analytics", pharmacy: "Pharmacy profile" };
+  document.title = `VaxVerify · ${viewTitle[S.view] || T("step_" + S.view)}`;
   $$("[data-t]").forEach((el) => (el.textContent = T(el.dataset.t)));
   $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
   document.documentElement.style.setProperty("--topbar-h", $("#topbar").offsetHeight + "px");
@@ -147,10 +136,12 @@ function renderChrome() {
   svc.innerHTML = `<span>${esc(S.svcOff ? T("svc_off") : T("svc_ready"))}</span>`;
   svc.setAttribute("aria-label", S.svcOff ? T("svc_off") : T("svc_ready"));
   const open = openEntries().length, has = S.entries.length > 0;
-  const steps = [["photo", "step_photo", true], ["review", "step_review", has], ["facts", "step_facts", has || S.manualIntake], ["results", "step_results", !!S.results]];
-  $("#steps").innerHTML = steps.map(([v, k, en], i) => `<li><a href="#${v}" aria-label="${esc(T(k))}" ${S.view === v ? 'aria-current="step"' : ""} ${en ? "" : 'aria-disabled="true" tabindex="-1"'}>
-    <span class="num">${i + 1}</span><span class="lbl">${esc(T(k))}</span>${v === "review" && has && open ? `<span class="badge" aria-label="${esc(T("open_n", { n: open }))}">${open}</span>` : ""}${S.view === v ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`).join("")
+  const steps = [["photo", "step_photo", true, "person"], ["review", "step_review", has, "booklet"], ["results", "step_results", !!S.results, "coverage"]];
+  $("#steps").innerHTML = steps.map(([v, k, en, glyph], i) => `<li><a href="#${v}" aria-label="${esc(T(k))}" ${S.view === v ? 'aria-current="step"' : ""} ${en ? "" : 'aria-disabled="true" tabindex="-1"'}>
+    <span class="num">${i + 1}</span>${ic(glyph, "ic rail-step-icon")}<span class="lbl">${esc(T(k))}</span>${v === "review" && has && open ? `<span class="badge" aria-label="${esc(T("open_n", { n: open }))}">${open}</span>` : ""}${S.view === v ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`).join("")
     + `<li class="tab-ask"><a href="#ask" aria-label="${esc(T("tab_ask"))}" ${S.view === "ask" ? 'aria-current="step"' : ""}>${ic("ask", "ic ic-s")}<span class="lbl">${esc(T("tab_ask"))}</span>${S.view === "ask" ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`;
+  $("#steps").insertAdjacentHTML("beforeend",
+    `<li class="tab-analytics"><a href="#analytics" aria-label="Analytics" ${S.view === "analytics" ? 'aria-current="step"' : ""}>${ic("calculation", "ic ic-s")}<span class="lbl">Analytics</span></a></li>`);
   const np = $("#btn-next"); if (np) np.hidden = false;
   const langSelect = $("#ui-language"); if (langSelect) langSelect.value = S.lang;
   X().renderProfile?.();
@@ -278,6 +269,9 @@ function renderStageChrome() {
   $("#photo").hidden = !S.photo; if (S.photo) { $("#photo").src = S.photo; $("#photo").alt = S.ownPhoto ? S.photoName : T("photo_alt"); }
   $("#stage-tools").hidden = !S.photo;
   const loc = $("#stage-locate"); const e = S.entries[S.sel];
+  if (S.ownPhoto && S.pages.length > 1) {
+    chip.innerHTML = `<label><span class="sr-only">${esc(T("pages"))}</span><select id="review-page">${S.pages.map((page, i) => `<option value="${i}" ${i === S.page ? "selected" : ""}>${esc(T("page_n", { n: i + 1 }))} · ${esc(page.name)}</option>`).join("")}</select></label>`;
+  }
   if (S.photo && e && (S.coords === "none" || S.ownPhoto)) {
     const n = S.entries.filter((x) => x.page_ref === e.page_ref).indexOf(e) + 1;
     loc.hidden = false; loc.innerHTML = `<strong>${esc(T("row"))} ${e.row} · ${esc(e.page_ref || "–")}</strong>${esc(e.page_ref ? T("locate", { section: e.page_ref, n }) : "")}`;
@@ -296,40 +290,39 @@ function cropHtml(e) {
   return `<div class="crop" style="aspect-ratio:${(b.w + 2 * p).toFixed(0)}/${(b.h + 2 * p).toFixed(0)}"><svg viewBox="${b.x - p} ${b.y - p} ${b.w + 2 * p} ${b.h + 2 * p}" role="img" aria-label="${esc(T("row"))} ${e.row}: ${esc(T("written"))} ${esc(e.date_text || "–")} · ${esc(e.raw_text || "–")}"><image href="assets/booklet-demo.jpg" width="1600" height="1100"/></svg><span class="sim-tag">${esc(T("crop_sim"))}</span></div>`;
 }
 function entryHtml(e, i) {
-  const st = entryState(e), selected = i === S.sel;
+  const originalState = entryState(e), selected = i === S.sel;
+  const st = originalState === "plain" && X().requiresPhotoReview(e) ? "pending" : originalState;
   const date = e.date ? fmtDate(e.date, e.date_precision) : null;
   const name = e.antigens.length ? e.product_name || e.raw_text : null;
-  const ags = e.antigens.map((a) => TT("ag", a)).join(" · ");
   const flags = e.review === "open" ? e.flags.map((f) => `<span class="flag">${esc(TT("f", f))}</span>`).join("") : "";
   const summary = `<button type="button" class="entry-main" data-sel="${i}" data-fk="sel-${e.row}" aria-expanded="${selected}" aria-controls="insp-${e.row}">
       <span class="c-row" aria-hidden="true">${e.row}</span>
-      <span class="c-date ${date ? "" : "missing"}">${esc(date || T("date_missing"))}${date && e.date_precision !== "day" ? `<span class="prec">${esc(TT("f", "date_precision_" + e.date_precision))}</span>` : ""}</span>
-      <span class="c-vac"><span class="e-name ${name ? "" : "missing"}">${esc(name || T("not_recognised"))}</span>${ags ? `<span class="e-ag">${esc(ags)}</span>` : ""}${flags ? `<span class="flags">${flags}</span>` : ""}</span>
-      <span class="c-check">${stampHtml(e, st)}</span>
-      <span class="sr-only">${esc(T("row"))} ${e.row}: ${esc(stLabel(st))}</span>
+      <span class="c-date ${date ? "" : "missing"}">${esc(date || T("date_missing"))}</span>
+      <span class="c-vac"><span class="e-name ${name ? "" : "missing"}">${esc(name || T("not_recognised"))}</span></span>
+      <span class="c-check">${entryBadge(st)}</span>
+      <span class="sr-only">${esc(T("row"))} ${e.row}</span>
     </button>`;
   if (!selected) return `<li class="entry is-${st}" data-row="${e.row}">${summary}</li>`;
   const o = S.original[e.row] || {};
-  const [cb, bars] = confBand(Math.min(e.field_confidence?.vaccine ?? 1, e.field_confidence?.date ?? 1));
   const dateVal = e._dateText ?? (e.date ? fmtDate(e.date, e.date_precision) : "");
   const precOpts = ["day", "month", "year", "unknown"].map((p) => `<label><input type="radio" name="prec-${e.row}" value="${p}" data-k="prec" data-i="${i}" data-fk="prec-${e.row}-${p}" ${((e.date_precision || "unknown") === p) ? "checked" : ""}><span>${esc(T("prec_" + p))}</span></label>`).join("");
-  const canConfirm = !e._dateErr;
+  const canConfirm = !e._dateErr && !!e.date && e.antigens.length > 0;
   const confirmLbl = isEdited(e) ? T("confirm_corrected") : T("confirm");
   return `<li class="entry is-${st} is-sel" data-row="${e.row}" aria-current="true">${summary}
     <div class="inspector" id="insp-${e.row}">
-      ${cropHtml(e)}
+      ${flags ? `<div class="review-flags">${flags}</div>` : ""}
       ${X().reviewExtras ? X().reviewExtras(e, i) : ""}
-      <div class="conf" title="${esc(T("conf_note"))}">${esc(T("conf_label"))}: <span class="bars" aria-hidden="true">${[1, 2, 3].map((b) => `<i class="${b <= bars ? "on" : ""}"></i>`).join("")}</span><strong>${esc(T(cb))}</strong><span class="conf-note">${esc(T("conf_note"))}</span></div>
       <div class="compare">
-        <div class="field"><label for="f-vac-${e.row}">${esc(T("field_vaccine"))}<span class="written-val">«${esc(o.raw_text ?? "–")}»</span></label>
+        <div class="field"><label for="f-vac-${e.row}">${esc(T("field_vaccine"))}<span class="written-val">${isEdited(e) && o.raw_text && o.raw_text !== e.raw_text ? `«${esc(o.raw_text)}»` : ""}</span></label>
           <input class="input data ${o.raw_text !== e.raw_text ? "changed" : ""}" id="f-vac-${e.row}" data-k="raw_text" data-i="${i}" data-fk="vac-${e.row}" value="${esc(e.raw_text || "")}" autocomplete="off" spellcheck="false">
-          <div class="recog" aria-live="polite"><span class="muted">${esc(T("field_recognised"))}:</span>${e.antigens.length ? e.antigens.map((a) => `<span class="tag">${esc(TT("ag", a))}</span>`).join("") : `<span class="tag bad">${esc(T("not_recognised"))}</span>`}</div></div>
-        <div class="field"><label for="f-date-${e.row}">${esc(T("field_date"))}<span class="written-val">«${esc(e.date_text || "–")}»</span></label>
+          ${!e.antigens.length || isEdited(e) ? `<div class="recog" aria-live="polite">${e.antigens.length ? e.antigens.map((a) => `<span class="tag">${esc(TT("ag", a))}</span>`).join("") : `<span class="tag bad">${esc(T("not_recognised"))}</span>`}</div>` : ""}</div>
+        <div class="field"><label for="f-date-${e.row}">${esc(T("field_date"))}<span class="written-val">${e.date_text && o.date !== e.date ? `«${esc(e.date_text)}»` : ""}</span></label>
           <input class="input data ${o.date !== e.date ? "changed" : ""}" id="f-date-${e.row}" data-k="date" data-i="${i}" data-fk="date-${e.row}" value="${esc(dateVal)}" placeholder="${esc(T("field_date_ph"))}" inputmode="numeric" autocomplete="off" ${e._dateErr ? `aria-invalid="true" aria-describedby="err-${e.row}"` : ""} ${e.date_precision === null && !e._dateText ? "" : ""}>
           ${e._dateErr ? `<p class="err-text" id="err-${e.row}">${ic("warning", "ic ic-s")}${esc(T("field_date_err"))}</p>` : ""}
-          <fieldset class="prec-seg" style="border:0;margin:0;padding:0"><legend class="sr-only">${esc(T("precision"))}</legend>${precOpts}</fieldset></div>
+        </div>
       </div>
-      <details class="optional"><summary>${ic("disclosure", "ic ic-s")}${esc(T("field_dose"))} · ${esc(T("field_batch"))} <span class="muted">(${esc(T("optional"))})</span></summary>
+      <details class="optional" data-options-row="${e.row}"><summary>${esc(T("precision"))} · ${esc(T("field_dose"))} · ${esc(T("field_batch"))}</summary>
+        <fieldset class="prec-seg review-precision"><legend class="sr-only">${esc(T("precision"))}</legend>${precOpts}</fieldset>
         <div class="compare">
           <div class="field"><label for="f-dose-${e.row}">${esc(T("field_dose"))}</label><input class="input data" id="f-dose-${e.row}" data-k="dose" data-i="${i}" data-fk="dose-${e.row}" value="${esc(e.dose || "")}"></div>
           <div class="field"><label for="f-batch-${e.row}">${esc(T("field_batch"))}</label><input class="input data" id="f-batch-${e.row}" data-k="batch" data-i="${i}" data-fk="batch-${e.row}" value="${esc(e.batch || "")}"></div>
@@ -341,61 +334,64 @@ function entryHtml(e, i) {
         ${isEdited(e) ? `<button type="button" class="btn btn-ghost" data-act="reset" data-i="${i}" data-fk="reset-${e.row}">${ic("retake", "ic ic-s")}${esc(T("reset"))}</button>` : ""}
         ${e.review !== "excluded" ? `<button type="button" class="btn btn-ghost" data-act="exclude" data-i="${i}" data-fk="exclude-${e.row}">${esc(T("exclude"))}</button>` : `<button type="button" class="btn btn-ghost" data-act="include" data-i="${i}" data-fk="include-${e.row}">${esc(T("include"))}</button>`}
       </div>
-      <p class="kbd-hint">${esc(T("kbd_hint"))}</p>
+
     </div></li>`;
 }
 function renderLedger() {
   const fk = document.activeElement?.dataset?.fk;
+  const optionsRow = $("#ledger details[data-options-row][open]")?.dataset.optionsRow;
   const counts = { all: S.entries.length, open: openEntries().length, corrected: S.entries.filter(isEdited).length, confirmed: S.entries.filter((e) => e.review === "confirmed").length };
   const pass = (e) => S.filter === "all" || (S.filter === "open" && e.review === "open") || (S.filter === "corrected" && isEdited(e)) || (S.filter === "confirmed" && e.review === "confirmed");
-  let list = "", lastSec = null;
+  let list = "", lastSec;
   S.entries.forEach((e, i) => {
     if (!pass(e) && i !== S.sel) return;
-    if (e.page_ref !== lastSec) { list += `<li class="sec-h" aria-hidden="true"><span class="sec-t">${esc(e.page_ref || T("new_entry"))}</span>${SECTION_SUB[e.page_ref] ? `<span class="sec-s">${esc(SECTION_SUB[e.page_ref])}</span>` : ""}<span class="sec-cols"><span></span><span>${esc(T("col_date"))}</span><span>${esc(T("col_vac"))}</span><span>${esc(T("col_check"))}</span></span></li>`; lastSec = e.page_ref; }
+    if (e.page_ref !== lastSec) {
+      if (e.page_ref) list += `<li class="sec-h" aria-hidden="true"><span class="sec-t">${esc(e.page_ref)}</span></li>`;
+      lastSec = e.page_ref;
+    }
     list += entryHtml(e, i);
   });
-  const plain = S.entries.filter((e) => e.review === "open" && !e.flags.length && !isEdited(e));
+  const plain = S.entries.filter((e) => e.review === "open" && !X().requiresPhotoReview(e) && !isEdited(e));
   const focus = narrow() && !S.listMode;
   const idx = S.sel >= 0 ? S.sel : 0;
   $("#view-review").classList.toggle("focus-mode", focus);
   $("#ledger").innerHTML = `
     <div class="ledger-head">
-      <p class="booklet-kicker">${esc(T("booklet_head"))}</p>
-      <h1 id="h-review">${esc(T("rev_title"))} <span class="count">${counts.confirmed}/${counts.all}</span></h1>
-      <p>${esc(T("rev_hint"))}</p>
+      <h1 id="h-review">${esc(T("rev_title"))}</h1>
       <div class="filters" role="group" aria-label="${esc(T("filter_label"))}">
         ${["all", "open", "corrected", "confirmed"].map((f) => `<button type="button" data-filter="${f}" data-fk="filter-${f}" aria-pressed="${S.filter === f}">${esc(T("f_" + f))} <span class="n">${counts[f]}</span></button>`).join("")}
         ${narrow() ? `<button type="button" data-act="list" data-fk="listmode" aria-pressed="${S.listMode}">${esc(T("list"))}</button>` : ""}
         ${S.photo ? `<button type="button" class="btn-photo" data-act="photo-open" data-fk="photo-open">${ic("image", "ic ic-s")}${esc(T("full_photo"))}</button>` : ""}
       </div>
     </div>
-    ${S.notes ? `<p class="model-line ledger-note" role="note">${ic("info", "ic ic-s")}<span><strong>${esc(T("model_note"))}:</strong> ${esc(T("note_row4"))} <span class="muted">· ${esc(T("model_meta", { model: S.model, s: S.seconds }))}</span></span></p>` : ""}
-    ${X().doneStamp ? X().doneStamp(counts) : ""}
-    <ol class="entries" id="entries" aria-labelledby="h-review">${list}</ol>
+    ${S.notes ? `<p class="model-line ledger-note" role="note">${ic("info", "ic ic-s")}<span><strong>${esc(T("model_note"))}:</strong> ${esc(S.demoFlow ? T("note_row4") : S.notes)} ${S.demoFlow ? `<span class="muted">· ${esc(T("model_meta", { model: S.model, s: S.seconds }))}</span>` : ""}</span></p>` : ""}
+        <ol class="entries" id="entries" aria-labelledby="h-review">${list}</ol>
     ${X().emptyNote ? X().emptyNote() : ""}
     <div class="ledger-foot">
       ${focus && S.entries.length ? `<div class="mobile-nav"><button type="button" class="btn" data-act="prev" data-fk="m-prev" ${idx <= 0 ? "disabled" : ""}>${ic("prev")}<span class="sr-only">${esc(T("prev"))}</span></button>
-        <span class="pos">${esc(T("entry_of", { i: idx + 1, n: S.entries.length }))} · ${esc(counts.open ? T("still_open", { n: counts.open }) : T("all_checked"))}</span>
+        <span class="pos">${esc(T("entry_of", { i: idx + 1, n: S.entries.length }))}</span>
         <button type="button" class="btn" data-act="next" data-fk="m-next" ${idx >= S.entries.length - 1 ? "disabled" : ""}>${ic("next")}<span class="sr-only">${esc(T("next"))}</span></button></div>` : ""}
-      <span class="status-line">${counts.open ? `<strong>${esc(T("still_open", { n: counts.open }))}</strong>` : `<strong>${esc(T("all_checked"))}</strong>`}</span>
       ${plain.length ? `<button type="button" class="btn btn-bulk" data-act="bulk" data-fk="bulk" aria-describedby="bulk-note">${ic("confirm", "ic ic-s")}${esc(T("bulk_confirm", { n: plain.length }))}</button><span class="bulk-note" id="bulk-note">${esc(T("bulk_note"))}</span>` : ""}
       <button type="button" class="btn btn-ghost btn-add" data-act="add" data-fk="add">${ic("add", "ic ic-s")}${esc(T("add_entry"))}</button>
-      <button type="button" class="btn btn-primary btn-next" data-act="to-facts" data-fk="to-facts" ${counts.open ? `aria-disabled="true" aria-describedby="open-why"` : ""}>${esc(T("next_facts"))}${ic("next-action", "ic ic-s")}</button>
-      ${counts.open ? `<span id="open-why" class="sr-only">${esc(T("still_open", { n: counts.open }))}</span>` : ""}
+      <button type="button" class="btn btn-primary btn-next" data-act="to-facts" data-fk="to-facts">${esc(X().backToIntakeLabel?.() || T("next_facts"))}${ic("next-action", "ic ic-s")}</button>
     </div>`;
+  if (optionsRow) { const detail = $(`[data-options-row="${CSS.escape(optionsRow)}"]`); if (detail) detail.open = true; }
   if (fk) { const el = $(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
 }
 function renderReview() { renderStageChrome(); renderOverlay(); renderLedger(); }
 function select(i, { zoom = true, focus = false, scroll = true } = {}) {
   if (i < 0 || i >= S.entries.length) return;
-  S.sel = i; renderReview();
+  S.sel = i;
+  const page = S.entries[i].bookletPage;
+  if (page != null) X().selectBookletPage(page);
+  renderReview();
   if (zoom) zoomToEntry(S.entries[i]);
   const li = $(`.entry.is-sel`); if (li && scroll) li.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   if (focus) $(`.entry.is-sel .entry-main`)?.focus({ preventScroll: true });
 }
 function nextOpenAfter(i) { for (let k = 1; k <= S.entries.length; k++) { const j = (i + k) % S.entries.length; if (S.entries[j].review === "open") return j; } return -1; }
 function confirmEntry(i) {
-  const e = S.entries[i]; if (!e || e.review !== "open" || e._dateErr) return;
+  const e = S.entries[i]; if (!e || e.review !== "open" || e._dateErr || !e.date || !e.antigens.length) return;
   e.review = "confirmed"; S.justStamped = e.row; setTimeout(() => { S.justStamped = null; }, 700); const n = openEntries().length;
   announce(n ? T("live_confirmed", { row: e.row, n }) : T("live_all"));
   X().toast?.(T("toast_confirmed", { row: e.row }), () => { e.review = "open"; select(i, { focus: true }); renderChrome(); });
@@ -646,7 +642,7 @@ function render() {
   if (S.view === "review") renderReview();
   if (S.view === "facts") renderFacts();
   if (S.view === "results") renderResults();
-  if (["ask", "ops", "quality"].includes(S.view)) X()[S.view]?.($(`#view-${S.view}`));
+  if (["ask", "analytics", "pharmacy", "ops", "quality"].includes(S.view)) X()[S.view]?.($(`#view-${S.view}`));
   $$("h1[id^=h-]").forEach((h) => h.setAttribute("tabindex", "-1"));
 }
 
@@ -669,6 +665,8 @@ function startReading(hold = false) {
 }
 function resetAll() {
   clearInterval(S.readTimer);
+  X().cancelBookletWork?.();
+  S.photoMessage = "";
   S.pages.forEach(p => { if (p.url?.startsWith("blob:")) URL.revokeObjectURL(p.url); });
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
   S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
@@ -677,8 +675,9 @@ function resetAll() {
   S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
 }
 function addEntry() {
+  X().invalidateAssessment?.();
   const row = Math.max(0, ...S.entries.map((e) => e.row)) + 1;
-  const e = { row, page_ref: null, raw_text: "", product_name: null, antigens: [], date: null, date_text: null, date_precision: null, dose: null, batch: null, confidence: 1, field_confidence: {}, flags: ["vaccine_not_recognised", "date_unreadable"], review: "open", _manual: true };
+  const e = { row, page_ref: null, raw_text: "", product_name: null, antigens: [], date: null, date_text: null, date_precision: null, dose: null, batch: null, confidence: 1, field_confidence: {}, flags: ["vaccine_not_recognised", "date_unreadable"], bookletPage: S.photo ? S.page : null, review: "open", _manual: true };
   S.entries.push(e); S.original[row] = clone(e); S.filter = "all"; select(S.entries.length - 1, { zoom: false }); renderChrome();
   $(`#f-vac-${row}`)?.focus();
 }
@@ -687,7 +686,13 @@ function fillSample() { S.person.birth = SC.sample.birth_date; S.person.canton =
 document.addEventListener("click", (ev) => {
   const mc = ev.target.closest("[data-picker] [data-c]");
   if (mc) { S.person.canton = mc.dataset.c; renderFacts(); announce(`${T("canton")}: ${CANTON_NAMES[mc.dataset.c]}`); return; }
-  const pg = ev.target.closest("[data-page]"); if (pg) { S.page = +pg.dataset.page; S.photo = S.pages[S.page].url; S.ownPhoto = !S.pages[S.page].demo; renderPhoto(); return; }
+  const pg = ev.target.closest("[data-page]");
+  if (pg) {
+    X().selectBookletPage(+pg.dataset.page);
+    renderPhoto();
+    $("[data-page='" + S.page + "']")?.focus();
+    return;
+  }
   const t = ev.target.closest("[data-act],[data-sel],[data-filter],[data-lang],[data-res],[data-goto]"); if (!t) return;
   if (t.dataset.lang) { S.lang = t.dataset.lang; render(); announce(T("app_title")); return; }
   if (t.dataset.sel !== undefined) { const i = +t.dataset.sel; if (i === S.sel && !narrow()) return; select(i, { focus: true }); return; }
@@ -707,18 +712,18 @@ document.addEventListener("click", (ev) => {
     case "cancel-read": clearInterval(S.readTimer); S.phase = "loaded"; renderPhoto(); $('[data-act="read"]')?.focus(); break;
     case "manual": if (!S.entries.length) { S.notes = null; S.model = null; } S.demoFlow = false; if (!S.entries.length) addEntry(); setView("review", { focus: false }); break;
     case "confirm": confirmEntry(i); break;
-    case "reopen": e.review = "open"; renderReview(); renderChrome(); break;
-    case "exclude": e.review = "excluded"; announce(T("live_excluded", { row: e.row })); X().toast?.(T("toast_excluded", { row: e.row }), () => { e.review = "open"; select(i, { focus: true }); renderChrome(); }); { const j = nextOpenAfter(i); j >= 0 ? select(j, { focus: true }) : renderReview(); } renderChrome(); break;
-    case "include": e.review = "open"; renderReview(); renderChrome(); break;
-    case "reset": Object.assign(e, clone(S.original[e.row]), { review: "open" }); delete e._dateText; delete e._dateErr; renderReview(); renderChrome(); $(`#f-date-${e.row}`)?.focus(); break;
-    case "bulk": { const p = S.entries.filter((x) => x.review === "open" && !x.flags.length && !isEdited(x)); p.forEach((x) => (x.review = "confirmed")); announce(T("live_bulk", { n: p.length })); renderReview(); renderChrome(); break; }
+    case "reopen": X().invalidateAssessment?.(); e.review = "open"; renderReview(); renderChrome(); break;
+    case "exclude": X().invalidateAssessment?.(); e.review = "excluded"; announce(T("live_excluded", { row: e.row })); X().toast?.(T("toast_excluded", { row: e.row }), () => { e.review = "open"; select(i, { focus: true }); renderChrome(); }); { const j = nextOpenAfter(i); j >= 0 ? select(j, { focus: true }) : renderReview(); } renderChrome(); break;
+    case "include": X().invalidateAssessment?.(); e.review = "open"; renderReview(); renderChrome(); break;
+    case "reset": X().invalidateAssessment?.(); Object.assign(e, clone(S.original[e.row]), { review: "open" }); delete e._dateText; delete e._dateErr; renderReview(); renderChrome(); $(`#f-date-${e.row}`)?.focus(); break;
+    case "bulk": { const p = S.entries.filter((x) => x.review === "open" && !X().requiresPhotoReview(x) && !isEdited(x)); p.forEach((x) => (x.review = "confirmed")); announce(T("live_bulk", { n: p.length })); renderReview(); renderChrome(); break; }
     case "add": addEntry(); break;
     case "list": S.listMode = !S.listMode; renderLedger(); break;
     case "photo-open": $("#view-review").classList.add("photo-open"); requestAnimationFrame(() => { fit(false); zoomToEntry(S.entries[S.sel], false); $("#stage-close").focus(); }); break;
     case "photo-close": $("#view-review").classList.remove("photo-open"); $('[data-fk="photo-open"]')?.focus(); break;
     case "prev": select(Math.max(0, S.sel - 1), { focus: false }); $('[data-fk="m-prev"]')?.focus(); break;
     case "next": select(Math.min(S.entries.length - 1, S.sel + 1), { focus: false }); $('[data-fk="m-next"]')?.focus(); break;
-    case "to-facts": setView("facts"); break;
+    case "to-facts": setView("photo"); break;
     case "ask-open": openAssistant(true); break;
     case "fill-sample": fillSample(); renderFacts(); $("#p-birth")?.focus(); break;
     case "calc": computeResults(); setView("photo"); break;
@@ -739,6 +744,12 @@ document.addEventListener("change", (ev) => {
     const f = t.files[0]; if (!f) return;
     if (S.photo && S.ownPhoto) URL.revokeObjectURL(S.photo);
     S.demoFlow = false; S.entries = []; S.original = {}; S.results = null; S.layersNow = null; S.photo = URL.createObjectURL(f); S.photoName = f.name; S.ownPhoto = true; S.phase = "loaded"; S.pages = [{ url: S.photo, name: f.name }]; S.page = 0; renderPhoto(); return;
+  }
+  if (t.id === "review-page") {
+    X().selectBookletPage(+t.value);
+    renderStageChrome(); renderOverlay(); fit(false);
+    $("#review-page")?.focus();
+    return;
   }
   if (t.dataset.p) {
     let val = t.value;
@@ -767,6 +778,7 @@ document.addEventListener("change", (ev) => {
     else e.date_precision = t.value;
   } else e[k] = t.value || null;
   if (e.review === "confirmed") e.review = "open";
+  X().invalidateAssessment?.();
   if (isEdited(e)) announce(T("live_corrected", { row: e.row }));
   renderReview(); renderChrome();
 });
@@ -842,7 +854,7 @@ function prepConfirmed() {
 }
 window.__proto = { S };
 window.VV = { S, SC, SIM, T, TT, esc, ic, $, $$, fmtDate, ageOn, render, renderChrome, setView, select, announce, openDialog, entryState, isEdited, stLabel, openEntries,
-  computeResults, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
+  computeResults, clone, fitReview: () => fit(false), addManualEntry: () => { S.manualIntake = true; addEntry(); setView("review"); }, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
 X().init?.();
 const P = new URLSearchParams(location.search);
 if (["en", "de", "fr", "it"].includes(P.get("lang"))) S.lang = P.get("lang");

@@ -17,9 +17,15 @@ English is the default. The existing English, German, French and Italian interfa
 
 ## Scope and clinical boundaries
 
-This remains a frontend prototype. Canton data comes from the team's bundled table. Medical and coverage results remain explicitly labelled demo examples. Uploading a real image offers manual entry and review; it never substitutes the fictional extraction for a real photo. Non-demo consultations cannot inherit the sample's positive medical outcome.
+This remains a frontend prototype. Canton data comes from the team's bundled table. Medical and coverage results remain explicitly labelled demo examples. Real photos can be read using the loopback server and installed Ollama vision model. Pharmacy staff can confirm clear entries from the home page or open Review for uncertain entries. Manual entry remains available. Non-demo consultations cannot inherit the sample's positive medical outcome.
 
 The neutral booklet illustration uses no Swiss cross or coat of arms, and UI confirmation labels no longer imitate rubber stamps. For a future commercial mark, the [Swiss IPI Swissness guidance](https://www.ige.ch/en/protecting-your-ip/indications-of-source/indications-of-source-basics/swissness) distinguishes the conditional use of the Swiss cross from the coat of arms reserved to public authorities. This is a design choice, not a legal clearance. The existing real-world canton artwork is unchanged.
+
+## Pharmacy analytics
+
+Open the pharmacy profile using its name or capsule icon. Pharmacy contact details, counts by vaccine and month, and stock plans are kept in this browser. Patient photos, notes and assessment details stay in the consultation session.
+
+Analytics compares matching months year over year and shows the mix of recorded vaccinations. Enter a monthly total from pharmacy records, including an explicit zero when applicable. The stock planner uses previous months and the same month last year when records exist. Its target uses the higher of estimated demand and staff-confirmed follow-ups. The stock gap is that target less current stock, with a minimum of zero. Sample charts are fictional and stored separately from the pharmacy records.
 
 ## Validation
 

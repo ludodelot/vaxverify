@@ -393,5 +393,113 @@
   labels.de.changeCanton = "Apothekenkanton ändern";
   labels.fr.changeCanton = "Changer le canton de la pharmacie";
   labels.it.changeCanton = "Cambia il cantone della farmacia";
+  Object.assign(E, {
+    consultationQuestions: "Questions for the selected vaccines",
+    showAssessment: "Show assessment",
+    readingBooklet: "Reading booklet…",
+    reviewRequired: "Some entries need verification. Open Review to continue.",
+    confirmEntries: "Confirm these entries",
+    readBooklet: "Read booklet",
+    openReview: "Open review",
+    manualEntry: "Enter doses manually",
+    removePage: "Remove page",
+    invalidPhoto: "Use a readable JPG, PNG or WebP image up to 12 MB.",
+    scannerUnavailable:
+      "Local scanner unavailable. You can enter doses manually.",
+    scanEmpty:
+      "No doses were found. Try a clearer photo or enter doses manually.",
+    scanFailed: "Couldn’t read the booklet. Try again or enter doses manually.",
+    backToIntake: "Back to consultation",
+    expandSidebar: "Expand sidebar",
+    collapseSidebar: "Collapse sidebar",
+    planTitle: "Vaccination follow-up",
+    exampleDate: "Example date",
+    dateNeeded: "Date to confirm",
+    noDateNeeded: "No date recorded",
+    bookletNotReviewed:
+      "Confirm the booklet entries before using them in the assessment.",
+  });
+  Object.assign(labels.de, {
+    consultationQuestions: "Fragen zu den ausgewählten Impfungen",
+    showAssessment: "Beurteilung anzeigen",
+    readingBooklet: "Impfausweis wird gelesen…",
+    reviewRequired: "Einträge müssen geprüft werden. Öffnen Sie die Prüfung.",
+    confirmEntries: "Einträge bestätigen",
+    readBooklet: "Ausweis lesen",
+    openReview: "Prüfung öffnen",
+    manualEntry: "Impfdosen erfassen",
+    removePage: "Seite entfernen",
+    invalidPhoto:
+      "Bitte ein lesbares JPG-, PNG- oder WebP-Bild bis 12 MB verwenden.",
+    scannerUnavailable:
+      "Der lokale Scanner ist nicht verfügbar. Impfdosen können manuell erfasst werden.",
+    scanEmpty:
+      "Keine Impfdosen gefunden. Nutzen Sie ein schärferes Foto oder erfassen Sie die Dosen manuell.",
+    scanFailed:
+      "Impfausweis konnte nicht gelesen werden. Erneut versuchen oder Dosen manuell erfassen.",
+    backToIntake: "Zurück zur Beratung",
+    expandSidebar: "Seitenleiste öffnen",
+    collapseSidebar: "Seitenleiste einklappen",
+    planTitle: "Impfplanung",
+    exampleDate: "Beispieldatum",
+    dateNeeded: "Datum noch offen",
+    noDateNeeded: "Kein Datum erfasst",
+    bookletNotReviewed: "Bestätigen Sie die Einträge vor der Beurteilung.",
+  });
+  Object.assign(labels.fr, {
+    consultationQuestions: "Questions pour les vaccins sélectionnés",
+    showAssessment: "Voir l’évaluation",
+    readingBooklet: "Lecture du carnet…",
+    reviewRequired:
+      "Certaines doses sont à vérifier. Ouvrez la page de vérification.",
+    confirmEntries: "Confirmer les entrées",
+    readBooklet: "Lire le carnet",
+    openReview: "Ouvrir la vérification",
+    manualEntry: "Saisir les doses",
+    removePage: "Retirer la page",
+    invalidPhoto:
+      "Utilisez une image JPG, PNG ou WebP lisible de 12 Mo maximum.",
+    scannerUnavailable:
+      "Le lecteur local est indisponible. Vous pouvez saisir les doses manuellement.",
+    scanEmpty:
+      "Aucune dose trouvée. Essayez une photo plus nette ou saisissez les doses.",
+    scanFailed:
+      "Impossible de lire le carnet. Réessayez ou saisissez les doses.",
+    backToIntake: "Retour à la consultation",
+    expandSidebar: "Déplier le menu",
+    collapseSidebar: "Replier le menu",
+    planTitle: "Suivi vaccinal",
+    exampleDate: "Exemple de date",
+    dateNeeded: "Date à confirmer",
+    noDateNeeded: "Aucune date saisie",
+    bookletNotReviewed: "Confirmez les entrées du carnet avant l’évaluation.",
+  });
+  Object.assign(labels.it, {
+    consultationQuestions: "Domande sui vaccini selezionati",
+    showAssessment: "Mostra valutazione",
+    readingBooklet: "Lettura del libretto…",
+    reviewRequired:
+      "Alcune voci richiedono verifica. Apri la verifica per continuare.",
+    confirmEntries: "Conferma le voci",
+    readBooklet: "Leggi il libretto",
+    openReview: "Apri la verifica",
+    manualEntry: "Inserisci le dosi",
+    removePage: "Rimuovi pagina",
+    invalidPhoto: "Usa un’immagine JPG, PNG o WebP leggibile fino a 12 MB.",
+    scannerUnavailable:
+      "Il lettore locale non è disponibile. Puoi inserire le dosi manualmente.",
+    scanEmpty:
+      "Nessuna dose trovata. Prova con una foto più nitida o inserisci le dosi.",
+    scanFailed: "Impossibile leggere il libretto. Riprova o inserisci le dosi.",
+    backToIntake: "Torna alla consulenza",
+    expandSidebar: "Espandi il menu",
+    collapseSidebar: "Comprimi il menu",
+    planTitle: "Piano vaccinale",
+    exampleDate: "Data di esempio",
+    dateNeeded: "Data da confermare",
+    noDateNeeded: "Nessuna data inserita",
+    bookletNotReviewed:
+      "Conferma le voci del libretto prima della valutazione.",
+  });
   window.VV_INTAKE_I18N = { en: E, ...labels };
 })();

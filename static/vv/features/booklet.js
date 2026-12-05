@@ -1,0 +1,219 @@
+// All photo inputs share the same page list and object URL lifecycle.
+(() => {
+  const X = window.VVX;
+  let pendingScan;
+  let pendingUpload = 0;
+
+  const app = () => window.VV;
+  const dispose = (page) => {
+    if (page?.file) URL.revokeObjectURL(page.url);
+  };
+
+  X.requiresPhotoReview = (entry) =>
+    !entry.date ||
+    entry.date_precision !== "day" ||
+    !entry.antigens?.length ||
+    (entry.confidence ?? 0) < 0.85 ||
+    Boolean(entry.flags?.length || entry._traps?.length);
+
+  X.selectBookletPage = (index) => {
+    const { S } = app();
+    const page = S.pages[index];
+    if (!page) return;
+    S.page = index;
+    S.photo = page.url;
+    S.photoName = page.name;
+    S.ownPhoto = Boolean(page.file);
+  };
+
+  function invalidatePages() {
+    const { S } = app();
+    X.cancelBookletScan();
+    S.entries = [];
+    S.original = {};
+    S.sel = -1;
+    S.filter = "all";
+    S.results = null;
+    S.layersNow = null;
+    S.demoFlow = false;
+    S.notes = null;
+    S.model = null;
+  }
+
+  X.cancelBookletScan = () => {
+    pendingScan?.abort();
+    pendingScan = null;
+  };
+  X.cancelBookletWork = () => {
+    pendingUpload++;
+    X.cancelBookletScan();
+  };
+
+  async function addPhotos(files, replace = false) {
+    const { S, render } = app();
+    if (!files.length || S.phase === "reading") return;
+    const upload = ++pendingUpload;
+    const supported = /\.(jpe?g|png|webp)$/i;
+    const pages = [];
+    let rejected = false;
+    for (const file of files) {
+      if (
+        (!/^image\/(jpeg|png|webp)$/.test(file.type) &&
+          (file.type || !supported.test(file.name))) ||
+        file.size === 0 ||
+        file.size > 12 * 1024 * 1024
+      ) {
+        rejected = true;
+        continue;
+      }
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = url;
+      try {
+        await image.decode();
+        pages.push({ file, name: file.name, url });
+      } catch {
+        URL.revokeObjectURL(url);
+        rejected = true;
+      }
+    }
+    if (upload !== pendingUpload) {
+      pages.forEach(dispose);
+      return;
+    }
+    S.photoMessage = rejected ? "invalidPhoto" : "";
+    if (pages.length) {
+      const first = S.pages[0]?.demo ? 0 : replace ? S.page : S.pages.length;
+      invalidatePages();
+      if (S.pages[0]?.demo) S.pages = [];
+      if (replace) dispose(S.pages.splice(first, 1)[0]);
+      S.pages.splice(first, 0, ...pages);
+      X.selectBookletPage(first);
+      S.phase = "loaded";
+    }
+    render();
+  }
+
+  X.removeBookletPage = () => {
+    const { S, render } = app();
+    X.cancelBookletWork();
+    invalidatePages();
+    dispose(S.pages.splice(S.page, 1)[0]);
+    S.photoMessage = "";
+    if (S.pages.length) {
+      X.selectBookletPage(Math.min(S.page, S.pages.length - 1));
+      S.phase = "loaded";
+    } else {
+      Object.assign(S, {
+        photo: null,
+        photoName: "",
+        ownPhoto: false,
+        phase: "empty",
+        page: 0,
+      });
+    }
+    render();
+  };
+
+  X.scanBooklet = async () => {
+    const { S, render, clone } = app();
+    if (pendingScan || !S.pages.length || !S.pages.every((p) => p.file)) return;
+    const controller = new AbortController();
+    pendingScan = controller;
+    const { signal } = controller;
+    const timeout = setTimeout(() => controller.abort("timeout"), 120000);
+    S.phase = "reading";
+    S.photoMessage = "";
+    render();
+    try {
+      if (!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+        throw new Error("scannerUnavailable");
+      }
+      const health = await fetch("/api/health", { signal }).then((response) =>
+        response.json(),
+      );
+      if (health.mock || !health.model_installed)
+        throw new Error("scannerUnavailable");
+      const entries = [];
+      const notes = [];
+      for (const [page, item] of S.pages.entries()) {
+        const body = new FormData();
+        body.append("file", item.file);
+        const response = await fetch("/api/extract", {
+          method: "POST",
+          body,
+          signal,
+        });
+        if (!response.ok) throw new Error("scanFailed");
+        const result = await response.json();
+        if (
+          !Array.isArray(result.entries) ||
+          typeof result.model !== "string" ||
+          result.model.startsWith("demo")
+        )
+          throw new Error("scanFailed");
+        for (const entry of result.entries) {
+          entries.push({
+            ...entry,
+            row: entries.length + 1,
+            bookletPage: page,
+            review: "open",
+          });
+        }
+        if (result.unreadable_notes) notes.push(result.unreadable_notes);
+      }
+      if (signal.aborted) return;
+      if (!entries.length) throw new Error("scanEmpty");
+      S.entries = entries;
+      S.original = Object.fromEntries(
+        entries.map((entry) => [entry.row, clone(entry)]),
+      );
+      S.notes = notes.join(" ");
+      S.sel = 0;
+      S.results = null;
+      S.layersNow = null;
+      S.phase = "done";
+    } catch (error) {
+      if (signal.aborted && signal.reason !== "timeout") return;
+      S.photoMessage = ["scannerUnavailable", "scanEmpty"].includes(
+        error.message,
+      )
+        ? error.message
+        : "scanFailed";
+      S.phase = "loaded";
+    } finally {
+      clearTimeout(timeout);
+      if (pendingScan === controller) {
+        pendingScan = null;
+        render();
+      }
+    }
+  };
+
+  document.addEventListener("change", (event) => {
+    const input = event.target;
+    if (!input.matches("[data-booklet-file]")) return;
+    const files = Array.from(input.files);
+    input.value = "";
+    void addPhotos(files, input.dataset.bookletFile === "replace");
+  });
+  document.addEventListener("dragover", (event) => {
+    const drop = event.target.closest("#view-photo #drop");
+    if (!drop || !event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    drop.classList.add("is-over");
+  });
+  document.addEventListener("dragleave", (event) => {
+    const drop = event.target.closest("#view-photo #drop");
+    if (drop && !drop.contains(event.relatedTarget))
+      drop.classList.remove("is-over");
+  });
+  document.addEventListener("drop", (event) => {
+    const drop = event.target.closest("#view-photo #drop");
+    if (app().S.view !== "photo" || !event.dataTransfer.files.length) return;
+    event.preventDefault();
+    if (!drop) return;
+    drop.classList.remove("is-over");
+    void addPhotos(Array.from(event.dataTransfer.files));
+  });
+})();

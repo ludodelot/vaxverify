@@ -75,6 +75,7 @@
   --br-color-brand-teal-ink: var(--color-forest);
   --br-color-focus: var(--color-focus);
   --br-color-link: var(--color-focus);
+  --br-font-family-data: var(--font-body);
   --br-font-family-ui: var(--font-body);
   --br-font-family-booklet: var(--font-body);
   --br-material-glass-brand: var(--color-dark-glass);

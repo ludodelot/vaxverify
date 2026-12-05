@@ -1,6 +1,6 @@
 # VaxVerify – pharmacist UI (frontend only)
 
-The new counter UI for the booklet reader. It runs entirely in the browser with **demo data** and **is not wired to the backend yet**: no calls to `/api/extract`, `/api/evaluate` or any other endpoint. It is now the default at `/`; the previous extraction interface is at `/legacy`. [Emerald workspace walkthrough](../../docs/emerald-ui.md).
+The counter UI reads uploaded booklets through the loopback server when a local Ollama vision model is installed. The demo booklet and assessment dates are illustrative. The real consultation does not use the demo as a medical authorization. It is now the default at `/`; the previous extraction interface is at `/legacy`. [Emerald workspace walkthrough](../../docs/emerald-ui.md).
 
 - **Open it:** `uvicorn app.main:app --port 8000`, then go to <http://localhost:8000/static/vv/index.html>. Double-clicking `static/vv/index.html` also works.
 - **Languages:** DE · FR · IT · EN. All state lives in memory; there is no storage, telemetry or network.

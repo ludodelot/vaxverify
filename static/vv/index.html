@@ -21,6 +21,7 @@
     </div>
   </div>
 
+  <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="steps pharmacy-profile" aria-expanded="true"><span aria-hidden="true">‹</span></button>
   <nav class="stepper" aria-labelledby="steps-label">
     <span id="steps-label" class="sr-only" data-t="steps_label"></span>
     <ol id="steps"></ol>
@@ -73,6 +74,8 @@
   <!-- 4 · Results -->
   <section id="view-results" class="view results" aria-labelledby="h-results" hidden></section>
   <section id="view-ask" class="view" aria-labelledby="h-ask" hidden></section>
+  <section id="view-analytics" class="view" aria-labelledby="h-analytics" hidden></section>
+  <section id="view-pharmacy" class="view" aria-labelledby="h-pharmacy" hidden></section>
   <section id="view-ops" class="view" aria-labelledby="h-ops" hidden></section>
   <section id="view-quality" class="view" aria-labelledby="h-quality" hidden></section>
 </main>
@@ -185,7 +188,9 @@
 <link rel="stylesheet" href="emerald.css">
 <script src="vendor/qrcode-generator.js"></script>
 <script src="features/intake-i18n.js"></script>
+<script src="features/booklet.js"></script>
 <script src="features/intake.js"></script>
+<script src="features/analytics.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
