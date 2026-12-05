@@ -49,7 +49,7 @@ public class PromptService {
 
             if (res == null) {
 
-                throw new RuntimeException("Could not read image");
+                throw new RuntimeException("Empty response from model");
             }
             return res.response();
 
