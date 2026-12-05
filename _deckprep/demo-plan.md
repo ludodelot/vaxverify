@@ -9,7 +9,7 @@ Use one fictional case and keep the 75-second evidence segment focused:
 3. **0:35–0:50 — Ask only what changes the result.** Show the relevant counter question or existing fact; explain when a missing fact blocks an answer.
 4. **0:50–1:15 — Show the result and source.** Open one calculation and exact evidence passage; point at the separate safety, clinical, canton and basic-insurance layers. End on the next step for the patient.
 
-The kiosk film and patient/Dosi story on slide 3 establish the wider flow. The live demo should show product behavior, not replay the concept videos.
+The kiosk film and patient/Dosi story on slide 3 establish the wider flow. Slide 4 opens with the short FPV scan-to-system concept film, then switches to the actual screen and live demo. Never let the concept film stand in for product behavior or scanner integration.
 
 ## Separate unseen-case live test
 

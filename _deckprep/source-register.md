@@ -12,6 +12,7 @@ The following files were provided in the team GSK data pack. The source pack its
 ## Public evidence used in the deck
 
 - Federal Office of Public Health, [Study on vaccination literacy in the Swiss population 2024](https://www.bag.admin.ch/de/studie-zur-impfkompetenz-der-bevoelkerung), page published 22 September 2025. Study commissioned by BAG; representative sample of 2,058 Swiss residents; 63% found it difficult or very difficult to assess credibility of vaccine information. Survey conducted June–September 2024.
+- Switzerland person-map geometry: Bundesamt für Statistik (BFS), GEOSTAT 2024, encoded in the repository's `static/vv/assets/swiss-map.js` and originally generated from `swiss-maps` 4.5.0. The source uses an equirectangular projection scaled at 46.8°N. The 63% highlight is an illustrative national share only; it does not map survey respondents or show canton-level findings.
 
 ## Repository implementation sources
 

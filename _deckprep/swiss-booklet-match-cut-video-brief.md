@@ -1,34 +1,31 @@
-# Swiss booklet match-cut film
+# Swiss vaccination booklet film
 
-## Creative direction
+## Direction
 
-A single hand holds a closed vaccination booklet. As it opens, the scenery behind it changes across Switzerland. The hand and booklet stay in almost the same position in every match cut so the landscape shifts feel like one continuous take.
+Replace the first Gemini clip because its page/background transition feels abrupt and the booklet does not read clearly as Swiss. The new clip uses two hands and one continuous opening action. Keep the hands and booklet stable; change the distant Swiss setting only with simple, direct match cuts. No morphs or dissolves.
 
-This is the deck's visual metaphor: one vaccination record connects a person to the wider Swiss system. It is a concept film, not product footage or a claim about health outcomes.
+The booklet should read unmistakably as a Swiss vaccination record: a compact navy-blue cloth-covered paper booklet, Swiss cross, title in German/French/Italian, and open cream pages with vaccine rows and stamp boxes. It must not look like a passport: no yellow cover, WHO emblem, passport text, passport proportions or identity-document styling. Keep all entries fictional and illegible. This is a concept film, not product footage or a claim about health outcomes. No reference images were attached to Gemini, to avoid steering the model toward the yellow international passport-style booklet.
 
 ## Gemini prompt
 
 ```text
-Generate a 10-second cinematic 16:9 video for a Swiss pharmacy pitch deck. One continuous-feeling match-cut shot, photorealistic, quiet and emotionally resonant.
+Create a premium, photorealistic 10-second, 16:9 cinematic video for an international Swiss pharmacy pitch. Highest available resolution.
 
-CORE COMPOSITION: Close-up of one person's hand holding a small, closed, fictional Swiss vaccination booklet with a few colored vaccine stamps on the cover. Keep the same hand, same booklet, same camera angle, same framing, and nearly identical hand position in every shot. No face. The booklet is the visual anchor. Natural skin, believable paper, forest-green and warm off-white tones, subtle orange accents, soft Swiss daylight.
+The subject must be unmistakably a Swiss vaccination booklet, not a generic notebook or passport. Show a compact navy-blue cloth-covered paper vaccine booklet, with a simple white Swiss cross and a small trilingual title: ‘Schweizerischer Impfausweis · Carnet de vaccination suisse · Libretto di vaccinazione svizzero’. It opens to two cream paper pages with a tidy vaccine-record table, date / vaccine / batch / stamp columns, and small German, French and Italian headings. All example entries are fictional and too small to read. No yellow cover, WHO emblem, passport wording, passport proportions, passport stamps or identity-document styling.
 
-ACTION AND MATCH CUTS:
-0–2s: The hand holds the closed booklet against a softly blurred Swiss alpine lake at early morning. Camera nearly locked, gentle breathing motion.
-2–4s: The hand begins opening the booklet. Match cut on the exact hand and booklet position; the background becomes a green valley and distant mountains.
-4–6s: The booklet opens further to reveal a few neat, fictional colored stamps and indistinct handwriting. Match cut, same composition; background becomes a Swiss village street with timber houses.
-6–8s: Pages settle open. Another subtle match cut changes only the background to Zurich old town by the river, then to a calm modern pharmacy interior.
-8–10s: Hold on the open booklet in the foreground with the pharmacy softly visible behind it. The hand stays steady. Leave clean negative space on the left for a headline to be added later.
+COMPOSITION: Locked-off close camera, elegant shallow depth of field. Two adult hands, one on each side, hold the booklet at the same size and position throughout. The booklet starts closed. Both hands slowly open it together in one continuous, physically plausible movement. The pages settle open and remain open. Show the familiar grid of vaccine entries and stamps. Realistic fingers, page weight, paper fibres, natural skin, soft directional daylight.
 
-As the booklet opens, Switzerland unfolds behind it. Keep continuity of the hand and booklet precise so the cuts almost disappear. Premium documentary product-film look, tactile paper, shallow depth of field, gentle natural motion.
+BACKGROUND: show three Swiss settings (Zurich old town, a Swiss lakeside, an alpine village) with clean, direct match cuts. Keep the hands, booklet, framing, scale and light aligned across the cuts. No morphing, dissolves, wipes, jumpy page transitions, duplicated hands, changing booklet or warped landscape.
 
-No generated readable text, dates, names, logos, flags, invented official seals, medical advice, percentages, interfaces, needles, hospital scenes or futuristic effects. Do not show a real person's record. Stamps and handwriting are fictional and illegible. Silent.
+Look and color: editorial documentary cinematography, high-end tactile realism, natural motion, forest-green details, warm off-white paper, discreet red cross. Swiss atmosphere without tourist clichés. End with the open booklet held steady for at least two seconds.
+
+Do not show any real personal data, names, birth dates, addresses, readable vaccine advice, readable generated handwriting, brand logos, fake government seals, needles, medical procedures or on-screen captions. All sample entries and stamps are fictional. Silent.
 ```
 
-## Use in the pitch
+## Review and use
 
-- Place the clip on slide 1 as the story opens, then cut from the open booklet to the review interface on slide 4.
-- Keep the small on-screen label **Concept film · fictional booklet**.
-- Trim to the strongest 6–8 seconds if Gemini returns a longer shot. Leave the still-open booklet visible in the final frame.
-- If the generated handwriting looks readable or the hand/booklet changes identity across cuts, regenerate before using it.
-- Do not add a wait-time or vaccination-outcome claim to the film. Add only measured claims after a pharmacy pilot.
+- Confirm the same two hands and booklet survive the entire shot, with clean cuts and no page morph or dissolve. The cover frame and contact sheet pass this visual check; keep a full playback review in the final rehearsal.
+- Confirm the opened inside still resembles a Swiss vaccination record with trilingual labeling, ruled entries and stamp boxes.
+- Confirm the booklet reads as a Swiss paper vaccination booklet and does not resemble a passport.
+- Use on slide 1, labelled **Concept film · fictional Swiss vaccination booklet**.
+- If Gemini's cover lettering is imperfect, keep the title as editable HTML beside the video instead of asking Gemini to generate small text again.

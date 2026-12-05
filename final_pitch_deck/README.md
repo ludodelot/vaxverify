@@ -21,4 +21,4 @@ For the product link on slide 4, run the Vax Verify app on port 8000. If the dem
 - `deck.js` — slide navigation, video segments, notes and timer.
 - `assets/` — brand files, fonts, screenshots and concept videos.
 
-The palette uses forest green, sage and warm off-white with IBM Plex Sans. Orange marks the evidence thread. Generated footage is labelled as conceptual; screenshots and sample results are identified as prototype/demo material. See [`../_deckprep/README.md`](../_deckprep/README.md) for the scoring map, live-demo plan, sources and remaining rehearsal checks.
+The palette uses forest green, sage and warm off-white with IBM Plex Sans. Orange marks the evidence thread. The opening people-map highlights 63% as an illustrative national cue; it does not show respondent locations or canton-level results. Generated footage is labelled as conceptual; screenshots and sample results are identified as prototype/demo material. See [`../_deckprep/README.md`](../_deckprep/README.md) for the scoring map, live-demo plan, sources and remaining rehearsal checks.
