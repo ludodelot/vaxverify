@@ -18,6 +18,7 @@ VVX.parseQuestion = (q) => {
   return { canton, age: am ? +am[1] : null, vaccine, topics: topics.length ? topics : ["permit"] };
 };
 let state = { q: "", p: null };
+VVX.resetQuestion = () => { state = { q: "", p: null }; };
 VVX.askPrefill = (q) => { state = { q, p: VVX.parseQuestion(q) }; window.VV.render(); };
 function answer(p) {
   const { T, TT, esc, CANTON_NAMES } = window.VV; const TEAM = window.TEAM;

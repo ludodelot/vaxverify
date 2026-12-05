@@ -49,3 +49,13 @@ def test_rule_quotes_are_present():
     assert len(d["rules"]) >= 70
     assert all(r["quote"] for r in d["rules"] if r["check"] == "exact")
     assert set(d["patient"]["texts"]) >= {"influenza", "covid19", "tbe", "zoster", "dt", "pneumococcal", "meningococcal", "rsv"}
+
+
+def test_default_route_opens_consultation_and_preserves_legacy():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/static/vv/index.html"
+    assert client.get("/legacy").status_code == 200

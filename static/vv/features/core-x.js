@@ -27,11 +27,11 @@ const idleSec = +new URLSearchParams(location.search).get("idle") || 600;
 let idleT = null, warnT = null;
 const armIdle = () => {
   clearTimeout(idleT); clearTimeout(warnT);
-  const { S } = window.VV || {}; if (!S || (!S.entries.length && !S.photo)) return;
+  const { S } = window.VV || {}; if (!S || (!S.entries.length && !S.photo && !S.patientNotes && !S.person.birth && !S.requestedVaccines?.length)) return;
   warnT = setTimeout(() => VVX.toast(window.VV.T("idle_warn", { s: Math.min(30, idleSec) }), null, Math.min(30, idleSec) * 1000), Math.max(0, idleSec - 30) * 1000);
   idleT = setTimeout(() => { window.VV.resetAll(); window.VV.setView("photo"); VVX.toast(window.VV.T("idle_cleared")); }, idleSec * 1000);
 };
-["pointerdown", "keydown", "wheel"].forEach((e) => document.addEventListener(e, armIdle, { passive: true }));
+["pointerdown", "keydown", "wheel", "input", "change"].forEach((e) => document.addEventListener(e, armIdle, { passive: true }));
 
 // drag & drop onto the photo step
 document.addEventListener("dragover", (ev) => { if (window.VV?.S.view !== "photo") return; ev.preventDefault(); document.getElementById("drop")?.classList.add("is-over"); });
@@ -39,6 +39,7 @@ document.addEventListener("dragleave", (ev) => { if (!ev.relatedTarget) document
 document.addEventListener("drop", (ev) => {
   const { S } = window.VV; if (S.view !== "photo") return; ev.preventDefault();
   const files = [...(ev.dataTransfer?.files || [])].filter((f) => f.type.startsWith("image/")); if (!files.length) return;
+  S.demoFlow = false; S.entries = []; S.original = {}; S.results = null; S.layersNow = null;
   const add = !!S.photo;
   files.forEach((f) => S.pages.push({ url: URL.createObjectURL(f), name: f.name }));
   if (!add) { S.page = 0; S.photo = S.pages[0].url; S.photoName = S.pages[0].name; S.ownPhoto = true; S.phase = "loaded"; }

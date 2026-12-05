@@ -6,7 +6,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const SC = window.SCENARIO, SIM = window.BOOKLET_SIM, I18N = window.I18N;
 const CANTONS = ["AG","AI","AR","BE","BL","BS","FR","GE","GL","GR","JU","LU","NE","NW","OW","SG","SH","SO","SZ","TG","TI","UR","VD","VS","ZG","ZH"];
-const REF_TODAY = "2026-12-04";
+const REF_TODAY = "2026-12-05";
 // Official cantonal names (own language of the canton). Arms: assets/cantons/<code>.svg (Wikimedia Commons, public domain; see assets/LICENSES.md).
 const CANTON_NAMES = { AG: "Aargau", AI: "Appenzell Innerrhoden", AR: "Appenzell Ausserrhoden", BE: "Bern / Berne", BL: "Basel-Landschaft", BS: "Basel-Stadt",
   FR: "Fribourg / Freiburg", GE: "Genève", GL: "Glarus", GR: "Graubünden / Grischun / Grigioni", JU: "Jura", LU: "Luzern", NE: "Neuchâtel", NW: "Nidwalden",
@@ -43,9 +43,9 @@ const ic = (n, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href=
 
 // ---------------- state ----------------
 const S = {
-  lang: "de", view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false,
+  lang: "en", view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false,
   entries: [], original: {}, sel: -1, filter: "all", coords: "sim", regionsOn: true, listMode: false,
-  person: { birth: "", canton: "", ref: REF_TODAY }, facts: {}, results: null, resSel: null,
+  person: { birth: "", canton: PHARMACY_CANTON, ref: REF_TODAY }, facts: {}, results: null, resSel: null,
   svcOff: false, notes: null, model: null, seconds: null, readT0: 0, readTimer: null, holdReading: false,
   vt: { s: 1, x: 0, y: 0, rot: 0 },
   chat: [{ role: "bot", kind: "hello" }], asOpen: false,
@@ -121,11 +121,13 @@ function demoResult(r) {
     if (S.facts[k] === null) { status = "info_missing"; if (!follow.includes(k)) follow.push(k); }
     else if (S.facts[k] === false && r.whenFalse) status = r.whenFalse;
   }
+  if (!S.demoFlow && (S.manualIntake || S.ownPhoto)) status = "info_missing";
   const sig = JSON.stringify([inputs.map((e) => [e.row, e.date, e.date_precision, e.antigens]), factKeys.map((k) => S.facts[k]), S.person.birth, S.person.ref]);
   return { ...r, status, follow, inputs: inputs.map((e) => e.row), factKeys, sig,
     next_due: status === "info_missing" || status === "not_indicated" ? null : r.next_due };
 }
 function computeResults() {
+  S.assessmentDirty = false;
   S.results = { at: Date.now(), items: SC.results.map(demoResult), age: ageOn(S.person.birth, S.person.ref), canton: S.person.canton, ref: S.person.ref };
   const order = { booster_due: 0, catch_up: 0, info_missing: 1, up_to_date: 2, not_indicated: 3 };
   S.results.items.sort((a, b) => order[a.status] - order[b.status]);
@@ -145,11 +147,13 @@ function renderChrome() {
   svc.innerHTML = `<span>${esc(S.svcOff ? T("svc_off") : T("svc_ready"))}</span>`;
   svc.setAttribute("aria-label", S.svcOff ? T("svc_off") : T("svc_ready"));
   const open = openEntries().length, has = S.entries.length > 0;
-  const steps = [["photo", "step_photo", true], ["review", "step_review", has], ["facts", "step_facts", has], ["results", "step_results", !!S.results]];
-  $("#steps").innerHTML = steps.map(([v, k, en], i) => `<li><a href="#${v}" ${S.view === v ? 'aria-current="step"' : ""} ${en ? "" : 'aria-disabled="true" tabindex="-1"'}>
-    <span class="num">${i + 1}</span><span class="lbl">${esc(T(k))}</span>${v === "review" && has && open ? `<span class="badge" aria-label="${esc(T("open_n", { n: open }))}">${open}</span>` : ""}${S.view === v ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`).join("")
-    + `<li class="tab-ask"><a href="#ask" ${S.view === "ask" ? 'aria-current="step"' : ""}>${ic("ask", "ic ic-s")}<span class="lbl">${esc(T("tab_ask"))}</span>${S.view === "ask" ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`;
-  const np = $("#btn-next"); if (np) np.hidden = !S.entries.length && !S.results;
+  const steps = [["photo", "step_photo", true], ["review", "step_review", has], ["facts", "step_facts", has || S.manualIntake], ["results", "step_results", !!S.results]];
+  $("#steps").innerHTML = steps.map(([v, k, en], i) => `<li><a href="#${v}" aria-label="${esc(T(k))}" ${S.view === v ? 'aria-current="step"' : ""} ${en ? "" : 'aria-disabled="true" tabindex="-1"'}>
+    <span class="num">${i + 1}</span><span class="step-copy"><span class="lbl">${esc(T(k))}</span><small>${esc(T("step_desc_" + v))}</small></span>${v === "review" && has && open ? `<span class="badge" aria-label="${esc(T("open_n", { n: open }))}">${open}</span>` : ""}${S.view === v ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`).join("")
+    + `<li class="tab-ask"><a href="#ask" aria-label="${esc(T("tab_ask"))}" ${S.view === "ask" ? 'aria-current="step"' : ""}>${ic("ask", "ic ic-s")}<span class="lbl">${esc(T("tab_ask"))}</span>${S.view === "ask" ? '<span class="tab-ind" aria-hidden="true"></span>' : ""}</a></li>`;
+  const np = $("#btn-next"); if (np) np.hidden = false;
+  const langSelect = $("#ui-language"); if (langSelect) langSelect.value = S.lang;
+  X().renderProfile?.();
 }
 
 // ---------------- 1 · capture ----------------
@@ -159,6 +163,7 @@ const tipArt = [
   `<svg class="mini" viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="5" fill="var(--br-color-surface-sunken)"/><rect x="14" y="9" width="36" height="26" rx="2" fill="#fff" stroke="var(--br-color-ink-2)" stroke-width="1.5"/><path d="M40 6l-6 10h6l-6 10" stroke="var(--br-state-error-fg)" stroke-width="2" fill="none"/><path d="M12 38L52 6" stroke="var(--br-state-error-fg)" stroke-width="2"/></svg>`,
 ];
 function renderPhoto() {
+  if (X().capture) return X().capture($("#view-photo"));
   const v = $("#view-photo");
   const reading = S.phase === "reading";
   let alert = "";
@@ -414,11 +419,11 @@ function renderFacts() {
           <div class="person">
             <div class="field"><label for="p-birth">${esc(T("birth"))}</label><input type="text" inputmode="numeric" class="input data" id="p-birth" data-p="birth" value="${esc(S.person.birth ? fmtDate(S.person.birth, "day") : "")}" placeholder="${esc(T("birth_ph"))}" required aria-describedby="p-age">
               <span class="hint" id="p-age">${age != null ? esc(T("age", { age })) : ""}</span></div>
-            <div class="field"><label for="p-canton">${esc(T("canton"))}</label><select class="input" id="p-canton" data-p="canton"><option value="">–</option>${CANTONS.map((c) => `<option value="${c}" ${S.person.canton === c ? "selected" : ""}>${c} · ${esc(CANTON_NAMES[c])}</option>`).join("")}</select>
+            <div class="field pharmacy-context-field"><label for="p-canton">${esc(T("canton"))}</label><select class="input" id="p-canton" data-p="canton"><option value="">–</option>${CANTONS.map((c) => `<option value="${c}" ${S.person.canton === c ? "selected" : ""}>${c} · ${esc(CANTON_NAMES[c])}</option>`).join("")}</select>
               ${S.person.canton ? `<div class="canton-card">${cantonBadge(S.person.canton, true)}</div>` : ""}</div>
             <div class="field"><label for="p-ref">${esc(T("ref_date"))}</label><input type="date" class="input data" id="p-ref" data-p="ref" value="${esc(S.person.ref)}"></div>
           </div>
-          <div class="map-picker" data-picker>${swissMap(S.person.canton, "picker")}</div>
+          <div class="map-picker" data-picker hidden>${swissMap(S.person.canton, "picker")}</div>
         </div>
         ${X().safetyCard ? X().safetyCard() : ""}
         <div class="card">
@@ -437,6 +442,7 @@ function renderFacts() {
     </div>
     <div class="cta-row"><button class="btn btn-primary btn-l" data-act="calc" ${why ? `aria-disabled="true" aria-describedby="calc-why"` : ""}>${esc(T("calc"))}${ic("next-action")}</button>${why ? `<span class="why" id="calc-why">${esc(why)}</span>` : ""}</div>
   </div>`;
+  X().factsExtras?.(v);
 }
 
 // ---------------- 4 · results ----------------
@@ -618,19 +624,21 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.asOp
 // ---------------- view switching ----------------
 function setView(view, { push = true, focus = true } = {}) {
   if (view === "review" && !S.entries.length) view = "photo";
-  if (view === "facts" && !S.entries.length) view = "photo";
+  if (view === "facts" && !S.entries.length && !S.manualIntake) view = "photo";
   if (view === "results" && !S.results) view = S.entries.length ? "facts" : "photo";
   if (!VIEWS.includes(view)) view = "photo";
+  const changing = S.view !== view;
   const swap = () => {
     S.view = view; document.body.className = "v-" + view + (document.documentElement.classList.contains("presenter") ? " presenter" : "");
     VIEWS.forEach((v) => { const el = $(`#view-${v}`); if (el) el.hidden = v !== view; });
     if (push && location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
     render();
+    if (changing) $("#main").scrollTop = 0;
   };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (document.startViewTransition && !reduce && S.view !== view && S.booted) document.startViewTransition(swap); else swap();
   if (view === "review") requestAnimationFrame(() => { fit(false); if (S.sel >= 0) zoomToEntry(S.entries[S.sel], false); });
-  if (focus) requestAnimationFrame(() => $(`#h-${view}`)?.focus?.());
+  if (focus) requestAnimationFrame(() => $(`#h-${view}`)?.focus?.({ preventScroll: true }));
 }
 function render() {
   renderChrome(); renderAssistant();
@@ -661,11 +669,12 @@ function startReading(hold = false) {
 }
 function resetAll() {
   clearInterval(S.readTimer);
-  if (S.photo && S.ownPhoto) URL.revokeObjectURL(S.photo);
+  S.pages.forEach(p => { if (p.url?.startsWith("blob:")) URL.revokeObjectURL(p.url); });
   Object.assign(S, { view: "photo", phase: "empty", photo: null, photoName: "", ownPhoto: false, entries: [], original: {}, sel: -1, filter: "all", results: null, resSel: null, notes: null, listMode: false });
-  S.person = { birth: "", canton: "", ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
+  S.person = { birth: "", canton: S.pharmacyCanton, ref: REF_TODAY }; SC.facts.forEach((f) => (S.facts[f.key] = null));
   S.safety = { immuno: null, pregnant: null, postexp: null, basic_dt: null }; S.pages = []; S.page = 0; S.whatIf = null;
   S.chat = [{ role: "bot", kind: "hello" }]; S.asOpen = false;
+  S.requestedVaccines = []; S.patientNotes = ""; S.notesReviewed = false; S.manualIntake = false; S.demoFlow = false; S.extraSafety = { allergy: null, acute: null }; S.layersNow = null; S.assessmentDirty = false; X().resetIntake?.();
 }
 function addEntry() {
   const row = Math.max(0, ...S.entries.map((e) => e.row)) + 1;
@@ -673,7 +682,7 @@ function addEntry() {
   S.entries.push(e); S.original[row] = clone(e); S.filter = "all"; select(S.entries.length - 1, { zoom: false }); renderChrome();
   $(`#f-vac-${row}`)?.focus();
 }
-function fillSample() { S.person.birth = SC.sample.birth_date; S.person.canton = SC.sample.canton; Object.keys(S.safety).forEach((k) => (S.safety[k] = false)); }
+function fillSample() { S.person.birth = SC.sample.birth_date; S.person.canton = S.pharmacyCanton; Object.keys(S.safety).forEach((k) => (S.safety[k] = false)); }
 
 document.addEventListener("click", (ev) => {
   const mc = ev.target.closest("[data-picker] [data-c]");
@@ -693,10 +702,10 @@ document.addEventListener("click", (ev) => {
   }
   switch (a) {
     case "sample": loadSample(); renderPhoto(); $('[data-act="read"]')?.focus(); break;
-    case "retake": if (S.ownPhoto && S.photo) URL.revokeObjectURL(S.photo); S.photo = null; S.phase = "empty"; renderPhoto(); $(".drop input[data-file]")?.focus(); break;
+    case "retake": S.demoFlow = false; if (S.ownPhoto && S.photo) URL.revokeObjectURL(S.photo); S.photo = null; S.phase = "empty"; renderPhoto(); $(".drop input[data-file]")?.focus(); break;
     case "read": startReading(); break;
     case "cancel-read": clearInterval(S.readTimer); S.phase = "loaded"; renderPhoto(); $('[data-act="read"]')?.focus(); break;
-    case "manual": if (!S.entries.length) { S.notes = null; S.model = null; } setView("review", { focus: false }); if (!S.entries.length) addEntry(); break;
+    case "manual": if (!S.entries.length) { S.notes = null; S.model = null; } S.demoFlow = false; if (!S.entries.length) addEntry(); setView("review", { focus: false }); break;
     case "confirm": confirmEntry(i); break;
     case "reopen": e.review = "open"; renderReview(); renderChrome(); break;
     case "exclude": e.review = "excluded"; announce(T("live_excluded", { row: e.row })); X().toast?.(T("toast_excluded", { row: e.row }), () => { e.review = "open"; select(i, { focus: true }); renderChrome(); }); { const j = nextOpenAfter(i); j >= 0 ? select(j, { focus: true }) : renderReview(); } renderChrome(); break;
@@ -712,7 +721,7 @@ document.addEventListener("click", (ev) => {
     case "to-facts": setView("facts"); break;
     case "ask-open": openAssistant(true); break;
     case "fill-sample": fillSample(); renderFacts(); $("#p-birth")?.focus(); break;
-    case "calc": computeResults(); setView("results"); break;
+    case "calc": computeResults(); setView("photo"); break;
     case "next-person": X().nextPerson?.(); break;
     case "recalc": computeResults(); renderResults(); renderChrome(); announce(T("recalc")); break;
     case "zoom-in": zoomAt(1.3); break;
@@ -729,7 +738,7 @@ document.addEventListener("change", (ev) => {
   if (t.matches("[data-file]")) {
     const f = t.files[0]; if (!f) return;
     if (S.photo && S.ownPhoto) URL.revokeObjectURL(S.photo);
-    S.photo = URL.createObjectURL(f); S.photoName = f.name; S.ownPhoto = true; S.phase = "loaded"; S.pages = [{ url: S.photo, name: f.name }]; S.page = 0; renderPhoto(); return;
+    S.demoFlow = false; S.entries = []; S.original = {}; S.results = null; S.layersNow = null; S.photo = URL.createObjectURL(f); S.photoName = f.name; S.ownPhoto = true; S.phase = "loaded"; S.pages = [{ url: S.photo, name: f.name }]; S.page = 0; renderPhoto(); return;
   }
   if (t.dataset.p) {
     let val = t.value;
@@ -822,7 +831,7 @@ function applyScenario(sc) {
   resetAll(); S.svcOff = false;
   if (sc === "empty") { setView("photo"); }
   if (sc === "reading") { loadSample(); setView("photo"); startReading(true); }
-  if (sc === "partial") { loadSample(); loadEntries(); setView("review"); }
+  if (sc === "partial") { S.demoFlow = true; loadSample(); loadEntries(); setView("review"); }
   if (sc === "error") { loadSample(); S.phase = "error"; setView("photo"); }
   if (sc === "offline") { S.svcOff = true; loadSample(); S.phase = "offline"; setView("photo"); }
 }
@@ -837,7 +846,7 @@ window.VV = { S, SC, SIM, T, TT, esc, ic, $, $$, fmtDate, ageOn, render, renderC
   computeResults, CANTONS, CANTON_NAMES, cantonBadge, swissMap, resetAll, REF_TODAY, cropHtml, timelineHtml, renderFacts, renderPhoto, renderLedger, loadSample, loadEntries, fillSample, prepConfirmed: () => prepConfirmed(), applyScenario: (x) => applyScenario(x) };
 X().init?.();
 const P = new URLSearchParams(location.search);
-if (P.get("lang")) S.lang = P.get("lang");
+if (["en", "de", "fr", "it"].includes(P.get("lang"))) S.lang = P.get("lang");
 if (P.get("coords")) S.coords = P.get("coords");
 if (P.get("tr")) document.documentElement.dataset.transparency = P.get("tr");
 const sc = P.get("sc");
@@ -848,7 +857,7 @@ if (sc) {
   if (P.get("edit") === "zoster") { const z = S.entries.find((e) => e.row === 8); z.date = "2025-07-02"; z.flags = []; }
   if (P.get("facts") === "sample") { fillSample(); S.facts.tick_exposure = true; S.facts.chronic_condition = false; S.facts.close_contact_risk = false; }
   if (P.get("immuno")) S.safety.immuno = true;
-  if (P.get("canton")) S.person.canton = P.get("canton");
+  if (CANTONS.includes(P.get("canton"))) S.person.canton = S.pharmacyCanton = P.get("canton");
   if (P.get("presenter")) document.documentElement.classList.add("presenter");
   if (P.get("results")) computeResults();
   if (P.get("stale")) { const e = S.entries.find((x) => x.row === 3); e.date = "2023-11-18"; }

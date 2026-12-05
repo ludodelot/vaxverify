@@ -1,0 +1,133 @@
+// Run with node --test tests/test_intake.cjs. Uses real bundled cantonal data.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const path = require("node:path");
+function fixture() {
+  const window = { VVX: {} };
+  const context = vm.createContext({
+    window,
+    document: { addEventListener() {} },
+    setTimeout,
+    clearTimeout,
+    Blob,
+    URL,
+  });
+  for (const file of [
+    "data/team-data.js",
+    "features/intake-i18n.js",
+    "vendor/qrcode-generator.js",
+    "features/results-x.js",
+    "features/intake.js",
+  ])
+    vm.runInContext(
+      fs.readFileSync(path.join(__dirname, "../static/vv", file), "utf8"),
+      context,
+    );
+  window.qrcode = context.qrcode;
+  const S = {
+    lang: "en",
+    person: { birth: "1957-03-14", canton: "ZH", ref: "2026-12-05" },
+    safety: { immuno: false, pregnant: false, postexp: false, basic_dt: false },
+    extraSafety: { allergy: false, acute: false },
+    entries: [
+      { review: "confirmed", date: "2022-10-19", antigens: ["influenza"] },
+    ],
+    requestedVaccines: ["influenza"],
+    patientNotes: "",
+    notesReviewed: false,
+    demoFlow: true,
+    results: { items: [{ vaccine: "influenza", status: "booster_due" }] },
+  };
+  window.VV = {
+    S,
+    ageOn: () => 69,
+    SC: { results: [{ vaccine: "influenza", status: "booster_due" }] },
+    T: (k) => k,
+    TT: (g, k) => k,
+  };
+  return {
+    S,
+    V: window.VV,
+    X: window.VVX,
+    check: () => window.VVX.requestCheck("influenza"),
+  };
+}
+test("a fully reviewed fictional scenario is a demo discussion candidate, never clinical clearance", () => {
+  const { check } = fixture();
+  assert.equal(check().kind, "candidate");
+  assert.ok(check().checks.every((x) => x.ok));
+});
+test("unknown safety answers always need information", () => {
+  for (const key of ["immuno", "pregnant", "postexp", "basic_dt"]) {
+    const { S, check } = fixture();
+    S.safety[key] = null;
+    assert.equal(check().kind, "missing", key);
+  }
+  for (const key of ["allergy", "acute"]) {
+    const { S, check } = fixture();
+    S.extraSafety[key] = null;
+    assert.equal(check().kind, "missing", key);
+  }
+});
+test("a stated safety concern always requires professional review", () => {
+  for (const key of ["allergy", "acute"]) {
+    const { S, check } = fixture();
+    S.extraSafety[key] = true;
+    assert.equal(check().kind, "refer", key);
+  }
+});
+test("notes cannot silently satisfy safety requirements", () => {
+  const { S, check } = fixture();
+  S.patientNotes = "No allergies, according to patient";
+  assert.equal(check().kind, "missing");
+  S.notesReviewed = true;
+  assert.equal(check().kind, "candidate");
+});
+test("missing or unreviewed history is never accepted", () => {
+  const { S, check } = fixture();
+  S.entries = [];
+  assert.equal(check().kind, "missing");
+  S.entries = [{ review: "open" }];
+  assert.equal(check().kind, "missing");
+});
+test("non-demo consultations never inherit medical clearance from the sample", () => {
+  const { S, check } = fixture();
+  S.demoFlow = false;
+  assert.equal(check().kind, "missing");
+  assert.equal(
+    check().checks.find((x) => x.label.startsWith("l_medical")).ok,
+    false,
+  );
+});
+test("missing canton or birth date stays incomplete", () => {
+  for (const key of ["birth", "canton"]) {
+    const { S, check } = fixture();
+    S.person[key] = "";
+    assert.equal(check().kind, "missing", key);
+  }
+});
+test("a real cantonal age restriction prevents a demo candidate", () => {
+  const { S, V, check } = fixture();
+  S.person.birth = "2015-01-01";
+  V.ageOn = () => 11;
+  assert.ok(check().L.canton.minAge > 11);
+  assert.equal(check().kind, "refer");
+});
+
+test("QR identifies the public patient guide and contains no patient date", () => {
+  const { X } = fixture();
+  // Both generation and metadata use the same constant URL.
+  const qr = X.ticketQr();
+  assert.match(qr, /viewBox=/);
+  assert.match(qr, /Official vaccination information/);
+  assert.match(qr, /vaccinations-and-prevention/);
+  assert.ok(!qr.includes("1957"));
+});
+
+test("editing an assessed patient invalidates the demo medical outcome", () => {
+  const { S, check } = fixture();
+  S.assessmentDirty = true;
+  assert.equal(check().kind, "missing");
+});

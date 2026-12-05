@@ -1,10 +1,10 @@
 # VaxVerify – pharmacist UI (frontend only)
 
-The new counter UI for the booklet reader. It runs entirely in the browser with **demo data** and **is not wired to the backend yet**: no calls to `/api/extract`, `/api/evaluate` or any other endpoint. The existing UI at `/` is untouched.
+The new counter UI for the booklet reader. It runs entirely in the browser with **demo data** and **is not wired to the backend yet**: no calls to `/api/extract`, `/api/evaluate` or any other endpoint. It is now the default at `/`; the previous extraction interface is at `/legacy`. [Emerald workspace walkthrough](../../docs/emerald-ui.md).
 
 - **Open it:** `uvicorn app.main:app --port 8000`, then go to <http://localhost:8000/static/vv/index.html>. Double-clicking `static/vv/index.html` also works.
 - **Languages:** DE · FR · IT · EN. All state lives in memory; there is no storage, telemetry or network.
-- **Brand:** VaxVerify (navy `#0F1E3D`, teal `#14A39A`; `#0D7069` for small text), Inter. Tokens live in `tokens.css`.
+- **Brand:** VaxVerify / START Pharma, forest green and sage glass, IBM Plex Sans. The additive theme lives in `emerald-tokens.css` and `emerald.css`; original `tokens.css` remains intact.
 
 ## What is real and what is demo
 
@@ -29,7 +29,7 @@ python3 -I tools/build_ui_teamdata.py . main
 ## Screens
 
 1. **Start**: two entry points, «Ausweis scannen» or «Frage stellen». Drag & drop, several pages per booklet, the pharmacy canton on the dotted map.
-2. **Review**: the photo next to a digital booklet page. Confirmed entries get a «GEPRÜFT» stamp, and nothing is auto-confirmed. Each reader trap has its own pattern:
+2. **Review**: the photo next to a digital booklet page. Confirmed entries get a simple reviewed status label, and nothing is auto-confirmed. Each reader trap has its own pattern:
    - two-digit years;
    - EXP dates on stickers;
    - «lt. Pat.» entries without a stamp (count / don't count / ask for proof);
@@ -40,7 +40,7 @@ python3 -I tools/build_ui_teamdata.py . main
    Also: undo, correction diff, a final «AUSWEIS GEPRÜFT» stamp, and "no entry ≠ not vaccinated".
 3. **Details**: safety check first (GEN-03/05/07/08 → refer), then only the questions that change a result, plus the canton map picker.
 4. **Result**:
-   - 8 vaccines × 4 layers (Safety · Medical · Canton · OKP) with stamp verdicts;
+   - 8 vaccines × 4 layers (Safety · Medical · Canton · OKP) with status labels;
    - grouped as to discuss / refer / missing / no action;
    - vaccination biography by age;
    - **evidence chain** (booklet crop → rule → verbatim quote → document and page);

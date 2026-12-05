@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -30,19 +30,14 @@
 
   <div class="top-actions">
     <span id="svc" class="svc" role="status"></span>
-    <div class="seg lang" role="group" aria-labelledby="lang-label">
-      <span id="lang-label" class="sr-only" data-t="lang_label"></span>
-      <button type="button" data-lang="de" aria-pressed="true">DE</button>
-      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
-      <button type="button" data-lang="it" aria-pressed="false">IT</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    </div>
+    <label class="language-picker"><span class="sr-only" data-t="lang_label">Language</span><select id="ui-language" aria-label="Interface language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option></select></label>
     <button type="button" class="next-btn" id="btn-next" data-act="next-person" hidden><svg class="ic" aria-hidden="true"><use href="#i-clear-session"/></svg><span data-t="next_person"></span></button>
     <button type="button" class="ask-btn" id="btn-ask" aria-expanded="false" aria-controls="assistant"><svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg><span data-t="as_open"></span></button>
     <button type="button" class="icon-btn" id="btn-menu" aria-haspopup="dialog" aria-controls="dlg-menu">
       <svg class="ic" aria-hidden="true"><use href="#i-transparency"/></svg><span class="sr-only" data-t="menu"></span>
     </button>
   </div>
+  <div id="pharmacy-profile" class="pharmacy-profile"></div>
 </header>
 
 
@@ -189,6 +184,11 @@
 <script src="features/patient-x.js"></script>
 <script src="features/ops-x.js"></script>
 <link rel="stylesheet" href="features/x.css">
+<link rel="stylesheet" href="emerald-tokens.css">
+<link rel="stylesheet" href="emerald.css">
+<script src="vendor/qrcode-generator.js"></script>
+<script src="features/intake-i18n.js"></script>
+<script src="features/intake.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

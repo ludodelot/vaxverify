@@ -1,5 +1,9 @@
 # Booklet reader (offline) – START Hack 2026, GSK case, part B
 
+**New default UI:** START Pharma's forest-green consultation workspace, with patient intake, booklet demo, home-page outcomes, learning mode and a printable QR ticket. [Preview and walkthrough](docs/emerald-ui.md). Open `/` after starting the server; the previous extraction UI is at `/legacy`. The new UI remains an explicitly labelled frontend prototype.
+
+![START Pharma consultation workspace](docs/screenshots/emerald/01-home.jpg)
+
 Photo of a Swiss vaccination booklet → entries read by a **local** vision model →
 pharmacist reviews/corrects every uncertain row → **explicit coded rules** give a status
 for the 6 core vaccines (flu, COVID-19, TBE/FSME, shingles, dT/dTpa, pneumococcal) with
