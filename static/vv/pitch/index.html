@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vax Verify · pitch film</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+/* Vax Verify pitch film. 1920x1080 stage scaled to the window; drives the live app (same origin) inside a device frame.
+   Narration: ElevenLabs (voice "Julie Schneck"), stored locally in ./voice. Motion: CSS + Web Animations, no libraries. */
+:root { --mint:#b7f0d3; --mint2:#7fd9ad; --forest:#0d241d; --forest2:#143a2e; --leaf:#1f6b52; --cream:#f3f7f1; --ease:cubic-bezier(.22,1,.36,1); }
+* { box-sizing:border-box; margin:0; }
+html,body { height:100%; background:#06120e; overflow:hidden; font-family:"IBM Plex Sans", system-ui, sans-serif; color:var(--cream); }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden;
+  background: radial-gradient(1200px 800px at 20% 10%, #1d4a3a 0%, transparent 60%), radial-gradient(1000px 700px at 85% 90%, #123327 0%, transparent 65%), linear-gradient(160deg,#0f2b22,#081812); }
+/* drifting light orbs */
+.orb { position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; mix-blend-mode:screen; }
+.o1 { width:620px; height:620px; background:#2f8f6b; left:-120px; top:-140px; animation:drift1 22s ease-in-out infinite alternate; }
+.o2 { width:540px; height:540px; background:#1b5c48; right:-160px; bottom:-120px; animation:drift2 26s ease-in-out infinite alternate; }
+.o3 { width:300px; height:300px; background:#9be3c0; left:55%; top:8%; opacity:.18; animation:drift1 18s ease-in-out infinite alternate-reverse; }
+@keyframes drift1 { to { transform:translate(180px,120px) scale(1.15); } }
+@keyframes drift2 { to { transform:translate(-160px,-90px) scale(1.1); } }
+.grain { position:absolute; inset:0; opacity:.07; pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+/* top HUD */
+#hud { position:absolute; left:64px; right:64px; top:44px; display:flex; align-items:center; gap:24px; z-index:30; opacity:0; transition:opacity .8s; }
+#hud .brand { font-weight:700; font-size:26px; letter-spacing:-.01em; }
+#hud .brand i { font-style:normal; color:var(--mint); }
+#hud .chap { margin-left:auto; font-size:18px; letter-spacing:.18em; text-transform:uppercase; color:#a7cdbc; }
+#bar { position:absolute; left:64px; right:64px; top:96px; height:3px; background:rgba(255,255,255,.12); border-radius:3px; z-index:30; opacity:0; transition:opacity .8s; }
+#bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--mint2),var(--mint)); border-radius:3px; box-shadow:0 0 18px var(--mint2); }
+/* device */
+#cam { position:absolute; left:50%; top:46%; width:1180px; height:760px; margin:-380px 0 0 -590px; perspective:2400px; z-index:5; }
+#device { position:absolute; inset:0; transform-style:preserve-3d; transition:transform 1.6s var(--ease); border-radius:26px;
+  background:#0b1f18; box-shadow:0 60px 140px -40px rgba(0,0,0,.75), 0 0 0 1px rgba(183,240,211,.18), 0 0 120px -20px rgba(127,217,173,.35); overflow:hidden; }
+#device .chrome { height:44px; display:flex; align-items:center; gap:9px; padding:0 18px; background:linear-gradient(#173a2f,#10291f); border-bottom:1px solid rgba(183,240,211,.12); }
+#device .chrome b { width:12px; height:12px; border-radius:50%; background:#2f5d4c; }
+#device .url { margin-left:18px; padding:5px 16px; border-radius:20px; background:rgba(255,255,255,.07); font-size:14px; color:#9fc6b5; }
+#device .url em { font-style:normal; color:var(--mint); }
+#screen { position:absolute; left:0; right:0; top:44px; bottom:0; overflow:hidden; background:#eef4ef; }
+#screen iframe { position:absolute; left:0; top:0; width:1440px; height:900px; border:0; transform:scale(.8611); transform-origin:0 0; transition:opacity .7s, transform 1.4s var(--ease); }
+#screen iframe.hide { opacity:0; }
+/* wipe transition */
+#wipe { position:absolute; inset:0; z-index:40; pointer-events:none; }
+#wipe div { position:absolute; inset:0; transform:translateX(-101%); }
+#wipe .w1 { background:var(--mint); } #wipe .w2 { background:var(--leaf); } #wipe .w3 { background:var(--forest); }
+#card { position:absolute; inset:0; z-index:41; display:flex; flex-direction:column; justify-content:center; padding-left:180px; pointer-events:none; }
+#card .num { opacity:0; font-size:260px; font-weight:700; line-height:.8; letter-spacing:-.06em; color:transparent; -webkit-text-stroke:2px rgba(183,240,211,.85); }
+#card .ttl { overflow:hidden; margin-top:26px; }
+#card .ttl span { display:block; font-size:92px; font-weight:700; letter-spacing:-.03em; line-height:1; transform:translateY(110%); }
+#card .ttl span em { font-style:normal; color:var(--mint); }
+/* kinetic subtitles */
+#subs { position:absolute; left:0; right:0; bottom:36px; z-index:35; display:flex; justify-content:center; pointer-events:none; }
+#subs .line { max-width:1560px; text-align:center; padding:14px 34px; border-radius:26px; background:rgba(6,18,14,.62); backdrop-filter:blur(10px); font-size:44px; font-weight:600; line-height:1.18; letter-spacing:-.01em; text-shadow:0 6px 30px rgba(0,0,0,.55); }
+#subs .w { display:inline-block; opacity:0; transform:translateY(38px) scale(.96); filter:blur(10px); margin:0 .14em; color:rgba(243,247,241,.92);
+  transition:opacity .35s var(--ease), transform .55s var(--ease), filter .4s var(--ease), color .3s; }
+#subs .w.on { opacity:1; transform:none; filter:none; }
+#subs .w.k { color:var(--mint); font-weight:700; position:relative; }
+#subs .w.k::after { content:""; position:absolute; left:0; right:0; bottom:-6px; height:4px; border-radius:4px; background:var(--mint2); transform:scaleX(0); transform-origin:left; transition:transform .5s .15s var(--ease); }
+#subs .w.k.on::after { transform:scaleX(1); }
+#subs .line.out { transition:opacity .35s, transform .45s var(--ease), filter .35s; opacity:0; transform:translateY(-30px); filter:blur(8px); }
+/* callouts */
+.callout { position:absolute; z-index:20; pointer-events:none; }
+.chip { display:inline-flex; align-items:center; gap:12px; padding:16px 26px; border-radius:999px; background:rgba(13,36,29,.82); border:1px solid rgba(183,240,211,.35);
+  backdrop-filter:blur(14px); font-size:28px; font-weight:600; box-shadow:0 20px 50px -20px rgba(0,0,0,.7); }
+.chip .dot { width:14px; height:14px; border-radius:50%; background:var(--mint); box-shadow:0 0 16px var(--mint); }
+.stat { padding:28px 40px; border-radius:30px; background:linear-gradient(150deg,rgba(31,107,82,.92),rgba(13,36,29,.92)); border:1px solid rgba(183,240,211,.4); box-shadow:0 40px 80px -30px rgba(0,0,0,.8), 0 0 80px -20px rgba(127,217,173,.5); }
+.stat .big { font-size:150px; font-weight:700; letter-spacing:-.05em; line-height:.9; color:var(--mint); }
+.stat .lbl { font-size:24px; color:#cfe7dc; margin-top:10px; max-width:420px; }
+.stack .row { display:flex; align-items:center; gap:16px; padding:18px 26px; margin-bottom:14px; border-radius:20px; background:rgba(13,36,29,.86); border:1px solid rgba(183,240,211,.3); font-size:28px; font-weight:600; width:430px; }
+.stack .row b { margin-left:auto; color:var(--mint); font-size:30px; }
+.dosi { width:300px; filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)); }
+/* intro / outro */
+#intro, #outro { position:absolute; inset:0; z-index:45; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+#intro .eyebrow, #outro .eyebrow { font-size:22px; letter-spacing:.4em; text-transform:uppercase; color:#a7cdbc; }
+.mask { overflow:hidden; }
+.mask > span { display:block; transform:translateY(110%); }
+#intro h1 { font-size:200px; font-weight:700; letter-spacing:-.06em; line-height:.92; margin-top:18px; }
+#intro h1 em, #outro h2 em { font-style:normal; color:var(--mint); }
+#intro p { font-size:34px; color:#cfe7dc; margin-top:26px; }
+#play { margin-top:56px; pointer-events:auto; cursor:pointer; border:0; border-radius:999px; padding:22px 44px 22px 34px; font:600 28px "IBM Plex Sans"; color:var(--forest);
+  background:var(--mint); box-shadow:0 0 0 0 rgba(183,240,211,.6); animation:pulse 2.2s infinite; display:inline-flex; align-items:center; gap:16px; }
+@keyframes pulse { 70% { box-shadow:0 0 0 26px rgba(183,240,211,0); } 100% { box-shadow:0 0 0 0 rgba(183,240,211,0); } }
+#outro { opacity:0; pointer-events:none; }
+#outro h2 { font-size:118px; font-weight:700; letter-spacing:-.04em; line-height:1.02; }
+#outro .logo { font-size:40px; font-weight:700; margin-top:40px; }
+#hint { position:absolute; right:30px; bottom:18px; z-index:50; font-size:14px; color:rgba(207,231,220,.45); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grain"></div>
+  <div id="hud"><span class="brand">Vax <i>Verify</i> · Switzerland</span><span class="chap" id="chapLbl"></span></div>
+  <div id="bar"><div></div></div>
+  <div id="cam"><div id="device">
+    <div class="chrome"><b></b><b></b><b></b><span class="url">127.0.0.1 · <em>runs locally</em></span></div>
+    <div id="screen"><iframe id="app" title="Vax Verify counter" src="../index.html#photo"></iframe><iframe id="kiosk" class="hide" title="Vax Verify kiosk" src="/kiosk?station=A"></iframe></div>
+  </div></div>
+  <div id="fx"></div>
+  <div id="subs"></div>
+  <div id="wipe"><div class="w1"></div><div class="w2"></div><div class="w3"></div></div>
+  <div id="card"><div class="num" id="cardNum">01</div><div class="ttl"><span id="cardTtl"></span></div></div>
+  <div id="intro">
+    <div class="eyebrow mask"><span>START Hack · Zürich · GSK case</span></div>
+    <h1 class="mask"><span>Vax <em>Verify</em></span></h1>
+    <p class="mask"><span>From the paper booklet to the official source.</span></p>
+    <button id="play">▶ Play film</button>
+  </div>
+  <div id="outro">
+    <div class="eyebrow">Vax Verify · Switzerland</div>
+    <h2 class="mask"><span>Evidence for the <em>pharmacist</em>.</span></h2>
+    <h2 class="mask"><span>Clarity for the <em>patient</em>.</span></h2>
+    <div class="logo mask"><span>START Hack Zürich</span></div>
+  </div>
+  <div id="hint">Space pause · → next chapter · R restart</div>
+</div>
+<script src="timings.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const ease = 'cubic-bezier(.22,1,.36,1)';
+/* fit the 1920x1080 stage to the window */
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); const st = $('#stage'); st.style.transformOrigin = 'center'; st.style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* --- helpers to drive the live app (same origin) --- */
+const appWin = () => $('#app').contentWindow, appDoc = () => $('#app').contentDocument;
+const kioskDoc = () => $('#kiosk').contentDocument;
+function clickText(doc, re) { const b = [...doc.querySelectorAll('button, a, label')].find((x) => x.offsetParent && re.test(x.textContent.trim())); b?.click(); return !!b; }
+function route(hash) { try { appWin().location.hash = hash; } catch (e) {} }
+function show(which) { $('#app').classList.toggle('hide', which !== 'app'); $('#kiosk').classList.toggle('hide', which !== 'kiosk'); }
+function scrollApp(y) { try { const d = appDoc(); (d.scrollingElement || d.documentElement).scrollTo({ top: y, behavior: 'smooth' }); d.querySelector('main')?.scrollTo?.({ top: y, behavior: 'smooth' }); } catch (e) {} }
+function camera(rx, ry, s, x, y) { $('#device').style.transform = `translate(${x}px,${y}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`; }
+function zoomScreen(s, ox, oy) { ['#app', '#kiosk'].forEach((id) => { $(id).style.transform = `scale(${0.8611 * s}) translate(${-ox}px,${-oy}px)`; }); }
+
+/* --- motion-graphic callouts --- */
+function callout(html, pos, anim = 'rise') {
+  const el = document.createElement('div'); el.className = 'callout'; el.innerHTML = html; Object.assign(el.style, pos); $('#fx').appendChild(el);
+  const kids = el.children.length > 1 ? [...el.children] : [el.firstElementChild || el];
+  kids.forEach((k, i) => k.animate(
+    anim === 'pop' ? [{ opacity: 0, transform: 'scale(.4) rotate(-6deg)' }, { opacity: 1, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }]
+                   : [{ opacity: 0, transform: 'translateY(60px)', filter: 'blur(12px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+    { duration: 800, delay: i * 140, easing: ease, fill: 'both' }));
+  return el;
+}
+function clearFx() { [...$('#fx').children].forEach((el) => { el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-30px)' }], { duration: 500, easing: ease, fill: 'forwards' }); setTimeout(() => el.remove(), 520); }); }
+function countUp(el, to, suffix, ms = 1400) { const t0 = performance.now(); const f = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suffix; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+
+/* --- chapters: narration line, emphasis words, camera, app actions, timed callouts (at word index) --- */
+const KEY = /^(zurich|four|vax|verify|german|french|italian|english|safety|queue|aloud|one|click|consultation|vision|laptop|ninety-three|percent|accuracy|seconds|cantonal|insurance|calculation|passage|tenth|second|word-for-word|identical|qr|dosi|quizzes|single|pharmacy|evidence|clarity|pharmacist|patient)$/i;
+const CH = [
+  { n: '01', t: 'One question. <em>Four checks.</em>', cam: [6, -14, 1, 140, 10],
+    start() { show('app'); route('#photo'); zoomScreen(1, 0, 0); },
+    at: { 29: () => callout(['Safety', 'Clinical', 'Canton', 'Insurance'].map((x) => `<div class="chip" style="margin-bottom:18px"><span class="dot"></span>${x}</div>`).join(''), { left: '90px', top: '300px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }) } },
+  { n: '02', t: 'Check in at the <em>kiosk</em>', cam: [4, 12, 1, -120, 10],
+    start() { show('kiosk'); zoomScreen(1, 0, 0); setTimeout(() => clickText(kioskDoc(), /^(influenza|grippe)/i), 3500); try { clickText(appDoc(), /^Run demo/); } catch (e) {} },
+    at: { 11: () => callout(['DE', 'FR', 'IT', 'EN'].map((x) => `<div class="chip" style="margin-right:16px">${x}</div>`).join(''), { right: '100px', top: '210px', display: 'flex' }, 'pop'),
+          38: () => callout('<div class="chip"><span class="dot"></span>Joined the queue</div>', { right: '120px', top: '330px' }, 'pop') } },
+  { n: '03', t: 'Ready at the <em>counter</em>', cam: [2, -6, 1.04, 60, 0],
+    start() { show('app'); route('#photo'); zoomScreen(1, 0, 0); setTimeout(() => clickText(appDoc(), /^Skip animation/), 400); },
+    at: { 12: () => { clickText(appDoc(), /^Clients waiting/); callout('<div class="stat"><div class="big">1</div><div class="lbl">click to open the consultation</div></div>', { left: '70px', top: '360px' }, 'pop'); } } },
+  { n: '04', t: 'Reads the <em>handwriting</em>', cam: [3, 10, 1.02, -150, 0],
+    start() { clickText(appDoc(), /^(Close|Done)$/); route('#review'); zoomScreen(1.25, 0, 60); },
+    at: { 13: () => zoomScreen(1, 0, 0),
+          35: () => { const c = callout('<div class="stat"><div class="big">0%</div><div class="lbl">vaccines and dates read correctly on the team’s test booklets</div></div>', { right: '70px', top: '300px' }, 'pop'); countUp(c.querySelector('.big'), 93, '%'); } } },
+  { n: '05', t: 'Four layers, <em>each sourced</em>', cam: [5, -12, 1, 150, 10],
+    start() { route('#results'); zoomScreen(1, 0, 0); setTimeout(() => scrollApp(520), 900); },
+    at: { 4: () => callout(['Safety', 'Clinical', 'Canton', 'Basic insurance'].map((x) => `<div class="row"><span class="dot" style="width:12px;height:12px;border-radius:50%;background:#b7f0d3"></span>${x}<b>✓</b></div>`).join(''), { left: '70px', top: '250px' }, 'rise'),
+          29: () => callout('<div class="chip">“exact quote” · version · page</div>', { right: '90px', top: '760px' }, 'pop') } },
+  { n: '06', t: 'Answers in <em>under 0.1 s</em>', cam: [3, 12, 1, -140, 0],
+    start() { scrollApp(0); route('#ask'); zoomScreen(1, 0, 0); setTimeout(() => clickText(appDoc(), /^May I give a 67-year-old/), 2200); setTimeout(() => scrollApp(380), 4800); },
+    at: { 24: () => callout('<div class="stat"><div class="big">&lt;0.1<span style="font-size:70px">s</span></div><div class="lbl">rule-based answers to common counter questions</div></div>', { right: '60px', top: '290px' }, 'pop'),
+          38: () => callout('<div class="chip">DE <span style="color:#b7f0d3">=</span> FR</div>', { right: '160px', top: '640px' }, 'pop') } },
+  { n: '07', t: 'Meet <em>Dosi</em>', cam: [4, -10, 1, 150, 0],
+    start() { scrollApp(0); route('#learning'); zoomScreen(1, 0, 0); },
+    at: { 9: () => callout('<div class="chip">▦ QR ticket for the patient</div>', { left: '80px', top: '260px' }, 'pop'),
+          17: () => callout('<img class="dosi" src="../assets/mascot/dosi-idle.webp" alt="Dosi">', { left: '110px', top: '400px' }, 'pop') } },
+  { n: '08', t: 'Plan ahead, <em>stay local</em>', cam: [3, 10, 1, -140, 0],
+    start() { route('#analytics'); zoomScreen(1, 0, 0); setTimeout(() => { const c = appDoc().querySelector('input[data-dashboard="demo"]'); if (c && !c.checked) c.click(); }, 1200); },
+    at: { 15: () => callout('<div class="stat"><div class="big">100%</div><div class="lbl">on this laptop: no photo or patient data leaves the pharmacy</div></div>', { left: '60px', top: '300px' }, 'pop') } },
+];
+
+/* load narration text from SCRIPT.md lines baked here (kept in sync with timings.js) */
+const TEXT = [
+  "Picture a pharmacy in Zurich. A customer walks in and asks: can I get my flu shot today, and will my insurance cover it? Behind that one question are four separate checks. Vax Verify handles all four, from the handwritten vaccination booklet right through to the official source.",
+  "It all starts before the counter. At the kiosk, patients can choose between German, French, Italian and English, select the vaccines they need, and answer a few safety questions with a simple yes, no or not sure. Then they join the queue, and the instructions can even be read aloud.",
+  "By the time they reach the counter, their request is already waiting. With one click, the pharmacist opens the consultation, with all the patient's answers in place.",
+  "Next, the vaccination booklet. A vision model running entirely on this laptop reads every handwritten entry: the vaccine, the date and the batch number. On the team's test booklets, it identified vaccines and dates with ninety-three percent accuracy. Each reading appears right beside the original handwriting, so the pharmacist can confirm it in seconds.",
+  "Then comes the result. Safety, clinical recommendation, cantonal permission and basic insurance are each checked against clear, explicit rules. With one click, the pharmacist sees the full calculation and the exact passage from the official document, including its version and page number.",
+  "Have a question at the counter? Common ones, such as may we vaccinate here, who pays, or is it recommended, are answered in under a tenth of a second. Every answer comes with a word-for-word quote, and it's identical in German and French.",
+  "The patient leaves with a clear ticket and a QR code. And for the pharmacy team, there's Dosi, a friendly learning companion that turns the official rules into quizzes, with voice, so new team members learn directly from the sources.",
+  "Analytics shows doses by month and helps plan stock for the season ahead. And everything runs on a single laptop, so no photo and no patient data ever leaves the pharmacy. Vax Verify. Evidence for the pharmacist. Clarity for the patient.",
+];
+
+/* group words into short phrases (break on punctuation or after ~7 words) */
+function phrases(words) { const out = []; let cur = []; words.forEach((w, i) => { cur.push(i); if (/[.,:?;]$/.test(w) && cur.length >= 3 || cur.length >= 8) { out.push(cur); cur = []; } }); if (cur.length) out.push(cur); return out; }
+
+/* --- player --- */
+let ci = -1, audio = null, paused = false, raf = 0, token = 0;
+const CARD_MS = 2600, HOLD_MS = 2600;
+const totalMs = () => CH.length * (CARD_MS + HOLD_MS) + (window.VV_TIMINGS || []).reduce((a, t) => a + (t[t.length - 1] + 1) * 1000, 0) + 15000;
+let t0 = 0;
+
+async function wipeIn(n, ttl) {
+  const ws = [...document.querySelectorAll('#wipe div')];
+  ws.forEach((w, i) => w.animate([{ transform: 'translateX(-101%)' }, { transform: 'translateX(0)' }], { duration: 650, delay: i * 90, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }));
+  $('#cardNum').textContent = n; $('#cardTtl').innerHTML = ttl;
+  $('#cardNum').animate([{ opacity: 0, transform: 'translateX(-80px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 450, easing: ease, fill: 'both' });
+  $('#cardTtl').animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { duration: 800, delay: 600, easing: ease, fill: 'both' });
+  await wait(1700);
+}
+async function wipeOut() {
+  $('#cardNum').animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(80px)' }], { duration: 450, easing: ease, fill: 'both' });
+  $('#cardTtl').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-110%)' }], { duration: 450, easing: ease, fill: 'both' });
+  const ws = [...document.querySelectorAll('#wipe div')].reverse();
+  ws.forEach((w, i) => w.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(101%)' }], { duration: 700, delay: 250 + i * 90, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }));
+  await wait(900);
+}
+
+async function chapter(i) {
+  const my = ++token; ci = i; const c = CH[i];
+  clearFx(); $('#subs').innerHTML = '';
+  $('#chapLbl').textContent = `${c.n} / 08`;
+  await wipeIn(c.n, c.t); if (my !== token) return;
+  c.start(); camera(...c.cam);
+  await wipeOut(); if (my !== token) return;
+  const words = TEXT[i].split(' '), times = window.VV_TIMINGS[i], groups = phrases(words);
+  const fired = new Set();
+  audio = new Audio(`voice/${i + 1}.mp3`);
+  await wait(300); audio.play();
+  let gi = -1;
+  const tick = () => {
+    if (my !== token) return;
+    const t = audio.currentTime;
+    const g = groups.findIndex((gr) => t >= times[gr[0]] - 0.05 && (gr === groups[groups.length - 1] || t < times[groups[groups.indexOf(gr) + 1][0]] - 0.05));
+    if (g !== gi && g >= 0) {
+      const old = $('#subs .line'); if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 420); }
+      const line = document.createElement('div'); line.className = 'line';
+      line.innerHTML = groups[g].map((k) => `<span class="w${KEY.test(words[k].replace(/[^\w-]/g, '')) ? ' k' : ''}" data-k="${k}">${words[k]}</span>`).join('');
+      $('#subs').appendChild(line); gi = g;
+    }
+    document.querySelectorAll('#subs .line:not(.out) .w').forEach((w) => { if (t >= times[+w.dataset.k] - 0.04) w.classList.add('on'); });
+    Object.entries(c.at || {}).forEach(([k, fn]) => { if (!fired.has(k) && t >= times[+k]) { fired.add(k); try { fn(); } catch (e) { console.warn(e); } } });
+    const el = (performance.now() - t0); $('#bar > div').style.width = Math.min(100, el / totalMs() * 100) + '%';
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  await new Promise((r) => { audio.onended = r; });
+  if (my !== token) return;
+  Object.entries(c.at || {}).forEach(([k, fn]) => { if (!fired.has(k)) { fired.add(k); try { fn(); } catch (e) {} } });
+  await wait(HOLD_MS); if (my !== token) return;
+  cancelAnimationFrame(raf);
+  if (i + 1 < CH.length) chapter(i + 1); else outro();
+}
+
+async function outro() {
+  clearFx(); const old = $('#subs .line'); if (old) old.classList.add('out');
+  $('#hud').style.opacity = 0; $('#bar').style.opacity = 0;
+  camera(0, 0, .6, 0, 380); $('#cam').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, fill: 'forwards' });
+  const o = $('#outro'); o.style.opacity = 1;
+  [...o.querySelectorAll('.mask > span')].forEach((s, i) => s.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1000, delay: 300 + i * 260, easing: ease, fill: 'forwards' }));
+  o.querySelector('.eyebrow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: 'forwards' });
+  $('#bar > div').style.width = '100%';
+}
+
+function intro() {
+  camera(10, -18, .78, 0, 520);
+  [...document.querySelectorAll('#intro .mask > span')].forEach((s, i) => s.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1100, delay: 200 + i * 220, easing: ease, fill: 'forwards' }));
+}
+async function start() {
+  const btn = $('#play'); btn.style.pointerEvents = 'none';
+  $('#intro').animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-40px)' }], { duration: 900, easing: ease, fill: 'forwards' });
+  camera(6, -14, 1, 140, 10);
+  $('#hud').style.opacity = 1; $('#bar').style.opacity = 1; t0 = performance.now();
+  await wait(900); $('#intro').style.display = 'none';
+  chapter(0);
+}
+$('#play').addEventListener('click', start);
+addEventListener('keydown', (e) => {
+  if (e.key === ' ') { e.preventDefault(); if (!audio) return; if (audio.paused) { audio.play(); } else audio.pause(); }
+  if (e.key === 'ArrowRight' && ci >= 0) { audio?.pause(); cancelAnimationFrame(raf); if (ci + 1 < CH.length) chapter(ci + 1); else outro(); }
+  if (e.key.toLowerCase() === 'r') location.reload();
+});
+intro();
+</script>
+</body>
+</html>
