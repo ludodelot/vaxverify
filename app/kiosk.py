@@ -287,7 +287,11 @@ def register_ticket(body: Registration, intake: Intake | None = None, source: st
         for ticket in tickets.values():
             if ticket.registration_key == body.registration_key:
                 # A retry can provide private intake after the first ticket response was lost.
-                if intake is not None and joined_at < ticket.joined_at + INTAKE_EXPIRATION:
+                if (
+                    intake is not None
+                    and ticket.status in {"waiting", "approved"}
+                    and joined_at < ticket.joined_at + INTAKE_EXPIRATION
+                ):
                     ticket.intake = intake
                 return ticket.public()
         if source is not None:

@@ -315,6 +315,27 @@ def test_prepared_kiosk_rejects_unexpected_fields_and_clears_closed_details(loca
     assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
 
 
+@pytest.mark.parametrize("actions", [["decline"], ["approve", "collect"]])
+def test_prepared_kiosk_retry_does_not_restore_closed_private_intake(local, actions):
+    payload = {
+        "vaccines": ["influenza"], "registration_key": uuid4().hex,
+        "intake": {"birth": "1957-03-14", "answers": {"acute": True}},
+    }
+    ticket = local.post("/api/kiosk/prepare", json=payload).json()
+    lookup = {"ticket": ticket["ticket"]}
+
+    for action in actions:
+        response = local.patch("/api/kiosk/queue", json={**lookup, "action": action})
+        assert response.status_code == 200
+    assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
+
+    replay = local.post("/api/kiosk/prepare", json=payload)
+    assert replay.status_code == 201
+    assert replay.json()["ticket"] == ticket["ticket"]
+    assert replay.json()["status"] == ("declined" if actions[-1] == "decline" else "collected")
+    assert local.post("/api/kiosk/intake", json=lookup).status_code == 404
+
+
 def test_managed_update_can_only_install_available_version_and_waits_for_queue(local, monkeypatch):
     import httpx
     from app import software_update
