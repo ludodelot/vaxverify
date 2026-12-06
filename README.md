@@ -9,6 +9,8 @@
 
 **From a paper vaccination booklet to a source-linked pharmacy review.**
 
+The vaccination check for Swiss pharmacies. Every answer comes with its source, and no patient data is ever stored.
+
 A Swiss pharmacy consultation prototype built for the **GSK case** at **START Hack League Zürich 2026**, an event by **START Global** in partnership with **ETH Entrepreneur Club**. [Official event · 4–6 December 2026](https://app.hackleague.org/events/start-hack-league-zurich-2026)
 
 [**Watch the 45-second video**](docs/readme/jury-walkthrough.mp4) · [**60-second tour**](#60-second-jury-tour) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
@@ -210,6 +212,32 @@ for test in tests/*.cjs; do node "$test"; done
 The JavaScript checks can regenerate `static/vv/data/team-data.js`. Reader accuracy depends on the tested model and dataset. Use the evaluation harness with hand-checked scans to measure the current model.
 
 </details>
+
+## Design principles
+
+- **Rules decide, the model only words.** Every outcome comes from coded rules with rule IDs and page references. The local language model reads booklet photos and rephrases answers, but never decides.
+- **Nothing leaves the device.** Booklet photos and questions are processed by local Ollama models on the laptop. No patient record is stored: the queue lives in memory and analytics keep only anonymous totals. Optional voice sends only fixed, approved phrases, never patient data.
+- **Say "I don't know".** Missing or uncertain facts lead to a follow-up question, a confirmation step or a referral, never a guess.
+
+## Repository map
+
+| Folder | What is inside |
+| --- | --- |
+| [`app/`](app/) | Python FastAPI service: decision engine (`tree.py`), booklet extraction checks, kiosk, voice and analytics endpoints |
+| [`static/vv/`](static/vv/) | The pharmacy workspace, kiosk and learning mode (HTML, CSS, JavaScript) |
+| [`backend/`](backend/) | Java 21 Spring Boot booklet reader that calls the local vision model |
+| [`model/`](model/) | Cantonal rules, coverage, source index (RAG) and the free-question assistant |
+| [`data/decision_tree/`](data/decision_tree/) | Rules and cantonal conditions used by the decision engine |
+| [`alberto/`](alberto/) | Rule sheet with verbatim source quotes, vaccine brands and patient texts |
+| [`statements/`](statements/) | Official documents from the organisers' data pack |
+| [`samples/`](samples/) | Fictional booklets and expected readings for testing |
+| [`tests/`](tests/) | Python and JavaScript tests, run in CI |
+| [`tools/`](tools/) | Evaluation, data build and voice scripts |
+| [`eval/results/`](eval/results/) | Saved evaluation reports |
+| [`docs/`](docs/) | API and rule design notes, screenshots and README media |
+| [`design/`](design/) | UX exploration and design assets |
+| [`final_pitch_deck/`](final_pitch_deck/), [`pitch_video/`](pitch_video/) | Final pitch deck and film |
+| [`_deckprep/`](_deckprep/), [`_video/`](_video/) | Working material behind the deck and the film |
 
 ## Our team
 

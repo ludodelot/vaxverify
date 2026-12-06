@@ -12,6 +12,7 @@ Not a pytest test (pytest collects nothing from here).
 """
 
 import csv
+import os
 import sys
 import time
 from datetime import datetime
@@ -203,7 +204,9 @@ def main():
         all_m.append(m)
         rows.append([n, cat, question, answer, expected, hint, f"{seconds:.1f}"] + list(m.values()) + [""])
 
-    out = f"results_{datetime.now():%Y%m%d_%H%M}.csv"
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "eval", "results")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, f"results_{datetime.now():%Y%m%d_%H%M}.csv")
     with open(out, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["#", "category", "question", "answer", "expected (from documents)",
