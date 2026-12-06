@@ -197,6 +197,26 @@ class Line {
   }
 }
 
+/* ---- Voice chip: speaker icon + bars driven by the clip's real envelope (voice-env.json) + label ---- */
+class VoiceChip {
+  constructor(parent, key, t0, label, sub, x, y) {
+    this.key = key; this.t0 = t0; this.x = x; this.y = y;
+    this.e = el('div', 'vchip', parent);
+    this.e.innerHTML = `<span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="bars">${'<i></i>'.repeat(9)}</span><span><b>${label}</b><small>${sub}</small></span>`;
+    this.bars = [...this.e.querySelectorAll('.bars i')];
+  }
+  render(t, tOut) {
+    const env = (window.__VENV__ || {})[this.key] || [], len = env.length / 50;
+    const a = mv(E.out(prog(t, this.t0 - 0.35, this.t0 + 0.2))) * (1 - mv(E.in(prog(t, tOut, tOut + 0.35))));
+    this.e.style.visibility = a > 0.001 ? 'visible' : 'hidden'; if (a <= 0.001) return;
+    this.e.style.opacity = a.toFixed(3);
+    this.e.style.transform = `translate(${this.x}px,${(this.y + (1 - a) * 18).toFixed(1)}px)`;
+    const i = Math.floor((t - this.t0) * 50);
+    this.bars.forEach((b, k) => { const j = i - Math.abs(k - 4) * 2; const v = (j >= 0 && j < env.length) ? env[j] : 0; b.style.height = (6 + 34 * v * (1 - Math.abs(k - 4) * 0.08)).toFixed(1) + 'px'; });
+    if (t > this.t0 && t < this.t0 + len) mv(0.5);
+  }
+}
+
 /* ---- Scene registry ---- */
 const SCENES = [];
 /* o.inFade / o.outFade: white scenes enter (3-frame overlap with the previous exit) and exit over 8 frames; footage hard-cuts */
@@ -265,6 +285,8 @@ function homography(w, h, p) {
   const [a, b, c, d, e, f, g, hh] = x;
   return `matrix3d(${a},${d},0,${g},${b},${e},0,${hh},0,0,1,0,${c},${f},0,1)`;
 }
+/* deterministic monochrome grain tile for screens pinned on plates */
+const GRAIN = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), im = g.createImageData(256, 256); let sd = 3; for (let i = 0; i < im.data.length; i += 4) { sd = (sd * 16807) % 2147483647; const v = 128 + ((sd / 2147483647) - 0.5) * 120; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); return c.toDataURL(); })();
 function pin(elm, w, h, pts) { elm.style.transformOrigin = '0 0'; elm.style.transform = homography(w, h, pts); }
 
 /* ---- Plate: a locked-off concept-film plate with real UI pinned on its screen(s) and an optional push-in ---- */
@@ -273,7 +295,16 @@ class Plate {
     this.box = el('div', 'foot', parent); this.box.style.display = 'none';
     this.w = el('div', '', this.box, 'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0');
     this.img = el('img', '', this.w, 'position:absolute;left:0;top:0;width:1920px;height:1080px'); this.cur = ''; this.clip = clip;
-    this.screens = screens.map(s => { const d = el('div', '', this.w, `position:absolute;left:0;top:0;width:${s.w}px;height:${s.h}px;overflow:hidden;border-radius:${s.r || 4}px`); const ims = (s.srcs || [s.src]).map(src => { const im = el('img', '', d, `position:absolute;left:0;top:0;width:${s.w}px;height:${s.h}px;filter:${s.filter || 'saturate(.93) brightness(.98) contrast(.95) blur(.3px)'}`); im.src = src; return im; }); pin(d, s.w, s.h, s.corners); return { d, ims, s }; });
+    this.screens = screens.map(s => {
+      const d = el('div', '', this.w, `position:absolute;left:0;top:0;width:${s.w}px;height:${s.h}px;overflow:hidden;border-radius:${s.r || 4}px;background:#1a1f1c;box-shadow:0 0 ${s.w * 0.05}px ${s.w * 0.008}px rgba(255,246,226,${s.glow ?? 0.16})`);
+      const ims = (s.srcs || [s.src]).map(src => { const im = el('img', '', d, `position:absolute;left:0;top:0;width:${s.w}px;height:${s.h}px;filter:${s.filter || 'saturate(.86) brightness(.955) contrast(.9) sepia(.07) blur(.5px)'}`); im.src = src; return im; });
+      // screen-in-room layers: warm room light, glass reflection, panel falloff + bezel edge, sensor grain matched to the plate
+      el('div', '', d, `position:absolute;inset:0;background:rgba(255,232,196,${s.tint ?? 0.09});mix-blend-mode:multiply`);
+      el('div', '', d, `position:absolute;inset:0;background:linear-gradient(${s.glassAngle ?? 118}deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.11) 44%,rgba(255,255,255,.03) 52%,rgba(255,255,255,0) 64%);mix-blend-mode:screen`);
+      el('div', '', d, `position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 55%,rgba(20,16,10,.16) 100%);box-shadow:inset 0 0 0 ${Math.max(1.5, s.w * 0.003)}px rgba(0,0,0,.42),inset 0 ${s.w * 0.01}px ${s.w * 0.03}px rgba(0,0,0,.16)`);
+      const grain = el('div', '', d, `position:absolute;inset:-64px;background-image:url(${GRAIN});background-size:${Math.round(s.w / 4)}px;opacity:${s.grain ?? 0.07};mix-blend-mode:overlay`);
+      pin(d, s.w, s.h, s.corners); return { d, ims, s, grain };
+    });
     this.mark = el('div', 'mark', this.box); this.mark.textContent = mark;
   }
   /** shot: {t0,t1,from (frame), speed, push:[z0,z1], at:[cx,cy], show:[index per screen] or fn(t)->[i...]} */
@@ -286,6 +317,7 @@ class Plate {
     this.w.style.transform = `translate(${(cx * (1 - z)).toFixed(2)}px,${(cy * (1 - z)).toFixed(2)}px) scale(${z.toFixed(4)})`;
     const show = typeof shot.show === 'function' ? shot.show(t) : (shot.show || []);
     this.screens.forEach((sc, i) => sc.ims.forEach((im, j) => { im.style.opacity = (show[i] ?? 0) === j ? 1 : 0; }));
+    const fr = Math.round(t * 25); this.screens.forEach(sc => { sc.grain.style.transform = `translate(${((fr * 37) % 64) - 32}px,${((fr * 53) % 64) - 32}px)`; });
     return true;
   }
 }

@@ -27,6 +27,12 @@ With the [demo running](#run-the-demo), open the [pharmacy workspace](http://127
 
 ## Pitch materials
 
+To present, run this from the repository root. It opens the final deck in Chrome with the film inside (no server needed):
+
+```sh
+open -a "Google Chrome" pitch_slides/index.html
+```
+
 | Material | What it is |
 | --- | --- |
 | [Pitch film](pitch_video/vax-verify-film.mp4) | 2:46 product film with voice-over and [subtitles](pitch_video/vax-verify-film.srt). Anna, 69, from kiosk to printed summary. |
