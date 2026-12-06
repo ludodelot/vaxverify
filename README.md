@@ -288,7 +288,7 @@ The tests found two real faults, both fixed: a printed page heading could be rea
 <details>
 <summary>Run the full local stack with real photo extraction</summary>
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), [Ollama](https://ollama.com/download), and JDK 21. Start Ollama and point `JAVA_HOME` at the JDK. For source search, copy the official PDFs from the GSK data pack into `model/data/`.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), [Ollama](https://ollama.com/download), and JDK 21. Start Ollama and point `JAVA_HOME` at the JDK. For source search, copy the official PDFs from the GSK data pack (`01_Official_documents/*.pdf`) into `model/data/`. The launcher tells you if they are missing, and the folder is git-ignored.
 
 ```bash
 ollama pull gemma4:26b-a4b   # booklet reader, about 20 GB in memory

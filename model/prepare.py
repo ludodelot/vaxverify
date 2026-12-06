@@ -180,6 +180,9 @@ def main():
             f.write(f"## {c['id']} | {c['doc']} | S. {c['page_start']}-{c['page_end']} | {c['section']}\n\n")
             f.write(c["text"] + "\n\n---\n\n")
 
+    if not all_chunks:
+        raise SystemExit(f"No source PDFs found in {DATA_DIR}. Copy the official documents of the GSK data pack "
+                         "(01_Official_documents/*.pdf) into that folder, then run this again.")
     sizes = [len(c["text"]) for c in all_chunks]
     print(f"\nTotal: {len(all_chunks)} chunks, avg {sum(sizes) // len(sizes)} chars, "
           f"max {max(sizes)} chars -> {OUT_JSONL}, {OUT_PREVIEW}")

@@ -78,6 +78,10 @@ curl -s -m 60 "$OLLAMA_URL/api/embed" -d '{"model":"bge-m3","input":"Impfung","k
 wait
 
 # 2. RAG index
+if ! ls model/data/*.pdf >/dev/null 2>&1; then
+  echo "Note: no source PDFs in model/data/. The assistant will answer from the rules only."
+  echo "      Copy the GSK data pack documents (01_Official_documents/*.pdf) into model/data/ to enable sources."
+fi
 if ! (cd model && "$PY" rag.py check >/dev/null 2>&1); then
   say "Building the source index…"
   (cd model && "$PY" prepare.py && "$PY" matrix_to_chunks.py && "$PY" rag.py build) || echo "!! RAG build failed: the assistant will answer from rules only"
