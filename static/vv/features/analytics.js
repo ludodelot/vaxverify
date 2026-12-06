@@ -67,9 +67,20 @@
   let doseVaccine = "influenza";
   const e = (x) => V().esc(x);
   const ic = (x) => V().ic(x, "ic ic-s");
+  const t = (key, values = {}) => {
+    const message = window.VV_DASHBOARD_I18N?.[V().S.lang]?.analytics?.[key]
+      ?? window.VV_DASHBOARD_I18N?.en?.analytics?.[key]
+      ?? key;
+    return message.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
+  };
+  const consultationLink = () => {
+    const message = t("unlockQueue");
+    const [before, after = ""] = message.split("{link}");
+    return `${e(before)}<a href="#photo">${e(t("consultationPage"))}</a>${e(after)}`;
+  };
   const label = (v) => V().TT("v", v);
   const vaccineOptions = (vaccine, all = false) =>
-    (all ? '<option value="">All vaccines</option>' : "") +
+    (all ? `<option value="">${e(t("allVaccines"))}</option>` : "") +
     X.VACCINES.map(
       (v) =>
         `<option value="${v}" ${v === vaccine ? "selected" : ""}>${e(label(v))}</option>`,
@@ -86,9 +97,9 @@
   function persist() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(saved));
-      return "Saved.";
+      return t("saved");
     } catch {
-      return "Saved for this visit. Browser storage is unavailable.";
+      return t("savedVisit") + " " + t("storageUnavailable");
     }
   }
 
@@ -193,7 +204,7 @@
       })
       .join("");
     return `<div class="activity-chart" aria-hidden="true">${bars}</div>
-      <details class="chart-data"><summary>View monthly data</summary><table><thead><tr><th>Month</th><th>${view.year}</th><th>${view.year - 1}</th></tr></thead><tbody>${months.map((month, i) => `<tr><th scope="row">${e(abbr(month, V().S.lang, "long"))}</th><td>${show(series[i])}</td><td>${show(last[i])}</td></tr>`).join("")}</tbody></table></details>`;
+      <details class="chart-data"><summary>${e(t("viewMonthlyData"))}</summary><table><thead><tr><th>${e(t("month"))}</th><th>${view.year}</th><th>${view.year - 1}</th></tr></thead><tbody>${months.map((month, i) => `<tr><th scope="row">${e(abbr(month, V().S.lang, "long"))}</th><td>${show(series[i])}</td><td>${show(last[i])}</td></tr>`).join("")}</tbody></table></details>`;
   }
 
   const sampleOperations = {
@@ -208,14 +219,14 @@
 
   function operationsHtml(data) {
     if (!data?.counts) return `<p class="analytics-empty">${data?.locked
-      ? 'Unlock the queue on the <a href="#photo">consultation page</a> to see activity.'
-      : data?.failed ? "Queue data unavailable." : "Loading queue activity…"}</p>`;
+      ? consultationLink()
+      : data?.failed ? e(t("queueUnavailable")) : e(t("loadingQueue"))}</p>`;
     const { waiting, approved, collected, declined } = data.counts;
     const stages = [
-      ["Waiting", waiting, "waiting"],
-      ["Ready", approved, "ready"],
-      ["Collected", collected, "collected"],
-      ["Referred", declined, "referred"],
+      [t("waiting"), waiting, "waiting"],
+      [t("ready"), approved, "ready"],
+      [t("collected"), collected, "collected"],
+      [t("referred"), declined, "referred"],
     ];
     const total = stages.reduce((sum, [, amount]) => sum + amount, 0);
     const reviews = approved + collected + declined;
@@ -223,17 +234,17 @@
     const mostRequested = requests[0]?.[1] || 0;
     const rate = (n, denominator) => denominator ? `${show(100 * n / denominator)}%` : "—";
     return `<div class="analytics-metrics">
-      ${metric("Check-ins", show(total), `A ${show(data.by_kiosk.A)}, B ${show(data.by_kiosk.B)}`, "person")}
-      ${metric("Median to review", minutes(data.review_median), `${show(reviews)} reviewed`, "date")}
-      ${metric("Oldest wait", minutes(data.oldest_wait), `${show(waiting)} in queue`, "warning")}
-      ${metric("Collection rate", rate(collected, approved + collected), `${show(collected)}/${show(approved + collected)} approved`, "confirm")}
+      ${metric(t("checkIns"), show(total), t("kioskCounts", { a: show(data.by_kiosk.A), b: show(data.by_kiosk.B) }), "person")}
+      ${metric(t("medianToReview"), minutes(data.review_median), t("reviewedCount", { count: show(reviews) }), "date")}
+      ${metric(t("oldestWait"), minutes(data.oldest_wait), t("inQueue", { count: show(waiting) }), "warning")}
+      ${metric(t("collectionRate"), rate(collected, approved + collected), t("approvedCount", { count: show(approved + collected) }), "confirm")}
     </div>
     ${total ? `<div class="operations-grid">
-      <div><h3>Queue status</h3><div class="operations-stack" aria-hidden="true">${stages.map(([, n, key]) => n ? `<span data-stage="${key}" style="flex-grow:${n}"></span>` : "").join("")}</div>
+      <div><h3>${e(t("queueStatus"))}</h3><div class="operations-stack" aria-hidden="true">${stages.map(([, n, key]) => n ? `<span data-stage="${key}" style="flex-grow:${n}"></span>` : "").join("")}</div>
       <ul class="operations-legend">${stages.map(([name, n, key]) => `<li data-stage="${key}"><span>${e(name)}</span><strong>${show(n)}</strong></li>`).join("")}</ul>
-      ${collected ? `<p class="analytics-source">Median from approval to collection: ${minutes(data.collection_median)}</p>` : ""}</div>
-      <div><h3>Most requested</h3><ul class="vaccine-mix">${requests.slice(0, 4).map(([v, n]) => `<li><div><span>${e(label(v))}</span><strong>${show(n)}</strong></div><meter min="0" max="${mostRequested}" value="${n}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul></div>
-    </div>` : '<p class="analytics-empty">No check-ins yet.</p>'}`;
+      ${collected ? `<p class="analytics-source">${e(t("medianApprovalCollection", { time: minutes(data.collection_median) }))}</p>` : ""}</div>
+      <div><h3>${e(t("mostRequested"))}</h3><ul class="vaccine-mix">${requests.slice(0, 4).map(([v, n]) => `<li><div><span>${e(label(v))}</span><strong>${show(n)}</strong></div><meter min="0" max="${mostRequested}" value="${n}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul></div>
+    </div>` : `<p class="analytics-empty">${e(t("noCheckIns"))}</p>`}`;
   }
 
   async function refreshOperations() {
@@ -253,7 +264,7 @@
   async function refreshCompletedChecks() {
     const body = document.getElementById("analytics-checks-body");
     if (!body) return;
-    if (view.demo) { body.innerHTML = '<p class="analytics-empty">Sample data is not saved.</p>'; return; }
+    if (view.demo) { body.innerHTML = `<p class="analytics-empty">${e(t("sampleNotSaved"))}</p>`; return; }
     try {
       const response = await fetch("/api/analytics", { cache: "no-store" });
       if (!response.ok) throw new Error(`Analytics request failed (${response.status}).`);
@@ -261,8 +272,8 @@
       if (V().S.view !== "analytics") return;
       const byVaccine = Object.entries(completedChecks.by_vaccine || {}).sort((a, b) => b[1] - a[1]);
       body.innerHTML = completedChecks.total
-        ? `<p><strong>${show(completedChecks.total)}</strong> vaccine results recorded</p><ul class="vaccine-mix">${byVaccine.map(([v, n]) => `<li><div><span>${e(label(v))}</span><strong>${show(n)}</strong></div><meter min="0" max="${byVaccine[0][1]}" value="${n}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>`
-        : '<p class="analytics-empty">No completed checks recorded yet.</p>';
+        ? `<p><strong>${show(completedChecks.total)}</strong> ${e(t("vaccineResultsRecorded"))}</p><ul class="vaccine-mix">${byVaccine.map(([v, n]) => `<li><div><span>${e(label(v))}</span><strong>${show(n)}</strong></div><meter min="0" max="${byVaccine[0][1]}" value="${n}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>`
+        : `<p class="analytics-empty">${e(t("noCompletedChecks"))}</p>`;
     } catch {
       if (V().S.view === "analytics") body.innerHTML = `<p class="analytics-empty">${e(V().T("analytics_checks_unavailable"))}</p><button type="button" class="btn" data-retry-completed-checks>${e(V().T("analytics_checks_retry"))}</button>`;
     }
@@ -279,8 +290,8 @@
     })).sort((a, b) => (b.entries[0].gap ?? -1) - (a.entries[0].gap ?? -1));
     if (!rows.some((row) => row.entries.some((plan) => plan.target !== null))) return "";
     return `<div class="stock-table-wrap"><table class="stock-table">
-      <caption>Three-month stock gap, doses</caption>
-      <thead><tr><th scope="col">Vaccine</th>${nextMonths.map((m) => `<th scope="col">${e(abbr(m, V().S.lang))} ${Number(m.slice(0, 4))}</th>`).join("")}</tr></thead>
+      <caption>${e(t("stockGapCaption"))}</caption>
+      <thead><tr><th scope="col">${e(t("vaccine"))}</th>${nextMonths.map((m) => `<th scope="col">${e(abbr(m, V().S.lang))} ${Number(m.slice(0, 4))}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(({ vaccine, entries }) => `<tr><th scope="row"><button class="link-btn" type="button" data-stock-vaccine="${vaccine}">${e(label(vaccine))}</button></th>${entries.map(({ gap }) => `<td class="${gap > 0 ? "stock-short" : ""}">${show(gap)}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>`;
   }
@@ -328,60 +339,60 @@
       (_, index) => currentYear - index,
     );
     root.innerHTML = `<div class="page pharmacy-analytics">
-      <header class="analytics-header"><div><h1 id="h-analytics">Analytics</h1></div>
-        <label class="analytics-demo"><input type="checkbox" data-dashboard="demo" ${view.demo ? "checked" : ""}> Show sample data</label></header>
+      <header class="analytics-header"><div><h1 id="h-analytics">${e(t("title"))}</h1></div>
+        <label class="analytics-demo"><input type="checkbox" data-dashboard="demo" ${view.demo ? "checked" : ""}> ${e(t("showSample"))}</label></header>
       <div class="analytics-filters">
-        <label>Year<select class="input" data-dashboard="year">${years.map((year) => `<option ${year === view.year ? "selected" : ""}>${year}</option>`).join("")}</select></label>
-        <label>Vaccine<select class="input" data-dashboard="vaccine">${vaccineOptions(view.vaccine, true)}</select></label>
-        <button type="button" class="btn btn-primary" data-record-doses ${view.demo ? "disabled" : ""}>${ic("add")} Record doses</button>
-        <button type="button" class="btn" data-dashboard-export>${ic("sources")} Export CSV</button>
+        <label>${e(t("year"))}<select class="input" data-dashboard="year">${years.map((year) => `<option ${year === view.year ? "selected" : ""}>${year}</option>`).join("")}</select></label>
+        <label>${e(t("vaccine"))}<select class="input" data-dashboard="vaccine">${vaccineOptions(view.vaccine, true)}</select></label>
+        <button type="button" class="btn btn-primary" data-record-doses ${view.demo ? "disabled" : ""}>${ic("add")} ${e(t("recordDoses"))}</button>
+        <button type="button" class="btn" data-dashboard-export>${ic("sources")} ${e(t("exportCsv"))}</button>
       </div>
       <div class="analytics-metrics">
-        ${metric("Doses administered", show(total), `${known.length} of 12 months recorded`, "clinical")}
-        ${metric("Average per recorded month", show(total === null ? null : total / known.length), "Doses", "calculation")}
-        ${metric("Change vs. last year", change === null ? "—" : `${change > 0 ? "+" : ""}${show(change)}%`, `${overlap.length} matching months`, "compare")}
-        ${metric("Peak month", maximum === null ? "—" : abbr(months[series.indexOf(maximum)], V().S.lang, "long"), maximum === null ? "No records" : `${show(maximum)} doses`, "date")}
+        ${metric(t("dosesAdministered"), show(total), t("monthsRecorded", { count: known.length }), "clinical")}
+        ${metric(t("averagePerMonth"), show(total === null ? null : total / known.length), t("doses"), "calculation")}
+        ${metric(t("changeVsLastYear"), change === null ? "—" : `${change > 0 ? "+" : ""}${show(change)}%`, t("matchingMonths", { count: overlap.length }), "compare")}
+        ${metric(t("peakMonth"), maximum === null ? "—" : abbr(months[series.indexOf(maximum)], V().S.lang, "long"), maximum === null ? t("noRecords") : t("doseCount", { count: show(maximum) }), "date")}
       </div>
       <div class="analytics-overview">
-        <section class="card analytics-card"><h2>Monthly doses</h2>
-        ${known.length || last.some((n) => n !== null) ? `<div class="chart-legend"><span>${view.year}</span><span>${view.year - 1}</span></div>${activityChart(series, last, months)}` : "<p class='analytics-empty'>Add a monthly total to start tracking activity.</p>"}</section>
-        <section class="card analytics-card"><h2>Vaccine mix</h2><p>${view.year}, All vaccines</p>
-          ${rank.length ? `<ul class="vaccine-mix">${rank.map(({ v, total }) => `<li><div><span>${e(label(v))}</span><strong>${show(total)} <small>, ${show((total / base) * 100)}%</small></strong></div><meter min="0" max="${base}" value="${total}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>` : "<p class='analytics-empty'>No doses recorded for this year.</p>"}</section>
+        <section class="card analytics-card"><h2>${e(t("monthlyDoses"))}</h2>
+        ${known.length || last.some((n) => n !== null) ? `<div class="chart-legend"><span>${view.year}</span><span>${view.year - 1}</span></div>${activityChart(series, last, months)}` : `<p class="analytics-empty">${e(t("addMonthlyTotal"))}</p>`}</section>
+        <section class="card analytics-card"><h2>${e(t("vaccineMix"))}</h2><p>${e(t("yearAllVaccines", { year: view.year }))}</p>
+          ${rank.length ? `<ul class="vaccine-mix">${rank.map(({ v, total }) => `<li><div><span>${e(label(v))}</span><strong>${show(total)} <small>, ${show((total / base) * 100)}%</small></strong></div><meter min="0" max="${base}" value="${total}" aria-label="${e(label(v))}"></meter></li>`).join("")}</ul>` : `<p class="analytics-empty">${e(t("noDosesYear"))}</p>`}</section>
       </div>
       <section class="card analytics-card operations-card">
-        <div class="analytics-section-head"><h2>Kiosk activity</h2><div>${view.demo ? '<span class="queue-sample">Sample data</span>' : '<span class="analytics-source">Last 12 hours</span> <button class="btn" type="button" data-refresh-operations>Refresh</button>'}</div></div>
+        <div class="analytics-section-head"><h2>${e(t("kioskActivity"))}</h2><div>${view.demo ? `<span class="queue-sample">${e(t("sampleData"))}</span>` : `<span class="analytics-source">${e(t("last12Hours"))}</span> <button class="btn" type="button" data-refresh-operations>${e(t("refresh"))}</button>`}</div></div>
         <div id="analytics-operations-body">${operationsHtml(view.demo ? sampleOperations : operations)}</div>
       </section>
-      <section class="card analytics-card"><h2>Completed checks</h2><div id="analytics-checks-body"><p class="analytics-empty">${e(V().T("analytics_checks_loading"))}</p></div></section>
-      <section class="card analytics-card demand-card" id="demand-planning"><h2>Demand planning</h2>
-        <div class="analytics-filters"><label>Planning month<input class="input" type="month" data-dashboard="month" value="${e(view.month)}"></label>
-          <label>Vaccine<select class="input" data-dashboard="planVaccine">${vaccineOptions(view.planVaccine)}</select></label></div>
+      <section class="card analytics-card"><h2>${e(t("completedChecks"))}</h2><div id="analytics-checks-body"><p class="analytics-empty">${e(V().T("analytics_checks_loading"))}</p></div></section>
+      <section class="card analytics-card demand-card" id="demand-planning"><h2>${e(t("demandPlanning"))}</h2>
+        <div class="analytics-filters"><label>${e(t("planningMonth"))}<input class="input" type="month" data-dashboard="month" value="${e(view.month)}"></label>
+          <label>${e(t("vaccine"))}<select class="input" data-dashboard="planVaccine">${vaccineOptions(view.planVaccine)}</select></label></div>
         <div class="analytics-metrics">
-          ${metric("Historical estimate", show(plan.expected), "Doses", "calculation")}
-          ${metric("Follow-ups", show(plan.planned), "Expected doses", "person")}
-          ${metric("Stock target", show(plan.target), plan.buffer ? `Includes ${show(plan.buffer)}% buffer` : "Doses", "date")}
-          ${metric("Stock gap", show(plan.gap), plan.stock === null ? "Enter available stock" : `${show(plan.stock + plan.incoming)} on hand or due`, "booklet")}
+          ${metric(t("historicalEstimate"), show(plan.expected), t("doses"), "calculation")}
+          ${metric(t("followUps"), show(plan.planned), t("expectedDoses"), "person")}
+          ${metric(t("stockTarget"), show(plan.target), plan.buffer ? t("includesBuffer", { percent: show(plan.buffer) }) : t("doses"), "date")}
+          ${metric(t("stockGap"), show(plan.gap), plan.stock === null ? t("enterAvailableStock") : t("onHandOrDue", { count: show(plan.stock + plan.incoming) }), "booklet")}
         </div>
-        <details class="planning-method"><summary>How it’s calculated</summary>
-          <p>Same month last year: ${show(plan.seasonal)} doses. Recent average: ${show(plan.average)} doses across ${plan.recentCount} recorded months.</p>
-          <p>The stock target uses the higher of the historical estimate and expected follow-ups, plus the buffer. The gap subtracts available stock and incoming doses. A dash means there’s insufficient data.</p>
+        <details class="planning-method"><summary>${e(t("howCalculated"))}</summary>
+          <p>${e(t("sameMonthLastYear", { seasonal: show(plan.seasonal), average: show(plan.average), count: plan.recentCount }))}</p>
+          <p>${e(t("stockTargetFormula"))} ${e(t("gapFormula"))}</p>
         </details>
         <form class="dashboard-form" id="demand-form">
-          <label>Expected follow-ups<input class="input" name="followUps" type="number" min="0" max="100000" value="${e(config.followUps ?? "")}"></label>
-          <label>Available stock<input class="input" name="stock" type="number" min="0" max="100000" value="${e(config.stock ?? "")}"></label>
-          <label>Incoming doses<input class="input" name="incoming" type="number" min="0" max="100000" value="${e(config.incoming ?? "")}"></label>
-          <label>Buffer (%)<input class="input" name="buffer" type="number" min="0" max="100" value="${e(config.buffer ?? "")}"></label>
-          <button class="btn btn-primary" type="submit" ${view.demo ? "disabled" : ""}>Save plan</button>
+          <label>${e(t("expectedFollowUps"))}<input class="input" name="followUps" type="number" min="0" max="100000" value="${e(config.followUps ?? "")}"></label>
+          <label>${e(t("availableStock"))}<input class="input" name="stock" type="number" min="0" max="100000" value="${e(config.stock ?? "")}"></label>
+          <label>${e(t("incomingDoses"))}<input class="input" name="incoming" type="number" min="0" max="100000" value="${e(config.incoming ?? "")}"></label>
+          <label>${e(t("buffer"))}<input class="input" name="buffer" type="number" min="0" max="100" value="${e(config.buffer ?? "")}"></label>
+          <button class="btn btn-primary" type="submit" ${view.demo ? "disabled" : ""}>${e(t("savePlan"))}</button>
         </form>
         ${stockTable(data)}
       </section>
-      <section class="card analytics-card"><h2>Record monthly doses</h2>
-        <p>Enter the total doses given for a vaccine and month. Saving replaces the previous total. Enter 0 for a confirmed month with no doses.</p>
+      <section class="card analytics-card"><h2>${e(t("recordMonthlyDoses"))}</h2>
+        <p>${e(t("enterTotalDoses"))}</p>
         <form class="dashboard-form" id="doses-form">
-          <label>Month<input class="input" type="month" name="month" value="${doseMonth}" min="1900-01" max="${currentMonth}" required></label>
-          <label>Vaccine<select class="input" name="vaccine">${vaccineOptions(doseVaccine)}</select></label>
-          <label>Administered doses<input class="input" name="doses" type="number" min="0" max="100000" value="${e(data.totals[doseMonth]?.[doseVaccine] ?? "")}" required></label>
-          <button class="btn btn-primary" type="submit" ${view.demo ? "disabled" : ""}>Save total</button>
+          <label>${e(t("month"))}<input class="input" type="month" name="month" value="${doseMonth}" min="1900-01" max="${currentMonth}" required></label>
+          <label>${e(t("vaccine"))}<select class="input" name="vaccine">${vaccineOptions(doseVaccine)}</select></label>
+          <label>${e(t("administeredDoses"))}<input class="input" name="doses" type="number" min="0" max="100000" value="${e(data.totals[doseMonth]?.[doseVaccine] ?? "")}" required></label>
+          <button class="btn btn-primary" type="submit" ${view.demo ? "disabled" : ""}>${e(t("saveTotal"))}</button>
         </form>
       </section><p class="analytics-message" role="status">${e(live)}</p>
     </div>`;
@@ -399,13 +410,8 @@
   };
 
   const profileLabels = {
-    name: "Pharmacy name",
-    address: "Street address",
-    city: "City",
-    postal: "Postal code",
-    email: "Email",
-    phone: "Phone",
-    hours: "Hours",
+    name: "pharmacyName", address: "streetAddress", city: "city", postal: "postalCode",
+    email: "email", phone: "phone", hours: "hours",
   };
   X.profileName = () => saved.profile.name || defaultName;
   X.savedCanton = () => saved.profile.canton;
@@ -416,15 +422,15 @@
   };
   X.pharmacy = (root) => {
     root.innerHTML = `<div class="page pharmacy-settings">
-      <header class="analytics-header"><div><h1 id="h-pharmacy">${e(V().T("pharmacy_settings"))}</h1><p>${e(X.profileName())}, ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">Analytics ${ic("next-action")}</a></header>
-      <form class="card analytics-card" id="profile-form"><div class="profile-fields"><label>Canton<select class="input" id="pharmacy-canton" name="canton">${V().CANTONS.map((c) => `<option value="${c}" ${V().S.pharmacyCanton === c ? "selected" : ""}>${c}, ${e(V().CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></label>${fields
+      <header class="analytics-header"><div><h1 id="h-pharmacy">${e(V().T("pharmacy_settings"))}</h1><p>${e(X.profileName())}, ${e(V().S.pharmacyCanton)}</p></div><a class="btn" href="#analytics">${e(t("title"))} ${ic("next-action")}</a></header>
+      <form class="card analytics-card" id="profile-form"><div class="profile-fields"><label>${e(t("canton"))}<select class="input" id="pharmacy-canton" name="canton">${V().CANTONS.map((c) => `<option value="${c}" ${V().S.pharmacyCanton === c ? "selected" : ""}>${c}, ${e(V().CANTON_NAMES[c].split(" / ")[0])}</option>`).join("")}</select></label>${fields
         .map(
           (field) =>
-            `<label>${profileLabels[field]}<input class="input" name="${field}" type="${field === "email" ? "email" : field === "phone" ? "tel" : "text"}" maxlength="100" value="${e(saved.profile[field] || "")}" ${field === "name" ? "required" : ""}></label>`,
+            `<label>${e(t(profileLabels[field]))}<input class="input" name="${field}" type="${field === "email" ? "email" : field === "phone" ? "tel" : "text"}" maxlength="100" value="${e(saved.profile[field] || "")}" ${field === "name" ? "required" : ""}></label>`,
         )
         .join(
           "",
-        )}</div><button type="submit" class="btn btn-primary">Save profile</button><p class="analytics-message" role="status">${e(live)}</p></form>
+        )}</div><button type="submit" class="btn btn-primary">${e(t("saveProfile"))}</button><p class="analytics-message" role="status">${e(live)}</p></form>
       <section id="software-update-settings" class="card analytics-card"></section>
     </div>`;
     X.mountUpdates?.();
