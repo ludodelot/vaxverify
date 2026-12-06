@@ -13,10 +13,10 @@ test("demo launcher safely imports only voice settings from .env", (t) => {
   const marker = path.join(dir, "must-not-exist");
   const injected = `$(touch ${marker})`;
   fs.writeFileSync(envFile, [
-    "# dotenv-style values are parsed, not sourced",
-    `ELEVENLABS_API_KEY='${injected}'`,
-    "export BOOKLET_KIOSK_VOICE_ID=fixture-kiosk-voice",
-    "BOOKLET_VOICE_ID=from-file",
+    "# dotenv-style values and inline comments are parsed, not sourced",
+    `ELEVENLABS_API_KEY='${injected}' # fixture credential note`,
+    "export BOOKLET_KIOSK_VOICE_ID=fixture-kiosk-voice # default kiosk voice",
+    "BOOKLET_VOICE_ID=from-file#literal",
     "UNRELATED_SECRET=must-not-be-imported",
     "",
   ].join("\n"));
@@ -39,6 +39,18 @@ test("demo launcher safely imports only voice settings from .env", (t) => {
     env: childEnv,
   });
   assert.equal(result.status, 0, result.stderr || `helper exited ${result.status}`);
+
+  const hashEnv = { ...process.env };
+  delete hashEnv.BOOKLET_VOICE_ID;
+  const hashResult = spawnSync("bash", ["-c", [
+    'source "$1"',
+    'load_demo_voice_env "$2"',
+    '[[ "$BOOKLET_VOICE_ID" == from-file#literal ]] || exit 18',
+  ].join("\n"), "test", path.join(root, "tools/demo_env.sh"), envFile], {
+    encoding: "utf8",
+    env: hashEnv,
+  });
+  assert.equal(hashResult.status, 0, hashResult.stderr || `hash fixture exited ${hashResult.status}`);
 
   const launcher = fs.readFileSync(path.join(root, "run-demo.sh"), "utf8");
   assert.match(launcher, /\. tools\/demo_env\.sh\s+load_demo_voice_env "\.env"/);

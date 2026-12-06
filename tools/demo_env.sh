@@ -26,12 +26,23 @@ load_demo_voice_env() {
     esac
     [[ -n "${!key:-}" ]] && continue
 
-    if [[ "$value" == \"*\" ]]; then
-      value="${value#\"}"
-      value="${value%\"}"
-    elif [[ "$value" == \'*\' ]]; then
-      value="${value#\'}"
-      value="${value%\'}"
+    local double_quoted_re single_quoted_re
+    double_quoted_re='^"([^"]*)"[[:space:]]*(#.*)?$'
+    single_quoted_re="^'([^']*)'[[:space:]]*(#.*)?$"
+    if [[ "$value" =~ $double_quoted_re || "$value" =~ $single_quoted_re ]]; then
+      # Preserve quoted # characters and remove only a trailing dotenv comment.
+      value="${BASH_REMATCH[1]}"
+    else
+      # In unquoted values, a # begins a comment only when preceded by whitespace.
+      value="${value%%[[:space:]]#*}"
+      value="${value%"${value##*[![:space:]]}"}"
+      if [[ "$value" == \"* ]]; then
+        value="${value#\"}"
+        value="${value%\"}"
+      elif [[ "$value" == \'* ]]; then
+        value="${value#\'}"
+        value="${value%\'}"
+      fi
     fi
 
     printf -v "$key" '%s' "$value"

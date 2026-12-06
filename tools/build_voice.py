@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -35,13 +36,41 @@ DEFAULT_MODEL = "eleven_multilingual_v2"
 DEFAULT_FORMAT = "mp3_44100_64"
 
 
+def _dotenv_value(raw: str) -> str:
+    """Read a simple dotenv value without evaluating shell or Python expressions."""
+    value = raw.strip()
+    if value.startswith(("'", '"')):
+        quote = value[0]
+        escaped = False
+        for index in range(1, len(value)):
+            char = value[index]
+            if escaped:
+                escaped = False
+                continue
+            if char == "\\":
+                escaped = True
+                continue
+            if char == quote:
+                trailing = value[index + 1 :].strip()
+                if not trailing or trailing.startswith("#"):
+                    return value[1:index]
+                break
+    else:
+        comment = re.search(r"\s+#", value)
+        if comment:
+            value = value[: comment.start()].rstrip()
+        return value
+    return value
+
+
 def load_env_file(path: Path) -> None:
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)
-        os.environ.setdefault(k.strip().removeprefix("export ").strip(), v.strip().strip("'\""))
+        key = k.strip().removeprefix("export ").strip()
+        os.environ.setdefault(key, _dotenv_value(v))
 
 
 def clip_name(lang: str, text: str, voice: str, model: str) -> str:
