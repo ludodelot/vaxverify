@@ -30,7 +30,7 @@ scene('opening', 0, DROP, (root) => {
   const cv = el('canvas', '', root, 'position:absolute;inset:0'); cv.width = 3840; cv.height = 2160; cv.style.width = '1920px'; cv.style.height = '1080px';
   const cx = cv.getContext('2d'); cx.scale(2, 2);
   const layer = el('div', '', root, 'position:absolute;inset:0');
-  const src = el('div', 'src', root, 'left:96px;bottom:40px;opacity:0'); src.textContent = 'BAG-commissioned study, 2,058 adults in Switzerland, 2024. Illustrative: 63 of 100 people.';
+  const src = el('div', 'src', root, 'left:104px;top:716px;opacity:0'); src.textContent = 'BAG-commissioned study, 2,058 adults in Switzerland, 2024. Illustrative: 63 of 100 people.';
   const LINES = [
     { t: BARS[0], end: BARS[3] + .8, x: 960, y: 760, size: 84, w: 700, center: true, words: ['Anna.', '69.', 'Zürich.'] },
     { t: BARS[2], end: BARS[4], x: 960, y: 880, size: 40, w: 500, center: true, color: '#6e6e73', words: ['Today,', 'she', 'wants', 'her', 'flu', 'shot.'] },
@@ -121,16 +121,21 @@ scene('questions', bt(20), bt(25), (root) => {
   const g = el('div', '', root, 'position:absolute;left:0;top:0');
   const cell = 34, gx = 960 - (26 * cell) / 2 + 110, gy = 400;
   const cells = [], labs = [];
-  VAC.forEach((v, r) => { const l = el('div', 'src', g, `left:${gx - 24}px;top:${gy + r * cell + 6}px;transform:translateX(-100%);font-size:19px;color:#6e6e73`); l.textContent = v; labs.push(l); });
+  VAC.forEach((v, r) => { const l = el('div', 'src', g, `left:${gx - 22}px;top:${gy + r * cell + 5}px;transform:translateX(-100%);font-size:20px;font-weight:500;color:#1d1d1f`); l.textContent = v; labs.push(l); });
   CANT.forEach((c, k) => { const l = el('div', 'src', g, `left:${gx + k * cell + cell / 2}px;top:${gy - 34}px;transform:translateX(-50%);font-size:15px;font-weight:600;color:#86868b`); l.textContent = c; labs.push(l); });
-  for (let r = 0; r < 8; r++) for (let k = 0; k < 26; k++) cells.push({ r, k, e: el('div', '', g, `position:absolute;left:${gx + k * cell + 6}px;top:${gy + r * cell + 6}px;width:${cell - 12}px;height:${cell - 12}px;border-radius:6px;background:#1d1d1f;opacity:0`) });
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 26; k++) cells.push({ r, k, e: el('div', '', g, `position:absolute;left:${gx + k * cell + 5}px;top:${gy + r * cell + 5}px;width:${cell - 10}px;height:${cell - 10}px;border-radius:7px;background:#d2d2d7;opacity:0`) });
+  const G0 = [10, 92, 67], G1 = [20, 163, 122], G2 = [111, 211, 160], GR = [210, 210, 215], mixc = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const gcol = k => { const u = k / 25; return u < .5 ? mixc(G0, G1, u * 2) : mixc(G1, G2, (u - .5) * 2); };
+  const foot = el('div', 'src', g, `left:${gx + 13 * cell}px;top:${gy + 8 * cell + 26}px;transform:translateX(-50%);font-size:22px;font-weight:600;color:#1d1d1f;opacity:0`); foot.innerHTML = '208 combinations. <span style="color:#14a37a">Each one needs a source.</span>';
   return {
     render(t) {
       q.render(t, [bt(20), bt(20, 2), bt(21), bt(21, 2)], bt(23) - 0.34);
       h.render(t, [bt(23), bt(23, 2)], bt(25) - 0.34);
       const f0 = bt(23, 1), f1 = bt(24, 1), out = E.in(prog(t, bt(25) - 0.34, bt(25)));
-      cells.forEach(c => { const st = f0 + (c.k / 25) * (f1 - f0) * 0.8 + c.r * 0.02, k = mv(E.out(prog(t, st, st + 0.5))); c.e.style.opacity = (k * (1 - out) * 0.82).toFixed(3); c.e.style.transform = `scale(${(0.6 + 0.4 * k).toFixed(3)})`; });
+      cells.forEach(c => { const st = f0 + (c.k / 25) * (f1 - f0) * 0.55 + c.r * 0.025, k = mv(E.out(prog(t, st, st + 0.5))); const lit = mv(E.out(prog(t, st + 0.55 + c.r * 0.03, st + 1.0 + c.r * 0.03)));
+        c.e.style.opacity = (k * (1 - out)).toFixed(3); c.e.style.transform = `scale(${(0.6 + 0.4 * k).toFixed(3)})`; c.e.style.background = `rgb(${mixc(GR, gcol(c.k), lit)})`; });
       const la = E.out(prog(t, f0 - 0.2, f0 + 0.5)) * (1 - out); labs.forEach(l => l.style.opacity = la.toFixed(3));
+      foot.style.opacity = (E.out(prog(t, f1 + 0.1, f1 + 0.7)) * (1 - out)).toFixed(3);
     }
   };
 }, { outFade: true });
@@ -146,27 +151,39 @@ scene('meet', bt(25), bt(28), (root) => {
   return { render(t) { f.render(t, shots, 0.6); } };
 }, { dark: true });
 
-/* ============ 4 · Kiosk (0:48–0:58) · real UI, German ============ */
+/* ============ 4 · Kiosk (0:48–0:58) · real kiosk UI (latest main, portrait 650×1160), four languages, the kiosk speaks (ElevenLabs) ============ */
+const KIOSK_VOICE_T = 50.05;   // vo_build.py EXTERN '11k' start
 scene('kiosk', bt(28), bt(34), (root) => {
   const TOT = [[811, 201], [1113, 200], [1121, 739], [803, 739]];
   const plate = new Plate(root, 'anna-totem-plate', [{ w: 650, h: 1160, corners: TOT, srcs: ['en', 'de', 'fr', 'it'].map(l => U('kq-start-' + l)).concat([U('kq-result-de')]) }], 'Concept film · real kiosk UI on screen');
-  const B = el('div', '', root, 'position:absolute;inset:0');
-  const scr = screen(B, ['k3-vaccines', 'k4-picked', 'k5-birthyear', 'k5-1', 'k5-19', 'k5-195', 'k5b-1957', 'k7r-ticket']);
-  const tap = new Tap(scr.cam.el);
-  const A1 = { t0: bt(28), t1: bt(30), from: 180, speed: 0.835, push: [1.0, 1.22], at: [962, 470], show: t => { const ws = [bt(28), bt(28, 1), bt(28, 2), bt(28, 3)]; let cur = 0; ws.forEach((s, i) => { if (t >= s) cur = i; }); if (t >= bt(29, 1)) cur = 1; return [cur]; } };
+  // language words, one per beat, in sync with the screen
+  const LW = ['English', 'Deutsch', 'Français', 'Italiano'].map((t, i) => new Words(plate.box, { text: t, size: 92, weight: 700, x: 150, y: 330 + i * 118, align: 'left', color: '#fff', css: 'text-shadow:0 2px 30px rgba(0,0,0,.35)' }));
+  const B = el('div', '', root, 'position:absolute;inset:0;background:#fff');
+  const cam = new Cam(B);
+  const KS = ['k3-vaccines', 'k4-picked', 'k5-birthdate', 'k5b-1957'].map(n => new Pic(cam.el, U('kq-' + n), { dsf: 3, lift: 0, radius: 28, shadow: '0 40px 90px rgba(13,31,23,.10)' }));
+  const tick = new Pic(cam.el, U('k7r-ticket'), { lift: 0 });
+  const tap = new Tap(cam.el);
+  const chip = new VoiceChip(root, 'kiosk', KIOSK_VOICE_T, 'Kiosk voice · ElevenLabs', 'Fixed phrases, in her language', 150, 742);
+  const W = (x, y) => [635 + x, y - 40];   // portrait capture CSS → world (capture centred on 960,540)
+  const A1 = { t0: bt(28), t1: bt(30), from: 180, speed: 0.835, push: [1.0, 1.16], at: [962, 470], show: t => { let cur = 0; for (let i = 0; i < 4; i++) if (t >= bt(28, i)) cur = i; if (t >= bt(29)) cur = 1; return [cur]; } };
   const A2 = { t0: bt(32), t1: bt(33), from: 4, push: [1.18, 1.5], at: [962, 470], show: [4] };
   return {
     render(t) {
-      const p1 = plate.render(t, t < bt(30) ? A1 : A2);
       const plateOn = (t < bt(30)) || (t >= bt(32) && t < bt(33));
+      plate.render(t, t < bt(30) ? A1 : A2);
+      LW.forEach((w, i) => { w.render(t, [bt(28, i)], i === 1 ? bt(30) - 0.34 : bt(29, 1.5)); if (t >= bt(28, i)) { const cur = t >= bt(29) ? 1 : Math.min(3, Math.floor((t - bt(28)) / BEAT)); w.el.style.opacity = (i === cur ? 1 : 0.38).toFixed(2); } });
+      chip.render(t, KIOSK_VOICE_T + 2.95);
       B.style.display = plateOn ? 'none' : 'block';
       if (plateOn) return;
-      const seq = [[bt(30), 'k3-vaccines'], [bt(30, 2) + 2 * FR, 'k4-picked'], [bt(30, 3) + 2 * FR, 'k5-birthyear'], [bt(31) + 2 * FR, 'k5-1'], [bt(31, 1) + 2 * FR, 'k5-19'], [bt(31, 2) + 2 * FR, 'k5-195'], [bt(31, 3) + 2 * FR, 'k5b-1957'], [bt(33), 'k7r-ticket']];
-      let src = seq[0][1]; seq.forEach(([s, n]) => { if (t >= s) src = n; }); scr.show(src);
-      if (t < bt(33)) scr.cam.render(t, [{ t: bt(30), x: 1215, y: 470, z: 1.42 }, { t: bt(30, 3), x: 1215, y: 470, z: 1.42 }, { t: bt(31), t0: bt(30, 3) + 3 * FR, x: 1128, y: 620, z: 1.5 }]);
-      else scr.cam.render(t, [{ t: bt(33), x: 1216, y: 560, z: 1.45 }, { t: bt(34), x: 1216, y: 560, z: 1.55 }]);
-      const taps = [[bt(30, 2), 1055, 466], [bt(30, 3), 1055, 862], [bt(31), 975, 558], [bt(31, 1), 1280, 723], [bt(31, 2), 1127, 641], [bt(31, 3), 975, 723]];
-      const tp = taps.find(([s]) => t > s - 0.12 && t < s + 0.42); tp ? tap.render(t, ...tp) : noTap(tap);
+      const ticket = t >= bt(33);
+      const seq = [[bt(30), 0], [bt(30, 2) + 2 * FR, 1], [bt(31) + 2 * FR, 2], [bt(31, 2) + 2 * FR, 3]];
+      let cur = 0; seq.forEach(([s0, i]) => { if (t >= s0) cur = i; });
+      KS.forEach((p, i) => p.place(960, 540, 1, !ticket && i === cur ? 1 : 0));
+      tick.place(960, 540, 1, ticket ? 1 : 0);
+      if (!ticket) cam.render(t, [{ t: bt(30), x: 850, y: 735, z: 1.12 }, { t: bt(30, 3), x: 850, y: 735, z: 1.12 }, { t: bt(31), t0: bt(30, 3) + 3 * FR, x: 900, y: 690, z: 1.42 }]);
+      else cam.render(t, [{ t: bt(33), x: 1216, y: 585, z: 1.45 }, { t: bt(34), x: 1216, y: 585, z: 1.55 }]);
+      const taps = [[bt(30, 2), ...W(184, 783)], [bt(30, 3), ...W(165, 1122)], [bt(31, 1), ...W(277, 793)], [bt(31, 3), ...W(164, 880)]];
+      const tp = !ticket && taps.find(([s0]) => t > s0 - 0.12 && t < s0 + 0.42); tp ? tap.render(t, ...tp) : noTap(tap);
     }
   };
 }, { outFade: true, dark: t => t < bt(30) || (t >= bt(32) && t < bt(33)) });
@@ -179,13 +196,16 @@ scene('counter', bt(34), bt(37), (root) => {
   const W = el('div', '', root, 'position:absolute;inset:0');
   const scr = screen(W, ['c2r-queue', 'c3r2-request']);
   const tap = new Tap(scr.cam.el);
+  const veil = new Veil(scr.cam.el);
   return {
     render(t) {
       const tw = two.render(t, S2); W.style.display = tw ? 'none' : 'block'; if (tw) return;
       const e = E.out(prog(t, bt(35) - 2 * FR, bt(35) + 0.4)); W.style.opacity = e.toFixed(3); mv(prog(t, bt(35), bt(35) + 0.4));
       scr.show(t >= bt(36) + 2 * FR ? 'c3r2-request' : 'c2r-queue');
-      scr.cam.render(t, [{ t: bt(35), x: 1060, y: 330, z: 1.5 }, { t: bt(36), x: 1060, y: 330, z: 1.5 }, { t: bt(37), t0: bt(36) + 3 * FR, x: 960, y: 520, z: 1.72 }]);
-      const tp = [[bt(36), 1596, 272]].find(([s]) => t > s - 0.12 && t < s + 0.42);
+      // latest UI: the queue is a panel under the people icon (2168CB · Kiosk B, 7FDB63 · Kiosk A); Anna's request opens as a small dialog
+      scr.cam.render(t, [{ t: bt(35), x: 1265, y: 262, z: 1.9 }, { t: bt(36), x: 1265, y: 262, z: 1.95 }, { t: bt(37), t0: bt(36) + 3 * FR, x: 960, y: 540, z: 1.9 }]);
+      veil.render(t, bt(35, 1), bt(36) - 0.3, [936, 140, 664, 248], 12);
+      const tp = [[bt(36), 1500, 236]].find(([s]) => t > s - 0.12 && t < s + 0.42);
       tp ? tap.render(t, ...tp) : noTap(tap);
     }
   };
@@ -205,7 +225,7 @@ scene('scan', bt(39), bt(42), (root) => {
   const cam = new Cam(W);
   const photo = new Pic(cam.el, 'stills/gsk-B3-p3-4.jpg', { dsf: 1, lift: 0 });
   const word = new Words(W, { text: 'One~photo.', size: 96, weight: 700, x: 150, y: 540, align: 'left' });
-  const label = el('div', 'src', W, 'left:96px;bottom:40px'); label.textContent = 'GSK data pack · fictional booklet';
+  const label = el('div', 'src', W, 'left:96px;top:56px'); label.textContent = 'GSK data pack · fictional booklet';
   const s = 0.6, PX = 1250, PY = 540;
   const LAP = [[1135, 580], [1557, 584], [1503, 905], [1072, 864]];
   const lap = new Plate(root, 'counter-laptop-plate', [{ w: 1920, h: 1200, corners: LAP, src: U('v1-review'), r: 2, filter: 'saturate(.92) brightness(1.0) contrast(.94) blur(.4px)' }], 'Concept film · real Vax Verify UI on screen');
@@ -256,40 +276,43 @@ scene('review', bt(42), bt(51), (root) => {
 scene('intake', bt(51), bt(55), (root) => {
   const cam = new Cam(root);
   const q = new Pic(cam.el, U('i1-questions'), { crop: [490, 724, 630, 262], radius: 22, shadow: true, lift: 0, bg: '#f3f8f5' });
-  const r = new Pic(cam.el, U('r0-home-result-card'), { radius: 26, shadow: true, lift: 0 });
+  // latest review screen: what the booklet does not show becomes the next question to ask
+  const r = new Pic(cam.el, U('v1-review'), { crop: [1050, 936, 660, 50], radius: 16, shadow: true, lift: 0, bg: '#fff' });
   const veil = new Veil(cam.el);
   return {
     render(t) {
       const second = t >= bt(53);
       if (!second) cam.render(t, [{ t: bt(51), x: 960, y: 540, z: 1.0 }]);
-      else cam.render(t, [{ t: bt(53), x: 960, y: 520, z: 1.0 }, { t: bt(54), x: 960, y: 520, z: 1.0 }, { t: bt(55), t0: bt(54), x: 960, y: 520 - 205.5 * 1.3 + 264 * 1.3, z: 1.32 }]);
+      else cam.render(t, [{ t: bt(53), x: 960, y: 520, z: 1.0 }, { t: bt(55), x: 960, y: 520, z: 1.06 }]);
       const e1 = enter(t, bt(51) - 2 * FR), x1 = E.in(prog(t, bt(53) - 8 * FR, bt(53))); mv(prog(t, bt(53) - 8 * FR, bt(53)));
       q.place(960, 520 + e1.dy, 2.25 * (1 - 0.02 * x1), second ? 0 : e1.a * (1 - x1));
       const e2 = enter(t, bt(53) - 2 * FR);
-      r.place(960, 520 + e2.dy, 1.3, second ? e2.a : 0);
+      r.place(960, 520 + e2.dy, 2.55, second ? e2.a : 0);
       veil.render(t, -9, -8, [0, 0, 0, 0]);
     }
   };
 }, { inFade: true, outFade: true });
 
-/* ============ 10 · Refer to a doctor (1:32–1:40) ============ */
+/* ============ 10 · Refer to a doctor (1:32–1:40): the refer row, then the referral note (first sentence only) ============ */
 scene('refer', bt(55), bt(60), (root) => {
   const cam = new Cam(root);
-  const m = new Pic(cam.el, U('r10b-matrix-refer'), { radius: 18, shadow: true });
-  const note = new Pic(cam.el, U('r11-referral-note'), { crop: [0, 0, 760, 330], radius: 22, shadow: true, lift: 0, bg: '#fff' });
+  // latest results table: "Not eligible here: refer, 1" + the Diphtheria-tetanus block (CSS y 615–836 of the 626-wide table)
+  const m = new Pic(cam.el, U('r10b-matrix-refer'), { crop: [0, 615, 626, 221], radius: 18, shadow: true, bg: '#fff' });
+  const note = new Pic(cam.el, U('r11-referral-note'), { crop: [0, 0, 760, 226], radius: 22, shadow: true, lift: 0, bg: '#fff' });
+  note.box.style.maskImage = note.box.style.webkitMaskImage = 'linear-gradient(180deg,#000 72%,transparent 100%)';
   const veil = new Veil(cam.el);
+  const MS = 2.3, NS = 2.1;
   return {
     render(t) {
       const second = t >= bt(57, 2);
       const e1 = enter(t, bt(55) - 2 * FR), x1 = E.in(prog(t, bt(57, 2) - 8 * FR, bt(57, 2))); mv(prog(t, bt(57, 2) - 8 * FR, bt(57, 2)));
-      m.place(960, 560 + e1.dy, 1.6 * (1 - 0.02 * x1), second ? 0 : e1.a * (1 - x1));
-      if (!second) cam.render(t, [{ t: bt(55), x: 960, y: 560, z: 1.0 }, { t: bt(56), x: 960, y: 560, z: 1.0 }, { t: bt(57), t0: bt(56), x: 960, y: 420, z: 1.45 }]);
-      else cam.render(t, [{ t: 0, x: 960, y: 540, z: 1.0 }]);
-      const mx = 960 - 313 * 1.6, my = 560 - 274.5 * 1.6;
-      if (!second) veil.render(t, bt(55, 2), bt(57, 2) - 0.2, [mx, my + 158 * 1.6, 626 * 1.6, 46 * 1.6], 6);
-      else veil.render(t, -9, -8, [0, 0, 0, 0]);
+      m.place(960, 500 + e1.dy, MS * (1 - 0.02 * x1), second ? 0 : e1.a * (1 - x1));
+      cam.render(t, [{ t: bt(55), x: 960, y: 520, z: 1.0 }, { t: bt(56), x: 960, y: 520, z: 1.0 }, { t: bt(57), t0: bt(56), x: 960, y: 480, z: 1.08 }]);
+      const mx = 960 - 313 * MS, my = 500 - 110.5 * MS;
+      if (!second) veil.render(t, bt(55, 2), bt(57, 2) - 0.2, [mx, my, 626 * MS, 41 * MS], 6);
+      else veil.render(t, bt(58), bt(60), [960 - 380 * NS + 24 * NS, 470 - 113 * NS + 168 * NS, 712 * NS, 46 * NS], 8);
       const e2 = enter(t, bt(57, 2));
-      note.place(960, 500 + e2.dy, 2.2, second ? e2.a : 0);
+      note.place(960, 470 + e2.dy, NS, second ? e2.a : 0);
     }
   };
 }, { inFade: true, outFade: true });
@@ -300,16 +323,19 @@ scene('ch-sourced', bt(60), bt(62), (root) => {
   return { render(t) { w.render(t, [bt(60), bt(60, 2)], bt(62) - 0.34); } };
 }, { inFade: true, outFade: true });
 
-/* ============ 12 · A status for all eight vaccines (1:45–1:48) ============ */
+/* ============ 12 · A status for all eight vaccines (1:45–1:48): the real table in two columns, cut at its section headers ============ */
 scene('status', bt(62), bt(64), (root) => {
   const cam = new Cam(root);
-  const ROWS = [[0, 32], [32, 73], [73, 117], [117, 161], [161, 202], [202, 246], [246, 287], [287, 331], [331, 375], [375, 419], [419, 463], [463, 504], [504, 549]];
-  const S = 1.62, x0 = 960, y0 = 540 - 274.5 * S;
-  const strips = ROWS.map(([a, b]) => new Pic(cam.el, U('r2x-matrix'), { dsf: 4, crop: [0, a, 626, b - a] }));
+  const S = 1.12;
+  const L = new Pic(cam.el, U('r2x-matrix'), { dsf: 4, crop: [0, 0, 626, 836], radius: 16, shadow: true, bg: '#fff' });     // header · eligible (3) · refer (1)
+  const R = new Pic(cam.el, U('r2x-matrix'), { dsf: 4, crop: [0, 836, 626, 801], radius: 16, shadow: true, bg: '#fff' });   // needs information (3) · not needed now (1)
+  const LX = 960 - 25 - 313 * S, RX = 960 + 25 + 313 * S, TOP = 60;
   return {
     render(t) {
-      cam.render(t, [{ t: bt(62), x: 960, y: 540, z: 1.0 }, { t: bt(63), x: 960, y: 540, z: 1.0 }, { t: bt(64), t0: bt(63), x: 900, y: 380, z: 1.16 }]);
-      strips.forEach((p, i) => { const [a, b] = ROWS[i]; const e = enter(t, bt(62) + i * 2 * FR, 24); p.place(x0, y0 + ((a + b) / 2) * S + e.dy, S, e.a); });
+      cam.render(t, [{ t: bt(62), x: 960, y: 540, z: 1.0 }, { t: bt(63), x: 960, y: 540, z: 1.0 }, { t: bt(64), t0: bt(63), x: LX, y: TOP + 165 * S, z: 1.45 }]);
+      const a = enter(t, bt(62) - 2 * FR, 30), b = enter(t, bt(62, 1.5), 30);
+      L.place(LX, TOP + 418 * S + a.dy, S, a.a);
+      R.place(RX, TOP + 35 * S + 400.5 * S + b.dy, S, b.a);
     }
   };
 }, { inFade: true, outFade: true });
@@ -370,7 +396,7 @@ scene('evidence', bt(67), bt(72), (root) => {
 
 /* ============ 15 · Live test: switch to French, one tap (2:01–2:04) ============ */
 scene('french', bt(72), bt(74), (root) => {
-  const en = new Pic(root, U('r2x-matrix'), { dsf: 4, crop: [0, 0, 626, 246] }), fr = new Pic(root, U('f2x-matrix-fr'), { dsf: 4, crop: [0, 0, 626, 246] });
+  const en = new Pic(root, U('r2x-matrix'), { dsf: 4, crop: [0, 0, 626, 255] }), fr = new Pic(root, U('f2x-matrix-fr'), { dsf: 4, crop: [0, 0, 626, 255] });
   const lang = new Words(root, { text: 'Passer~au~français.', size: 72, weight: 700, x: 960, y: 190, grad: [0] });
   const S = 2.35;
   return {
@@ -387,7 +413,7 @@ scene('anna', bt(74), bt(79), (root) => {
   const f = new Foot(root);
   const shots = [{ t0: bt(74), t1: bt(75), clip: 'pharmacy-kiosk-concept', from: 14.2, push: [1.03, 1.07] }];
   const W = el('div', '', root, 'position:absolute;inset:0');
-  const cards = ['de', 'fr', 'it', 'en'].map(l => new Pic(W, U('p5x-dlg-' + l), { dsf: 4, crop: [540, 8, 840, 476], radius: 22, shadow: true, lift: 0 }));
+  const cards = ['de', 'fr', 'it', 'en'].map(l => new Pic(W, U('p5x-dlg-' + l), { dsf: 4, crop: [540, 8, 840, 492], radius: 22, shadow: true, lift: 0 }));
   const row = new Words(W, { text: 'Klar. Clair. Chiaro. Clear.', size: 104, weight: 700, x: 960, y: 210, grad: [0, 1, 2, 3] });
   const tap = new Tap(W);
   // printed summary: a printer slot line, the paper slides out on one bar, then the camera reads her next step
@@ -420,7 +446,8 @@ scene('anna', bt(74), bt(79), (root) => {
 }, { dark: t => t < bt(75), outFade: true });
 
 /* ============ 17 · Dosi for both sides, then the whole pharmacy (2:13–2:27): one shot per bar ============ */
-scene('peak', bt(79), bt(87), (root) => {
+const DOSI_VOICE_T = 143.95;   // vo_build.py EXTERN '27' start
+scene('peak', bt(79), bt(88), (root) => {
   // Dosi plate: arms open to Anna's side (patient view card) and to the pharmacist's side (sourced answer)
   const dosi = new Foot(root);
   const DS = [
@@ -428,7 +455,7 @@ scene('peak', bt(79), bt(87), (root) => {
     { t0: bt(80), t1: bt(82), clip: 'dosi-both-sides', from: 6.2, push: [1.0, 1.0] },
   ];
   const DC = el('div', '', root, 'position:absolute;inset:0;display:none');
-  const cardA = new Pic(DC, U('p5x-dlg-de'), { dsf: 4, crop: [540, 8, 840, 476], radius: 20, shadow: true, lift: 0 });
+  const cardA = new Pic(DC, U('p5x-dlg-de'), { dsf: 4, crop: [540, 8, 840, 492], radius: 20, shadow: true, lift: 0 });
   const cardP = new Pic(DC, U('s5-assistant-why'), { crop: [0, 0, 410, 315], radius: 20, shadow: true });
   const wA = new Words(DC, { text: 'For~Anna.', size: 64, weight: 700, x: 430, y: 160, grad: [0] });
   const wP = new Words(DC, { text: 'For~the~pharmacist.', size: 64, weight: 700, x: 1490, y: 160, grad: [0] });
@@ -438,11 +465,12 @@ scene('peak', bt(79), bt(87), (root) => {
   const mk = (src, o) => new Pic(W, U(src), Object.assign({ radius: 22, shadow: true }, o));
   const P = [
     { b: 82, pic: mk('s8-askview-full', { crop: [300, 540, 1060, 270] }), s: 1.12, word: 'Ask.', cx: 1230 },
-    { b: 83, pic: mk('r7x-canton-map', { dsf: 4, crop: [0, 0, 339, 250] }), s: 2.4, word: 'Any~canton.' },
+    { b: 83, pic: mk('r7x-canton-map', { dsf: 4, crop: [-10, -4, 351, 254], bg: '#fff' }), s: 2.4, word: 'Any~canton.' },
     { b: 84, pic: mk('a3-analytics-sample', { crop: [580, 70, 1030, 560], lift: 0 }), s: 1.12, word: 'Plan.' },
-    { b: 85, pic: mk('l3-learning-askme', { crop: [650, 20, 880, 680], lift: 0 }), s: 1.12, word: 'Learn.' },
-    { b: 86, pic: mk('u1-update-open', { crop: [570, 572, 520, 196], lift: 0 }), s: 2.0, word: 'Up~to~date.' },
+    { b: 85, n: 3, pic: mk('l3-learning-askme', { crop: [650, 20, 880, 680], lift: 0 }), s: 1.12, word: 'Learn.' },
   ];
+  // Dosi speaks in the learning section with the voice the app ships (recorded with ElevenLabs, played offline)
+  const dchip = new VoiceChip(root, 'dosi', DOSI_VOICE_T, 'Dosi’s voice · ElevenLabs', 'Recorded once, played offline', 150, 650);
   P.forEach(p => { p.w = new Words(W, { text: p.word, size: 96, weight: 700, x: 150, y: 540, align: 'left' }); });
   return {
     render(t) {
@@ -457,17 +485,19 @@ scene('peak', bt(79), bt(87), (root) => {
       const fs = shotsF.find(s => t >= s.t0 && t < s.t1);
       f.render(t, shotsF, 0.3); W.style.display = !inD && !fs ? 'block' : 'none';
       P.forEach(p => {
-        const on = t >= bt(p.b) && t < bt(p.b + 1);
-        const e = enter(t, bt(p.b) - 2 * FR, 30), x = p.b === 86 ? 0 : E.in(prog(t, bt(p.b + 1) - 8 * FR, bt(p.b + 1)));
-        p.pic.place(p.cx || 1180, 540 + e.dy, p.s * (1 + 0.035 * prog(t, bt(p.b), bt(p.b + 1))) * (1 - 0.02 * x), on ? e.a * (1 - x) : 0);
-        p.w.render(t, [bt(p.b, 0.5)], bt(p.b + 1) - 0.3);
+        const n = p.n || 1, last = p === P[P.length - 1];
+        const on = t >= bt(p.b) && t < bt(p.b + n);
+        const e = enter(t, bt(p.b) - 2 * FR, 30), x = last ? 0 : E.in(prog(t, bt(p.b + n) - 8 * FR, bt(p.b + n)));
+        p.pic.place(p.cx || 1180, 540 + e.dy, p.s * (1 + 0.035 * prog(t, bt(p.b), bt(p.b + n))) * (1 - 0.02 * x), on ? e.a * (1 - x) : 0);
+        p.w.render(t, [bt(p.b, 0.5)], bt(p.b + n) - 0.3);
       });
+      dchip.render(t, Math.min(bt(88) - 0.4, DOSI_VOICE_T + 3.3));
     }
   };
 }, { outFade: true });
 
 /* ============ 18 · Technical close (2:27–2:33): the counter laptop plate, then the two facts on white ============ */
-scene('tech', bt(87), bt(91), (root) => {
+scene('tech', bt(88), bt(91), (root) => {
   const LAP = [[1135, 580], [1557, 584], [1503, 905], [1072, 864]];
   const lap = new Plate(root, 'counter-laptop-plate', [{ w: 1920, h: 1200, corners: LAP, src: U('r1-results-top'), r: 2, filter: 'saturate(.92) contrast(.94) blur(.4px)' }]);
   const shade = el('div', '', lap.box, 'position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(10,14,12,.5) 100%)');
@@ -475,11 +505,11 @@ scene('tech', bt(87), bt(91), (root) => {
   const W = el('div', '', root, 'position:absolute;inset:0');
   const l2 = new Words(W, { text: 'Local~models.', size: 120, weight: 700, x: 960, y: 450 });
   const l3 = new Words(W, { text: 'No~database.', size: 120, weight: 700, x: 960, y: 600, grad: [0] });
-  const LS = { t0: bt(87), t1: bt(89), from: 70, push: [1.0, 1.12], at: [1310, 740], show: [0] };
+  const LS = { t0: bt(88), t1: bt(89), from: 70, push: [1.0, 1.08], at: [1310, 740], show: [0] };
   return {
     render(t) {
       const lp = lap.render(t, LS); W.style.display = lp ? 'none' : 'block';
-      l1.render(t, [bt(87, 1)], bt(89) - 0.3);
+      l1.render(t, [bt(88, 0.5)], bt(89) - 0.3);
       l2.render(t, [bt(89)], bt(91) - 0.34); l3.render(t, [bt(89, 2)], bt(91) - 0.34);
     }
   };
@@ -514,6 +544,7 @@ scene('close', bt(93), 166.8, (root) => {
   const logo = el('div', '', root, 'position:absolute;left:0;top:0;width:1920px;height:1080px');
   logo.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;inset:0"><g transform="translate(960 470) scale(5.2) translate(-32 -32)"><g id="syr" transform="rotate(-45 32 32)" fill="none" stroke="#0F1E3D" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 32h10" stroke-width="3.4"/><path d="M11.5 28.8v6.4" stroke-width="3.4"/><rect x="14" y="25.2" width="33" height="13.6" rx="5.5" stroke-width="3.8"/><path d="M20.5 25.2v5.2M25.5 25.2v3.4M30.5 25.2v5.2M35.5 25.2v3.4M40.5 25.2v5.2" stroke-width="2.8"/><path d="M47 32h8.5" stroke-width="3.8"/><path d="M55.5 24.5v15" stroke-width="4.2"/></g><g id="chk"><path d="M33.5 46l6.5 6.5L56.5 36" fill="none" stroke="#FFFFFF" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M33.5 46l6.5 6.5L56.5 36" fill="none" stroke="#14A39A" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>`;
   const word = new Words(root, { text: 'Vax~Verify', size: 96, weight: 700, x: 960, y: 760, color: '#0F1E3D', track: '-.035em' });
+  const credit = el('div', 'src', root, 'left:0;right:0;top:846px;text-align:center;font-size:20px;opacity:0'); credit.textContent = 'Voice-over, kiosk voice and Dosi’s voice made with ElevenLabs';
   const sy = [...logo.querySelectorAll('#syr > *')]; sy.forEach(p => { p.len = p.getTotalLength(); p.style.strokeDasharray = p.len; });
   const chk = [...logo.querySelectorAll('#chk path')]; chk.forEach(p => { p.len = p.getTotalLength(); p.style.strokeDasharray = p.len; });
   const LAST = bt(95);
@@ -535,6 +566,7 @@ scene('close', bt(93), 166.8, (root) => {
       const pk = t > LAST ? Math.sin(clamp((t - LAST) / 0.4) * Math.PI) : 0; if (pk > 0) mv(0.5);
       logo.style.transform = pk > 0 ? `translate(960px,470px) scale(${(1 + 0.03 * pk).toFixed(4)}) translate(-960px,-470px)` : 'none';
       word.render(t, [LAST + 2 * BEAT], 999);
+      credit.style.opacity = E.out(prog(t, LAST + 4 * BEAT, LAST + 4 * BEAT + 0.8)).toFixed(3);
     }
   };
 }, {});
@@ -575,8 +607,5 @@ CAPS = [
   [bt(91), bt(93), 'Next patient, and nothing about Anna is kept.'],
 ];
 /* subtitles timed to the generated voice-over (film/caps.json, written by vo.py) override the placeholder timing */
-// burned-in subtitles are dropped wherever the on-screen type already says the same thing (the SRT keeps every line)
-const SAME_AS_SCREEN = [/^This is Anna\./, /^Sixty-nine\. Zürich/, /^And she isn.t alone/, /^Sixty-three percent/, /^hard to tell whether/, /^Yet Anna has carried/, /^Handwritten\. Stamped/,
-  /^For the pharmacist, it raises/, /^Is it safe\?/, /^Is it allowed/, /^Eight vaccines\./, /^Dosi guides both sides/, /^Anna, in her language, and the pharmacist/, /^and the pharmacist, with answers/,
-  /^Any of the twenty-six cantons/, /^And the rules, to learn with Dosi/, /^It all runs on one laptop/, /^Next patient, and nothing/, /^Evidence for the pharmacist/, /^Clarity for the patient/, /^Vax Verify\.$/];
-if (window.__CAPS__ && window.__CAPS__.length) CAPS = window.__CAPS__.filter(c => !SAME_AS_SCREEN.some(re => re.test(c[2])));
+// every spoken line is burned in (Ludovic, 2026-12-06: subtitles all the time)
+if (window.__CAPS__ && window.__CAPS__.length) CAPS = window.__CAPS__.slice();

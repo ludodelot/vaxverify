@@ -66,27 +66,32 @@
 ],
 [
 46.764,
-51.075,
-"It starts at the kiosk, in English, Deutsch, français or italiano."
+49.425,
+"It starts at the kiosk. In her language."
 ],
 [
-51.155,
-54.725,
+50.05,
+53.129,
+"Kiosk voice: «Wählen Sie die Impfungen, zu denen Sie Fragen haben.»"
+],
+[
+53.209,
+56.65,
 "Anna picks the flu shot, answers a few questions and takes a number."
 ],
 [
-54.765,
-56.133,
+56.69,
+58.016,
 "No name on the ticket."
 ],
 [
-57.6,
-58.912,
+58.1,
+59.412,
 "Two kiosks, one queue."
 ],
 [
-58.952,
-63.025,
+59.452,
+63.525,
 "When Anna reaches the counter, her answers are already waiting."
 ],
 [
@@ -190,13 +195,13 @@
 "Any of the twenty-six cantons. A plan for next season."
 ],
 [
-143.92,
-146.07,
-"And the rules, to learn with Dosi."
+143.95,
+147.494,
+"Dosi: “Hi, I’m Dosi. I help you learn the vaccination rules.”"
 ],
 [
-146.15,
-149.965,
+147.574,
+151.388,
 "It all runs on one laptop. Local models. No database."
 ],
 [

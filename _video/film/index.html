@@ -15,7 +15,8 @@ body.render #stage{transform:none!important;transform-origin:0 0}
 .world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .txt{position:absolute;white-space:nowrap;font-feature-settings:"ss02" 0,"cv11" 1}
 .w{display:inline-block;opacity:0;will-change:transform,opacity,filter}
-.grad{background-image:linear-gradient(95deg,#0a5c43 0%,#14a37a 50%,#6fd3a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-repeat:no-repeat}
+.grad{background-image:linear-gradient(95deg,#0a5c43 0%,#14a37a 50%,#6fd3a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-repeat:no-repeat;padding:.06em 0 .26em;margin:-.06em 0 -.26em}
+/* descenders (g, p, y) sit below the line box: the padding gives the clipped gradient room to paint them */
 .pic{position:absolute;left:0;top:0;overflow:hidden;will-change:transform}
 .pic img{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:auto}
 .foot{position:absolute;inset:0;overflow:hidden;background:#000}
@@ -32,6 +33,12 @@ svg.ev{position:absolute;left:0;top:0;overflow:visible;z-index:12}
 .label{position:absolute;font-size:20px;font-weight:600;letter-spacing:.02em;color:var(--sub);white-space:nowrap}
 #cap{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:30px;font-weight:500;color:var(--sub);letter-spacing:-.01em;line-height:1.3;max-width:900px;margin:0 auto;text-wrap:balance;z-index:50}
 #band{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.93) 38%,#fff 62%);z-index:49;pointer-events:none}
+.vchip{position:absolute;display:flex;align-items:center;gap:16px;padding:14px 26px 14px 18px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 18px 40px rgba(13,31,23,.16),0 2px 8px rgba(13,31,23,.08);z-index:30;visibility:hidden;white-space:nowrap}
+.vchip .ico{width:44px;height:44px;border-radius:50%;background:#0d1f17;display:grid;place-items:center}
+.vchip .bars{display:flex;align-items:center;gap:4px;height:40px}
+.vchip .bars i{display:block;width:5px;border-radius:3px;background:linear-gradient(180deg,#14a37a,#0a5c43)}
+.vchip b{font-size:24px;font-weight:650;letter-spacing:-.01em;color:#1d1d1f}
+.vchip small{display:block;font-size:16px;font-weight:500;color:#6e6e73;margin-top:2px}
 #cap.dark{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.45)}
 #bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;gap:14px;align-items:center;padding:0 16px;background:#fff;border-top:1px solid #d2d2d7;font:14px InterV,system-ui}
 #bar button{font:inherit;font-weight:600;border:0;background:#1d1d1f;color:#fff;border-radius:99px;padding:9px 20px;cursor:pointer}
@@ -49,6 +56,7 @@ if(Q.has('render'))document.body.classList.add('render');
   window.__BEATS__=await (await fetch('../audio-beats.json')).json();
   window.__PEOPLE__=await (await fetch('../storyboard/people.json')).json();
   try{const r=await fetch('caps.json?v='+Date.now());if(r.ok)window.__CAPS__=await r.json()}catch(e){}
+  try{const r=await fetch('voice-env.json?v='+Date.now());if(r.ok)window.__VENV__=await r.json()}catch(e){}
   for(const s of ['engine.js','scenes.js']){await new Promise((ok,ko)=>{const e=document.createElement('script');e.src=s+'?v='+Date.now();e.onload=ok;e.onerror=ko;document.body.appendChild(e)})}
   await document.fonts.load('700 100px InterV');await document.fonts.ready;
   Words.all.forEach(w=>w.layout());

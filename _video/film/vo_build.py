@@ -31,7 +31,15 @@ EDITS = {
     '28': None,
 }
 # picture targets that move after the edits
-RETARGET = {'17': 86.40, '18': 93.10, '26': 140.05, '27': 143.30, '30': 153.10, '31': 156.40, '32': 161.90}
+RETARGET = {'12': 53.20, '13': 58.60, '17': 86.40, '18': 93.10, '26': 140.05, '29': 148.05, '30': 153.10, '31': 156.40, '32': 161.90}
+# 2026-12-06: ElevenLabs gets heard as part of the product, not only as the narrator.
+# id → (file in vo/, text for the caption, exact start or None, 'speaker' EQ). Replacements keep the id; inserts get a new id.
+EXTERN = {
+    '11': ('n11-kiosk.mp3', 'It starts at the kiosk. In her language.', None, False),
+    '11k': ('kiosk-de.mp3', 'Kiosk voice: \u00abW\u00e4hlen Sie die Impfungen, zu denen Sie Fragen haben.\u00bb', 50.05, True),
+    '27': ('dosi-en.mp3', 'Dosi: \u201cHi, I\u2019m Dosi. I help you learn the vaccination rules.\u201d', 143.95, True),
+}
+INSERT_AFTER = {'11': '11k'}
 GAP, SMAX, LEAD = 0.28, 1.10, 0.5
 
 
@@ -107,6 +115,23 @@ def split_caption(text):
     return [q.replace("'", "\u2019") for q in out]
 
 
+def rms(a):
+    v = a.mean(1)
+    v = v[np.abs(v) > 0.01]
+    return float(np.sqrt((v ** 2).mean())) if len(v) else 1.0
+
+
+def extern(i, target, ref_audio):
+    f, text, exact, speaker = EXTERN[i]
+    a = load(os.path.join(HERE, 'vo', f))
+    if speaker:   # small in-room loudspeaker: band-limited, a touch quieter than the narrator
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'highpass=f=220,lowpass=f=7500,equalizer=f=2500:t=q:w=1:g=3', '-f', 'f32le', '-'],
+                             input=a.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+        a = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).copy()
+    a = a * (rms(ref_audio) / rms(a)) * (0.85 if speaker else 1.0)
+    return {'id': i, 'text': text, 'target': exact if exact is not None else target, 'exact': exact is not None, 'audio': a}
+
+
 def main():
     lines = []
     for ln, (a, b) in zip(CFG['lines'], SEG):
@@ -117,7 +142,12 @@ def main():
         if e != 'keep':
             b, text = e
         audio = tighten(load(TAKE, a - 0.03, b + 0.06))
-        lines.append({'id': ln['id'], 'text': text, 'target': RETARGET.get(ln['id'], ln['start']), 'audio': audio})
+        if ln['id'] in EXTERN:
+            lines.append(extern(ln['id'], RETARGET.get(ln['id'], ln['start']), audio))
+        else:
+            lines.append({'id': ln['id'], 'text': text, 'target': RETARGET.get(ln['id'], ln['start']), 'audio': audio})
+        if ln['id'] in INSERT_AFTER:
+            lines.append(extern(INSERT_AFTER[ln['id']], None, audio))
     # placement
     prev_end = 0.0
     for i, L in enumerate(lines):
@@ -125,8 +155,10 @@ def main():
         nxt = lines[i + 1]['target'] - LEAD if i + 1 < len(lines) else 166.4
         st = max(L['target'] - (LEAD if i else 0), prev_end + GAP)
         st = max(st, L['target'] - LEAD) if i else st
+        if L.get('exact'):
+            st = max(L['target'], prev_end + 0.12)
         room = nxt - GAP - st
-        s = 1.0 if D <= room else min(SMAX, D / max(room, 0.1))
+        s = 1.0 if (D <= room or L.get('exact')) else min(SMAX, D / max(room, 0.1))
         L['audio'] = tempo(L['audio'], s)
         L['start'], L['tempo'] = st, s
         L['end'] = st + len(L['audio']) / SR
