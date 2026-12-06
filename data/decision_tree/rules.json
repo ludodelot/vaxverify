@@ -1,5 +1,5 @@
 {
-  "_about": "Machine-readable VaxVerify decision tree (draft 05.12.2026). Human version: docs/decision-tree.md. Rule IDs = rows in alberto/GSK_rule_sheet_draft.xlsx (exact German quote + page). Canton layer: cantons.csv + canton_conditions.csv. Items with \"open_question\" use the safer default until the mentors answer.",
+  "_about": "Machine-readable VaxVerify decision tree (draft 05.12.2026). Human version: docs/decision-tree.md. Rule IDs = rows in data/rule-sheet/GSK_rule_sheet_draft.xlsx (exact German quote + page). Canton layer: cantons.csv + canton_conditions.csv. Items with \"open_question\" use the safer default until the mentors answer.",
   "reference_date": "2027-01-04",
   "pharmacy_min_age": 16,
   "outcomes": {

@@ -1,5 +1,5 @@
 """Explicit, deterministic rules for the 8 mandatory vaccines of the GSK case
-(statements/00_README.pdf section 1; GSK presentation slide 12).
+(data/gsk-pack/00_README.pdf section 1; GSK presentation slide 12).
 
 No language model is involved here. Every rule:
   * returns one status: up_to_date | booster_due | catch_up | info_missing | not_indicated

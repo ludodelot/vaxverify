@@ -1,6 +1,6 @@
 # UX/UI exploration – Booklet Reader
 
-Two design directions, a working local prototype of the recommended one, a small design system and assets for the pharmacist-facing frontend. **Design only: no change to `app/`, `static/`, `model/` or `alberto/`.**
+Two design directions, a working local prototype of the recommended one, a small design system and assets for the pharmacist-facing frontend. **Design only: no change to `app/`, `static/`, `model/` or `data/rule-sheet/`.**
 
 ![Review screen, concept A](previews/A_review_DE_1440.png)
 
@@ -31,9 +31,9 @@ All people, practices and lot numbers are fictional. No GSK pack images are used
 
 | Team work (on `main`) | Where it plugs into the design |
 |---|---|
-| `alberto/patient_texts.md`: 8 vaccines, DE/FR/IT/EN, with the safety line | "Explanation for the person" (assistant + concept B panel). It replaces the prototype's generic template; eligibility still comes from the rules engine. |
-| `alberto/GSK_rule_sheet_draft.xlsx`: 77 rules with exact German quotes and pages | Fills the «Quellen» placeholders (quote, document, page) and gives rule IDs for «Berechnung zeigen». |
-| `alberto/brands.csv`: 50 brands → 8 vaccines | «Erkannt als» in the review card. The result list should grow from 6 to **8 vaccines** (meningococcal, RSV) once rules exist. |
+| `data/rule-sheet/patient_texts.md`: 8 vaccines, DE/FR/IT/EN, with the safety line | "Explanation for the person" (assistant + concept B panel). It replaces the prototype's generic template; eligibility still comes from the rules engine. |
+| `data/rule-sheet/GSK_rule_sheet_draft.xlsx`: 77 rules with exact German quotes and pages | Fills the «Quellen» placeholders (quote, document, page) and gives rule IDs for «Berechnung zeigen». |
+| `data/rule-sheet/brands.csv`: 50 brands → 8 vaccines | «Erkannt als» in the review card. The result list should grow from 6 to **8 vaccines** (meningococcal, RSV) once rules exist. |
 | `model/vacApproval.py`: pharmaSuisse canton table (11.11.2026) | The «Kantonale Zulassung» axis is a placeholder today ("not in the current backend"). This table can fill it. Proposal: keep the footnotes (`*` follow-up doses only, `>27 Jahre`) as **conditional** instead of 1, so the UI can say "allowed with condition". The canton map could also show where each vaccine is allowed. |
 | `model/rag.py`: local Chroma + `bge-m3` | Assistant: use retrieval **to fetch passages**, and let the rules plus the result object decide the answer. The RAG never decides status (see `docs/architecture-proposal.md`, PR #1). |
 
@@ -50,7 +50,7 @@ All people, practices and lot numbers are fictional. No GSK pack images are used
 - Show confidence as high/medium/low ("model's self-assessment"), not as %.
 - Keep the date precision (day/month/year/unknown) when correcting. Today a corrected date becomes "day".
 - Mark results **stale** when an entry or fact changes, with «Neu berechnen».
-- Swiss identity (red bar, Swiss cross mark, canton arms, dotted map): fine for a local prototype. **Check before publishing:** the Swiss coat-of-arms law (WSchG) restricts use of the cross and cantonal arms, and the map data (BFS GEOSTAT via `swiss-maps`) needs attribution and is described as non-commercial. Details: `notes-es/LICENSES.md`.
+- Swiss identity (red bar, Swiss cross mark, canton arms, dotted map): fine for a local prototype. **Check before publishing:** the Swiss coat-of-arms law (WSchG) restricts use of the cross and cantonal arms, and the map data (BFS GEOSTAT via `swiss-maps`) needs attribution and is described as non-commercial. Details: `notes/LICENSES.md`.
 - Footer says "Prototyp für die GSK-Challenge". Please don't use "powered by GSK" without the organisers' OK.
 
 ## Folder
@@ -62,7 +62,7 @@ All people, practices and lot numbers are fictional. No GSK pack images are used
 | `design-system/` | `tokens.json` (source) → `tokens.css` (generated), contrast report |
 | `assets/` | 46 SVG icons (42 Lucide ISC + 4 own) and catalogue, Inter and IBM Plex Mono (OFL), 26 canton arms (Wikimedia Commons, public domain) |
 | `previews/` | Selected verified screenshots |
-| `notes-es/` | Full notes in Spanish: audit, UX flow, A vs B decision, handoff, validation, licences |
+| `notes/` | Full notes in Spanish: audit, UX flow, A vs B decision, handoff, validation, licences |
 | `_tools/` | Generators (icons, tokens, fictional booklet, dotted map) and checks (screenshots, axe, keyboard) |
 
 ## Checked

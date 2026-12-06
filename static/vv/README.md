@@ -11,8 +11,8 @@ The counter UI reads uploaded booklets through the loopback server when a local 
 | Part | Source | Status |
 |---|---|---|
 | Canton layer (may the pharmacy give it?) | `model/impfmatrix.json` (pharmaSuisse PDF, 11.11.2026: min age, follow-up only, cell notes), falling back to `model/vacApproval.py` | **Real data**, read-only |
-| Cantonal conflicts, rules, quotes, documents, B1–B5 | `alberto/GSK_rule_sheet_draft.xlsx` | **Real data**: quotes are copied verbatim; mapping a rule to a demo status is marked "example" |
-| Patient texts (8 vaccines × 4 languages) and safety line | `alberto/patient_texts.md` | **Real data** |
+| Cantonal conflicts, rules, quotes, documents, B1–B5 | `data/rule-sheet/GSK_rule_sheet_draft.xlsx` | **Real data**: quotes are copied verbatim; mapping a rule to a demo status is marked "example" |
+| Patient texts (8 vaccines × 4 languages) and safety line | `data/rule-sheet/patient_texts.md` | **Real data** |
 | Booklet reading (entries, confidence, flags) | `scenario.js`, shaped exactly like the `/api/extract` output | **Demo** (fictional booklet `assets/booklet-demo.jpg`) |
 | Highlight regions on the photo | `assets/booklet-regions.js` | **Simulated**: the backend returns no image coordinates yet |
 | Medical status per vaccine, OKP mapping | `scenario.js` + rule-sheet layer 3 | **Demo**, labelled on screen |

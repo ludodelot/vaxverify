@@ -1,5 +1,5 @@
 /* Vax Verify film engine: one deterministic timeline, render(T) for T in seconds of the song.
-   Primitives follow _video/CRAFT.md (curves, durations, word reveal, taps, veil, evidence line). */
+   Primitives follow pitch/video/CRAFT.md (curves, durations, word reveal, taps, veil, evidence line). */
 'use strict';
 const BEATS = window.__BEATS__;                       // injected from audio-beats.json
 const BPM = 143.6, BEAT = 60 / BPM, BAR = 4 * BEAT;

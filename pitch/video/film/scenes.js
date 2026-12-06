@@ -23,7 +23,7 @@ function personC(cx, x, y, s, col, alpha, v = 0) {
   cx.fill(PEOPLE_P2D[name]); cx.restore();
 }
 
-/* ============ 0 · Opening (approved, ported unchanged from _video/opening) ============ */
+/* ============ 0 · Opening (approved, ported unchanged from pitch/video/opening) ============ */
 scene('opening', 0, DROP, (root) => {
   const BARS = D.slice(0, 17), BEAT0 = 0.418;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = t => 1 - Math.pow(1 - t, 4);

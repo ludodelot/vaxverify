@@ -1,7 +1,7 @@
 """Voice-over: ElevenLabs TTS per line → placement → ducked mix → SRT + caps.json.
 
 python vo.py gen   <keyfile>       generate missing lines into vo/ (key read from file, never printed)
-python vo.py build                 place lines, mix with the song, write vo/mix.wav, ../../pitch_video/*.srt, caps.json
+python vo.py build                 place lines, mix with the song, write vo/mix.wav, ../../film/*.srt, caps.json
 
 Mix: song normalised later by loudnorm (−14 LUFS on the final mix); music ducked −8 dB under speech
 (300 ms attack, 600 ms release); fade out on the last bar.
@@ -20,7 +20,7 @@ VO = os.path.join(HERE, 'vo')
 CFG = json.load(open(os.path.join(HERE, 'vo-lines.json')))
 SR = 48000
 SONG = os.path.join(HERE, '..', 'audio', 'song.mp3')
-OUT_DIR = os.path.join(HERE, '..', '..', 'pitch_video')
+OUT_DIR = os.path.join(HERE, '..', '..', 'film')
 
 
 def gen(keyfile):

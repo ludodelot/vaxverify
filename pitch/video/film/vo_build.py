@@ -4,7 +4,7 @@ Cuts the take into the 32 script lines, trims two low-value phrases at natural p
 internal pauses, applies a gentle per-line tempo (≤ 1.10×) only where a line would collide with the next,
 places each line on its picture time, ducks the song −8 dB under speech (300 ms attack / 600 ms release),
 fades the music out after the last hit, and writes:
-  vo/mix.wav · caps.json (subtitles for the film engine) · ../../pitch_video/vax-verify-film.srt
+  vo/mix.wav · caps.json (subtitles for the film engine) · ../../film/vax-verify-film.srt
 """
 import json
 import os
@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
 TAKE = os.path.join(HERE, 'vo', 'takeB.mp3')
 SONG = os.path.join(HERE, '..', 'audio', 'song.mp3')
-OUT_DIR = os.path.join(HERE, '..', '..', 'pitch_video')
+OUT_DIR = os.path.join(HERE, '..', '..', 'film')
 CFG = json.load(open(os.path.join(HERE, 'vo-lines.json')))
 
 # line segments in take B (seconds), from silence detection of the 1.2 s breaks

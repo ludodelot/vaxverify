@@ -13,7 +13,7 @@ VVX.ops = (v) => {
     <div class="page-h"><div><p class="booklet-kicker">${esc(T("booklet_head"))}</p><h1 id="h-ops">${esc(T("ops_title"))}</h1><p>${esc(T("ops_sub"))}</p></div></div>
     <div class="ops-grid">
       <section class="card"><h2>${esc(T("ops_version"))}</h2>
-        <dl class="kv"><dt>${esc(T("rule_sheet"))}</dt><dd><span class="data">alberto/GSK_rule_sheet_draft.xlsx</span></dd>
+        <dl class="kv"><dt>${esc(T("rule_sheet"))}</dt><dd><span class="data">data/rule-sheet/GSK_rule_sheet_draft.xlsx</span></dd>
           <dt>Kanton</dt><dd>${esc(D.source.cantonal_table)}</dd><dt>Commit</dt><dd><span class="data">${esc(D.source.commit)}</span>, ${esc(D.source.ref)}</dd></dl></section>
       <section class="card"><h2>${esc(T("ops_rules"))}, ${D.rules.length}</h2>
         <ul class="bars">${["l_safety", "l_medical", "l_canton", "l_okp"].map((k, l) => `<li><span>${l}, ${esc(T(k))}</span><span class="bar"><i style="width:${(byLayer[l] / max) * 100}%"></i></span><strong class="data">${byLayer[l]}</strong></li>`).join("")}</ul></section>

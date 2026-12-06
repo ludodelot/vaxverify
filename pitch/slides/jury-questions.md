@@ -1,6 +1,6 @@
 # Likely jury questions, and where we answer them
 
-Sources for the questions: GSK case slide 13 (rubric: accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, creativity 10%), slide 14 (live demo, unseen-case live test, adoption, tech, safety), and `_deckprep/qa-bank.md`. Answers use facts from the repo only.
+Sources for the questions: GSK case slide 13 (rubric: accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, creativity 10%), slide 14 (live demo, unseen-case live test, adoption, tech, safety), and `pitch/prep/qa-bank.md`. Answers use facts from the repo only.
 
 Pattern for anything beyond the build: **what it does today → what isn't proven yet → how we'd verify it.** Keep it under 20 s, then point to the slide.
 

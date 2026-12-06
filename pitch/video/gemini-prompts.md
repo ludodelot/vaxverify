@@ -2,7 +2,7 @@
 
 All three are **plates**: the camera is locked off and the screen is plain white, so the real Vax Verify UI can be placed on the screen afterwards. That makes "a real kiosk with the real UI" possible without faking the interface.
 
-For each one: 16:9, highest resolution, 8 seconds. Attach the reference image named in the prompt (in `_video/gemini-refs/`) so the light, wardrobe and interior match the clips we already use.
+For each one: 16:9, highest resolution, 8 seconds. Attach the reference image named in the prompt (in `pitch/video/gemini-refs/`) so the light, wardrobe and interior match the clips we already use.
 
 Save the results to `~/Downloads/` with any name and tell Claude. It finds them by date.
 

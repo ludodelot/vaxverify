@@ -55,6 +55,6 @@ const svg = `<?xml version="1.0" encoding="UTF-8"?>
   <g aria-hidden="true">${people}</g>
 </svg>
 `;
-fs.mkdirSync("final_pitch_deck/assets/visual", { recursive: true });
-fs.writeFileSync("final_pitch_deck/assets/visual/switzerland-people-63.svg", svg);
+fs.mkdirSync("pitch/deck/assets/visual", { recursive: true });
+fs.writeFileSync("pitch/deck/assets/visual/switzerland-people-63.svg", svg);
 console.log(`Wrote ${sampled.length} people; ${highlightedCount} highlighted (${(highlightedCount / sampled.length * 100).toFixed(1)}%).`);

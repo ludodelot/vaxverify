@@ -34,6 +34,6 @@ The final UI screenshots already carry demo labels. Keep those labels visible or
 
 ## Fallback if the live demo stalls
 
-1. Switch to the saved review and result screenshots in `../final_pitch_deck/assets/screens/`.
+1. Switch to the saved review and result screenshots in `../deck/assets/screens/`.
 2. Narrate the same four-step trace: booklet row → confirmed fact → rule → source.
 3. State the limitation plainly and move to the prepared next-step screen. Do not let a concept film stand in for a failed live calculation.

@@ -389,7 +389,7 @@ def _insurance(v: str, p: Facts, age: int, medical: Medical, ds: list[Dose]) -> 
     return "okp" if covered else "self_pay"
 
 
-# ---------- rule ids (rows of alberto/GSK_rule_sheet_draft.xlsx; quote and page live there) ----------
+# ---------- rule ids (rows of data/rule-sheet/GSK_rule_sheet_draft.xlsx; quote and page live there) ----------
 RULES_BY_REASON = {
     "influenza": {"age_65": ["FLU-01"], "listed_condition": ["FLU-04"], "contact_or_staff": ["FLU-06"],
                   "no_group_on_request_self_pay": ["FLU-07"], "dose_this_season": ["FLU-08"]},

@@ -1,11 +1,11 @@
 # Vax Verify · product film
 
-Working folder for the pitch film. The finished render goes to `pitch_video/`.
+Working folder for the pitch film. The finished render goes to `pitch/film/`.
 
-- Length: **2:46**, cut to the song "Flirting With June" (Les Gordon). The song is kept locally in `_video/audio/`, which is ignored by git.
+- Length: **2:46**, cut to the song "Flirting With June" (Les Gordon). The song is kept locally in `pitch/video/audio/`, which is ignored by git.
 - Voice-over: ElevenLabs voice `yj30vwTGJxSHezdAGsv9`, generated last, once the cut is locked. Text from `script.md`.
 - Slot: minutes 1–4 of the 5-minute pitch. 1920×1080, 25 fps, English voice-over with subtitles.
-- Opening prototype, synced to the music: `python3 -m http.server 8797` in `_video/`, then open `http://127.0.0.1:8797/opening/`.
+- Opening prototype, synced to the music: `python3 -m http.server 8797` in `pitch/video/`, then open `http://127.0.0.1:8797/opening/`.
 
 ## Direction (v2)
 
@@ -59,7 +59,7 @@ The problem takes 0:43. **The product takes 1:55**, shown in the order GSK asks 
 
 **To check while recording:** the what-if (change a fact) and Show calculation surfaces in the current `main` build.
 
-### Claim guardrails (`_deckprep/claims-and-evidence.md`)
+### Claim guardrails (`pitch/prep/claims-and-evidence.md`)
 
 - 63%: BAG-commissioned study, 2,058 adults, 2024. The source line is on screen and the map is described as illustrative.
 - No accuracy %, time saved or outcomes. "Read on this laptop" is supported because the model is local and nothing is stored.
@@ -78,7 +78,7 @@ Same wardrobe, light and palette in both Anna shots. 16:9, highest resolution, 8
 
 ## Folders
 
-- `_video/opening/`: interactive opening (0:00–0:34) synced to the song.
-- `_video/storyboard/`: v1 storyboard (rejected look, kept for reference) and the UI stills.
-- `_video/audio/`: song, local only.
-- `pitch_video/`: final `vax-verify-film.mp4` and `.srt`.
+- `pitch/video/opening/`: interactive opening (0:00–0:34) synced to the song.
+- `pitch/video/storyboard/`: v1 storyboard (rejected look, kept for reference) and the UI stills.
+- `pitch/video/audio/`: song, local only.
+- `pitch/film/`: final `vax-verify-film.mp4` and `.srt`.

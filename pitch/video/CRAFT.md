@@ -89,6 +89,6 @@ Never show Ludovic something you have not reviewed yourself in stills.
 - [ ] No text is on screen for less than the time to read it twice.
 - [ ] No two things start on the same frame unless it is deliberate.
 - [ ] Gemini shots graded to match and carrying "Concept film".
-- [ ] Every claim on screen is in `_deckprep/claims-and-evidence.md` or the script.
+- [ ] Every claim on screen is in `pitch/prep/claims-and-evidence.md` or the script.
 - [ ] On a 13" laptop at 50% size, every headline is readable and the focus of each shot is obvious within half a second.
 - [ ] Watched once, full length, with sound, start to finish, before showing Ludovic.

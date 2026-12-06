@@ -1,4 +1,4 @@
-# alberto/ — data and texts for the GSK Vaccine Navigator
+# data/rule-sheet/ — data and texts for the GSK Vaccine Navigator
 
 Alberto's non-code material, built from the organisers' GSK data pack (frozen 02.12.2026).
 

@@ -1,5 +1,5 @@
 """Explicit rule facts for the counter assistant, from the team's rule sheet
-(alberto/GSK_rule_sheet_draft.xlsx, sheet "Rules": verbatim German quotes with document, section,
+(data/rule-sheet/GSK_rule_sheet_draft.xlsx, sheet "Rules": verbatim German quotes with document, section,
 page, version and URL).
 
 Why: the RAG search sometimes misses the passage that decides the answer (e.g. "shingles is
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-SHEET = Path(__file__).resolve().parent.parent / "alberto" / "GSK_rule_sheet_draft.xlsx"
+SHEET = Path(__file__).resolve().parent.parent / "data" / "rule-sheet" / "GSK_rule_sheet_draft.xlsx"
 
 # rule-sheet vaccine names -> names used in model/cantons.py (VACCINE_WORDS keys)
 DT = "Diphtheria-tetanus-pertussis booster (± polio)"

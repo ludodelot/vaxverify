@@ -1,4 +1,4 @@
-"""Explicit canton + federal rules from the organisers' table (statements/02_Cantonal_table.xlsx).
+"""Explicit canton + federal rules from the organisers' table (data/gsk-pack/02_Cantonal_table.xlsx).
 
 What a pharmacy may do in a canton is NEVER left to the language model: this module looks it up
 and hands it over as numbered, citable sources (with source title, URL and date per row).
@@ -15,7 +15,7 @@ import pandas as pd
 import team_decisions
 
 HERE = Path(__file__).resolve().parent
-TABLE = HERE.parent / "statements" / "02_Cantonal_table.xlsx"
+TABLE = HERE.parent / "data" / "gsk-pack" / "02_Cantonal_table.xlsx"
 TABLE_TITLE = "Cantonal table, START/GSK data pack (frozen 02.12.2026)"
 
 # Canton names in DE / FR / IT / EN (lowercase) -> code

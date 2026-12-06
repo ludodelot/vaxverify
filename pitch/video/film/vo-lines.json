@@ -1,7 +1,7 @@
 {
   "voice_id": "yj30vwTGJxSHezdAGsv9",
   "model_id": "eleven_multilingual_v2",
-  "note": "start = picture time (s) where the line begins. Text = _video/script.md (2026-12-05 version). Starts follow the bar map in film/scenes.js.",
+  "note": "start = picture time (s) where the line begins. Text = pitch/video/script.md (2026-12-05 version). Starts follow the bar map in film/scenes.js.",
   "lines": [
     {"id": "01", "start": 1.32,  "text": "This is Anna."},
     {"id": "02", "start": 3.10,  "text": "Sixty-nine. Zürich. Today, she'd like her flu shot."},

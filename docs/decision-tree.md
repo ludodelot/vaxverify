@@ -3,10 +3,10 @@
 Draft 05.12.2026. Same content as the team PDF (VaxVerify_decision_tree.pdf), in a form the engine can follow.
 
 - Machine-readable: [`data/decision_tree/rules.json`](../data/decision_tree/rules.json), [`cantons.csv`](../data/decision_tree/cantons.csv) (208 rows = 26 cantons × 8), [`canton_conditions.csv`](../data/decision_tree/canton_conditions.csv)
-- Rule IDs (FLU-01, DT-03, CC-01 …) are rows in `alberto/GSK_rule_sheet_draft.xlsx`. Each row has the exact German quote and the page.
+- Rule IDs (FLU-01, DT-03, CC-01 …) are rows in `data/rule-sheet/GSK_rule_sheet_draft.xlsx`. Each row has the exact German quote and the page.
 - **Q1–Q16** are open questions for the mentors. Until they answer, the engine uses the safer default.
 
-Documents: **D01** Impfplan 2026 · **D02** KLV Art. 12a Referenzdokument 01.01.2027 · **D03** KLV Kommentar (AS 2026 336) · **D04** pharmaSuisse 11.11.2026 · **D05** RSV Bulletin 2026 · **T01** `statements/02_Cantonal_table.xlsx`.
+Documents: **D01** Impfplan 2026 · **D02** KLV Art. 12a Referenzdokument 01.01.2027 · **D03** KLV Kommentar (AS 2026 336) · **D04** pharmaSuisse 11.11.2026 · **D05** RSV Bulletin 2026 · **T01** `data/gsk-pack/02_Cantonal_table.xlsx`.
 
 ## 1. Layers and outcomes
 

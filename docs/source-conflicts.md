@@ -1,7 +1,7 @@
 # Where our sources disagree, and what we do
 
 As of the engine in `app/tree.py`, reference date 4 January 2027. SC rows come from the source-conflict sheet of
-`alberto/GSK_rule_sheet_draft.xlsx`, CC rows from its cantonal conflicts. None of this has had a medical review.
+`data/rule-sheet/GSK_rule_sheet_draft.xlsx`, CC rows from its cantonal conflicts. None of this has had a medical review.
 
 Documents: **D01** Impfplan 2026 · **D02** KLV Art. 12a reference document 01.01.2027 · **D03** KLV commentary (June 2026) ·
 **D04** pharmaSuisse overview 11.11.2026 · **D05** RSV bulletin 29.09.2026 · **T01** cantonal table (frozen 02.12.2026).

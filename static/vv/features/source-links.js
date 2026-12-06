@@ -1,5 +1,5 @@
 // Official source links for every quoted rule (Alberto, 5 Dec). URLs come from the rule sheet
-// (alberto/GSK_rule_sheet_draft.xlsx, "Documents"), never from a model. Opening one is the only
+// (data/rule-sheet/GSK_rule_sheet_draft.xlsx, "Documents"), never from a model. Opening one is the only
 // online step, and it sends no patient data.
 (() => {
   const VVX = (window.VVX = window.VVX || {});

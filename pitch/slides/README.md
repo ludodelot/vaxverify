@@ -5,7 +5,7 @@ Seven HTML slides that go around the pitch film: title, film, three animated exp
 | # | Slide | What it shows |
 |---|---|---|
 | 1 | Title | Logo draw-on, "The vaccination booklet, read and sourced at the counter." |
-| 2 | Film | `../pitch_video/vax-verify-film.mp4`. Press Space or click to play. |
+| 2 | Film | `../film/vax-verify-film.mp4`. Press Space or click to play. |
 | 3 | What happens after the scan | The five steps light up one at a time: AI reads, pharmacist checks the flags, rules decide (safety, canton, insurance), AI explains, result with its source |
 | 4 | Anna's flu shot, check by check | Anna passes the checks in order (safety gate, missing fact, not due yet, sources disagree) and ends on GO |
 | 5 | If Anna were 64 instead of 69 | Looped what-if: age 69→64 changes only flu and shingles; switching language leaves the decision the same |

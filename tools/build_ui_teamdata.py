@@ -1,6 +1,6 @@
 """Extract the team's data from the repo (branch main) into prototype/data/team-data.js.
 
-Reads: alberto/GSK_rule_sheet_draft.xlsx, alberto/patient_texts.md, alberto/brands.csv, model/vacApproval.py.
+Reads: data/rule-sheet/GSK_rule_sheet_draft.xlsx, data/rule-sheet/patient_texts.md, data/rule-sheet/brands.csv, model/vacApproval.py.
 Usage: python3 -I tools/build_ui_teamdata.py . [git ref, default main]   (writes static/vv/data/team-data.js)
 No network. Values are copied verbatim; nothing is invented.
 """
@@ -16,7 +16,7 @@ def show(path: str) -> bytes:
 
 # ---------- rule sheet ----------
 M = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-z = zipfile.ZipFile(io.BytesIO(show("alberto/GSK_rule_sheet_draft.xlsx")))
+z = zipfile.ZipFile(io.BytesIO(show("data/rule-sheet/GSK_rule_sheet_draft.xlsx")))
 names = [s.get("name") for s in ET.fromstring(z.read("xl/workbook.xml")).iter(M + "sheet")]
 def sheet(name):
     sh = ET.fromstring(z.read(f"xl/worksheets/sheet{names.index(name) + 1}.xml"))
@@ -70,7 +70,7 @@ except subprocess.CalledProcessError:
     pass
 
 # ---------- patient texts ----------
-md = show("alberto/patient_texts.md").decode()
+md = show("data/rule-sheet/patient_texts.md").decode()
 KEYS = [("influenza", r"Influenza"), ("covid19", r"COVID"), ("tbe", r"Tick-borne|FSME"), ("zoster", r"Shingles|zoster"),
         ("dt", r"Diphtheria|Tetanus|dT"), ("pneumococcal", r"Pneumococ"), ("meningococcal", r"Meningococ"), ("rsv", r"RSV")]
 patient = {"safety": {}, "texts": {}}
@@ -91,10 +91,10 @@ for block in re.split(r"\n## ", md)[1:]:
 
 # ---------- brands ----------
 brands = [{"brand": r["brand"], "vaccine": r["in_scope_vaccine"], "type": r["vaccine_type_active_substance"]}
-          for r in csv.DictReader(io.StringIO(show("alberto/brands.csv").decode()))]
+          for r in csv.DictReader(io.StringIO(show("data/rule-sheet/brands.csv").decode()))]
 
 sha = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", REF], capture_output=True, text=True).stdout.strip()
-payload = {"source": {"ref": REF, "commit": sha, "files": ["alberto/GSK_rule_sheet_draft.xlsx", "alberto/patient_texts.md", "alberto/brands.csv", "model/vacApproval.py"],
+payload = {"source": {"ref": REF, "commit": sha, "files": ["data/rule-sheet/GSK_rule_sheet_draft.xlsx", "data/rule-sheet/patient_texts.md", "data/rule-sheet/brands.csv", "model/vacApproval.py"],
                       "cantonal_table": cantonal_source, "rule_sheet": "Entwurf 04.12.2026"},
            "rules": rules, "documents": docs, "cantonal_conflicts": cc, "source_conflicts": sc, "booklets": bk,
            "canton": canton, "canton_detail": canton_detail, "patient": patient, "brands": brands}

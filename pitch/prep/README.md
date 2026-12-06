@@ -1,6 +1,6 @@
 # Pitch preparation
 
-This folder is the working source of truth for the START Hack Zurich GSK pitch. It collects the requirements, story, demo plan, claims, audience context, assets and event logistics that feed `../final_pitch_deck/`.
+This folder is the working source of truth for the START Hack Zurich GSK pitch. It collects the requirements, story, demo plan, claims, audience context, assets and event logistics that feed `../deck/`.
 
 ## Working status
 
@@ -37,7 +37,7 @@ From the repository root, serve the files locally:
 python3 -m http.server 8010
 ```
 
-Open `http://localhost:8010/final_pitch_deck/`. Use left/right arrows to move, `F` for full screen, `N` for presenter notes and the timer button for the five-minute clock. The videos are muted and play short segments on entry to their slide.
+Open `http://localhost:8010/pitch/deck/`. Use left/right arrows to move, `F` for full screen, `N` for presenter notes and the timer button for the five-minute clock. The videos are muted and play short segments on entry to their slide.
 
 ## Before submission
 
