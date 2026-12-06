@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Plex";src:url("../../pitch/deck/assets/brand/ibm-plex-sans-400.ttf");font-weight:400}
+@font-face{font-family:"Plex";src:url("../../pitch/deck/assets/brand/ibm-plex-sans-600.ttf");font-weight:600}
+@font-face{font-family:"Plex";src:url("../../pitch/deck/assets/brand/ibm-plex-sans-700.ttf");font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1280px;height:640px;background:#fff;overflow:hidden;font-family:"Plex",sans-serif;color:#0F1E3D}
+.wrap{position:relative;width:1280px;height:640px}
+.left{position:absolute;left:72px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:18px;margin-bottom:34px}
+.brand img{width:84px;height:84px}
+.brand .name{font-weight:700;font-size:54px;letter-spacing:-1.2px;line-height:1}
+.brand .sub{font-weight:600;font-size:15px;letter-spacing:2.4px;text-transform:uppercase;color:#14A39A;margin-top:8px}
+h1{font-weight:600;font-size:34px;line-height:1.2;letter-spacing:-.4px;margin-bottom:16px}
+p{font-size:20px;line-height:1.45;color:#4a5a6e;max-width:430px}
+.meta{margin-top:34px;font-size:15px;font-weight:600;color:#6b7a8c;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+.meta i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#14A39A}
+.screen{position:absolute;left:600px;top:92px;width:860px;border-radius:16px;overflow:hidden;
+  box-shadow:0 30px 70px -20px rgba(15,30,61,.28),0 0 0 1px rgba(15,30,61,.08)}
+.screen img{display:block;width:100%}
+.phone{position:absolute;left:540px;top:250px;width:220px;height:300px;border-radius:26px;overflow:hidden;background:#eef5f1;
+  box-shadow:0 26px 50px -14px rgba(15,30,61,.35),0 0 0 6px #fff,0 0 0 7px rgba(15,30,61,.10)}
+.phone img{display:block;width:100%;margin-top:-72px}
+</style></head>
+<body><div class="wrap">
+  <div class="left">
+    <div class="brand">
+      <img src="../../static/vv/assets/brand/vaxverify-mark.svg" alt="">
+      <div><div class="name">Vax Verify</div><div class="sub">Switzerland</div></div>
+    </div>
+    <h1>The vaccination check for Swiss pharmacies</h1>
+    <p>Reads a paper booklet on the laptop. Every answer comes with its source, and no patient data is stored.</p>
+    <div class="meta">START Hack Zürich 2026 <i></i> GSK case</div>
+  </div>
+  <div class="screen"><img src="../../pitch/video/captures/ui-2x/c4-review.png" alt=""></div>
+  <div class="phone"><img src="../../pitch/video/captures/ui-2x/kq-result-de.png" alt=""></div>
+</div></body></html>
