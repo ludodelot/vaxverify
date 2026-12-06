@@ -95,6 +95,30 @@ def parse_date(text: str | None, today: date | None = None) -> tuple[str | None,
     return None, None
 
 
+FUZZY_SCORE = 0.9          # match_vaccine scores below this are spelling guesses, not dictionary hits
+FUZZY_CONFIDENCE_CAP = 0.7  # below LOW_CONFIDENCE, so the row is flagged for staff
+
+
+def _looks_like_heading(text: str | None) -> bool:
+    """Printed column/page headings ("Diphtherie, Keuchhusten, Starrkrampf, Typhus usw.") are not a product."""
+    t = (text or "").lower()
+    return t.count(",") >= 2 or t.count("/") >= 2 or " usw" in t or " etc" in t or "impfungen" in t or "vaccinations" in t or len(t) > 60
+
+
+def classify_vaccine_text(text: str | None, section: str | None = None) -> tuple[dict, bool, bool]:
+    """Single place that decides what a vaccine text means, for both reading paths
+    (pre-recorded demo and the Java reader). Returns (match, is_printed_heading, is_spelling_guess)."""
+    heading = _looks_like_heading(text)
+    m = {"canonical": None, "antigens": [], "score": 0.0} if heading else match_vaccine(text or "", section)
+    guessed = 0 < m["score"] < FUZZY_SCORE and not m.get("from_section")
+    return m, heading, guessed
+
+
+def is_empty_row(date_iso: str | None, antigens: list, batch: str | None) -> bool:
+    """Nothing to review: no date, no vaccine, no batch (typically a printed header read as a row)."""
+    return not date_iso and not antigens and not batch
+
+
 def postprocess(model_json: dict, today: date | None = None) -> list[dict]:
     """Model output -> entries for the review screen / rules engine.
 
@@ -103,9 +127,11 @@ def postprocess(model_json: dict, today: date | None = None) -> list[dict]:
     out = []
     for i, e in enumerate(model_json.get("entries", []), 1):
         vt, sec = e.get("vaccine_text"), e.get("section")
-        m = match_vaccine(vt or "", sec)
+        m, heading, guessed = classify_vaccine_text(vt, sec)
         iso, prec = parse_date(e.get("date_text"), today)
         c_v = min(float(e.get("confidence_vaccine", 0) or 0), m["score"] if m["score"] else 0.2)
+        if guessed:
+            c_v = min(c_v, FUZZY_CONFIDENCE_CAP)  # a spelling guess ("Infantrix" -> Infanrix) is never trusted silently
         c_d = min(float(e.get("confidence_date", 0) or 0), 1.0 if prec == "day" else 0.6 if prec else 0.1)
         conf = {"vaccine": round(c_v, 2), "date": round(c_d, 2),
                 "dose": round(float(e.get("confidence_dose", 0.5) or 0), 2),
@@ -113,9 +139,13 @@ def postprocess(model_json: dict, today: date | None = None) -> list[dict]:
         flags = []
         if not m["antigens"]: flags.append("vaccine_not_recognised")
         if m.get("from_section"): flags.append("vaccine_from_page_heading")
+        if heading: flags.append("vaccine_is_printed_heading")
+        if guessed: flags.append("vaccine_name_guessed")
         if not iso: flags.append("date_unreadable")
         elif prec != "day": flags.append(f"date_precision_{prec}")
         if min(conf["vaccine"], conf["date"]) < LOW_CONFIDENCE: flags.append("low_confidence")
+        if is_empty_row(iso, m["antigens"], e.get("batch_text")):
+            continue
         out.append({
             # shared format agreed with the rules-engine / plan thread
             "row": e.get("row") or i,

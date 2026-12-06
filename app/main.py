@@ -413,11 +413,13 @@ UNSURE_CAP = 0.5
 def _enrich_java_entry(e: dict) -> dict:
     """Same extra fields X.postprocess adds (product_name, antigens + vaccine flags), plus an honest
     confidence: an unrecognised vaccine can never look sure (X.postprocess already caps this itself)."""
-    m = match_vaccine(e.get("raw_text") or "", e.get("page_ref"))
+    m, heading, guessed = X.classify_vaccine_text(e.get("raw_text"), e.get("page_ref"))
     flags = list(e.get("flags") or [])
-    unsure = not m["antigens"] or m["score"] < MIN_VACCINE_SCORE
+    unsure = not m["antigens"] or m["score"] < MIN_VACCINE_SCORE or guessed
     extra = [(not m["antigens"], "vaccine_not_recognised"),
              (m.get("from_section"), "vaccine_from_page_heading"),
+             (heading, "vaccine_is_printed_heading"),
+             (guessed, "vaccine_name_guessed"),
              (unsure, "low_confidence")]
     for cond, flag in extra:
         if cond and flag not in flags:
@@ -568,7 +570,8 @@ async def _read_with_java(blobs: list[tuple[str, bytes, str]], promptText: str |
                                      "title": prob.get("title")}, status_code=r.status_code)
             one = r.json()
             models.append(one.get("model"))
-            entries += [{**_enrich_java_entry(e), "page": page} for e in one.get("entries", [])]
+            entries += [{**r, "page": page} for r in map(_enrich_java_entry, one.get("entries", []))
+                        if not X.is_empty_row(r.get("date"), r.get("antigens") or [], r.get("batch"))]
             if one.get("unreadable_notes"):
                 notes.append(one["unreadable_notes"])
     except (httpx.ConnectError, httpx.ConnectTimeout):

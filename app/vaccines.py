@@ -33,6 +33,9 @@ NAMES: dict[str, list[str]] = {
     "DTPa-IPV-Hib": [D, T, P, POLIO, HIB], "DTPa-IPV-Hib-HBV": [D, T, P, POLIO, HIB, HEPB],
     "dT-IPV": [D, T, POLIO], "Tetanus": [T], "Tetanos": [T], "Tetano": [T], "Starrkrampf": [T],
     # older Swiss handwritten abbreviations ("DiTePer + Polio", "DTP-Polio", "DiTe Polio")
+    "Di-Per-Te-Anatoxal": [D, P, T], "Di-Te-Anatoxal": [D, T], "Di-Per-Te-Anatoxal Berna": [D, P, T],
+    "Diph": [D], "Diph Tetanus": [D, T], "Diph. Tetanus": [D, T],
+    "Poloral": [POLIO], "Poloral Trivalent": [POLIO], "Polio oral": [POLIO],
     "DiTe": [D, T], "DiTePer": [D, T, P], "DiTePol": [D, T, POLIO], "DiTePerPol": [D, T, P, POLIO],
     "DiTePer + Polio": [D, T, P, POLIO], "DiTe + Polio": [D, T, POLIO],
     "DTPa-HBV-IPV-Hib": [D, T, P, POLIO, HIB, HEPB], "Infanrix DTPa-IPV": [D, T, P, POLIO],
