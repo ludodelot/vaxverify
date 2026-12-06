@@ -1,8 +1,12 @@
+import os
+import subprocess
+import sys
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app import main
-from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
+from model.local_only import LocalOnlyError, check_local_ollama, is_local_url, ollama_base_url
 
 
 @pytest.mark.parametrize("url", [
@@ -36,6 +40,31 @@ def test_bare_ollama_host_env_value_is_accepted(monkeypatch):
     # Ollama documents OLLAMA_HOST as host[:port]; the Windows installer sets it that way.
     monkeypatch.setenv("OLLAMA_HOST", "127.0.0.1:11434")
     check_local_ollama("gemma4:12b")
+
+
+def test_ollama_url_prefers_explicit_alias_then_standard_host(monkeypatch):
+    monkeypatch.setenv("OLLAMA_HOST", "127.0.0.1:11435")
+    monkeypatch.delenv("OLLAMA_HOST_URL", raising=False)
+    assert ollama_base_url() == "http://127.0.0.1:11435"
+    monkeypatch.setenv("OLLAMA_HOST_URL", "localhost:11436/")
+    assert ollama_base_url() == "http://localhost:11436"
+
+
+def test_main_and_ollama_client_share_the_configured_host():
+    env = os.environ.copy()
+    env.pop("OLLAMA_HOST_URL", None)
+    env["OLLAMA_HOST"] = "127.0.0.1:11435"
+    subprocess.run(
+        [sys.executable, "-c", (
+            "import ollama; from app import main; "
+            "assert main.OLLAMA_HOST == 'http://127.0.0.1:11435'; "
+            "assert str(ollama.Client()._client.base_url).rstrip('/') == main.OLLAMA_HOST"
+        )],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
 
 
 def test_cloud_model_is_rejected_even_on_loopback():

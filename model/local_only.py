@@ -10,11 +10,19 @@ class LocalOnlyError(ValueError):
     pass
 
 
+def ollama_base_url(host: str | None = None) -> str:
+    """Resolve the API URL from the app alias or Ollama's standard host setting."""
+    target = (host or os.environ.get("OLLAMA_HOST_URL") or os.environ.get("OLLAMA_HOST")
+              or "http://127.0.0.1:11434").strip()
+    if "://" not in target:
+        target = "http://" + target
+    return target.rstrip("/")
+
+
 def is_local_url(url: str) -> bool:
-    url = (url or "").strip()
-    if "://" not in url:
-        # Ollama's own OLLAMA_HOST format is a bare host[:port], e.g. 127.0.0.1:11434.
-        url = "http://" + url
+    if not (url or "").strip():
+        return False
+    url = ollama_base_url(url)
     try:
         host = (urlsplit(url).hostname or "").lower().rstrip(".")
     except ValueError:

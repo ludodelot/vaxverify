@@ -28,7 +28,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 
-from model.local_only import LocalOnlyError, check_local_ollama, is_local_url
+from model.local_only import LocalOnlyError, check_local_ollama, is_local_url, ollama_base_url
 
 from . import extract as X
 from . import rules as R
@@ -45,7 +45,9 @@ from .vaccines import catalog, match_vaccine
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = json.loads((ROOT / "app" / "sources.json").read_text(encoding="utf-8"))
 MOCK = os.environ.get("BOOKLET_MOCK", "0") == "1"
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
+OLLAMA_HOST = ollama_base_url()
+# Health checks and Ollama's Python clients must use the same configured local endpoint.
+os.environ["OLLAMA_HOST"] = OLLAMA_HOST
 JAVA_URL = os.environ.get("BOOKLET_JAVA_URL", "http://127.0.0.1:8080/api/booklet")
 MAX_IMAGE_BYTES = 16 * 1024 * 1024
 MAX_BOOKLET_BYTES = 48 * 1024 * 1024

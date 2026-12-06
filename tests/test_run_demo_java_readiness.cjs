@@ -35,7 +35,7 @@ writeExecutable(path.join(bin, 'lsof'), '#!/bin/sh\nexit 1\n');
 writeExecutable(path.join(bin, 'perl'), '#!/bin/sh\nexit 0\n');
 writeExecutable(path.join(bin, 'open'), '#!/bin/sh\nexit 0\n');
 writeExecutable(path.join(javaHome, 'bin', 'java'), `#!/bin/sh\nprintf 'started\\n' >> '${javaLog}'\nexit 0\n`);
-writeExecutable(path.join(bin, 'curl'), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${curlLog}'\ncase "$*" in\n  *127.0.0.1:11434/api/tags*|*127.0.0.1:11434/api/generate*|*127.0.0.1:11434/api/embed*) exit 0 ;;\n  *127.0.0.1:8080/*) exit 7 ;;\n  *) exit 7 ;;\nesac\n`);
+writeExecutable(path.join(bin, 'curl'), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${curlLog}'\ncase "$*" in\n  *127.0.0.1:11435/api/tags*|*127.0.0.1:11435/api/generate*|*127.0.0.1:11435/api/embed*) exit 0 ;;\n  *127.0.0.1:8080/*) exit 7 ;;\n  *) exit 7 ;;\nesac\n`);
 
 const result = spawnSync('bash', [path.join(fixture, 'run-demo.sh')], {
   cwd: fixture,
@@ -48,6 +48,7 @@ const result = spawnSync('bash', [path.join(fixture, 'run-demo.sh')], {
     BOOKLET_PY: python,
     HOME: fixture,
     WARM_CACHE: '0',
+    OLLAMA_HOST: '127.0.0.1:11435',
     PYTHON_LOG: pythonLog,
   },
 });
@@ -58,8 +59,11 @@ assert.match(result.stdout, /Java reader did not become available within 30 seco
 assert.match(result.stdout, /Check \/tmp\/booklet-java\.log/);
 assert.doesNotMatch(result.stdout, /Starting web app|Ready:/, 'web startup must not continue after Java startup fails');
 assert.equal(fs.readFileSync(javaLog, 'utf8'), 'started\n', 'the fixture Java executable should be invoked');
+const curlCommands = fs.readFileSync(curlLog, 'utf8');
+assert.match(curlCommands, /127\.0\.0\.1:11435\/api\/tags/, 'startup must probe the configured Ollama port');
+assert.doesNotMatch(curlCommands, /127\.0\.0\.1:11434\//, 'startup must not probe the default port when overridden');
 const pythonCommands = fs.readFileSync(pythonLog, 'utf8');
 assert.match(pythonCommands, /rag\.py check/, 'the launcher should validate the source index before starting services');
 assert.doesNotMatch(pythonCommands, /-m uvicorn/, 'the Python web app must not be launched when Java is unavailable');
-assert.equal(fs.readFileSync(curlLog, 'utf8').includes('127.0.0.1:8791'), false, 'the launcher must not probe the web app port');
+assert.equal(curlCommands.includes('127.0.0.1:8791'), false, 'the launcher must not probe the web app port');
 fs.rmSync(fixture, { recursive: true, force: true });

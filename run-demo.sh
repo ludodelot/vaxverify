@@ -18,6 +18,11 @@ JAVA_PORT="${JAVA_PORT:-8080}"
 # reading and free questions: gemma4:12b (the team model; Java default in backend/.../application.properties)
 READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:12b}"
 ASK_MODEL="${STEP1_MODEL:-gemma4:12b}"
+# Use the same loopback Ollama endpoint for CLI calls, health probes, and model clients.
+OLLAMA_URL="${OLLAMA_HOST_URL:-${OLLAMA_HOST:-http://127.0.0.1:11434}}"
+[[ "$OLLAMA_URL" == *"://"* ]] || OLLAMA_URL="http://$OLLAMA_URL"
+OLLAMA_URL="${OLLAMA_URL%/}"
+export OLLAMA_HOST="$OLLAMA_URL" OLLAMA_HOST_URL="$OLLAMA_URL"
 # chromadb needs Python <= 3.13. Set up a local Python 3.12 environment on first run.
 if [ -n "${BOOKLET_PY:-}" ]; then
   [ -x "$BOOKLET_PY" ] || { echo "BOOKLET_PY is not executable: $BOOKLET_PY"; exit 1; }
@@ -37,6 +42,12 @@ command -v uv >/dev/null 2>&1 || { echo "Install uv first: https://docs.astral.s
 printf '\033[1m%s\033[0m\n' "Checking Python dependencies…"
 uv pip install --python "$PY" -r requirements.txt || { echo "Could not install Python requirements"; exit 1; }
 
+# Fail closed before any Ollama network request, including metadata and model warmup calls.
+if ! "$PY" -c 'import sys; sys.path.insert(0, "model"); from local_only import check_local_ollama; [check_local_ollama(m) for m in sys.argv[1:]]' "$READ_MODEL" "$ASK_MODEL" bge-m3; then
+  echo "OLLAMA_HOST must point to localhost or a loopback IP; nothing may leave the device."
+  exit 1
+fi
+
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 PIDS=()
@@ -44,16 +55,16 @@ cleanup() { for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; do
 trap cleanup EXIT INT TERM
 
 # 1. Ollama + models
-curl -s -m 2 http://127.0.0.1:11434/api/tags >/dev/null || { echo "Ollama is not running. Start it: ollama serve"; exit 1; }
+curl -s -m 2 "$OLLAMA_URL/api/tags" >/dev/null || { echo "Ollama is not running at $OLLAMA_URL. Start it: ollama serve"; exit 1; }
 for m in "$READ_MODEL" "$ASK_MODEL" bge-m3; do
   ollama list | awk '{print $1}' | grep -qx "$m" || ollama list | awk '{print $1}' | grep -qx "$m:latest" \
     || { echo "Model $m missing. Run: ollama pull $m"; exit 1; }
 done
 say "Warming models (first answer is otherwise slow)…"
 for m in "$ASK_MODEL" "$READ_MODEL"; do
-  curl -s -m 180 http://127.0.0.1:11434/api/generate -d "{\"model\":\"$m\",\"prompt\":\"ok\",\"keep_alive\":\"60m\",\"options\":{\"num_predict\":1}}" >/dev/null &
+  curl -s -m 180 "$OLLAMA_URL/api/generate" -d "{\"model\":\"$m\",\"prompt\":\"ok\",\"keep_alive\":\"60m\",\"options\":{\"num_predict\":1}}" >/dev/null &
 done
-curl -s -m 60 http://127.0.0.1:11434/api/embed -d '{"model":"bge-m3","input":"Impfung","keep_alive":"60m"}' >/dev/null &
+curl -s -m 60 "$OLLAMA_URL/api/embed" -d '{"model":"bge-m3","input":"Impfung","keep_alive":"60m"}' >/dev/null &
 wait
 
 # 2. RAG index
