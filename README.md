@@ -7,6 +7,14 @@
 
 # Vax Verify
 
+<p>
+  <img alt="Runs fully local" src="https://img.shields.io/badge/runs-100%25%20local-14A39A?style=flat-square">
+  <img alt="No patient data stored" src="https://img.shields.io/badge/patient%20data-never%20stored-0F1E3D?style=flat-square">
+  <img alt="Languages" src="https://img.shields.io/badge/languages-DE%20%C2%B7%20FR%20%C2%B7%20IT%20%C2%B7%20EN-C8642C?style=flat-square">
+  <img alt="Cantons" src="https://img.shields.io/badge/cantons-26-454A54?style=flat-square">
+  <img alt="Python tests" src="https://img.shields.io/badge/tests-581%20python%20%C2%B7%2024%20js-1B6E37?style=flat-square">
+</p>
+
 **From a paper vaccination booklet to a source-linked pharmacy review.**
 
 The vaccination check for Swiss pharmacies. Every answer comes with its source, and no patient data is ever stored.
@@ -92,6 +100,19 @@ uv pip install --python .venv/bin/python -r requirements.txt
 BOOKLET_MOCK=1 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8791
 ```
 
+> [!IMPORTANT]
+> `BOOKLET_MOCK=1` is **sample mode**. It replays pre-recorded readings and only knows the images in [`samples/`](samples/). Any other booklet photo returns a 404 ("Demo mode only knows the sample images"). To read **new** booklets, run the [full local stack](#tech-stack) with `./run-demo.sh` instead.
+
+<details>
+<summary>My booklet photo is not read</summary>
+
+1. Check [`/api/health`](http://127.0.0.1:8791/api/health). `"mock": true` means sample mode is on. Restart without `BOOKLET_MOCK`.
+2. The Java reader must answer on port 8080. `./run-demo.sh` starts it and stops with a clear message if it cannot.
+3. Free about 20 GB of memory for the default reader, or switch to the lighter one: `BOOKLET_JAVA_MODEL=gemma4:12b ./run-demo.sh`.
+4. Take the photo upright, in good light, with the booklet filling most of the frame. See [known limits](#known-limits).
+
+</details>
+
 Open [the pharmacy workspace](http://127.0.0.1:8791/) and follow the [60-second jury tour](#60-second-jury-tour). Visit **Learning** to explore the rules with Dosi.
 
 ### See the demo in action
@@ -116,6 +137,9 @@ Open [kiosk A](http://127.0.0.1:8791/kiosk?station=A) and [kiosk B](http://127.0
 
 ## How it works
 
+<img src="docs/readme/pipeline.svg" alt="Five steps on the pharmacy laptop: photo, local reader, staff review, coded rules, patient summary. Nothing leaves the device." width="960">
+
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/workflow.png">
   <img src="docs/readme/workflow.gif" alt="Four steps in order: capture the booklet, review the rows, assess with coded rules, and explain with sources." width="960">
@@ -123,10 +147,32 @@ Open [kiosk A](http://127.0.0.1:8791/kiosk?station=A) and [kiosk B](http://127.0
 
 | Stage | What happens |
 | --- | --- |
-| **Capture** | At the counter, take or upload a booklet photo. A [Java reader](backend/) calls local Ollama with `gemma4:12b`. [Normalization](app/vaccines.py) maps product names and abbreviations to antigens, and [extraction checks](app/extract.py) flag uncertain fields. |
+| **Capture** | At the counter, take or upload a booklet photo. A [Java reader](backend/) calls local Ollama with `gemma4:26b-a4b` (`gemma4:12b` as the lighter fallback). [Normalization](app/vaccines.py) maps product names and abbreviations to antigens, and [extraction checks](app/extract.py) flag uncertain fields. |
 | **Review** | Pharmacy staff check the extracted rows against the original booklet. They can correct dates and products or enter entries manually. |
 | **Assess** | The [decision engine](app/tree.py) evaluates safety gates, medical status, cantonal scope, and coverage using coded rules. Missing facts can prompt a follow-up question or referral. The [legacy evaluator](app/rules.py) is available through `/legacy`. |
 | **Explain** | The workspace surfaces next steps and links to supporting sources. Dosi’s learning mode teaches the rules through quizzes and source excerpts. The consultation receipt QR opens public vaccination information. |
+
+<details>
+<summary>Architecture at a glance</summary>
+
+```mermaid
+flowchart LR
+  subgraph Device["Pharmacy laptop (nothing leaves)"]
+    UI["Workspace and kiosk<br/>static/vv"] --> API["FastAPI<br/>app/main.py"]
+    API --> JR["Java reader<br/>Spring Boot :8080"]
+    JR --> OL[("Ollama<br/>gemma4 vision")]
+    API --> DE["Decision engine<br/>rules.json + cantons"]
+    API --> RAG["Source search<br/>ChromaDB + BGE-M3"]
+    RAG --> OL
+  end
+  API -. "fixed approved phrases only" .-> EL["ElevenLabs voice (optional)"]
+```
+
+</details>
+
+### Four layers, one outcome per vaccine
+
+<img src="docs/readme/layers.svg" alt="Safety, medical, cantonal and insurance layers combine into one outcome per vaccine: GO, ASK, CONFIRM or REFER." width="960">
 
 The current workspace is a **hackathon prototype**. It labels sample medical and coverage outcomes as demo examples, and pharmacy staff verify the applicable source before making a decision. Booklet photos go to local services. The shared queue is held in memory, and completed-check analytics store aggregate counts. Optional ElevenLabs audio uses fixed, approved phrases. [Workspace and data handling](docs/emerald-ui.md)
 
@@ -207,7 +253,27 @@ These checks cover prototype behavior with fixtures, plus one small assistant te
 | Worked example through the decision API | All three responses matched the table above | [Run the three API checks](#reproduce-the-results) |
 | Booklet photo checks | Six passed and one failed. A synthetic glare spot covering 1% of the photo was accepted. | `BOOKLET_MOCK=1 .venv/bin/python -m pytest -q tests/test_booklet_scan_api.py` |
 | Counter assistant, 20 test questions (facts, FR, IT, EN, Swiss German, false premise, not in the documents, medical advice, prompt injection) | 12 correct, 4 partly right, 4 missed. 32 quotes verified word for word; 5 non-matching quotes hidden. Median 26 s per answer. One run on 5 December 2026 with `gemma4:12b`, graded by the team. | `tests/test_edgecases_model.py` · [results](eval/results/results_20261205_1703.csv) |
+| Booklet reader on the hardest sample, a Swiss tri-fold with 15 handwritten rows (6 Dec 2026) | `gemma4:26b-a4b` read all 15 dates in 3 of 3 runs, 14 of 15 vaccines, 29–56 s. `gemma4:12b` read 9 of 15 dates. See the chart and [stress tests](#stress-tests) below. | [Evaluation harness](tools/eval_booklets.py) |
 | Booklet reader on the five data-pack booklets | 68 rows checked by hand: vaccine 93 %, date 93 %, batch 90 %; 2 rows missed, one a blurred entry flagged instead of guessed; about 25 s per photo. Measured with `gemma4:26b-a4b` (the demo defaults to `gemma4:12b`). | [Evaluation harness](tools/eval_booklets.py), booklets kept outside the repo |
+
+<img src="docs/readme/reader-benchmark.svg" alt="Dates read correctly out of 15: gemma4 12B 9, qwen3-vl 8B 12, gemma4 26B-A4B 15." width="960">
+
+### Stress tests
+
+We photographed the same booklet badly on purpose: rotated, tilted, dark, bright, blurred, shrunk, compressed, cropped, and three images with no booklet at all. Single runs on 6 Dec 2026 with `gemma4:26b-a4b`, unless noted. **Dates** and **vaccines** count correct rows out of 15. A *silent error* is a wrong row that looks sure and carries no flag for staff.
+
+| Photo | Dates | Vaccines | Result |
+| --- | --- | --- | --- |
+| Original, 3 runs | 15 / 15 | 14 / 15 | No silent errors |
+| Dark (×0.45) · very bright (×1.7) · low contrast | 14–15 / 15 | 13–14 / 15 | No silent errors |
+| Rotated 90° | 15 / 15 | 6 / 15 | Misread rows flagged for staff |
+| Rotated 180° | 14 / 15 | 9 / 15 | No silent errors |
+| Tilted 7° and 15° | 14 / 15 | 9 / 15 | Extra empty rows appeared. A filter now drops them (not re-measured) |
+| Blur (radius 2) | 13 / 15 | 3 / 15 | Misread rows flagged for staff |
+| Blur (radius 4), photo shrunk to 1000 px | n/a | n/a | Clear error, nothing invented |
+| Cover page, black frame, blank paper | 0 rows | 0 rows | Nothing invented, answered in about 5 s |
+
+The tests found two real faults, both fixed: a printed page heading could be read as a vaccine, and the live reader had its own copy of the checks. The suite now has [regression tests](tests/test_booklet_spicher_regressions.py). One silent error remains in a single crop: a date read as 1960 instead of 1961, which no text rule can catch. Staff review is what stops it.
 
 ## Tech stack
 
@@ -215,7 +281,7 @@ These checks cover prototype behavior with fixtures, plus one small assistant te
 | --- | --- | --- |
 | Web workspace | HTML, CSS, vanilla JavaScript | [Pharmacy workspace, kiosk, and learning mode](static/vv/) |
 | Application API | Python 3.12, FastAPI, Uvicorn | [Consultation endpoints and local service orchestration](app/main.py) |
-| Booklet reader | Java 21, Spring Boot, Ollama, Gemma 4 12B | [Local vision extraction of structured entries from booklet photos](backend/) |
+| Booklet reader | Java 21, Spring Boot, Ollama, Gemma 4 26B-A4B (12B fallback) | [Local vision extraction of structured entries from booklet photos](backend/) |
 | Decision engine | Python, JSON rules, cantonal data | [Deterministic evaluation with traceable rule IDs](docs/decision-tree.md) |
 | Source search | ChromaDB, Ollama, BGE-M3, PyMuPDF | [Index and retrieve passages from the official documents provided for the case](model/rag.py) |
 
@@ -225,7 +291,8 @@ These checks cover prototype behavior with fixtures, plus one small assistant te
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), [Ollama](https://ollama.com/download), and JDK 21. Start Ollama and point `JAVA_HOME` at the JDK. For source search, copy the official PDFs from the GSK data pack into `model/data/`.
 
 ```bash
-ollama pull gemma4:12b
+ollama pull gemma4:26b-a4b   # booklet reader, about 20 GB in memory
+ollama pull gemma4:12b       # free questions, and a lighter reader fallback
 ollama pull bge-m3
 (cd backend && ./mvnw -q package -DskipTests)
 ./run-demo.sh
@@ -251,6 +318,13 @@ for test in tests/*.cjs; do node "$test"; done
 The JavaScript checks can regenerate `static/vv/data/team-data.js`. Reader accuracy depends on the tested model and dataset. Use the evaluation harness with hand-checked scans to measure the current model.
 
 </details>
+
+## Known limits
+
+- **Memory.** The default reader needs about 20 GB free. On a busy laptop it can stall. `run-demo.sh` warns below 32 GB, and `BOOKLET_JAVA_MODEL=gemma4:12b` switches to the lighter model.
+- **Photo quality.** Upright, well lit and sharp photos read well. A strongly blurred or very small photo returns an error instead of guessing. A sideways photo is read but most rows are flagged.
+- **Handwriting.** A misread digit in a date can look sure. The pharmacist confirms every row against the original before anything is assessed.
+- **One booklet, many models.** Results above come from one hard sample and one machine. They are a direction, not a benchmark.
 
 ## Design principles
 

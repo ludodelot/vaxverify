@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" aria-labelledby="t d">
+<title id="t">Booklet reader on a hard tri-fold booklet: dates read correctly out of 15</title>
+<desc id="d">gemma4 12B read 9 of 15 dates, qwen3-vl 8B read 12 of 15, gemma4 26B read all 15 in three runs out of three.</desc>
+<style>
+ .bg{fill:#FBF7EC;stroke:#DCD8D0}
+ text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+ .h{font-weight:800;font-size:19px;fill:#0F1E3D}.s{font-size:13px;fill:#5E636D}
+ .m{font-weight:700;font-size:16px;fill:#16181D}.t{font-size:13px;fill:#5E636D}
+ .v{font-weight:800;font-size:18px;fill:#0F1E3D}
+ .track{fill:#EBE8E1}
+ .b{transform-origin:left;transform-box:fill-box;animation:grow 1.3s cubic-bezier(.2,.8,.2,1) both}
+ .b2{animation-delay:.25s}.b3{animation-delay:.5s}
+ @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .win{animation:glow 2.8s ease-in-out 1.8s infinite}
+ @keyframes glow{0%,100%{opacity:1}50%{opacity:.78}}
+ @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect class="bg" x=".5" y=".5" width="959" height="339" rx="18"/>
+<text class="h" x="36" y="46">Which local model reads a hard booklet?</text>
+<text class="s" x="36" y="68">Swiss tri-fold booklet (fictional data pack sample). 15 hand-checked rows. Dates read correctly. 6 Dec 2026.</text>
+<g transform="translate(36 100)">
+ <text class="m" x="0" y="22">gemma4 12B</text><text class="t" x="0" y="42">62–90 s · missed 3 polio rows</text>
+ <rect class="track" x="250" y="6" width="560" height="40" rx="10"/><rect class="b" x="250" y="6" width="336" height="40" rx="10" fill="#C8642C"/><text class="v" x="830" y="34">9 / 15</text>
+</g>
+<g transform="translate(36 170)">
+ <text class="m" x="0" y="22">qwen3-vl 8B</text><text class="t" x="0" y="42">58–80 s · reads headings as products</text>
+ <rect class="track" x="250" y="6" width="560" height="40" rx="10"/><rect class="b b2" x="250" y="6" width="448" height="40" rx="10" fill="#8A93A6"/><text class="v" x="830" y="34">12 / 15</text>
+</g>
+<g transform="translate(36 240)" class="win">
+ <text class="m" x="0" y="22">gemma4 26B-A4B</text><text class="t" x="0" y="42">29–56 s · 3 runs out of 3</text>
+ <rect class="track" x="250" y="6" width="560" height="40" rx="10"/><rect class="b b3" x="250" y="6" width="560" height="40" rx="10" fill="#14A39A"/><text class="v" x="830" y="34">15 / 15</text>
+</g>
+<text class="s" x="36" y="322">Every wrong guess must be flagged for staff, never silent. See the validation notes below.</text>
+</svg>

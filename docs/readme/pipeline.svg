@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="t d">
+<title id="t">From booklet photo to source-linked summary, all on the pharmacy laptop</title>
+<desc id="d">Five steps in a row: photo, local reader, staff review, coded rules, patient summary. A dashed frame shows that everything stays on the device. Only fixed approved phrases may leave for voice.</desc>
+<style>
+ .bg{fill:#0F1E3D}.frame{fill:none;stroke:#14A39A;stroke-width:2;stroke-dasharray:7 7;animation:march 1.6s linear infinite}
+ .node{fill:#FBF7EC}.nt{font:700 17px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#0F1E3D;text-anchor:middle}
+ .ns{font:500 12.5px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#454A54;text-anchor:middle}
+ .num{font:800 13px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#14A39A;text-anchor:middle}
+ .lab{font:600 13px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#9FDCD6;text-anchor:middle;letter-spacing:.04em}
+ .lnk{stroke:#3a4d78;stroke-width:3;fill:none}
+ .dot{fill:#14A39A;offset-path:path("M0 0 H1");}
+ .d{r:6;animation:go 4.8s linear infinite;opacity:0}
+ .d2{animation-delay:1.6s}.d3{animation-delay:3.2s}
+ .flag{fill:#C8642C;animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+ @keyframes march{to{stroke-dashoffset:-28}}
+ @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5);opacity:.55}}
+ @keyframes go{0%{transform:translateX(0);opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translateX(780px);opacity:0}}
+ @media (prefers-reduced-motion:reduce){*{animation:none!important}.d{opacity:0}}
+</style>
+<rect class="bg" width="960" height="330" rx="18"/>
+<rect class="frame" x="18" y="18" width="924" height="294" rx="14"/>
+<text class="lab" x="480" y="46">EVERYTHING BELOW RUNS ON THE PHARMACY LAPTOP. NO PATIENT RECORD IS STORED.</text>
+<path class="lnk" d="M150 180 H810"/>
+<g>
+ <rect class="node" x="40" y="116" width="150" height="128" rx="14"/><text class="num" x="115" y="142">1</text>
+ <text class="nt" x="115" y="174">Photo</text><text class="ns" x="115" y="196">Camera or upload</text><text class="ns" x="115" y="214">at the counter</text>
+ <rect class="node" x="224" y="116" width="150" height="128" rx="14"/><text class="num" x="299" y="142">2</text>
+ <text class="nt" x="299" y="174">Local reader</text><text class="ns" x="299" y="196">Gemma 4 via Ollama</text><text class="ns" x="299" y="214">row + confidence</text>
+ <rect class="node" x="408" y="116" width="150" height="128" rx="14"/><text class="num" x="483" y="142">3</text>
+ <text class="nt" x="483" y="174">Staff review</text><text class="ns" x="483" y="196">Unsure rows flagged,</text><text class="ns" x="483" y="214">staff confirm</text>
+ <circle class="flag" cx="540" cy="134" r="6"/>
+ <rect class="node" x="592" y="116" width="150" height="128" rx="14"/><text class="num" x="667" y="142">4</text>
+ <text class="nt" x="667" y="174">Coded rules</text><text class="ns" x="667" y="196">Safety, medical,</text><text class="ns" x="667" y="214">canton, insurance</text>
+ <rect class="node" x="776" y="116" width="150" height="128" rx="14"/><text class="num" x="851" y="142">5</text>
+ <text class="nt" x="851" y="174">Summary</text><text class="ns" x="851" y="196">Rule ID + source</text><text class="ns" x="851" y="214">DE · FR · IT · EN</text>
+</g>
+<g transform="translate(150 180)"><circle class="d" r="6" fill="#14A39A"/></g>
+<g transform="translate(150 180)"><circle class="d d2" r="6" fill="#14A39A"/></g>
+<g transform="translate(150 180)"><circle class="d d3" r="6" fill="#14A39A"/></g>
+<text class="lab" x="480" y="286">Rules decide. The model only reads and words.</text>
+</svg>
