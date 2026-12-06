@@ -30,7 +30,7 @@ fs.writeFileSync(path.join(fixture, 'backend', 'target', 'app-test.jar'), 'fixtu
 
 writeExecutable(python, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$PYTHON_LOG"\ncase "$*" in *"rag.py check"*) exit 1 ;; esac\nexit 0\n');
 writeExecutable(path.join(bin, 'uv'), '#!/bin/sh\nexit 0\n');
-writeExecutable(path.join(bin, 'ollama'), '#!/bin/sh\nif [ "$1" = list ]; then printf "NAME\\ngemma4:12b\\nbge-m3\\n"; fi\n');
+writeExecutable(path.join(bin, 'ollama'), '#!/bin/sh\nif [ "$1" = list ]; then printf "NAME\\ngemma4:12b\\ngemma4:26b-a4b\\nbge-m3\\n"; fi\n');
 writeExecutable(path.join(bin, 'lsof'), '#!/bin/sh\nexit 1\n');
 writeExecutable(path.join(bin, 'perl'), '#!/bin/sh\nexit 0\n');
 writeExecutable(path.join(bin, 'open'), '#!/bin/sh\nexit 0\n');

@@ -88,7 +88,7 @@ public class PromptService {
 
     public PromptService(ImagePreparer images,
                          @Value("${booklet.ollama-url:http://127.0.0.1:11434}") String ollamaUrl,
-                         @Value("${booklet.model:gemma4:12b}") String model) {
+                         @Value("${booklet.model:gemma4:26b-a4b}") String model) {
         checkLocal(ollamaUrl, model);
         this.images = images;
         this.model = model;

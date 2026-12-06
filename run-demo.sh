@@ -15,8 +15,8 @@ load_demo_voice_env ".env"
 
 APP_PORT="${APP_PORT:-8791}"
 JAVA_PORT="${JAVA_PORT:-8080}"
-# reading and free questions: gemma4:12b (the team model; Java default in backend/.../application.properties)
-READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:12b}"
+# booklet reading: gemma4:26b-a4b (read all 15 rows of the hardest tri-fold booklet; 12b missed 6). Free questions: gemma4:12b.
+READ_MODEL="${BOOKLET_JAVA_MODEL:-gemma4:26b-a4b}"
 ASK_MODEL="${STEP1_MODEL:-gemma4:12b}"
 # Use the same loopback Ollama endpoint for CLI calls, health probes, and model clients.
 OLLAMA_URL="${OLLAMA_HOST_URL:-${OLLAMA_HOST:-http://127.0.0.1:11434}}"
@@ -39,6 +39,14 @@ else
 fi
 
 command -v uv >/dev/null 2>&1 || { echo "Install uv first: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
+case "$READ_MODEL" in
+  *26b*|*27b*|*30b*|*32b*|*35b*)
+    RAM_GB=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824 ))
+    if [ "$RAM_GB" -gt 0 ] && [ "$RAM_GB" -lt 32 ]; then
+      echo "Warning: $READ_MODEL needs about 20 GB of free memory and this machine has ${RAM_GB} GB. Reading may stall."
+      echo "         Use a smaller reader: BOOKLET_JAVA_MODEL=gemma4:12b ./run-demo.sh"
+    fi ;;
+esac
 printf '\033[1m%s\033[0m\n' "Checking Python dependencies…"
 uv pip install --python "$PY" -r requirements.txt || { echo "Could not install Python requirements"; exit 1; }
 
