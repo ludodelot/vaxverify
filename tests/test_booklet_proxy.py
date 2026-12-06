@@ -19,6 +19,12 @@ def jpeg(color):
     return buf.getvalue()
 
 
+def webp(color):
+    buf = BytesIO()
+    Image.new("RGB", (80, 120), color).save(buf, format="WEBP")
+    return buf.getvalue()
+
+
 FILES = [("image", ("a.jpg", jpeg("red"), "image/jpeg")),
          ("image", ("b.jpg", jpeg("blue"), "image/jpeg"))]
 
@@ -46,6 +52,26 @@ def test_java_entries_are_enriched(monkeypatch):
     assert [x["page"] for x in body["entries"]] == [1, 2]
     assert "pertussis" in e["antigens"] and e["product_name"]
     assert e["raw_text"] == "Boostrix"
+
+
+def test_webp_upload_is_reencoded_before_the_java_reader(monkeypatch):
+    forwarded = []
+
+    def handler(req):
+        forwarded.append(req.content)
+        return httpx.Response(200, json={"model": "m", "pages": 1, "entries": []})
+
+    fake_java(monkeypatch, handler)
+    response = TestClient(main.app).post(
+        "/api/booklet", files=[("image", ("page.webp", webp("white"), "image/webp"))]
+    )
+
+    assert response.status_code == 200, response.text
+    assert len(forwarded) == 1
+    assert b"Content-Type: image/jpeg" in forwarded[0]
+    assert b"Content-Type: image/webp" not in forwarded[0]
+    assert b"\xff\xd8" in forwarded[0]
+    assert b"WEBP" not in forwarded[0]
 
 
 def test_java_down_is_503_and_no_other_reader(monkeypatch):

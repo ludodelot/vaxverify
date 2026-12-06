@@ -451,7 +451,9 @@ def _split_spread(raw: bytes, content_type: str) -> list[tuple[bytes, str]]:
     # photo upright, but the Java reader (ImageIO) ignores the tag: the model got the page lying on
     # its side, and an upright portrait page even looked "landscape" and was cut across its rows.
     # HEIC/HEIF (iPhone) is always re-encoded: ImageIO cannot read it.
-    reencode = img.getexif().get(0x0112, 1) != 1 or img.format not in ("JPEG", "MPO", "PNG", "WEBP")
+    # The Java reader uses the JDK's ImageIO readers, which do not decode WebP.
+    # Normalize every non-JPEG/PNG input to JPEG before forwarding it.
+    reencode = img.getexif().get(0x0112, 1) != 1 or img.format not in ("JPEG", "PNG")
     img = ImageOps.exif_transpose(img)
 
     def jpeg(im) -> bytes:
