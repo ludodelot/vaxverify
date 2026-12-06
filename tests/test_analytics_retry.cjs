@@ -40,6 +40,7 @@ function fixture(lang) {
     requestAnimationFrame() {},
   };
   runInNewContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/i18n-x.js"), "utf8"), context);
+  runInNewContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/dashboard-i18n.js"), "utf8"), context);
   runInNewContext(fs.readFileSync(path.join(__dirname, "../static/vv/features/analytics.js"), "utf8"), context);
   window.VVX.analytics(root);
   return { body, listeners, requests, window };
@@ -65,7 +66,7 @@ test("analytics 503 shows localized retry UI instead of reporting zero checks", 
     assert.doesNotMatch(f.body.innerHTML, new RegExp(strings.analytics_checks_unavailable));
     f.requests[1].resolve({ ok: true, json: async () => ({ total: 2, by_vaccine: { influenza: 2 } }) });
     await flush();
-    assert.match(f.body.innerHTML, /<strong>2<\/strong> vaccine results recorded/);
+    assert.ok(f.body.innerHTML.includes(`<strong>2</strong> ${f.window.VV_DASHBOARD_I18N[lang].analytics.vaccineResultsRecorded}`));
     assert.doesNotMatch(f.body.innerHTML, /unavailable|data-retry-completed-checks/i);
   }
 });

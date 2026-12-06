@@ -1,13 +1,16 @@
 (() => {
   const X = window.VVX;
   let release = { state: "loading" };
-  const demoRelease = { state: "available", installed: "1.0 demo", available: "1.1 demo" };
+  const demoRelease = { state: "available", installed: "1.0", available: "1.1" };
   let demo = demoRelease;
   let checking = false;
   let installing = false;
   let checkedAt = 0;
   let error = "";
   const vv = () => window.VV;
+  const t = (key) => window.VV_DASHBOARD_I18N?.[vv().S.lang]?.update?.[key]
+    ?? window.VV_DASHBOARD_I18N?.en?.update?.[key]
+    ?? key;
   const inDemo = () => Boolean(vv().S.demoFlow);
   const state = () => inDemo() ? demo : release;
 
@@ -18,26 +21,26 @@
     const notice = document.querySelector("#software-update-notice");
     if (notice) {
       notice.innerHTML = mode === "available" ? `<a class="update-notice" href="#pharmacy">
-        ${V.ic("recalculate", "ic ic-s")} <strong>New update available</strong>
-        ${inDemo() ? '<small>Demo</small>' : ""}<span aria-hidden="true">→</span></a>` : "";
+        ${V.ic("recalculate", "ic ic-s")} <strong>${V.esc(t("notice"))}</strong>
+        ${inDemo() ? `<small>${V.esc(t("demo"))}</small>` : ""}<span aria-hidden="true">→</span></a>` : "";
     }
     if (!section) return;
     const messages = {
-      loading: "Checking for updates…",
-      unconfigured: "Updates are managed by your system administrator.",
-      current: "You’re up to date.",
-      available: "New update available",
-      installing: "Update requested. Check again after installation.",
-      locked: "Unlock the queue to manage software updates.",
-      unavailable: "Update status unavailable.",
+      loading: t("checking"),
+      unconfigured: t("unconfigured"),
+      current: t("current"),
+      available: t("available"),
+      installing: t("installing"),
+      locked: t("locked"),
+      unavailable: t("unavailable"),
     };
-    section.innerHTML = `<h2>Software update</h2>
-      <p role="status">${V.esc(messages[mode])}${inDemo() ? ", Demo" : ""}</p>
-      ${installed ? `<p>Installed ${V.esc(installed)}${mode === "available" ? `, Available ${V.esc(available)}` : ""}</p>` : ""}
+    section.innerHTML = `<h2>${V.esc(t("title"))}</h2>
+      <p role="status">${V.esc(messages[mode])}${inDemo() ? `, ${V.esc(t("demo"))}` : ""}</p>
+      ${installed ? `<p>${V.esc(t("installed"))} ${V.esc(installed)}${mode === "available" ? `, ${V.esc(t("availableVersion"))} ${V.esc(available)}` : ""}</p>` : ""}
       ${error ? `<p role="alert">${V.esc(error)}</p>` : ""}
       <div class="summary-actions">
-        ${mode === "available" ? `<button class="btn btn-primary" data-install-update ${installing ? "disabled" : ""}>${inDemo() ? "Try update" : "Install update"}</button>` : ""}
-        ${!inDemo() ? `<button class="btn" data-check-update ${checking ? "disabled" : ""}>Check for updates</button>` : ""}
+        ${mode === "available" ? `<button class="btn btn-primary" data-install-update ${installing ? "disabled" : ""}>${V.esc(t(inDemo() ? "try" : "install"))}</button>` : ""}
+        ${!inDemo() ? `<button class="btn" data-check-update ${checking ? "disabled" : ""}>${V.esc(t("check"))}</button>` : ""}
       </div>`;
   }
 
@@ -78,7 +81,7 @@
     }
     const S = vv().S;
     if (S.kioskReference || S.person.birth || S.photo || S.requestedVaccines?.length || S.patientNotes) {
-      error = "Finish the current consultation before updating.";
+      error = t("finishConsultation");
       render();
       return;
     }
@@ -88,7 +91,7 @@
     try {
       release = await X.softwareUpdateRequest({ method: "POST", body: { version: release.available } });
     } catch (problem) {
-      error = problem.message;
+      error = t("requestFailed");
     } finally {
       installing = false;
       render();
