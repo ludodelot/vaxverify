@@ -37,6 +37,8 @@ else
   uv venv --python 3.12 .venv || { echo "Could not create the .venv environment"; exit 1; }
   PY=".venv/bin/python"
 fi
+# Absolute path: the source index is built after `cd model`, where ".venv/bin/python" no longer exists.
+PY="$(cd "$(dirname "$PY")" && pwd)/$(basename "$PY")"
 
 command -v uv >/dev/null 2>&1 || { echo "Install uv first: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
 case "$READ_MODEL" in
