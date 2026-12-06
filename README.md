@@ -13,7 +13,7 @@ The vaccination check for Swiss pharmacies. Every answer comes with its source, 
 
 A Swiss pharmacy consultation prototype built for the **GSK case** at **START Hack League Zürich 2026**, an event by **START Global** in partnership with **ETH Entrepreneur Club**. [Official event · 4–6 December 2026](https://app.hackleague.org/events/start-hack-league-zurich-2026)
 
-[**Watch the 45-second video**](docs/readme/jury-walkthrough.mp4) · [**Pitch film and slides**](#pitch-materials) · [**60-second tour**](#60-second-jury-tour) · [**What GSK asked for**](#what-gsk-asked-for) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
+[**Watch the pitch film on YouTube**](https://youtu.be/4nDIK0jP5FQ) · [**45-second video**](docs/readme/jury-walkthrough.mp4) · [**Pitch materials**](#pitch-materials) · [**60-second tour**](#60-second-jury-tour) · [**What GSK asked for**](#what-gsk-asked-for) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
 
 ## 60-second jury tour
 
@@ -29,17 +29,17 @@ With the [demo running](#run-the-demo), open the [pharmacy workspace](http://127
 
 ## Pitch materials
 
-To present, run this from the repository root. It opens the final deck in Chrome with the film inside (no server needed):
+To present, run this from the repository root. It opens the final deck in Chrome with the film inside (no server needed). The slides play `pitch/film/vax-verify-film.mp4` when you have [downloaded it](pitch/film/README.md) and stream it from the release otherwise:
 
 ```sh
-open -a "Google Chrome" pitch_slides/index.html
+open -a "Google Chrome" pitch/slides/index.html
 ```
 
 | Material | What it is |
 | --- | --- |
-| [Pitch film](pitch_video/vax-verify-film.mp4) | 2:46 product film with voice-over and [subtitles](pitch_video/vax-verify-film.srt). Anna, 69, from kiosk to printed summary. |
-| [Slide deck](pitch_slides/index.html) | Seven HTML slides around the film, plus an appendix for the jury (press **A**): what GSK asked for, sources, patient data, architecture, ElevenLabs, accuracy, roadmap 2027 and the hackathon timeline. Open in Chrome, no server needed. |
-| [Q&A notes](pitch_slides/jury-questions.md) | Short answers to the questions we expect from the jury. |
+| Pitch film: [YouTube](https://youtu.be/4nDIK0jP5FQ) · [MP4](https://github.com/ludodelot/vaxverify/releases/download/v1.0/vax-verify-film.mp4) | 2:46 product film with voice-over, music and [subtitles](pitch/film/vax-verify-film.srt). Anna, 69, from kiosk to printed summary. |
+| [Slide deck](pitch/slides/index.html) | Seven HTML slides around the film, plus an appendix for the jury (press **A**): what GSK asked for, sources, patient data, architecture, ElevenLabs, accuracy, roadmap 2027 and the hackathon timeline. Open in Chrome, no server needed. |
+| [Q&A notes](pitch/slides/jury-questions.md) | Short answers to the questions we expect from the jury. |
 
 ## The challenge
 
@@ -89,7 +89,7 @@ Open [the pharmacy workspace](http://127.0.0.1:8791/) and follow the [60-second 
 
 ### See the demo in action
 
-[**Watch the 45-second jury video**](docs/readme/jury-walkthrough.mp4) · [Full pitch film](pitch_video/vax-verify-film.mp4)
+[**Watch the 45-second jury video**](docs/readme/jury-walkthrough.mp4) · [Full pitch film on YouTube](https://youtu.be/4nDIK0jP5FQ)
 
 The short cut combines prototype screens with concept footage. It uses fictional data and has on-screen English captions.
 
@@ -199,7 +199,7 @@ These checks cover prototype behavior with fixtures, plus one small assistant te
 | Decision rules and kiosk behavior | 59 tests passed | `BOOKLET_MOCK=1 .venv/bin/python -m pytest -q tests/test_tree.py tests/test_kiosk.py` |
 | Worked example through the decision API | All three responses matched the table above | [Run the three API checks](#reproduce-the-results) |
 | Booklet photo checks | Six passed and one failed. A synthetic glare spot covering 1% of the photo was accepted. | `BOOKLET_MOCK=1 .venv/bin/python -m pytest -q tests/test_booklet_scan_api.py` |
-| Counter assistant, 20 test questions (facts, FR, IT, EN, Swiss German, false premise, not in the documents, medical advice, prompt injection) | 12 correct, 4 partly right, 4 missed. 32 quotes verified word for word; 5 non-matching quotes hidden. Median 26 s per answer. One run on 5 December 2026 with `gemma4:12b`, graded by the team. | `tests/test_edgecases_model.py` · [results](results_20261205_1703.csv) |
+| Counter assistant, 20 test questions (facts, FR, IT, EN, Swiss German, false premise, not in the documents, medical advice, prompt injection) | 12 correct, 4 partly right, 4 missed. 32 quotes verified word for word; 5 non-matching quotes hidden. Median 26 s per answer. One run on 5 December 2026 with `gemma4:12b`, graded by the team. | `tests/test_edgecases_model.py` · [results](eval/results/results_20261205_1703.csv) |
 | Booklet reader on the five data-pack booklets | 68 rows checked by hand: vaccine 93 %, date 93 %, batch 90 %; 2 rows missed, one a blurred entry flagged instead of guessed; about 25 s per photo. Measured with `gemma4:26b-a4b` (the demo defaults to `gemma4:12b`). | [Evaluation harness](tools/eval_booklets.py), booklets kept outside the repo |
 
 ## Tech stack
@@ -260,24 +260,34 @@ The JavaScript checks can regenerate `static/vv/data/team-data.js`. Reader accur
 | [`backend/`](backend/) | Java 21 Spring Boot booklet reader that calls the local vision model |
 | [`model/`](model/) | Cantonal rules, coverage, source index (RAG) and the free-question assistant |
 | [`data/decision_tree/`](data/decision_tree/) | Rules and cantonal conditions used by the decision engine |
-| [`alberto/`](alberto/) | Rule sheet with verbatim source quotes, vaccine brands and patient texts |
-| [`statements/`](statements/) | Official documents from the organisers' data pack |
+| [`data/rule-sheet/`](data/rule-sheet/) | Rule sheet with verbatim source quotes, vaccine brands and patient texts |
+| [`data/gsk-pack/`](data/gsk-pack/) | Official documents from the GSK case data pack (README, cantonal table, sources metadata, case presentation) |
 | [`samples/`](samples/) | Fictional booklets and expected readings for testing |
 | [`tests/`](tests/) | Python and JavaScript tests, run in CI |
 | [`tools/`](tools/) | Evaluation, data build and voice scripts |
 | [`eval/results/`](eval/results/) | Saved evaluation reports |
-| [`docs/`](docs/) | API and rule design notes, screenshots and README media |
-| [`design/`](design/) | UX exploration and design assets |
-| [`final_pitch_deck/`](final_pitch_deck/), [`pitch_video/`](pitch_video/) | Final pitch deck and film |
-| [`_deckprep/`](_deckprep/), [`_video/`](_video/) | Working material behind the deck and the film |
+| [`docs/`](docs/) | API and rule design notes, project summary, screenshots and README media |
+| [`docs/design/`](docs/design/) | UX exploration, prototype, design system and assets |
+| [`pitch/slides/`](pitch/slides/) | Final slide deck used on stage, with the jury Q&A notes |
+| [`pitch/film/`](pitch/film/) | Film subtitles; the video itself is in the [v1.0 release](https://github.com/ludodelot/vaxverify/releases/tag/v1.0) |
+| [`pitch/deck/`](pitch/deck/) | Earlier seven-slide HTML deck |
+| [`pitch/prep/`](pitch/prep/), [`pitch/video/`](pitch/video/) | Working material behind the deck and the film: claims, storyboard, film engine, captures |
 
 ## Our team
 
+Built at START Hack League Zürich 2026 by:
+
 <table>
   <tr>
-    <td align="center">Harismitha Gogikar</td>
-    <td align="center">Alberto Sanino</td>
-    <td align="center">Artem Galushkin</td>
-    <td align="center">Ludovic DELOT</td>
+    <td align="center"><a href="https://github.com/missharismitha"><img src="https://github.com/missharismitha.png?size=120" width="80" alt=""><br><sub><b>Harismitha Gogikar</b></sub></a><br><sub>@missharismitha</sub></td>
+    <td align="center"><a href="https://github.com/Shanboato"><img src="https://github.com/Shanboato.png?size=120" width="80" alt=""><br><sub><b>Alberto Sanino</b></sub></a><br><sub>@Shanboato</sub></td>
+    <td align="center"><a href="https://github.com/artem10halushkin-ops"><img src="https://github.com/artem10halushkin-ops.png?size=120" width="80" alt=""><br><sub><b>Artem Galushkin</b></sub></a><br><sub>@artem10halushkin-ops</sub></td>
+    <td align="center"><a href="https://github.com/ludodelot"><img src="https://github.com/ludodelot.png?size=120" width="80" alt=""><br><sub><b>Ludovic Delot</b></sub></a><br><sub>@ludodelot</sub></td>
   </tr>
 </table>
+
+The full commit history from the team's working repository is preserved here, so every contribution stays attributed to its author.
+
+## Acknowledgements
+
+Thanks to **GSK** for the case and its data pack, and to **START Global** and the **ETH Entrepreneur Club** for organising START Hack League Zürich 2026. The booklets, patients and records in this repository are fictional.

@@ -1,5 +1,7 @@
 # Pitch film
 
+Watch it on [YouTube](https://youtu.be/4nDIK0jP5FQ).
+
 `vax-verify-film.mp4` (2:46, 1920×1080, English voice-over) is too large for the repository, so it is published as an asset of the [v1.0 release](https://github.com/ludodelot/vaxverify/releases/tag/v1.0).
 
 ```sh
