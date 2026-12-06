@@ -24,5 +24,3 @@ model/*.jsonl
 model/chunks_preview.md
 model/chroma_db/
 
-# Pitch film: published as a GitHub Release asset (v1.0), not tracked
-pitch/film/*.mp4

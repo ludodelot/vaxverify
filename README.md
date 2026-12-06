@@ -13,7 +13,7 @@ The vaccination check for Swiss pharmacies. Every answer comes with its source, 
 
 A Swiss pharmacy consultation prototype built for the **GSK case** at **START Hack League Zürich 2026**, an event by **START Global** in partnership with **ETH Entrepreneur Club**. [Official event · 4–6 December 2026](https://app.hackleague.org/events/start-hack-league-zurich-2026)
 
-[**Watch the pitch film on YouTube**](https://youtu.be/4nDIK0jP5FQ) · [**45-second video**](docs/readme/jury-walkthrough.mp4) · [**Pitch materials**](#pitch-materials) · [**60-second tour**](#60-second-jury-tour) · [**What GSK asked for**](#what-gsk-asked-for) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
+[**Open the pitch deck**](https://ludodelot.github.io/vaxverify/pitch/slides/) · [**Watch the film on YouTube**](https://youtu.be/4nDIK0jP5FQ) · [**45-second video**](docs/readme/jury-walkthrough.mp4) · [**Pitch materials**](#pitch-materials) · [**60-second tour**](#60-second-jury-tour) · [**What GSK asked for**](#what-gsk-asked-for) · [**Run the demo**](#run-the-demo) · [**Worked example**](#worked-example) · [**Key features**](#key-features) · [**How it works**](#how-it-works) · [**Tech stack**](#tech-stack) · [**Our team**](#our-team)
 
 ## 60-second jury tour
 
@@ -29,16 +29,23 @@ With the [demo running](#run-the-demo), open the [pharmacy workspace](http://127
 
 ## Pitch materials
 
-To present, run this from the repository root. It opens the final deck in Chrome with the film inside (no server needed). The slides play `pitch/film/vax-verify-film.mp4` when you have [downloaded it](pitch/film/README.md) and stream it from the release otherwise:
+### Open the pitch deck
+
+**In your browser:** [**https://ludodelot.github.io/vaxverify/pitch/slides/**](https://ludodelot.github.io/vaxverify/pitch/slides/)
+
+Press **Space** to play the film (sound on), use **←** and **→** to move between slides, **F** for full screen and **A** for the jury appendix.
+
+**From a local copy** (no server or install needed, works offline):
 
 ```sh
-open -a "Google Chrome" pitch/slides/index.html
+git clone https://github.com/ludodelot/vaxverify.git
+open vaxverify/pitch/slides/index.html        # macOS; on Windows: start, on Linux: xdg-open
 ```
 
 | Material | What it is |
 | --- | --- |
-| Pitch film: [YouTube](https://youtu.be/4nDIK0jP5FQ) · [MP4](https://github.com/ludodelot/vaxverify/releases/download/v1.0/vax-verify-film.mp4) | 2:46 product film with voice-over, music and [subtitles](pitch/film/vax-verify-film.srt). Anna, 69, from kiosk to printed summary. |
-| [Slide deck](pitch/slides/index.html) | Seven HTML slides around the film, plus an appendix for the jury (press **A**): what GSK asked for, sources, patient data, architecture, ElevenLabs, accuracy, roadmap 2027 and the hackathon timeline. Open in Chrome, no server needed. |
+| [Slide deck](https://ludodelot.github.io/vaxverify/pitch/slides/) | Seven HTML slides with the film inside, plus an appendix for the jury: what GSK asked for, sources, patient data, architecture, ElevenLabs, accuracy, roadmap 2027 and the hackathon timeline. [Source](pitch/slides/index.html) |
+| Pitch film: [YouTube](https://youtu.be/4nDIK0jP5FQ) · [MP4](pitch/film/vax-verify-film.mp4) | 2:46 product film with voice-over, music and [subtitles](pitch/film/vax-verify-film.srt). Anna, 69, from kiosk to printed summary. |
 | [Q&A notes](pitch/slides/jury-questions.md) | Short answers to the questions we expect from the jury. |
 
 ## The challenge
@@ -269,7 +276,7 @@ The JavaScript checks can regenerate `static/vv/data/team-data.js`. Reader accur
 | [`docs/`](docs/) | API and rule design notes, project summary, screenshots and README media |
 | [`docs/design/`](docs/design/) | UX exploration, prototype, design system and assets |
 | [`pitch/slides/`](pitch/slides/) | Final slide deck used on stage, with the jury Q&A notes |
-| [`pitch/film/`](pitch/film/) | Film subtitles; the video itself is in the [v1.0 release](https://github.com/ludodelot/vaxverify/releases/tag/v1.0) |
+| [`pitch/film/`](pitch/film/) | The pitch film (MP4) and its subtitles |
 | [`pitch/deck/`](pitch/deck/) | Earlier seven-slide HTML deck |
 | [`pitch/prep/`](pitch/prep/), [`pitch/video/`](pitch/video/) | Working material behind the deck and the film: claims, storyboard, film engine, captures |
 
