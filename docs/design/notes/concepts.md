@@ -2,40 +2,40 @@
 type: concepts
 status: draft
 last_updated: 2026-12-04
-tags: [hackathon, ux, conceptos]
+tags: [hackathon, ux, concepts]
 ---
 
-# Conceptos: mismo caso, dos direcciones
+# Concepts: same case, two directions
 
-Caso ficticio común: carnet de «Beispiel, Anna», 69 años, ZH, con 9 entradas. La fila 4 es ilegible (mancha); la 5 solo tiene mes y año; la 7 dice «Pneumokokken 2017», sin tipo; la 8 es Shingrix, leída como 02.02.25 cuando dice 02.07.25. Los estados del resultado son un **escenario de demostración**.
+Common fictional case: booklet of «Beispiel, Anna», 69 years old, ZH, with 9 entries. Row 4 is illegible (smudge); row 5 only has month and year; row 7 says «Pneumokokken 2017», without a type; row 8 is Shingrix, read as 02.02.25 when it says 02.07.25. The result states are a **demonstration scenario**.
 
-Comparación y recomendación: `../03_design_decision`.
+Comparison and recommendation: `../03_design_decision`.
 
-## A · Leuchttisch (recomendado provisionalmente; es el prototipo)
+## A · Leuchttisch (provisionally recommended; it is the prototype)
 
-Pantallas = el prototipo en estados fijos (se abren con parámetros de URL):
+Screens = the prototype in fixed states (opened with URL parameters):
 
-| Pantalla | Abrir | Captura |
+| Screen | Open | Capture |
 |---|---|---|
-| Revisión DE | `../prototype/index.html?sc=partial&sel=8` | `../previews/A_review_DE_1440.png` |
-| Revisión FR | `../prototype/index.html?sc=partial&sel=4&lang=fr` | `../previews/A_review_FR_1440.png` |
-| Resultados DE | `../prototype/index.html?sc=partial&prep=confirmed&facts=sample&results=1&view=results` | `../previews/A_results_DE_1440.png` |
-| Resultados FR | igual + `&lang=fr&res=pneumococcal` | `../previews/A_results_FR_1440.png` |
+| Review DE | `../prototype/index.html?sc=partial&sel=8` | `../previews/A_review_DE_1440.png` |
+| Review FR | `../prototype/index.html?sc=partial&sel=4&lang=fr` | `../previews/A_review_FR_1440.png` |
+| Results DE | `../prototype/index.html?sc=partial&prep=confirmed&facts=sample&results=1&view=results` | `../previews/A_results_DE_1440.png` |
+| Results FR | same + `&lang=fr&res=pneumococcal` | `../previews/A_results_FR_1440.png` |
 
 ![](../previews/A_review_DE_1440.png)
 ![](../previews/A_results_DE_1440.png)
 
-## B · Fokus (pantallas estáticas)
+## B · Fokus (static screens)
 
-| Pantalla | Abrir | Captura |
+| Screen | Open | Capture |
 |---|---|---|
-| Revisión DE / FR | `../concepts/concept-b-fokus/review.html` (`?lang=fr`) | `../previews/B_review_DE_1440.png`, `B_review_FR_1440.png`, `B_review_DE_390.png` |
-| Resultados DE / FR | `../concepts/concept-b-fokus/results.html` (`?lang=fr`) | `../previews/B_results_DE_1440.png`, `B_results_FR_1440.png`, `B_results_DE_390.png` |
+| Review DE / FR | `../concepts/concept-b-fokus/review.html` (`?lang=fr`) | `../previews/B_review_DE_1440.png`, `B_review_FR_1440.png`, `B_review_DE_390.png` |
+| Results DE / FR | `../concepts/concept-b-fokus/results.html` (`?lang=fr`) | `../previews/B_results_DE_1440.png`, `B_results_FR_1440.png`, `B_results_DE_390.png` |
 
 ![](../previews/B_review_DE_1440.png)
 ![](../previews/B_results_FR_1440.png)
 
-Notas de uso:
-- Se abren con doble clic (`file://`); no hace falta servidor.
-- B solo existe en DE y FR. El prototipo A tiene DE, FR, IT y EN.
-- B reutiliza la imagen, la marca y el escudo del prototipo, pero no su CSS: tipografía, densidad, radios y material son propios (`concept-b-fokus/b.css`).
+Usage notes:
+- They open with a double click (`file://`); no server is needed.
+- B only exists in DE and FR. Prototype A has DE, FR, IT and EN.
+- B reuses the prototype's image, brand and coat of arms, but not its CSS: typography, density, radii and material are its own (`concept-b-fokus/b.css`).

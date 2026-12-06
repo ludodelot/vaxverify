@@ -2,85 +2,85 @@
 type: reference
 status: draft
 last_updated: 2026-12-04
-tags: [hackathon, licencias, ux, booklet-reader]
+tags: [hackathon, licences, ux, booklet-reader]
 ---
 
-# Procedencia y licencias de recursos
+# Provenance and licences of assets
 
-Exploración local. Nada se ha publicado ni subido a servicios externos. Antes de cualquier publicación hay que revisar los puntos marcados como **pendiente**.
+Local exploration. Nothing has been published or uploaded to external services. Before any publication, the items marked **pending** must be reviewed.
 
-## Tipografía
+## Typography
 
-| Recurso | Archivo | Licencia | Procedencia |
+| Asset | File | Licence | Provenance |
 |---|---|---|---|
-| Inter (variable, latin + latin-ext) | `assets/fonts/inter-*.woff2` | SIL OFL 1.1 → `assets/fonts/OFL-Inter.txt` | Paquete npm `@fontsource-variable/inter` 5.3.0, copia local ya instalada |
-| IBM Plex Mono 400/500 (latin) | `assets/fonts/ibm-plex-mono-*.woff2` | SIL OFL 1.1 → `assets/fonts/OFL-IBM-Plex-Mono.txt` | Paquete npm `@fontsource/ibm-plex-mono` 5.3.0, copia local |
-| SF Pro / tipografía del sistema | **no empaquetada** | Licencia Apple: solo maquetas para plataformas Apple; prohíbe incrustarla o distribuirla como contenido web ([developer.apple.com/fonts](https://developer.apple.com/fonts/), texto EA1370 consultado 2026-12-04) | El concepto B usa `-apple-system, system-ui`: el sistema la dibuja en dispositivos Apple; en otros cae a Segoe UI o Roboto. No se redistribuye. |
+| Inter (variable, latin + latin-ext) | `assets/fonts/inter-*.woff2` | SIL OFL 1.1 → `assets/fonts/OFL-Inter.txt` | npm package `@fontsource-variable/inter` 5.3.0, local copy already installed |
+| IBM Plex Mono 400/500 (latin) | `assets/fonts/ibm-plex-mono-*.woff2` | SIL OFL 1.1 → `assets/fonts/OFL-IBM-Plex-Mono.txt` | npm package `@fontsource/ibm-plex-mono` 5.3.0, local copy |
+| SF Pro / system typeface | **not bundled** | Apple licence: mockups for Apple platforms only; prohibits embedding or distributing it as web content ([developer.apple.com/fonts](https://developer.apple.com/fonts/), text EA1370 consulted 2026-12-04) | Concept B uses `-apple-system, system-ui`: the system renders it on Apple devices; on others it falls back to Segoe UI or Roboto. It is not redistributed. |
 
-## Iconos
+## Icons
 
-| Recurso | Licencia | Notas |
+| Asset | Licence | Notes |
 |---|---|---|
-| 42 iconos base (`assets/icons/*.svg`, origen `lucide` en `icons.json`) | ISC, Lucide 0.468.0 → `assets/icons/LICENSE-lucide.txt` (incluir el aviso de copyright al distribuir) | Leídos de una copia local de `lucide-react` y convertidos a SVG sueltos con `_tools/build-icons.mjs`. Nombres propios estables (`confirm`, `state-pending`…), no los de Lucide. |
-| 4 iconos propios: `booklet`, `locate-entry`, `state-corrected`, `compare` | Trabajo original de esta exploración | Mismo raster de 24 px y trazo de 2 px. |
-| Marca `brand-mark.svg` e ilustración `booklet-cover.svg` | Trabajo original | Llevan una **cruz suiza** (brazo = 7/6 del ancho), no el escudo federal. **Pendiente:** el uso de la cruz en un producto está regulado por la Wappenschutzgesetz (WSchG, en vigor desde 2017). Para un prototipo local ilustrativo no hay problema práctico; antes de publicarlo como producto hay que revisarlo. |
-| SF Symbols | **No usados** | La licencia no está clara para la web; no se ha usado ninguno. |
+| 42 base icons (`assets/icons/*.svg`, `lucide` origin in `icons.json`) | ISC, Lucide 0.468.0 → `assets/icons/LICENSE-lucide.txt` (include the copyright notice when distributing) | Read from a local copy of `lucide-react` and converted to individual SVGs with `_tools/build-icons.mjs`. Own stable names (`confirm`, `state-pending`…), not Lucide's. |
+| 4 original icons: `booklet`, `locate-entry`, `state-corrected`, `compare` | Original work of this exploration | Same 24 px raster and 2 px stroke. |
+| Mark `brand-mark.svg` and illustration `booklet-cover.svg` | Original work | They carry a **Swiss cross** (arm = 7/6 of the width), not the federal coat of arms. **Pending:** the use of the cross in a product is regulated by the Wappenschutzgesetz (WSchG, in force since 2017). For an illustrative local prototype there is no practical problem; before publishing it as a product it must be reviewed. |
+| SF Symbols | **Not used** | The licence is unclear for the web; none has been used. |
 
-## Escudos cantonales (`assets/cantons/*.svg`, copia en `prototype/assets/cantons/`)
+## Cantonal coats of arms (`assets/cantons/*.svg`, copy in `prototype/assets/cantons/`)
 
-Descargados de Wikimedia Commons, versión «matt», el 2026-12-04. Se verificó que no contienen scripts ni referencias externas. Se muestran como `<img>` decorativos y el nombre del cantón siempre aparece en texto.
+Downloaded from Wikimedia Commons, "matt" version, on 2026-12-04. They were verified to contain no scripts or external references. They are shown as decorative `<img>` and the canton name always appears in text.
 
-**Pendiente:** el derecho de autor no es el único límite. La WSchG reserva el uso de los escudos cantonales a cada cantón, con excepciones (por ejemplo, usos ilustrativos o de referencia). En un prototipo local se usan como ilustración; antes de usarlos en un producto o en material público hay que confirmar la base legal o sustituirlos por el código y el nombre.
+**Pending:** copyright is not the only limit. The WSchG reserves the use of cantonal coats of arms to each canton, with exceptions (for example, illustrative or reference uses). In a local prototype they are used as illustration; before using them in a product or in public material, the legal basis must be confirmed or they must be replaced with the code and the name.
 
-| Código | Archivo | Licencia (Commons) |
+| Code | File | Licence (Commons) |
 |---|---|---|
-| AG | [Wappen_Aargau_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Aargau_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| AI | [Wappen_Appenzell_Innerrhoden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Appenzell_Innerrhoden_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| AR | [Wappen_Appenzell_Ausserrhoden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Appenzell_Ausserrhoden_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| BE | [CHE_Bern_COA.svg](https://commons.wikimedia.org/wiki/File:CHE_Bern_COA.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| BL | [Wappen_Basel-Landschaft_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Basel-Landschaft_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| BS | [Wappen_Basel-Stadt_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Basel-Stadt_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| FR | [Wappen_Freiburg_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Freiburg_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| GE | [Wappen_Genf_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Genf_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| GL | [Wappen_Glarus_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Glarus_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| GR | [Wappen_Graub%C3%BCnden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Graub%C3%BCnden_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| JU | [Wappen_Jura_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Jura_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| LU | [Wappen_Luzern_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Luzern_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| NE | [Wappen_Neuenburg_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Neuenburg_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| NW | [Wappen_Nidwalden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Nidwalden_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| OW | [Wappen_Obwalden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Obwalden_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| SG | [Coat_of_arms_of_canton_of_St._Gallen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_canton_of_St._Gallen.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| SH | [Wappen_Schaffhausen_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Schaffhausen_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| SO | [Wappen_Solothurn_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Solothurn_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| SZ | [Wappen_Schwyz_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Schwyz_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| TG | [Wappen_Thurgau_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Thurgau_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| TI | [Wappen_Tessin_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Tessin_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| UR | [Wappen_Uri_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Uri_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| VD | [Wappen_Waadt_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Waadt_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| VS | [Wappen_Wallis_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Wallis_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| ZG | [Wappen_Zug_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Zug_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
-| ZH | [Wappen_Z%C3%BCrich_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Z%C3%BCrich_matt.svg) | Dominio público según la página del archivo (consultado 2026-12-04) |
+| AG | [Wappen_Aargau_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Aargau_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| AI | [Wappen_Appenzell_Innerrhoden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Appenzell_Innerrhoden_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| AR | [Wappen_Appenzell_Ausserrhoden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Appenzell_Ausserrhoden_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| BE | [CHE_Bern_COA.svg](https://commons.wikimedia.org/wiki/File:CHE_Bern_COA.svg) | Public domain according to the file page (checked 2026-12-04) |
+| BL | [Wappen_Basel-Landschaft_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Basel-Landschaft_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| BS | [Wappen_Basel-Stadt_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Basel-Stadt_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| FR | [Wappen_Freiburg_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Freiburg_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| GE | [Wappen_Genf_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Genf_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| GL | [Wappen_Glarus_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Glarus_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| GR | [Wappen_Graub%C3%BCnden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Graub%C3%BCnden_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| JU | [Wappen_Jura_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Jura_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| LU | [Wappen_Luzern_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Luzern_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| NE | [Wappen_Neuenburg_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Neuenburg_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| NW | [Wappen_Nidwalden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Nidwalden_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| OW | [Wappen_Obwalden_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Obwalden_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| SG | [Coat_of_arms_of_canton_of_St._Gallen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_canton_of_St._Gallen.svg) | Public domain according to the file page (checked 2026-12-04) |
+| SH | [Wappen_Schaffhausen_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Schaffhausen_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| SO | [Wappen_Solothurn_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Solothurn_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| SZ | [Wappen_Schwyz_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Schwyz_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| TG | [Wappen_Thurgau_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Thurgau_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| TI | [Wappen_Tessin_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Tessin_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| UR | [Wappen_Uri_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Uri_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| VD | [Wappen_Waadt_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Waadt_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| VS | [Wappen_Wallis_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Wallis_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| ZG | [Wappen_Zug_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Zug_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
+| ZH | [Wappen_Z%C3%BCrich_matt.svg](https://commons.wikimedia.org/wiki/File:Wappen_Z%C3%BCrich_matt.svg) | Public domain according to the file page (checked 2026-12-04) |
 
-## Mapa de Suiza en puntos (`prototype/assets/swiss-map.js`)
+## Dot map of Switzerland (`prototype/assets/swiss-map.js`)
 
-- Geometría: cantones y lagos de la TopoJSON `2024/ch-combined.json` del paquete `swiss-maps` 4.5.0 (Interactive Things), descargada de unpkg el 2026-12-04. El código del paquete es BSD-3-Clause.
-- **Atribución obligatoria de los datos:** «Bundesamt für Statistik (BFS), GEOSTAT». El README del paquete describe la licencia de los datos como **no comercial**. **Pendiente:** antes de un uso comercial, comprobar las condiciones vigentes del BFS u obtener los límites de swisstopo con su licencia OGD.
-- Puntos y contornos generados en local con `_tools/build-swissmap.mjs` (rejilla hexagonal de 11 px y lagos excluidos). No hay petición de red en tiempo de ejecución.
+- Geometry: cantons and lakes from the TopoJSON `2024/ch-combined.json` of the `swiss-maps` 4.5.0 package (Interactive Things), downloaded from unpkg on 2026-12-04. The package code is BSD-3-Clause.
+- **Mandatory data attribution:** «Bundesamt für Statistik (BFS), GEOSTAT». The package README describes the data licence as **non-commercial**. **Pending:** before commercial use, check the current BFS terms or obtain the swisstopo boundaries under their OGD licence.
+- Dots and outlines generated locally with `_tools/build-swissmap.mjs` (11 px hexagonal grid and lakes excluded). There is no network request at runtime.
 
-## Imagen ficticia del carnet (`prototype/assets/booklet-demo.svg` → `.jpg`)
+## Fictional booklet image (`prototype/assets/booklet-demo.svg` → `.jpg`)
 
-- Trabajo original (`_tools/build-booklet.mjs`). Persona, consulta, sellos y lotes ficticios. Las marcas de vacuna aparecen solo porque el diccionario del repo las reconoce (`app/vaccines.py`); no implica recomendación.
-- El SVG usa fuentes del sistema macOS (Bradley Hand, Helvetica Neue, Courier New) **sin incrustarlas**. El JPG es una rasterización de Chromium. **Pendiente menor:** si la imagen se distribuye fuera del equipo, verificar que el uso raster de esas fuentes del sistema está permitido, o volver a renderizarla con fuentes OFL.
-- No se ha usado ninguna imagen del paquete GSK (`.ocr-work/gsk`).
+- Original work (`_tools/build-booklet.mjs`). Fictional person, consultation, stamps and batches. The vaccine brands appear only because the repo dictionary recognises them (`app/vaccines.py`); it implies no recommendation.
+- The SVG uses macOS system fonts (Bradley Hand, Helvetica Neue, Courier New) **without embedding them**. The JPG is a Chromium rasterisation. **Minor pending:** if the image is distributed outside the team, verify that the raster use of those system fonts is allowed, or re-render it with OFL fonts.
+- No image from the GSK package (`.ocr-work/gsk`) has been used.
 
-## Documentación consultada (Apple, fuente primaria)
+## Documentation consulted (Apple, primary source)
 
-Leída como JSON de DocC porque las páginas HTML requieren JavaScript:
+Read as DocC JSON because the HTML pages require JavaScript:
 - HIG Materials: https://developer.apple.com/design/human-interface-guidelines/materials
 - HIG Accessibility: https://developer.apple.com/design/human-interface-guidelines/accessibility
 - Adopting Liquid Glass: https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass
-- Fonts (licencia de SF): https://developer.apple.com/fonts/
+- Fonts (SF licence): https://developer.apple.com/fonts/
 
-## Herramientas (no se distribuyen)
+## Tools (not distributed)
 
-Se usaron Playwright 1.65.1, Chromium y axe-core desde otro proyecto local, mediante `NODE_PATH`. No se instaló nada en el repositorio de la app ni en esta carpeta.
+Playwright 1.65.1, Chromium and axe-core were used from another local project, via `NODE_PATH`. Nothing was installed in the app repository or in this folder.
