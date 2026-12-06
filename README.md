@@ -369,6 +369,19 @@ Built at START Hack League Zürich 2026 by:
 
 The full commit history from the team's working repository is preserved here, so every contribution stays attributed to its author.
 
+### Who built what
+
+Summarised from the commit history (230 non-merge commits, 4–6 December 2026). Counts include small fixes and housekeeping, so read them as a guide to where each person worked, not a ranking.
+
+| Person | Commits | Main areas |
+| --- | --- | --- |
+| **Ludovic Delot** | 140 | UX exploration and design system ([`docs/design/`](docs/design/)); pharmacy workspace, kiosk and learning-mode interface ([`static/vv/`](static/vv/)); kiosk-to-counter flow and API endpoints; decision-engine tests; the pitch film, slide deck and video tooling ([`pitch/`](pitch/)); README, stress tests and reader checks |
+| **Artem Galushkin** | 61 | Booklet reader: the Java backend ([`backend/`](backend/)), parallel page reading, HEIC uploads and locale-aware date parsing; source search and the question assistant ([`model/`](model/)) |
+| **Alberto Sanino** | 27 | Live camera auto-scan with guide frame and server-side straightening; pharmacist-facing result and kiosk dialogs; decision-tree data and evaluation results ([`data/`](data/), [`eval/`](eval/)); Dosi language handling; project summary and repository tidy-up |
+| **Harismitha Gogikar** | 2 | Narrated pitch film inside the workspace; local-only check for the Ollama host |
+
+Every contribution is visible with `git log --author="<name>"`.
+
 ## Acknowledgements
 
 Thanks to **GSK** for the case and its data pack, and to **START Global** and the **ETH Entrepreneur Club** for organising START Hack League Zürich 2026. The booklets, patients and records in this repository are fictional.
