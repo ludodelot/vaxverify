@@ -7,26 +7,13 @@
 
 # Vax Verify
 
-<p>
-  <a href="#award"><img alt="Winner: Best Project built with ElevenLabs, START Hack League Zürich 2026" src="https://img.shields.io/badge/%F0%9F%8F%86%20Winner-Best%20Project%20built%20with%20ElevenLabs-D4A017?style=for-the-badge"></a>
-</p>
-<p>
-  <img alt="Runs fully local" src="https://img.shields.io/badge/runs-100%25%20local-14A39A?style=flat-square">
-  <img alt="No patient data stored" src="https://img.shields.io/badge/patient%20data-never%20stored-0F1E3D?style=flat-square">
-  <img alt="Languages" src="https://img.shields.io/badge/languages-DE%20%C2%B7%20FR%20%C2%B7%20IT%20%C2%B7%20EN-C8642C?style=flat-square">
-  <img alt="Cantons" src="https://img.shields.io/badge/cantons-26-454A54?style=flat-square">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-584%20python%20%C2%B7%2024%20js-1B6E37?style=flat-square">
-  <a href="https://github.com/ludodelot/vaxverify/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ludodelot/vaxverify/ci.yml?branch=main&style=flat-square&label=CI"></a>
-</p>
-<p>
-  <img alt="Python" src="https://img.shields.io/badge/Python%203.12-FastAPI-3776AB?style=flat-square&logo=python&logoColor=white">
-  <img alt="Java" src="https://img.shields.io/badge/Java%2021-Spring%20Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white">
-  <img alt="Ollama" src="https://img.shields.io/badge/Ollama-Gemma%204%20vision-000000?style=flat-square&logo=ollama&logoColor=white">
-  <img alt="ChromaDB" src="https://img.shields.io/badge/RAG-ChromaDB%20%C2%B7%20BGE--M3-FF6F61?style=flat-square">
-  <img alt="JavaScript" src="https://img.shields.io/badge/UI-vanilla%20JS-F7DF1E?style=flat-square&logo=javascript&logoColor=black">
-</p>
-
 ### From a handwritten vaccination booklet to a pharmacy decision you can trace to the page.
+
+<a id="award"></a>
+
+<img src="docs/readme/hero.svg" alt="Winner of Best Project built with ElevenLabs at START Hack League Zürich 2026. 40 hours from first to last commit, 4 people, 122 merged pull requests, 230 commits, 608 tests in CI, 8 vaccines, 26 cantons, 4 languages. Built with Python and FastAPI, Java 21 and Spring Boot, Ollama with Gemma 4, ChromaDB with BGE-M3 and vanilla JavaScript." width="960">
+
+**The prize:** three months of the ElevenLabs Scale tier for each team member, 21.6 million credits and about $3,588 of value in total. ElevenLabs gives Vax Verify its voice: Dosi's 217 recorded clips, read-aloud at the kiosk in four languages and the film's voice-over. Inside the app, voice uses only fixed, approved phrases, never patient data.
 
 Vax Verify reads a paper vaccination booklet with a vision model that runs on the pharmacy laptop. Coded rules then tell the pharmacist what is due, whether the pharmacy may give it in that canton and whether basic insurance pays. Every answer names its rule, document and page. No patient data leaves the device or is stored.
 
@@ -38,16 +25,10 @@ A Swiss pharmacy consultation prototype built for the **GSK case** at **START Ha
   <a href="docs/readme/jury-walkthrough.mp4"><b>45-second demo</b></a> ·
   <a href="#run-the-demo"><b>Run it locally</b></a> ·
   <a href="#team-who-built-what"><b>Who built what</b></a>
+  <br><br>
+  <a href="https://github.com/ludodelot/vaxverify/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/ludodelot/vaxverify/ci.yml?branch=main&style=flat-square&label=tests&labelColor=0d2720&color=00754f"></a>
 </p>
 
-<a id="award"></a>
-
-<img src="docs/readme/glance.svg" alt="Winner: Best Project built with ElevenLabs, START Hack League Zürich 2026. 40 hours from first to last commit, 4 people, 122 merged pull requests, 230 commits, 608 tests in CI, 8 vaccines, 26 cantons, 4 languages." width="960">
-
-> [!TIP]
-> 🏆 **Best Project built with ElevenLabs.** Each of the four team members received three months of the ElevenLabs Scale tier: 21.6 million credits and about $3,588 of value for the team. ElevenLabs gives Vax Verify its voice: Dosi's 217 recorded clips, read-aloud at the kiosk in four languages and the film's voice-over. Inside the app, voice uses only fixed, approved phrases, never patient data.
-
-> [!NOTE]
 > **63 % of people in Switzerland find it difficult to judge whether vaccination information can be trusted** ([Federal Office of Public Health, vaccination literacy study 2024](https://www.bag.admin.ch/de/studie-zur-impfkompetenz-der-bevoelkerung), 2,058 respondents). At the pharmacy counter the answer starts with a booklet full of handwriting, and the rules behind it change with age, vaccine and canton.
 
 ## See it in 45 seconds
@@ -144,7 +125,7 @@ The current workspace is a **hackathon prototype**. It labels sample medical and
 Four people over one weekend at START Hack League Zürich 2026, ordered by merged pull requests.
 
 
-<img src="docs/readme/team.svg" alt="Merged pull requests: Ludovic Delot 101, Alberto Sanino 17, Artem Galushkin 2, Harismitha Gogikar 2. Commits per hour across the weekend, stacked by person." width="960">
+<img src="docs/readme/team.svg" alt="Merged pull requests: Ludovic Delot 101, Alberto Sanino 17, Artem Galushkin 2, Harismitha Gogikar 2. Commits per hour across the weekend, stacked by person, with the nights shaded." width="960">
 
 | Person | What they built | What they used |
 | --- | --- | --- |

@@ -1,36 +1,45 @@
-"""Build the animated README charts from the git history.
+"""Build the animated README plates from the git history.
 
-- docs/readme/glance.svg: award ribbon and headline numbers
+- docs/readme/hero.svg: award, headline numbers and stack
 - docs/readme/team.svg: pull requests per person and commits per hour
 
-
-Pull requests come from the team's working repository: their numbers are kept
-in the commit messages ("Merge pull request N", "(PR N)"). Each one is counted
-for the author of most commits inside it. Commits are counted without merges.
+Colours come from static/vv/emerald-tokens.css. IBM Plex Sans (OFL, in
+pitch/deck/assets/brand/) is subset and embedded when fontTools is
+installed; without it the plates fall back to system fonts.
 
     python3 tools/build_readme_charts.py
 """
 
 from __future__ import annotations
 
+import base64
 import collections
 import datetime as dt
+import io
+import os
 import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "readme" / "team.svg"
-GLANCE = ROOT / "docs" / "readme" / "glance.svg"
+README_MEDIA = ROOT / "docs" / "readme"
+FONTS = ROOT / "pitch" / "deck" / "assets" / "brand"
 TZ = dt.timezone(dt.timedelta(hours=1))  # Zürich, December
+EVENT_END = dt.datetime(2026, 12, 6, 23, 59, tzinfo=TZ)  # later README work is not hackathon work
 
-PEOPLE = [  # display order is decided by PR count below
-    ("Ludovic Delot", "#0F1E3D"),
-    ("Alberto Sanino", "#14A39A"),
-    ("Artem Galushkin", "#C8642C"),
-    ("Harismitha Gogikar", "#B58B2A"),
-]
-COLOR = dict(PEOPLE)
+# emerald-tokens.css, converted from OKLCH
+DEEP, FOREST, INK, MUTED = "#051813", "#0d2720", "#142620", "#50625b"
+PAPER, SURFACE, LINE = "#ebf4ef", "#fafdfb", "#cbd8d0"
+MINT, SAGE, GREEN, AMBER = "#b9e4c5", "#82a991", "#00754f", "#a8672a"
+
+PEOPLE = {
+    "Ludovic Delot": FOREST,
+    "Alberto Sanino": GREEN,
+    "Artem Galushkin": AMBER,
+    "Harismitha Gogikar": SAGE,
+}
+STACK = ["Python 3.12 · FastAPI", "Java 21 · Spring Boot", "Ollama · Gemma 4",
+         "ChromaDB · BGE-M3", "Vanilla JS"]
 
 
 def git(*args: str) -> str:
@@ -38,6 +47,7 @@ def git(*args: str) -> str:
 
 
 def pull_requests() -> collections.Counter:
+    """PR numbers kept in commit messages, each counted for the author of most commits inside it."""
     owner: dict[int, str] = {}
     for line in git("log", "--format=%H|%P|%an|%s").splitlines():
         _, parents, author, subject = line.split("|", 3)
@@ -61,74 +71,198 @@ def commits() -> list[tuple[dt.datetime, str]]:
     rows = []
     for line in git("log", "--no-merges", "--format=%an|%aI").splitlines():
         author, stamp = line.split("|")
-        if author in COLOR:
-            rows.append((dt.datetime.fromisoformat(stamp).astimezone(TZ), author))
+        moment = dt.datetime.fromisoformat(stamp).astimezone(TZ)
+        if author in PEOPLE and moment <= EVENT_END:
+            rows.append((moment, author))
     return rows
 
 
-def main() -> None:
-    prs = pull_requests()
-    rows = commits()
-    per_person = collections.Counter(a for _, a in rows)
-    order = sorted(COLOR, key=lambda p: (-prs[p], -per_person[p]))
+def test_count() -> tuple[int, int]:
+    python = ROOT / ".venv" / "bin" / "python"
+    run = subprocess.run([str(python if python.exists() else "python3"), "-m", "pytest", "--collect-only", "-q"],
+                         cwd=ROOT, capture_output=True, text=True, env={**os.environ, "BOOKLET_MOCK": "1"})
+    found = re.search(r"(\d+) tests? collected", run.stdout)
+    return (int(found.group(1)) if found else 0), len(list((ROOT / "tests").glob("*.cjs")))
 
+
+def font_faces(text: str) -> str:
+    """@font-face rules with IBM Plex Sans subset to the characters in `text`."""
+    try:
+        from fontTools import subset
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        return ""
+    rules = []
+    for weight in (400, 600):
+        font = TTFont(FONTS / f"ibm-plex-sans-{weight}.ttf")
+        options = subset.Options()
+        options.flavor = "woff"
+        options.layout_features = ["kern", "liga", "tnum"]
+        sub = subset.Subsetter(options)
+        sub.populate(text=text + "0123456789")
+        sub.subset(font)
+        buf = io.BytesIO()
+        font.flavor = "woff"
+        font.save(buf)
+        data = base64.b64encode(buf.getvalue()).decode()
+        rules.append(f"@font-face{{font-family:Plex;font-weight:{weight};"
+                     f"src:url(data:font/woff;base64,{data}) format('woff')}}")
+    return "".join(rules)
+
+
+def visible_text(svg: str) -> str:
+    return "".join(re.findall(r">([^<>]+)<", svg)).upper() + "".join(re.findall(r">([^<>]+)<", svg))
+
+
+def finish(body: list[str], path: Path) -> None:
+    svg = "\n".join(body) + "\n"
+    svg = svg.replace("/*FONTS*/", font_faces(visible_text(svg)))
+    path.write_text(svg)
+    print(f"wrote {path.relative_to(ROOT)} ({len(svg) // 1024} KB)")
+
+
+BASE_STYLE = """/*FONTS*/
+ text{font-family:Plex,'IBM Plex Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-feature-settings:'tnum'}
+ .eye{font-weight:600;font-size:11.5px;letter-spacing:.16em}
+ .up{animation:up .9s cubic-bezier(.16,1,.3,1) both}
+ .draw{transform-origin:left;transform-box:fill-box;animation:draw 1.4s cubic-bezier(.16,1,.3,1) both}
+ @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+ @keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ @media (prefers-reduced-motion:reduce){*{animation:none!important}}"""
+
+
+def build_hero(prs: int, n_commits: int, hours: int) -> None:
+    py_tests, js_tests = test_count()
+    stats = [
+        (f"{hours}", "h", "first to last commit"),
+        ("4", "", "people"),
+        (str(prs), "", "merged pull requests"),
+        (str(n_commits), "", "commits"),
+        (str(py_tests + js_tests), "", "tests in CI"),
+        ("8", "", "vaccines assessed"),
+        ("26", "", "cantons covered"),
+        ("4", "", "languages, DE FR IT EN"),
+    ]
+    W, H = 960, 470
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
+         '<title id="t">Winner, Best Project built with ElevenLabs. Vax Verify in numbers.</title>',
+         '<desc id="d">Winner of Best Project built with ElevenLabs at START Hack League Zürich 2026. '
+         + "; ".join(f"{v}{u and ' ' + u} {label}" for v, u, label in stats)
+         + ". Built with " + ", ".join(STACK) + ".</desc>"]
+    o.append(f"""<defs>
+ <radialGradient id="glow" cx=".18" cy=".2" r=".9"><stop offset="0" stop-color="{FOREST}"/><stop offset="1" stop-color="{DEEP}"/></radialGradient>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="{MINT}" opacity=".07"/></pattern>
+</defs>
+<style>{BASE_STYLE}
+ .eye{{fill:{MINT}}}
+ .win{{font-weight:600;font-size:34px;fill:{SURFACE};letter-spacing:-.01em}}
+ .sub{{font-size:14.5px;fill:{SAGE}}}
+ .n{{font-weight:600;font-size:40px;fill:{SURFACE};letter-spacing:-.02em}}
+ .u{{font-weight:400;font-size:20px;fill:{SAGE}}}
+ .l{{font-size:13px;fill:{SAGE}}}
+ .rule{{stroke:{MINT};stroke-opacity:.22}}
+ .st{{font-size:13px;fill:{MINT}}}
+ .w{{fill:{MINT};transform-origin:center;transform-box:fill-box;animation:talk 1.6s ease-in-out infinite}}
+ @keyframes talk{{0%,100%{{transform:scaleY(.25)}}50%{{transform:scaleY(1)}}}}
+</style>""")
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="url(#glow)"/>')
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="url(#dots)"/>')
+    o.append('<text class="eye up" x="48" y="58">START HACK LEAGUE  /  ZÜRICH 2026  /  GSK CASE</text>')
+
+    # Waveform: the voice ElevenLabs gives the app
+    import math
+    for i in range(26):
+        h = 10 + 46 * abs(math.sin(i * 0.55)) * (0.55 + 0.45 * math.sin(i * 0.23 + 1))
+        o.append(f'<rect class="w" style="animation-delay:{-(i * 0.11) % 1.6:.2f}s" x="{48 + i * 7}" '
+                 f'y="{122 - h / 2:.1f}" width="3" height="{h:.1f}" rx="1.5"/>')
+    o.append('<g class="up" style="animation-delay:.15s">')
+    o.append('<text class="eye" x="250" y="98">WINNER</text>')
+    o.append('<text class="win" x="248" y="136">Best Project built with ElevenLabs</text>')
+    o.append('<text class="sub" x="250" y="162">Three months of the ElevenLabs Scale tier for each of the four team members</text>')
+    o.append("</g>")
+    o.append(f'<line class="rule draw" style="animation-delay:.35s" x1="48" x2="{W - 48}" y1="198" y2="198"/>')
+
+    cw = (W - 96) / 4
+    for i, (value, unit, label) in enumerate(stats):
+        x = 48 + (i % 4) * cw
+        y = 222 + (i // 4) * 96
+        delay = 0.45 + i * 0.09
+        o.append(f'<g class="up" style="animation-delay:{delay:.2f}s">')
+        if i % 4:
+            o.append(f'<line class="rule" x1="{x - 1:.1f}" x2="{x - 1:.1f}" y1="{y + 6}" y2="{y + 76}"/>')
+        pad = 22 if i % 4 else 0
+        o.append(f'<text x="{x + pad:.1f}" y="{y + 46}"><tspan class="n">{value}</tspan>'
+                 + (f'<tspan class="u" dx="4">{unit}</tspan>' if unit else "") + "</text>")
+        o.append(f'<text class="l" x="{x + pad:.1f}" y="{y + 70}">{label}</text>')
+        o.append("</g>")
+    o.append(f'<line class="rule draw" style="animation-delay:1.1s" x1="48" x2="{W - 48}" y1="412" y2="412"/>')
+    o.append('<g class="up" style="animation-delay:1.2s">')
+    o.append('<text class="eye" x="48" y="443">BUILT WITH</text>')
+    sep = f'<tspan fill="{SAGE}">   ·   </tspan>'
+    o.append(f'<text class="st" x="160" y="443" xml:space="preserve">' + sep.join(STACK) + "</text>")
+    o.append("</g></svg>")
+    finish(o, README_MEDIA / "hero.svg")
+
+
+def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) -> None:
+    per_person = collections.Counter(a for _, a in rows)
+    order = sorted(PEOPLE, key=lambda p: (-prs[p], -per_person[p]))
     start = min(t for t, _ in rows).replace(minute=0, second=0, microsecond=0)
     end = max(t for t, _ in rows)
     hours = int((end - start).total_seconds() // 3600) + 1
-    buckets = collections.defaultdict(collections.Counter)
+    buckets: dict[int, collections.Counter] = collections.defaultdict(collections.Counter)
     for t, a in rows:
         buckets[int((t - start).total_seconds() // 3600)][a] += 1
-    peak = max(sum(b.values()) for b in buckets.values())
+    peak_hour = max(buckets, key=lambda h: sum(buckets[h].values()))
+    peak = sum(buckets[peak_hour].values())
 
-    W, H = 960, 500
-    out: list[str] = []
-    add = out.append
-    add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">')
-    add('<title id="t">Who built Vax Verify: pull requests and commits per hour</title>')
-    desc = "; ".join(f"{p}: {prs[p]} pull requests, {per_person[p]} commits" for p in order)
-    add(f'<desc id="d">{desc}. Commits per hour from {start:%a %d %b %H:%M} to {end:%a %d %b %H:%M}.</desc>')
-    add("""<style>
- .bg{fill:#FBF7EC;stroke:#DCD8D0}
- text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
- .h{font-weight:800;font-size:19px;fill:#0F1E3D}.s{font-size:13px;fill:#5E636D}
- .m{font-weight:700;font-size:15px;fill:#16181D}.t{font-size:12px;fill:#5E636D}
- .v{font-weight:800;font-size:15px;fill:#0F1E3D}
- .track{fill:#EBE8E1}.grid{stroke:#E4E0D7;stroke-width:1}
- .b{transform-origin:left;transform-box:fill-box;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
- .c{transform-origin:bottom;transform-box:fill-box;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
- @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
- @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
- @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+    W, H = 960, 560
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
+         '<title id="t">Who built Vax Verify: merged pull requests and commits per hour</title>',
+         '<desc id="d">' + "; ".join(f"{p}: {prs[p]} pull requests, {per_person[p]} commits" for p in order)
+         + f". Commits per hour from {start:%a %H:00} to {end:%a %H:%M}.</desc>"]
+    o.append(f"""<style>{BASE_STYLE}
+ .eye{{fill:{GREEN}}}
+ .h{{font-weight:600;font-size:26px;fill:{INK};letter-spacing:-.01em}}
+ .s{{font-size:13.5px;fill:{MUTED}}}
+ .name{{font-weight:600;font-size:15px;fill:{INK}}}
+ .num{{font-weight:600;font-size:15px;fill:{INK}}}
+ .t{{font-size:12px;fill:{MUTED}}}
+ .track{{fill:{LINE};opacity:.55}}
+ .grid{{stroke:{LINE}}}
+ .night{{fill:{FOREST};opacity:.045}}
+ .c{{transform-origin:bottom;transform-box:fill-box;animation:rise .9s cubic-bezier(.16,1,.3,1) both}}
+ @keyframes rise{{from{{transform:scaleY(0)}}to{{transform:scaleY(1)}}}}
 </style>""")
-    add(f'<rect class="bg" x=".5" y=".5" width="{W-1}" height="{H-1}" rx="18"/>')
-    add('<text class="h" x="36" y="46">Who built what, and when</text>')
-    total_prs = sum(prs[p] for p in COLOR)
-    add(f'<text class="s" x="36" y="68">{total_prs} merged pull requests and {len(rows)} commits, '
-        f'START Hack League Zürich, {start:%-d}–{end:%-d} December 2026.</text>')
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="{PAPER}"/>')
+    o.append('<text class="eye up" x="48" y="56">TEAM  /  WHO BUILT WHAT</text>')
+    total = sum(prs[p] for p in PEOPLE)
+    o.append(f'<text class="h up" style="animation-delay:.08s" x="48" y="92">{total} pull requests in one weekend</text>')
+    o.append(f'<text class="s up" style="animation-delay:.16s" x="48" y="116">Merged pull requests per person, then '
+             f'every commit by the hour, {start:%-d}–{end:%-d} December 2026.</text>')
 
-    # Pull requests per person
-    x0, bar_w, y = 240, 500, 100
+    x0, bw, y0 = 248, 470, 150
     top = max(prs[p] for p in order)
     for i, p in enumerate(order):
-        yy = y + i * 34
-        add(f'<circle cx="42" cy="{yy+13}" r="6" fill="{COLOR[p]}"/>')
-        add(f'<text class="m" x="56" y="{yy+18}">{p}</text>')
-        add(f'<rect class="track" x="{x0}" y="{yy+4}" width="{bar_w}" height="18" rx="9"/>')
-        w = max(18, bar_w * prs[p] / top)
-        add(f'<rect class="b" style="animation-delay:{i*.15:.2f}s" x="{x0}" y="{yy+4}" width="{w:.1f}" '
-            f'height="18" rx="9" fill="{COLOR[p]}"/>')
-        add(f'<text class="v" x="{x0+bar_w+16}" y="{yy+18}">{prs[p]} PRs</text>')
-        add(f'<text class="t" x="{x0+bar_w+86}" y="{yy+18}">{per_person[p]} commits</text>')
+        y = y0 + i * 36
+        d = 0.25 + i * 0.1
+        o.append(f'<g class="up" style="animation-delay:{d:.2f}s">')
+        o.append(f'<circle cx="54" cy="{y + 9}" r="5" fill="{PEOPLE[p]}"/>')
+        o.append(f'<text class="name" x="70" y="{y + 14}">{p}</text>')
+        o.append(f'<rect class="track" x="{x0}" y="{y + 5}" width="{bw}" height="8" rx="4"/>')
+        o.append("</g>")
+        o.append(f'<rect class="draw" style="animation-delay:{d + .15:.2f}s" x="{x0}" y="{y + 5}" '
+                 f'width="{max(8, bw * prs[p] / top):.1f}" height="8" rx="4" fill="{PEOPLE[p]}"/>')
+        o.append(f'<text class="num up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 22}" y="{y + 14}">{prs[p]} PRs</text>')
+        o.append(f'<text class="t up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 92}" y="{y + 14}">{per_person[p]} commits</text>')
 
-    # Commits per hour, stacked by person
-    cy, ch, cx = 470, 170, 36
-    cw = W - 72
+    cx, cw, cy, ch = 48, W - 96, 505, 150
     step = cw / hours
-    add(f'<text class="m" x="36" y="{cy-ch-22}">Commits per hour</text>')
-    for frac in (0.5, 1):
-        gy = cy - ch * frac
-        add(f'<line class="grid" x1="{cx}" x2="{cx+cw}" y1="{gy:.1f}" y2="{gy:.1f}"/>')
-        add(f'<text class="t" x="{cx+cw}" y="{gy-4:.1f}" text-anchor="end">{round(peak*frac)}</text>')
+    o.append(f'<text class="eye" x="48" y="{cy - ch - 26}">COMMITS PER HOUR</text>')
+    for h in range(hours):
+        moment = start + dt.timedelta(hours=h)
+        if moment.hour < 8:
+            o.append(f'<rect class="night" x="{cx + h * step:.1f}" y="{cy - ch - 8}" width="{step:.1f}" height="{ch + 8}"/>')
     for h in range(hours):
         base = cy
         for p in order:
@@ -136,95 +270,28 @@ def main() -> None:
             if not n:
                 continue
             hh = ch * n / peak
-            add(f'<rect class="c" style="animation-delay:{h*.02:.2f}s" x="{cx+h*step+1:.1f}" y="{base-hh:.1f}" '
-                f'width="{step-2:.1f}" height="{hh:.1f}" fill="{COLOR[p]}"/>')
+            o.append(f'<rect class="c" style="animation-delay:{.6 + h * .025:.2f}s" x="{cx + h * step + 1.5:.1f}" '
+                     f'y="{base - hh:.1f}" width="{step - 3:.1f}" height="{hh:.1f}" rx="1.5" fill="{PEOPLE[p]}"/>')
             base -= hh
         moment = start + dt.timedelta(hours=h)
         if moment.hour % 6 == 0:
-            label = moment.strftime("%a %H:00")
-            add(f'<line class="grid" x1="{cx+h*step:.1f}" x2="{cx+h*step:.1f}" y1="{cy}" y2="{cy+5}"/>')
-            add(f'<text class="t" x="{cx+h*step:.1f}" y="{cy+19}" text-anchor="middle">{label}</text>')
-    add(f'<line stroke="#9AA0A8" x1="{cx}" x2="{cx+cw}" y1="{cy}" y2="{cy}"/>')
-    add("</svg>")
-    OUT.write_text("\n".join(out) + "\n")
-    build_glance(total_prs, len(rows), int((end - min(t for t, _ in rows)).total_seconds() // 3600))
-    print(f"wrote {OUT.relative_to(ROOT)}: " + ", ".join(f"{p} {prs[p]} PRs/{per_person[p]} commits" for p in order))
+            o.append(f'<text class="t" x="{cx + h * step:.1f}" y="{cy + 22}" text-anchor="middle">{moment:%a %H:00}</text>')
+    px = cx + peak_hour * step + step / 2
+    o.append(f'<text class="t up" style="animation-delay:1.6s" x="{px + 10:.1f}" y="{cy - ch + 4}">'
+             f'peak, {peak} commits at {start + dt.timedelta(hours=peak_hour):%a %H:00}</text>')
+    o.append(f'<rect class="night" x="{cx + cw - 118}" y="{cy - ch - 36}" width="12" height="12" rx="2" style="opacity:.12"/>')
+    o.append(f'<text class="t" x="{cx + cw}" y="{cy - ch - 26}" text-anchor="end">night, 00–08</text>')
+    o.append(f'<line class="grid" x1="{cx}" x2="{cx + cw}" y1="{cy}" y2="{cy}"/>')
+    o.append("</svg>")
+    finish(o, README_MEDIA / "team.svg")
 
 
-def test_count() -> tuple[int, int]:
-    """Python tests collected by pytest, and Node checks in tests/."""
-    import os
-    env = {**os.environ, "BOOKLET_MOCK": "1"}
-    python = ROOT / ".venv" / "bin" / "python"
-    run = subprocess.run([str(python if python.exists() else "python3"), "-m", "pytest", "--collect-only", "-q"],
-                         cwd=ROOT, capture_output=True, text=True, env=env)
-    found = re.search(r"(\d+) tests? collected", run.stdout)
-    return (int(found.group(1)) if found else 0), len(list((ROOT / "tests").glob("*.cjs")))
-
-
-def build_glance(prs: int, n_commits: int, hours: int) -> None:
-    py_tests, js_tests = test_count()
-    cards = [
-        (f"{hours} h", "first to last commit"),
-        ("4", "people"),
-        (str(prs), "merged pull requests"),
-        (str(n_commits), "commits"),
-        (str(py_tests + js_tests), "tests in CI"),
-        ("8", "vaccines assessed"),
-        ("26", "cantons covered"),
-        ("4", "languages: DE FR IT EN"),
-    ]
-    W, H = 960, 360
-    o: list[str] = []
-    a = o.append
-    a(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">')
-    a('<title id="t">Winner: Best Project built with ElevenLabs. Vax Verify at a glance.</title>')
-    a('<desc id="d">Winner of Best Project built with ElevenLabs at START Hack League Zürich 2026. '
-      + "; ".join(f"{v} {l}" for v, l in cards) + '.</desc>')
-    a("""<defs>
- <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#B8860B"/><stop offset=".5" stop-color="#E9B949"/><stop offset="1" stop-color="#B8860B"/></linearGradient>
- <linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
- <clipPath id="rib"><rect x="24" y="24" width="912" height="84" rx="14"/></clipPath>
-</defs>
-<style>
- text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
- .bg{fill:#0F1E3D}
- .rt{font-weight:800;font-size:24px;fill:#1B1405}.rs{font-weight:600;font-size:14px;fill:#3D2E07}
- .sw{animation:sweep 3.6s ease-in-out 1s infinite}
- @keyframes sweep{0%{transform:translateX(-260px)}60%,100%{transform:translateX(1200px)}}
- .star{transform-origin:center;transform-box:fill-box;animation:spin 6s ease-in-out infinite}
- @keyframes spin{0%,80%,100%{transform:rotate(0) scale(1)}88%{transform:rotate(36deg) scale(1.18)}}
- .card{fill:#16294F;stroke:#26406F}
- .v{font-weight:800;font-size:34px;fill:#FBF7EC}.l{font-size:13px;fill:#9FB3D1}
- .bar{fill:#14A39A;transform-origin:left;transform-box:fill-box;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
- .in{animation:up .8s cubic-bezier(.2,.8,.2,1) both}
- @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
- @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
- @media (prefers-reduced-motion:reduce){*{animation:none!important}.sw{display:none}}
-</style>""")
-    a(f'<rect class="bg" width="{W}" height="{H}" rx="18"/>')
-    a('<g clip-path="url(#rib)"><rect x="24" y="24" width="912" height="84" fill="url(#gold)"/>'
-      '<rect class="sw" x="0" y="24" width="220" height="84" fill="url(#shine)"/></g>')
-    star = " ".join(
-        f"{66 + (22 if i % 2 == 0 else 9) * __import__('math').sin(i * 3.14159 / 5):.1f},"
-        f"{66 - (22 if i % 2 == 0 else 9) * __import__('math').cos(i * 3.14159 / 5):.1f}" for i in range(10))
-    a(f'<circle cx="66" cy="66" r="30" fill="#1B1405" opacity=".14"/><polygon class="star" points="{star}" fill="#FFF6D6" stroke="#1B1405" stroke-width="2"/>')
-    a('<text class="rt" x="112" y="62">Winner · Best Project built with ElevenLabs</text>')
-    a('<text class="rs" x="112" y="86">START Hack League Zürich 2026 · 3 months of ElevenLabs Scale for each team member</text>')
-    cw, ch, gx, gy, gap = 216, 102, 24, 128, 16
-    for i, (value, label) in enumerate(cards):
-        x = gx + (i % 4) * (cw + gap)
-        y = gy + (i // 4) * (ch + gap)
-        d = 0.35 + i * 0.12
-        a(f'<g class="in" style="animation-delay:{d:.2f}s">')
-        a(f'<rect class="card" x="{x}" y="{y}" width="{cw}" height="{ch}" rx="12"/>')
-        a(f'<text class="v" x="{x+20}" y="{y+50}">{value}</text>')
-        a(f'<text class="l" x="{x+20}" y="{y+76}">{label}</text>')
-        a(f'<rect class="bar" style="animation-delay:{d+.3:.2f}s" x="{x+20}" y="{y+86}" width="40" height="3" rx="1.5"/>')
-        a("</g>")
-    a("</svg>")
-    GLANCE.write_text("\n".join(o) + "\n")
-    print(f"wrote {GLANCE.relative_to(ROOT)}")
+def main() -> None:
+    prs = pull_requests()
+    rows = commits()
+    first, last = min(t for t, _ in rows), max(t for t, _ in rows)
+    build_hero(sum(prs[p] for p in PEOPLE), len(rows), int((last - first).total_seconds() // 3600))
+    build_team(prs, rows)
 
 
 if __name__ == "__main__":
