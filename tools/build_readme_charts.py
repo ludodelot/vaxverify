@@ -206,7 +206,7 @@ def build_hero(prs: int, n_commits: int, hours: int) -> None:
 
 def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) -> None:
     per_person = collections.Counter(a for _, a in rows)
-    order = sorted(PEOPLE, key=lambda p: (-prs[p], -per_person[p]))
+    order = sorted(PEOPLE, key=lambda p: (-per_person[p], -prs[p]))
     start = min(t for t, _ in rows).replace(minute=0, second=0, microsecond=0)
     end = max(t for t, _ in rows)
     hours = int((end - start).total_seconds() // 3600) + 1
@@ -218,8 +218,8 @@ def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) ->
 
     W, H = 960, 560
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
-         '<title id="t">Who built Vax Verify: merged pull requests and commits per hour</title>',
-         '<desc id="d">' + "; ".join(f"{p}: {prs[p]} pull requests, {per_person[p]} commits" for p in order)
+         '<title id="t">Who built Vax Verify: commits per person and per hour</title>',
+         '<desc id="d">' + "; ".join(f"{p}: {per_person[p]} commits, {prs[p]} pull requests" for p in order)
          + f". Commits per hour from {start:%a %H:00} to {end:%a %H:%M}.</desc>"]
     o.append(f"""<style>{BASE_STYLE}
  .eye{{fill:{GREEN}}}
@@ -237,12 +237,12 @@ def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) ->
     o.append(f'<rect width="{W}" height="{H}" rx="20" fill="{PAPER}"/>')
     o.append('<text class="eye up" x="48" y="56">TEAM  /  WHO BUILT WHAT</text>')
     total = sum(prs[p] for p in PEOPLE)
-    o.append(f'<text class="h up" style="animation-delay:.08s" x="48" y="92">{total} pull requests in one weekend</text>')
-    o.append(f'<text class="s up" style="animation-delay:.16s" x="48" y="116">Merged pull requests per person, then '
+    o.append(f'<text class="h up" style="animation-delay:.08s" x="48" y="92">{len(rows)} commits in one weekend</text>')
+    o.append(f'<text class="s up" style="animation-delay:.16s" x="48" y="116">Commits per person, with their merged pull requests, then '
              f'every commit by the hour, {start:%-d}–{end:%-d} December 2026.</text>')
 
-    x0, bw, y0 = 248, 470, 150
-    top = max(prs[p] for p in order)
+    x0, bw, y0 = 248, 440, 150
+    top = max(per_person[p] for p in order)
     for i, p in enumerate(order):
         y = y0 + i * 36
         d = 0.25 + i * 0.1
@@ -252,9 +252,9 @@ def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) ->
         o.append(f'<rect class="track" x="{x0}" y="{y + 5}" width="{bw}" height="8" rx="4"/>')
         o.append("</g>")
         o.append(f'<rect class="draw" style="animation-delay:{d + .15:.2f}s" x="{x0}" y="{y + 5}" '
-                 f'width="{max(8, bw * prs[p] / top):.1f}" height="8" rx="4" fill="{PEOPLE[p]}"/>')
-        o.append(f'<text class="num up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 22}" y="{y + 14}">{prs[p]} PRs</text>')
-        o.append(f'<text class="t up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 92}" y="{y + 14}">{per_person[p]} commits</text>')
+                 f'width="{max(8, bw * per_person[p] / top):.1f}" height="8" rx="4" fill="{PEOPLE[p]}"/>')
+        o.append(f'<text class="num up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 22}" y="{y + 14}">{per_person[p]} commits</text>')
+        o.append(f'<text class="t up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 122}" y="{y + 14}">{prs[p]} PRs</text>')
 
     cx, cw, cy, ch = 48, W - 96, 505, 150
     step = cw / hours
