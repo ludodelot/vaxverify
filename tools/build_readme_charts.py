@@ -1,7 +1,9 @@
 """Build the animated README plates from the git history.
 
 - docs/readme/hero.svg: award, headline numbers and stack
-- docs/readme/team.svg: pull requests per person and commits per hour
+- docs/readme/team.svg: commits per person and per hour
+- docs/readme/architecture.svg: what runs on the pharmacy laptop
+- docs/readme/stress-tests.svg: the reader on badly taken photos
 
 Colours come from static/vv/emerald-tokens.css. IBM Plex Sans (OFL, in
 pitch/deck/assets/brand/) is subset and embedded when fontTools is
@@ -286,12 +288,143 @@ def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) ->
     finish(o, README_MEDIA / "team.svg")
 
 
+def node(o: list[str], x: float, y: float, w: float, h: float, title: str, sub: str, delay: float) -> None:
+    o.append(f'<g class="up" style="animation-delay:{delay:.2f}s">')
+    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{SURFACE}"/>')
+    o.append(f'<text class="nt" x="{x + 18}" y="{y + h / 2 - 3}">{title}</text>')
+    o.append(f'<text class="ns" x="{x + 18}" y="{y + h / 2 + 16}">{sub}</text>')
+    o.append("</g>")
+
+
+def flow(o: list[str], d: str, dur: float, begin: float, dashed: bool = False, color: str = MINT) -> None:
+    o.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity=".35" stroke-width="2"'
+             + (' stroke-dasharray="5 6"' if dashed else "") + "/>")
+    for k in range(2):
+        o.append(f'<circle r="4" fill="{color}"><animateMotion dur="{dur}s" begin="{-(begin + k * dur / 2):.2f}s" '
+                 f'repeatCount="indefinite" path="{d}"/></circle>')
+
+
+def build_architecture() -> None:
+    W, H = 960, 470
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
+         '<title id="t">Vax Verify architecture: everything runs on the pharmacy laptop</title>',
+         '<desc id="d">The workspace and kiosk call a FastAPI service. It sends booklet photos to a Java Spring Boot '
+         'reader that asks a local Gemma 4 vision model in Ollama, evaluates coded rules in the decision engine, and '
+         'searches the official sources with ChromaDB and BGE-M3. All of it stays inside the laptop. Only fixed, '
+         'approved phrases may go to the optional ElevenLabs voice.</desc>']
+    o.append(f"""<defs>
+ <radialGradient id="glow" cx=".2" cy=".15" r=".95"><stop offset="0" stop-color="{FOREST}"/><stop offset="1" stop-color="{DEEP}"/></radialGradient>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="{MINT}" opacity=".07"/></pattern>
+</defs>
+<style>{BASE_STYLE}
+ .eye{{fill:{MINT}}}
+ .nt{{font-weight:600;font-size:15px;fill:{INK}}}
+ .ns{{font-size:12px;fill:{MUTED}}}
+ .edge{{font-size:11.5px;fill:{SAGE}}}
+ .wall{{fill:none;stroke:{MINT};stroke-opacity:.45;stroke-width:1.5;stroke-dasharray:8 7;animation:march 2s linear infinite}}
+ @keyframes march{{to{{stroke-dashoffset:-30}}}}
+</style>""")
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="url(#glow)"/><rect width="{W}" height="{H}" rx="20" fill="url(#dots)"/>')
+    o.append('<text class="eye up" x="48" y="52">ARCHITECTURE  /  ONE LAPTOP, NOTHING LEAVES</text>')
+    o.append(f'<rect class="wall" x="32" y="74" width="{W - 64}" height="304" rx="16"/>')
+    o.append(f'<text class="edge" x="{W - 48}" y="96" text-anchor="end">pharmacy laptop</text>')
+    # flows first so nodes sit on top
+    flow(o, "M 222 226 L 300 226", 1.4, 0.0)
+    flow(o, "M 470 206 C 505 206 505 140 540 140", 1.6, 0.2)
+    flow(o, "M 470 226 L 540 226", 1.4, 0.4)
+    flow(o, "M 470 246 C 505 246 505 312 540 312", 1.6, 0.6)
+    flow(o, "M 724 140 C 752 140 752 210 776 210", 1.6, 0.3)
+    flow(o, "M 724 312 C 752 312 752 246 776 246", 1.6, 0.7)
+    flow(o, "M 385 262 L 385 420", 2.4, 0.5, dashed=True, color=AMBER)
+    node(o, 64, 190, 158, 72, "Workspace, kiosk", "static/vv · vanilla JS", 0.1)
+    node(o, 300, 190, 170, 72, "FastAPI", "app/main.py · Python", 0.2)
+    node(o, 540, 104, 184, 72, "Booklet reader", "Java 21 · Spring Boot", 0.3)
+    node(o, 540, 190, 184, 72, "Decision engine", "65 rule IDs · 4 layers", 0.4)
+    node(o, 540, 276, 184, 72, "Source search", "ChromaDB · BGE-M3", 0.5)
+    node(o, 776, 182, 136, 92, "Ollama", "Gemma 4 vision", 0.6)
+    o.append(f'<text class="edge" x="554" y="98">photo → rows</text>')
+    o.append(f'<text class="edge" x="554" y="372">numbered passages</text>')
+    o.append('<g class="up" style="animation-delay:.8s">')
+    o.append(f'<rect x="300" y="400" width="170" height="48" rx="12" fill="none" stroke="{AMBER}" stroke-width="1.5"/>')
+    o.append(f'<text class="nt" x="318" y="429" style="fill:{SURFACE}">ElevenLabs voice</text>')
+    o.append(f'<text class="edge" x="398" y="398" text-anchor="start" style="fill:{AMBER}"> fixed, approved phrases only · optional</text>')
+    o.append("</g></svg>")
+    finish(o, README_MEDIA / "architecture.svg")
+
+
+# From the stress tests in the README: one booklet with 15 hand-checked rows, gemma4:26b-a4b, 6 Dec 2026.
+STRESS = [
+    ("Original photo, 3 runs", 15, 14, "ok", "no silent errors"),
+    ("Dark, very bright, low contrast", 14, 13, "ok", "no silent errors"),
+    ("Rotated 180°", 14, 9, "ok", "no silent errors"),
+    ("Tilted 7° and 15°", 14, 9, "warn", "empty rows, now filtered"),
+    ("Rotated 90°", 15, 6, "flag", "misreads flagged for staff"),
+    ("Blur, radius 2", 13, 3, "flag", "misreads flagged for staff"),
+    ("Heavy blur, shrunk to 1000 px", None, None, "stop", "clear error, nothing invented"),
+    ("Cover, black frame, blank page", 0, 0, "stop", "0 rows, nothing invented"),
+]
+
+
+def build_stress() -> None:
+    W = 960
+    row = 40
+    H = 170 + row * len(STRESS) + 40
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
+         '<title id="t">Stress tests: the booklet reader on badly taken photos</title>',
+         '<desc id="d">' + "; ".join(
+             f"{name}: " + (f"{d} of 15 dates, {v} of 15 vaccines" if d is not None else "no reading")
+             + f", {note}" for name, d, v, _, note in STRESS) + ".</desc>"]
+    chip = {"ok": (GREEN, "#d9efe0"), "warn": (AMBER, "#f5e6d3"), "flag": (AMBER, "#f5e6d3"), "stop": (INK, LINE)}
+    o.append(f"""<style>{BASE_STYLE}
+ .eye{{fill:{GREEN}}}
+ .h{{font-weight:600;font-size:26px;fill:{INK};letter-spacing:-.01em}}
+ .s{{font-size:13.5px;fill:{MUTED}}}
+ .name{{font-size:14px;fill:{INK}}}
+ .num{{font-weight:600;font-size:13px;fill:{INK}}}
+ .t{{font-size:12px;fill:{MUTED}}}
+ .chip{{font-weight:600;font-size:11.5px}}
+ .track{{fill:{LINE};opacity:.55}}
+</style>""")
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="{PAPER}"/>')
+    o.append('<text class="eye up" x="48" y="56">STRESS TESTS  /  ONE BOOKLET, PHOTOGRAPHED BADLY ON PURPOSE</text>')
+    o.append('<text class="h up" style="animation-delay:.08s" x="48" y="92">When it cannot read, it says so</text>')
+    o.append('<text class="s up" style="animation-delay:.16s" x="48" y="116">Rows read correctly out of 15. '
+             'A silent error is a wrong row that looks sure and carries no flag. gemma4:26b-a4b, 6 December 2026.</text>')
+    bx, bw = 330, 250
+    o.append(f'<circle cx="{bx + 4}" cy="146" r="4" fill="{FOREST}"/><text class="t" x="{bx + 14}" y="150">dates</text>')
+    o.append(f'<circle cx="{bx + 70}" cy="146" r="4" fill="{SAGE}"/><text class="t" x="{bx + 80}" y="150">vaccines</text>')
+    for i, (name, dates, vacc, kind, note) in enumerate(STRESS):
+        y = 170 + i * row
+        dl = 0.3 + i * 0.1
+        o.append(f'<g class="up" style="animation-delay:{dl:.2f}s">')
+        o.append(f'<text class="name" x="48" y="{y + 16}">{name}</text>')
+        if dates is None:
+            o.append(f'<text class="t" x="{bx}" y="{y + 16}">no reading</text>')
+        else:
+            for j, (val, col) in enumerate(((dates, FOREST), (vacc, SAGE))):
+                yy = y + 4 + j * 11
+                o.append(f'<rect class="track" x="{bx}" y="{yy}" width="{bw}" height="7" rx="3.5"/>')
+                if val:
+                    o.append(f'<rect class="draw" style="animation-delay:{dl + .15:.2f}s" x="{bx}" y="{yy}" '
+                             f'width="{bw * val / 15:.1f}" height="7" rx="3.5" fill="{col}"/>')
+            o.append(f'<text class="num" x="{bx + bw + 14}" y="{y + 17}">{dates} · {vacc}</text>')
+        fg, bg = chip[kind]
+        cw = len(note) * 6.6 + 24
+        o.append(f'<rect x="{W - 48 - cw:.1f}" y="{y}" width="{cw:.1f}" height="24" rx="12" fill="{bg}"/>')
+        o.append(f'<text class="chip" x="{W - 48 - cw / 2:.1f}" y="{y + 16}" text-anchor="middle" fill="{fg}">{note}</text>')
+        o.append("</g>")
+    o.append("</svg>")
+    finish(o, README_MEDIA / "stress-tests.svg")
+
+
 def main() -> None:
     prs = pull_requests()
     rows = commits()
     first, last = min(t for t, _ in rows), max(t for t, _ in rows)
     build_hero(sum(prs[p] for p in PEOPLE), len(rows), int((last - first).total_seconds() // 3600))
     build_team(prs, rows)
+    build_architecture()
+    build_stress()
 
 
 if __name__ == "__main__":
