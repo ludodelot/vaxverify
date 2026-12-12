@@ -51,10 +51,15 @@ def git(*args: str) -> str:
 
 
 def pull_requests() -> collections.Counter:
-    """PR numbers kept in commit messages, each counted for the author of most commits inside it."""
+    """PR numbers kept in commit messages, each counted for the author of most commits inside it.
+
+    Only hackathon merges count: later README PRs in this repo reuse the same numbers.
+    """
     owner: dict[int, str] = {}
-    for line in git("log", "--format=%H|%P|%an|%s").splitlines():
-        _, parents, author, subject = line.split("|", 3)
+    for line in git("log", "--format=%H|%P|%an|%cI|%s").splitlines():
+        _, parents, author, stamp, subject = line.split("|", 4)
+        if dt.datetime.fromisoformat(stamp).astimezone(TZ) > EVENT_END:
+            continue
         numbers = re.findall(r"(?:pull request #?|PR #?)(\d+)", subject)
         if not numbers:
             continue
@@ -98,7 +103,7 @@ def font_faces(text: str) -> str:
         return ""
     rules = []
     for weight in (400, 600):
-        font = TTFont(FONTS / f"ibm-plex-sans-{weight}.ttf")
+        font = TTFont(FONTS / f"ibm-plex-sans-{weight}.ttf", recalcTimestamp=False)
         options = subset.Options()
         options.flavor = "woff"
         options.layout_features = ["kern", "liga", "tnum"]
@@ -223,7 +228,7 @@ def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) ->
     W, H = 960, 560
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
          '<title id="t">Who built Vax Verify: commits per person and per hour</title>',
-         '<desc id="d">' + "; ".join(f"{p}: {per_person[p]} commits, {prs[p]} pull requests" for p in order)
+         '<desc id="d">' + "; ".join(f"{p}: {per_person[p]} commits, {prs[p]} pull request{'s' if prs[p] != 1 else ''}" for p in order)
          + f". Commits per hour from {start:%a %H:00} to {end:%a %H:%M}.</desc>"]
     o.append(f"""<style>{BASE_STYLE}
  .eye{{fill:{GREEN}}}
@@ -258,7 +263,7 @@ def build_team(prs: collections.Counter, rows: list[tuple[dt.datetime, str]]) ->
         o.append(f'<rect class="draw" style="animation-delay:{d + .15:.2f}s" x="{x0}" y="{y + 5}" '
                  f'width="{max(8, bw * per_person[p] / top):.1f}" height="8" rx="4" fill="{PEOPLE[p]}"/>')
         o.append(f'<text class="num up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 22}" y="{y + 14}">{per_person[p]} commits</text>')
-        o.append(f'<text class="t up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 122}" y="{y + 14}">{prs[p]} PRs</text>')
+        o.append(f'<text class="t up" style="animation-delay:{d:.2f}s" x="{x0 + bw + 122}" y="{y + 14}">{prs[p]} PR{"s" if prs[p] != 1 else ""}</text>')
 
     cx, cw, cy, ch = 48, W - 96, 505, 150
     step = cw / hours
