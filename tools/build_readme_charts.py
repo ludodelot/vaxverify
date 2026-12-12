@@ -4,6 +4,8 @@
 - docs/readme/team.svg: commits per person and per hour
 - docs/readme/architecture.svg: what runs on the pharmacy laptop
 - docs/readme/stress-tests.svg: the reader on badly taken photos
+- docs/readme/pipeline.svg: the five steps at the counter
+- docs/readme/layers.svg: four decision layers, one outcome per vaccine
 
 Colours come from static/vv/emerald-tokens.css. IBM Plex Sans (OFL, in
 pitch/deck/assets/brand/) is subset and embedded when fontTools is
@@ -352,6 +354,120 @@ def build_architecture() -> None:
     finish(o, README_MEDIA / "architecture.svg")
 
 
+PIPELINE = [
+    ("Photo", "Camera or upload", "at the counter"),
+    ("Local reader", "Gemma 4 via Ollama", "rows + confidence"),
+    ("Staff review", "Unsure rows flagged,", "staff confirm"),
+    ("Coded rules", "Safety, medical,", "canton, insurance"),
+    ("Summary", "Rule ID + source", "DE · FR · IT · EN"),
+]
+
+
+def build_pipeline() -> None:
+    W, H = 960, 340
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
+         '<title id="t">From booklet photo to source-linked summary, all on the pharmacy laptop</title>',
+         '<desc id="d">Five steps in a row: ' + ", ".join(n.lower() for n, _, _ in PIPELINE)
+         + '. A dashed frame shows that everything stays on the device. Rules decide; the model only reads and words.</desc>']
+    o.append(f"""<defs>
+ <radialGradient id="glow" cx=".2" cy=".15" r=".95"><stop offset="0" stop-color="{FOREST}"/><stop offset="1" stop-color="{DEEP}"/></radialGradient>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="{MINT}" opacity=".07"/></pattern>
+</defs>
+<style>{BASE_STYLE}
+ .eye{{fill:{MINT}}}
+ .num{{font-weight:600;font-size:12px;fill:{GREEN};letter-spacing:.12em}}
+ .nt{{font-weight:600;font-size:16px;fill:{INK}}}
+ .ns{{font-size:12px;fill:{MUTED}}}
+ .edge{{font-size:12.5px;fill:{SAGE}}}
+ .wall{{fill:none;stroke:{MINT};stroke-opacity:.45;stroke-width:1.5;stroke-dasharray:8 7;animation:march 2s linear infinite}}
+ .flag{{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}}
+ @keyframes march{{to{{stroke-dashoffset:-30}}}}
+ @keyframes pulse{{0%,100%{{transform:scale(1)}}50%{{transform:scale(1.6);opacity:.5}}}}
+</style>""")
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="url(#glow)"/><rect width="{W}" height="{H}" rx="20" fill="url(#dots)"/>')
+    o.append('<text class="eye up" x="48" y="52">HOW IT WORKS  /  FIVE STEPS, ONE LAPTOP</text>')
+    o.append(f'<rect class="wall" x="32" y="74" width="{W - 64}" height="214" rx="16"/>')
+    o.append(f'<text class="edge" x="{W - 48}" y="96" text-anchor="end">pharmacy laptop · no patient record stored</text>')
+    nw, nh, gap, y0 = 146, 124, 26, 120
+    x0 = (W - 5 * nw - 4 * gap) / 2
+    cy = y0 + nh / 2
+    flow(o, f"M {x0 + nw / 2} {cy} L {x0 + 4 * (nw + gap) + nw / 2} {cy}", 4.8, 0.0)
+    for i, (title, a, b) in enumerate(PIPELINE):
+        x = x0 + i * (nw + gap)
+        o.append(f'<g class="up" style="animation-delay:{0.1 + i * 0.12:.2f}s">')
+        o.append(f'<rect x="{x}" y="{y0}" width="{nw}" height="{nh}" rx="12" fill="{SURFACE}"/>')
+        o.append(f'<text class="num" x="{x + 18}" y="{y0 + 28}">0{i + 1}</text>')
+        o.append(f'<text class="nt" x="{x + 18}" y="{y0 + 62}">{title}</text>')
+        o.append(f'<text class="ns" x="{x + 18}" y="{y0 + 84}">{a}</text>')
+        o.append(f'<text class="ns" x="{x + 18}" y="{y0 + 101}">{b}</text>')
+        if i == 2:
+            o.append(f'<circle class="flag" cx="{x + nw - 20}" cy="{y0 + 24}" r="5" fill="{AMBER}"/>')
+        o.append("</g>")
+    o.append(f'<text class="nt up" style="animation-delay:.8s;fill:{SURFACE}" x="48" y="{H - 24}">Rules decide. '
+             f'<tspan style="fill:{SAGE};font-weight:400">The model only reads and words.</tspan></text>')
+    o.append("</svg>")
+    finish(o, README_MEDIA / "pipeline.svg")
+
+
+LAYERS = [
+    ("Safety", "Allergy, pregnancy, fever, immunity"),
+    ("Medical", "What the booklet shows is due"),
+    ("Canton", "What a pharmacy may give here"),
+    ("Insurance", "Basic coverage (LAMal)"),
+]
+OUTCOMES = [("GO", "vaccinate here", GREEN), ("ASK", "a fact is missing", AMBER),
+            ("CONFIRM", "check the original", FOREST), ("REFER", "to a doctor", MUTED)]
+
+
+def build_layers() -> None:
+    W, H = 960, 380
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">',
+         '<title id="t">Four decision layers become one outcome per vaccine</title>',
+         '<desc id="d">' + ", ".join(n for n, _ in LAYERS) + ' layers feed one outcome per vaccine, cycling between '
+         + ", ".join(f"{k} ({v})" for k, v, _ in OUTCOMES) + '.</desc>']
+    cyc = 2.0 * len(OUTCOMES)
+    o.append(f"""<style>{BASE_STYLE}
+ .eye{{fill:{GREEN}}}
+ .h{{font-weight:600;font-size:26px;fill:{INK};letter-spacing:-.01em}}
+ .lt{{font-weight:600;font-size:15px;fill:{INK}}}
+ .ls{{font-size:12.5px;fill:{MUTED}}}
+ .t{{font-size:11.5px;fill:{MUTED};letter-spacing:.14em;font-weight:600}}
+ .bar{{transform-origin:left;transform-box:fill-box;animation:fill 8s cubic-bezier(.65,0,.35,1) infinite}}
+ @keyframes fill{{0%{{transform:scaleX(0)}}25%,85%{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}
+ .chip{{opacity:0;animation:chip {cyc:.0f}s infinite}}
+ @keyframes chip{{0%{{opacity:0;transform:translateY(8px)}}4%,22%{{opacity:1;transform:none}}26%,100%{{opacity:0}}}}
+ @media (prefers-reduced-motion:reduce){{.bar{{transform:none}}.chip0{{opacity:1}}}}
+</style>""")
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="{PAPER}"/>')
+    o.append('<text class="eye up" x="48" y="56">DECISION ENGINE  /  FOUR LAYERS, ONE OUTCOME</text>')
+    o.append('<text class="h up" style="animation-delay:.08s" x="48" y="92">Coded rules decide, not the model</text>')
+    lw, lh, y0 = 470, 52, 120
+    for i, (name, sub) in enumerate(LAYERS):
+        y = y0 + i * (lh + 10)
+        o.append(f'<g class="up" style="animation-delay:{0.2 + i * 0.1:.2f}s">')
+        o.append(f'<rect x="48" y="{y}" width="{lw}" height="{lh}" rx="12" fill="{SURFACE}" stroke="{LINE}"/>')
+        o.append(f'<text class="lt" x="68" y="{y + 23}">{name}</text>')
+        o.append(f'<text class="ls" x="68" y="{y + 41}">{sub}</text>')
+        o.append(f'<rect x="{48 + lw - 140}" y="{y + 21}" width="120" height="8" rx="4" fill="{LINE}" opacity=".6"/>')
+        o.append(f'<rect class="bar" style="animation-delay:{i * 0.3:.1f}s" x="{48 + lw - 140}" y="{y + 21}" '
+                 f'width="120" height="8" rx="4" fill="{FOREST if i % 2 == 0 else SAGE}"/>')
+        o.append("</g>")
+        flow(o, f"M {48 + lw} {y + lh / 2} C {48 + lw + 50} {y + lh / 2} {48 + lw + 50} 239 610 239",
+             2.2, i * 0.4, color=SAGE)
+    ox, oy, ow, oh = 610, 170, 302, 138
+    o.append(f'<g class="up" style="animation-delay:.6s">')
+    o.append(f'<rect x="{ox}" y="{oy}" width="{ow}" height="{oh}" rx="16" fill="{SURFACE}" stroke="{FOREST}" stroke-width="1.5"/>')
+    o.append(f'<text class="t" x="{ox + ow / 2}" y="{oy + 34}" text-anchor="middle">ONE OUTCOME PER VACCINE</text>')
+    for i, (key, label, col) in enumerate(OUTCOMES):
+        o.append(f'<g class="chip chip{i}" style="animation-delay:{i * 2}s">')
+        o.append(f'<text x="{ox + ow / 2}" y="{oy + 84}" text-anchor="middle" style="font-weight:600;font-size:30px;'
+                 f'fill:{col};letter-spacing:.02em">{key}</text>')
+        o.append(f'<text class="ls" x="{ox + ow / 2}" y="{oy + 110}" text-anchor="middle">{label}</text>')
+        o.append("</g>")
+    o.append("</g></svg>")
+    finish(o, README_MEDIA / "layers.svg")
+
+
 # From the stress tests in the README: one booklet with 15 hand-checked rows, gemma4:26b-a4b, 6 Dec 2026.
 STRESS = [
     ("Original photo, 3 runs", 15, 14, "ok", "no silent errors"),
@@ -425,6 +541,8 @@ def main() -> None:
     build_team(prs, rows)
     build_architecture()
     build_stress()
+    build_pipeline()
+    build_layers()
 
 
 if __name__ == "__main__":
