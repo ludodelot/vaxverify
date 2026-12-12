@@ -101,18 +101,7 @@ From the GSK case presentation (slides 12–14) and the data-pack README.
 
 ### Architecture
 
-```mermaid
-flowchart LR
-  subgraph Device["Pharmacy laptop (nothing leaves)"]
-    UI["Workspace and kiosk<br/>static/vv"] --> API["FastAPI<br/>app/main.py"]
-    API --> JR["Java reader<br/>Spring Boot :8080"]
-    JR --> OL[("Ollama<br/>gemma4 vision")]
-    API --> DE["Decision engine<br/>rules.json + cantons"]
-    API --> RAG["Source search<br/>ChromaDB + BGE-M3"]
-    RAG --> OL
-  end
-  API -. "fixed approved phrases only" .-> EL["ElevenLabs voice (optional)"]
-```
+<img src="docs/readme/architecture.svg" alt="Architecture. Inside the pharmacy laptop the workspace and kiosk call FastAPI, which uses a Java Spring Boot booklet reader, the decision engine with 65 rule IDs and source search on ChromaDB with BGE-M3; the reader and search use Gemma 4 in Ollama. Only fixed, approved phrases may go to the optional ElevenLabs voice." width="960">
 
 ### Four layers, one outcome per vaccine
 
@@ -155,7 +144,13 @@ These checks cover prototype behavior with fixtures, plus one small assistant te
 
 ### Stress tests
 
+<img src="docs/readme/stress-tests.svg" alt="Stress tests on one booklet with 15 hand-checked rows. Original photo 15 dates and 14 vaccines; dark, bright or low contrast 14 and 13; rotated 180° 14 and 9; tilted 14 and 9 with empty rows now filtered; rotated 90° 15 and 6 with misreads flagged; blur 13 and 3 with misreads flagged; heavy blur gives a clear error; cover, black frame and blank page give 0 rows. Nothing invented." width="960">
+
+<details>
+<summary>Method and full table</summary>
+
 We photographed the same booklet badly on purpose: rotated, tilted, dark, bright, blurred, shrunk, compressed, cropped, and three images with no booklet at all. Single runs on 6 Dec 2026 with `gemma4:26b-a4b`, unless noted. **Dates** and **vaccines** count correct rows out of 15. A *silent error* is a wrong row that looks sure and carries no flag for staff.
+
 
 | Photo | Dates | Vaccines | Result |
 | --- | --- | --- | --- |
@@ -167,6 +162,8 @@ We photographed the same booklet badly on purpose: rotated, tilted, dark, bright
 | Blur (radius 2) | 13 / 15 | 3 / 15 | Misread rows flagged for staff |
 | Blur (radius 4), photo shrunk to 1000 px | n/a | n/a | Clear error, nothing invented |
 | Cover page, black frame, blank paper | 0 rows | 0 rows | Nothing invented, answered in about 5 s |
+
+</details>
 
 The tests found two real faults, both fixed: a printed page heading could be read as a vaccine, and the live reader had its own copy of the checks. The suite now has [regression tests](tests/test_booklet_spicher_regressions.py). One silent error remains in a single crop: a date read as 1960 instead of 1961, which no text rule can catch. Staff review is what stops it.
 
